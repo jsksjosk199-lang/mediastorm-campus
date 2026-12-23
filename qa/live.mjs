@@ -58,8 +58,22 @@ async function use(act, after) {
 try {
   await s.execute(async () => {
     const p = s.page
+    // Only the single main document reload below may use the network on Pages.
+    let expectedReload = false
+    const doc = new URL(file)
+    doc.hash = ''
     p.on('request', (r) => {
-      if (/^https?:/.test(r.url())) details.requests.push(new URL(r.url()).hostname)
+      if (!/^https?:/.test(r.url())) return
+      if (
+        expectedReload &&
+        r.isNavigationRequest() &&
+        r.frame() === p.mainFrame() &&
+        r.url() === doc.href
+      ) {
+        expectedReload = false
+        return
+      }
+      details.requests.push(new URL(r.url()).hostname)
     })
     assert.ok(
       await s.eval(
@@ -103,7 +117,9 @@ try {
     assert.ok((await p.locator('.thumbnail').count()) === 1)
     await use('close', '#task')
     if (!process.env.QUICK) {
+      expectedReload = true
       await p.reload()
+      expectedReload = false
       await s.ready()
       await p.locator('#boot').waitFor({ state: 'hidden' })
       await use('album', '.thumbnail')
