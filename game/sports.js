@@ -1,0 +1,362 @@
+import { T, Batch, PI } from './kit.js'
+import { FLOOR } from './data.js'
+import {
+  white,
+  porcelain,
+  plaster,
+  aluminium,
+  steel,
+  graphite,
+  dark,
+  black,
+  glowWhite,
+  glass,
+  solid,
+  floor,
+} from './materials.js'
+import { partition, signage } from './interior.js'
+import { installPool, poolSpot } from './pool-model.js'
+import { matchRoom } from './esports.js'
+import { surgicalLight } from './building-kit.js'
+const HALF = PI / 2,
+  plum = 0x543750,
+  amethyst = 0x937fac
+function snooker(b, x, z) {
+  b.at(x, 0, z, poolSpot.yaw, () => {
+    b.shade(0, 0, 4.858, 2.934)
+    b.box(0, 0.51, 0, 2.629, 0.442, 1.331, 0x383c3d)
+    b.box(0, 0.749, 0, 2.951, 0.136, 1.605, 0x777a7c)
+    for (let j of [-1, 1]) {
+      b.box(0, 0.852, 0.806 * j, 2.94, 0.088, 0.137, 0xecf0ef)
+      b.box(1.47 * j, 0.851, 0, 0.149, 0.091, 1.594, 0xe5e6e5)
+      for (let k of [-1, 1]) {
+        b.box(1.14 * j, 0.217, 0.502 * k, 0.209, 0.428, 0.193, 0x42484c)
+        b.cyl(1.139 * j, 0.023, 0.503 * k, 0.236, 0.046, 0.236, steel)
+      }
+    }
+    for (let i of [-1, 1]) {
+      b.box(0, 0.835, i * 0.743, 2.8, 0.036, 0.022, 0x525555)
+      b.box(1.403 * i, 0.835, 0, 0.023, 0.036, 1.44, 0x525555)
+      for (let j of [-3, -2, -1, 1, 2, 3]) b.cyl(j * 0.352, 0.897, 0.817 * i, 0.021, 0.003, 0.021, steel)
+      for (let j of [-1, 0, 1]) b.cyl(i * 1.494, 0.897, 0.356 * j, 0.021, 0.003, 0.021, steel)
+      for (let k of [-1, 1]) {
+        b.cyl(i * 1.416, 0.89, 0.751 * k, 0.204, 0.023, 0.204, 0x353a3c)
+        b.cyl(i * 1.416, 0.901, 0.751 * k, 0.183, 0.012, 0.183, black)
+      }
+      b.cyl(0, 0.895, 0.757 * i, 0.167, 0.017, 0.167, 0x2c2f31)
+      b.cyl(0, 0.903, 0.757 * i, 0.159, 0.014, 0.159, black)
+    }
+  })
+}
+export const ping = { x: -16.382, z: 35.025, y: FLOOR + 0.778 }
+function pingTable(b, W) {
+  const { x, y, z } = ping
+  b.at(x, FLOOR, z, 0, () => {
+    b.shade(0, 0, 4.214, 2.386)
+    b.box(0, 0.737, 0, 2.74, 0.048, 1.525, 0x41494c)
+    b.box(0, 0.761, 0, 2.739, 0.006, 0.011, porcelain)
+    for (let s of [-1, 1]) {
+      b.box(0, 0.763, 0.752 * s, 2.741, 0.004, 0.021, porcelain)
+      b.box(1.362 * s, 0.762, 0, 0.018, 0.005, 1.523, porcelain)
+      b.box(0, 0.675, 0.717 * s, 2.708, 0.072, 0.039, 0x24282a)
+      b.box(0, 0.841, 0.824 * s, 0.026, 0.276, 0.031, black)
+      archLeg(b, s)
+      b.box(0, 0.658, 0.546 * s, 1.364, 0.082, 0.042, 0x353b40)
+      b.box(-0.949 * s, 0.682, 0.741 * s, 0.308, 0.071, 0.025, 0xb14236)
+      for (let j = 0; j < 4; j++)
+        b.box((-0.861 - j * 0.047) * s, 0.682, 0.756 * s, 0.021, 0.032, 0.011, white, 0, 0, 0.337)
+    }
+    b.box(0, 0.934, 0, 0.021, 0.012, 1.679, porcelain)
+    b.sign(
+      0,
+      0.848,
+      0,
+      1.65,
+      0.172,
+      HALF,
+      (g, w, h) => {
+        g.fillStyle = '#1c272a57'
+        g.fillRect(0, 0, w, h)
+        g.fillStyle = '#162126'
+        for (let x = 2; x < w; x += 4) g.fillRect(x, 0, 1, h)
+        for (let y = 2; y < h; y += 4) g.fillRect(0, y, w, 1)
+      },
+      { alpha: true, double: true, res: 478 },
+    )
+  })
+  const ball = new T.Mesh(new T.SphereGeometry(0.031, 18, 12), solid(0xffc66d))
+  ball.position.set(x + 0.943, y + 0.022, z - 0.091)
+  W.scene.add(ball)
+  const pads = []
+  for (let i of [-1, 1]) {
+    const p = new Batch(W.scene, '球拍', true)
+    p.cyl(0, 0, 0, 0.208, 0.024, 0.214, 0xd39d72)
+    p.cyl(0, 0.016, 0, 0.205, 0.013, 0.211, i > 0 ? 0xa2241e : graphite)
+    p.cyl(0, -0.016, 0, 0.205, 0.013, 0.211, i > 0 ? graphite : 0xa2241e)
+    p.round(0.142 * i, 0, 0, 0.167, 0.028, 0.048, 0xa37b5b)
+    const g = p.finish()
+    g.position.set(x + 1.119 * i, y + 0.016, z - 0.237 * i)
+    pads.push(g)
+  }
+  W.ping = { pads, ball, ...ping }
+  W.space.add(x, z, 2.754, 1.608, 0.893, FLOOR)
+}
+function treadmill(b, x, z, rot) {
+  b.at(x, 0, z, rot, () => {
+    b.shade(0, 0, 1.717, 3.146)
+    b.round(0, 0.092, 0, 0.894, 0.184, 1.866, 0x272d31)
+    b.box(0, 0.186, 0.098, 0.672, 0.014, 1.531, 0x1e2224)
+    for (let i of [-1, 1]) {
+      b.box(0.388 * i, 0.198, 0.041, 0.104, 0.033, 1.761, steel)
+      b.rod(0.365 * i, 0.22, -0.81, 0.346 * i, 1.194, -0.581, 0.041, graphite)
+      b.rod(0.351 * i, 1.172, -0.571, 0.332 * i, 0.965, -0.087, 0.039, 0x151c20)
+      b.rod(0.392 * i, 0.205, -0.738, 0.36 * i, 0.683, -0.614, 0.066, 0x343a3d)
+    }
+    b.round(0, 1.234, -0.615, 0.863, 0.348, 0.188, graphite, 0, -0.416)
+    b.box(0, 1.284, -0.501, 0.456, 0.242, 0.023, black, 0, -0.416)
+    b.lit(0, 1.289, -0.485, 0.39, 0.191, 0.009, 0x344d55, 0, -0.418)
+    b.text(0, 1.288, -0.474, 0.291, 0.105, 0, '00   0.0', '#9edbbf', null, { res: 144, rx: -0.417 })
+  })
+}
+function cycle(b, x, z, rot) {
+  b.at(x, 0, z, rot, () => {
+    b.shade(0, 0, 1.814, 2.215)
+    for (let i of [-1, 1]) b.box(0, 0.044, 0.449 * i, 0.593, 0.087, 0.091, black)
+    b.box(0, 0.138, 0, 0.149, 0.119, 1.013, graphite)
+    for (let i of [-1, 1]) {
+      b.rod(0, 0.161, -0.412 * i, 0, 0.737, 0.362 * i, 0.041, graphite)
+      b.rod(0, 0.211, 0.254 * i, 0, 1.124, -0.279 * i, 0.033, dark)
+    }
+    b.cyl(0, 0.327, -0.277, 0.588, 0.101, 0.588, 0x22282b, 0, 0, HALF)
+    b.cyl(0, 0.327, -0.277, 0.512, 0.118, 0.512, 0x48575a, 0, 0, HALF)
+    b.cyl(0, 0.327, -0.277, 0.364, 0.121, 0.364, 0x292f30, 0, 0, HALF)
+    b.rod(0, 1.085, -0.304, 0, 1.179, -0.485, 0.037, graphite)
+    b.rod(-0.256, 1.178, -0.485, 0.256, 1.178, -0.485, 0.033, black)
+    b.roll(0, 1.122, 0.277, 0.256, 0.074, 0.324, 0x1d2123)
+    b.cyl(0, 0.451, 0.229, 0.201, 0.193, 0.201, dark, 0, 0, HALF)
+    for (let i of [-1, 1]) {
+      b.rod(i * 0.121, 0.451, 0.21, i * 0.121, 0.458 + i * 0.108, 0.212 - i * 0.1, 0.017, aluminium)
+      b.box(i * 0.179, 0.458 + i * 0.109, 0.214 - i * 0.104, 0.131, 0.03, 0.137, black)
+    }
+  })
+}
+function benchPress(b, x, z) {
+  b.at(x, 0, z, PI, () => {
+    b.shade(0, 0, 3.469, 3.041)
+    b.round(0, 0.489, 0.356, 0.395, 0.131, 1.439, graphite)
+    b.box(0, 0.259, 0.341, 0.119, 0.419, 1.26, 0x444b50)
+    for (let i of [-1, 1]) {
+      b.box(i * 0.686, 0.068, 0.015, 0.084, 0.137, 1.813, dark)
+      for (let j of [-1, 1]) b.box(i * 0.685, 1.071, j * 0.823, 0.106, 2.118, 0.103, dark)
+      b.rod(i * 0.683, 2.079, -0.842, i * 0.683, 2.079, 0.836, 0.067, graphite)
+      for (let j = 0; j < 14; j++) b.box(i * 0.686, 0.616 + j * 0.098, -0.756, 0.038, 0.035, 0.021, steel)
+    }
+    b.rod(-0.693, 2.073, -0.805, 0.693, 2.073, -0.805, 0.053, dark)
+    b.rod(-1.266, 1.299, -0.691, 1.266, 1.299, -0.691, 0.022, steel)
+    for (let j of [-1, 1])
+      for (let i = 0; i < 3; i++) {
+        const d = 0.445 - 0.041 * i
+        b.cyl(j * (0.883 + i * 0.089), 1.299, -0.69, d, 0.081, d, i === 1 ? 0x212b41 : 0x232427, 0, 0, HALF)
+        b.cyl(j * 1.166, 1.299, -0.689, 0.097, 0.059, 0.097, steel, 0, 0, HALF)
+      }
+  })
+}
+function gym(b, S) {
+  const Y = FLOOR
+  b.at(0, Y, 0, 0, () => {
+    for (let j = 0; j < 3; j++) {
+      const x = -34.986 - j * 1.675
+      treadmill(b, x, 43.905, PI)
+      S.add(x, 43.905, 0.91, 1.866, 1.442, Y)
+      cycle(b, x, 32.294, 0)
+      S.add(x, 32.294, 0.701, 1.245, 1.168, Y)
+    }
+    b.at(-35.496, 0, 30.314, PI, () => {
+      for (let j of [-1, 1]) {
+        b.box(j * 1.081, 0.448, 0, 0.083, 0.986, 0.109, graphite, 0, -0.147)
+        b.box(j * 1.081, 0.042, 0, 0.108, 0.084, 0.711, dark)
+      }
+      for (let k = 0; k < 3; k++) {
+        b.box(0, 0.247 + k * 0.3, -0.056 * k, 2.427, 0.044, 0.224, dark)
+        for (let j = 0; j < 9; j++) {
+          const x = 0.266 * (j - 4)
+          b.rod(
+            x,
+            0.367 + k * 0.3,
+            -0.198 - k * 0.056,
+            x,
+            0.367 + k * 0.3,
+            0.173 - k * 0.056,
+            0.017,
+            aluminium,
+          )
+          for (let i of [-1, 1])
+            b.pole(x, 0.367 + k * 0.3, 0.156 * i - k * 0.056, 0.209, 0.107, 0.209, black, 0, HALF)
+        }
+      }
+    })
+    S.add(-35.496, 30.314, 2.451, 0.669, 1.113, Y)
+    benchPress(b, -41.181, 37.658)
+    S.add(-41.181, 37.658, 2.588, 2.418, 2.146, Y)
+    for (let j = 0; j < 3; j++) {
+      const x = -34.336 - j * 2.098
+      b.round(x, 0.032, 37.655, 0.967, 0.057, 2.133, [0x9985af, 0x77588b, 0x906a99][j])
+      b.shade(x, 37.651, 1.273, 2.67, 0.017)
+    }
+    b.ball(-40.372, 0.397, 43.863, 0.787, 0.773, 0.787, amethyst)
+    b.shade(-40.372, 43.863, 1.228, 1.194, 0.027)
+    S.add(-40.372, 43.863, 0.72, 0.72, 0.781, Y)
+  })
+  partition(b, S, -32.676, Y, 33.276, 7.549, 3.336, HALF, 4, glass, aluminium)
+  partition(b, S, -32.676, Y, 43.298, 4.314, 3.407, HALF, 3, glass, aluminium)
+  signage(b, -32.601, Y + 1.507, 36.034, HALF, '3', '健身区', 'GYM', 1.153)
+}
+// Each leaf travels along a separate track. Its outer half retracts before
+// the player reaches it, keeping both entrances to the match rooms usable.
+function acousticPanels(W, b) {
+  const y = FLOOR,
+    x = -20.926,
+    center = 37.61
+  W.space.add(x, center, 0.618, 2.302, 3.459, y)
+  b.box(x, 3.653, center, 0.474, 0.216, 9.963, white)
+  b.box(x, 3.509, center, 0.257, 0.069, 9.862, steel)
+  b.lit(x + 0.242, 3.65, center, 0.017, 0.032, 9.844, 0xbdbff7)
+  for (const side of [-1, 1]) {
+    const panels = []
+    for (let j = 0; j < 2; j++) {
+      const p = new Batch(W.scene, '运动区 · 吸音移门')
+      p.box(0, 1.775, 0, 0.112, 2.987, 2.193, 0xdee1df)
+      for (let s of [-1, 1]) {
+        p.box(0, 1.777, 1.117 * s, 0.161, 2.996, 0.044, aluminium)
+        p.box(0, 1.781 + 1.531 * s, 0, 0.183, 0.123, 2.229, white)
+        p.box(0.063, 1.759 + 1.267 * s, 0, 0.017, 0.007, 2.192, 0xc3c9c9)
+        p.box(0.059, 1.755, 0.494 * s, 0.011, 2.963, 0.007, 0xc1c4c4)
+        for (let k of [-1, 1]) {
+          p.box(0.084, 1.757 + k * 1.422, 1.113 * s, 0.018, 0.031, 0.023, steel)
+          p.rod(0, 1.766 + 1.656 * k, 0.908 * s, 0, 1.766 + 1.389 * k, 1.169 * s, 0.052, aluminium)
+        }
+        p.cyl(0, 3.409, 0.824 * s, 0.062, 0.189, 0.062, steel)
+      }
+      if (!j) p.box(0.059, 1.37, -0.764 * side, 0.011, 0.068, 0.218, porcelain)
+      const g = p.finish()
+      g.userData.noBake = true
+      W.reflectOmit.push(g)
+      panels.push(g)
+    }
+    let open = 0
+    const d = {
+      x,
+      z: center + 2.456 * side,
+      children: panels,
+      sync(px, pz, py, dt, cut) {
+        const signed = (pz - center) * side
+        const target = py > 3.15 && Math.abs(px - x) < 2.544 && signed > -0.922 && signed < 6.816
+        open = cut
+          ? Number(target)
+          : open + (Number(target) - open) * (1 - Math.exp(-dt * (target ? 9 : 3)))
+        for (let j = 0; j < 2; j++) {
+          const shift = (j ? 1 : -1) * 1.184
+          const X = x + (j ? -0.162 : 0.162) + side * 0.079
+          panels[j].position.set(X, y, center + side * ((2.397 + shift) * (1 - open) + open * 0.136))
+        }
+      },
+    }
+    d.sync(0, 0, 0, 0, true)
+    W.doors.push(d)
+  }
+}
+function archLeg(b, sign) {
+  // Brushed sheet with an arched lower edge and a flared base.
+  const shape = new T.Shape()
+  shape.moveTo(-1.236, 0.023)
+  shape.bezierCurveTo(-1.118, 0.378, -0.914, 0.616, -0.628, 0.697)
+  shape.lineTo(0.628, 0.697)
+  shape.bezierCurveTo(0.914, 0.616, 1.118, 0.378, 1.236, 0.023)
+  shape.lineTo(1.166, 0.023)
+  shape.bezierCurveTo(0.638, 0.509, -0.638, 0.509, -1.166, 0.023)
+  shape.closePath()
+  const frame = new T.ExtrudeGeometry(shape, {
+    steps: 1,
+    depth: 0.05,
+    bevelEnabled: true,
+    bevelSize: 0.007,
+    bevelThickness: 0.006,
+    bevelSegments: 3,
+    curveSegments: 18,
+  })
+  const coords = frame.getAttribute('position')
+  for (let k = 0; k < coords.count; k++) {
+    const x = coords.getX(k),
+      y = coords.getY(k)
+    coords.setZ(k, coords.getZ(k) + sign * (0.443 + 0.224 * y + 0.064 * x * x))
+  }
+  frame.computeVertexNormals()
+  b.mesh(
+    frame,
+    new T.MeshStandardMaterial({
+      color: 0xc6ced0,
+      roughness: 0.303,
+      metalness: 0.377,
+      envMapIntensity: 0.82,
+      side: T.DoubleSide,
+    }),
+  )
+  for (let i of [-1, 1]) b.box(i * 1.202, 0.021, sign * 0.539 + 0.019, 0.095, 0.026, 0.103, 0x464f51)
+}
+function windowBench(b, S) {
+  const Y = FLOOR
+  for (let i = 0; i < 5; i++) {
+    const x = -13.135 - 3.038 * i
+    b.box(x, 0.206, 44.637, 3.016, 0.32, 1.191, 0x43264a)
+    b.round(x, 0.401, 44.596, 2.976, 0.129, 1.136, 0x593e60)
+    b.box(x, 0.26, 44.033, 3.013, 0.028, 0.015, aluminium)
+    b.box(x, 0.05, 44.637, 3.032, 0.051, 1.208, steel)
+    for (let side of [-1, 1]) {
+      b.box(x + side * 1.508, 0.242, 44.035, 0.021, 0.362, 0.023, aluminium)
+      if ((i > 0 && side === 1) || (i < 4 && side === -1)) continue
+      b.box(x + side * 1.313, 0.601, 44.628, 0.392, 0.438, 1.157, plum)
+      b.box(x + side * 1.313, 0.827, 44.627, 0.396, 0.026, 1.161, aluminium)
+    }
+    if (i !== 0)
+      for (let j of [-1, 1]) {
+        const u = x + j * 0.734 + 0.12 * Math.sin(i * 5.339)
+        if (j > 0) {
+          b.roll(u, 0.772, 44.913, 0.642, 0.628, 0.267, 0x85787d, 0.167 * Math.sin(i * 7.034), 0.23, -0.106)
+          b.shade(u, 44.834, 0.983, 1.201, 0.469)
+        } else {
+          const tint = i % 2 ? 0xc5bdaf : 0xccc8c2
+          b.shade(u, 44.564, 1.227, 1.134, 0.472)
+          b.ball(u, 0.67, 44.634, 0.929, 0.467, 0.757, tint, 0.212, -0.197)
+          b.roll(u + 0.071, 0.821, 44.806, 0.701, 0.611, 0.527, tint, -0.094, 0.411, 0.153)
+          b.cone(u + 0.166, 1.122, 44.912, 0.324, 0.293, 0.289, tint, 0.077, 0.462, -0.514)
+          b.rod(u - 0.041, 0.898, 44.466, u + 0.054, 0.99, 44.528, 0.012, 0xb1ada7)
+        }
+      }
+  }
+  S.add(-19.217, 30.342, 15.211, 1.176, 1.053, Y)
+}
+export function sports(W) {
+  const b = new Batch(W.scene, '3号楼 · 桌球与健身'),
+    S = W.space
+  const Y = FLOOR
+  floor(b, -26.655, 37.506, 33.691, 15.887, 'tile', Y + 0.008, 5.145, 0, 0xfafaf6)
+  b.at(0, Y, 0, 0, () => {
+    snooker(b, poolSpot.x, poolSpot.z)
+    S.add(poolSpot.x, poolSpot.z, 3.215, 1.901, 0.903, Y)
+    b.at(-38.434, 0, 75.033, PI, () => windowBench(b, S))
+    acousticPanels(W, b)
+    for (let j = 0; j < 10; j++) {
+      const x = -10.673 - j * 3.488
+      for (let i of [-1, 1]) {
+        surgicalLight(b, x, 3.619, 37.534 + i * 5.411, 4.221, true)
+        b.box(x, 3.967, 37.535 + i * 5.462, 0.844, 0.105, 4.521, plaster)
+        b.lit(x, 3.899, 37.535 + i * 5.462, 0.778, 0.047, 4.419, glowWhite)
+      }
+    }
+  })
+  installPool(W)
+  pingTable(b, W)
+  gym(b, S)
+  matchRoom(W)
+  W.reflectOmit.push(b.finish())
+}

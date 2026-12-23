@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.webp binary
+*.jpg binary
+*.png binary
+*.mp4 binary
+*.ogg binary
+game/art/*.json linguist-generated=true
+docs/index.html linguist-generated=true -diff
+package-lock.json linguist-generated=true

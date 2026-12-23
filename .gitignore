@@ -1,0 +1,15 @@
+/node_modules/
+/dist/
+/visuals/
+/audio/
+/bake/
+/qa/*html
+/qa/visits/
+/.cache/
+/.venv/
+__pycache__/
+*.py[cod]
+*.log
+.env*
+.DS_Store
+Thumbs.db

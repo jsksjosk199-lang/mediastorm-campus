@@ -1,0 +1,744 @@
+import { T, PI, V, clamp, wrap, lerp, dist } from './kit.js'
+import { castVisibility, pondSync } from './visibility.js'
+import { optics } from './aperture.js'
+import { diffusion } from './filmstock.js'
+import { Space, inside } from './space.js'
+import { campus } from './campus.js'
+import { lightsFor, makeRenderer } from './lighting.js'
+import { exposeWindows } from './materials.js'
+import { prepareLighting } from './indirect.js'
+import { readProbes } from './radiance.js'
+import { populate } from './population.js'
+import { places, roles, reels, spots, buildings } from './data.js'
+import { zone, unique, visit } from './story.js'
+import { rideSlide, rideLift, smooth, aim } from './travel.js'
+
+const u = V(),
+  v = V()
+const V1 = (p, y = 0) => V(p.x, (p.y || 0) + y, p.z)
+const eyeVector = (pitch, yaw) =>
+  V(-Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch))
+const validNumber = (x) => typeof x === 'number' && Number.isFinite(x)
+const math = (start, end, dt, k = 6) => lerp(start, end, 1 - Math.exp(-dt * k))
+function initialState(last, space) {
+  let a = {
+    x: places[0].x,
+    z: places[0].z,
+    y: 0,
+    yaw: places[0].yaw,
+    pitch: places[0].pitch,
+    day: 0,
+    mode: 1,
+    role: 0,
+  }
+  if (
+    last &&
+    ['x', 'z', 'y', 'yaw', 'pitch'].every((k) => validNumber(last[k])) &&
+    space.canStand(last.x, last.z, last.y, 0.286, 0.22)
+  ) {
+    a = { ...a, ...last }
+    a.y = space.height(a.x, a.z, a.y)
+    a.role = clamp(a.role | 0, 0, roles.length - 1)
+    a.mode = clamp(a.mode | 0, 0, 2)
+    a.day = clamp(a.day | 0, 0, 2)
+    a.pitch = clamp(a.pitch, -1.34, 1.34)
+    a.yaw = wrap(a.yaw)
+  }
+  return a
+}
+export class Stage {
+  constructor(el, store) {
+    this.el = el
+    this.p = store.p
+    this.store = store
+    this.scene = new T.Scene()
+    this.space = new Space()
+    this.camera = new T.PerspectiveCamera(59, innerWidth / innerHeight, 0.036, 317)
+    this.renderer = makeRenderer(el, this.p.settings.quality)
+    this.speed = 0
+    this.gait = 0
+    this.jump = 0
+    this.liftSpeed = 0
+    this.nextFoot = 0
+    this.t = 0
+    this.viewY = 0
+    this.walking = false
+    this.catLove = 0
+    this.boost = 0
+    this.quality = this.p.settings.quality
+    this.resolution = 1
+    this.slow = 0
+    this.resize()
+    this.drawCount = 0
+    this.fps = 0
+    this.fpsWindow = 0
+    this.fx = 0
+    this.pondBox = new T.Box3(V(-4.751, -0.21, -22.985), V(4.751, 0.163, 6.539))
+    this.frustum = new T.Frustum()
+    this.cameraMatrix = new T.Matrix4()
+    this.mode = 'play'
+  }
+  async prepare(report) {
+    const light = prepareLighting(),
+      env = readProbes()
+    await report('搭建三座厂房', 0.18)
+    const W = (this.world = campus(this.scene, this.space))
+    await report('准备剧组和器材', 0.42)
+    this.population = populate(this.scene, this.renderer)
+    const { staff, portraits, faces } = this.population
+    this.staff = staff
+    this.portraits = portraits
+    this.faces = faces
+    this.state = initialState(this.p.last, this.space)
+    if (!this.p.last) this.state.yaw = this.entryYaw()
+    const a = this.state
+    this.viewY = a.y
+    this.angle = a.yaw + PI
+    this.pins = spots.concat(
+      reels.map((r, i) => ({
+        ...r,
+        id: 'r' + i,
+        name: '捡起胶卷',
+        index: i,
+        action: 'roll',
+        icon: 'film',
+      })),
+      staff,
+      this.population.seated,
+    )
+    await report('打开天窗和室内灯', 0.66)
+    W.lighting = await light
+    W.env = await env
+    W.lighting?.connect(this.scene)
+    this.light = lightsFor(this.scene, this.renderer, W, this.quality)
+    this.light.daylight(a.day)
+    this.light.setLight(this.p.temp, this.p.power)
+    this.world.headlights.visible = !!this.p.lightOn
+    this.world.patternTable.rotation.x = this.p.tableFolded ? 1.563 : 0
+    this.barAmount = this.p.barOpen ? 0.065 : 1
+    this.groups = this.scene.children.filter((o) => /^[356]号楼 · |^树林 · /.test(o.name))
+    W.reflectOmit.push(...this.population.player.map((p) => p.group))
+    // Only the active character and nearby members need bone matrices.
+    for (const door of W.doors) door.sync(a.x, a.z, a.y, 1, true)
+    for (const lift of this.space.lifts) lift.set(lift.sill)
+    if (W.env.red0 && W.env.pickup0) for (const probe of W.autos) probe(this)
+    await report('准备玻璃和金属材质', 0.74)
+    this.cameraPose(0, true)
+    // The screen and the real-time pond target output different colour spaces.
+    // Submit both shader sets together, before the first visible frame.
+    const renderer = this.renderer
+    if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+      const saved = renderer.getRenderTarget()
+      let pond
+      try {
+        renderer.setRenderTarget(W.pond.getRenderTarget())
+        pond = renderer.compileAsync(this.scene, this.camera)
+      } finally {
+        renderer.setRenderTarget(saved)
+      }
+      await Promise.all([pond, renderer.compileAsync(this.scene, this.camera)])
+    }
+    await report('绘制日光和阴影', 0.87)
+    this.draw(0, true)
+    await report('校准镜面反射', 0.96)
+    this.draw(0)
+  }
+  setQuality(value) {
+    if (this.quality === value) return
+    if (value !== 2 && this.fxPass) {
+      this.fxPass.dispose()
+      this.fxPass = null
+    }
+    this.quality = this.p.settings.quality = value
+    this.resolution = 1
+    this.slow = 0
+    const shadow = this.light.sun.shadow
+    shadow.mapSize.setScalar([1536, 3072, 4096][value])
+    shadow.map?.dispose()
+    shadow.map = null
+    shadow.needsUpdate = true
+    this.resize()
+  }
+  resize() {
+    const q = this.quality
+    const budget = [708000, 1638000, 4250000][q]
+    const ratio =
+      Math.min(devicePixelRatio || 1, [1, 1.43, 2][q], Math.sqrt(budget / (innerWidth * innerHeight))) *
+      this.resolution
+    this.renderScale = ratio
+    this.renderer.setPixelRatio(ratio)
+    this.renderer.setSize(innerWidth, innerHeight, false)
+    this.camera.aspect = innerWidth / innerHeight
+    this.camera.updateProjectionMatrix()
+  }
+  measure(rawDt) {
+    if (rawDt <= 0.00005 || rawDt > 0.75) return
+    this.fpsWindow += rawDt
+    this.drawCount++
+    if (this.fpsWindow > 2.58) {
+      this.fps = this.drawCount / this.fpsWindow
+      this.drawCount = 0
+      this.fpsWindow = 0
+      if (this.mode === 'play' && !this.manual && this.quality < 2) {
+        if (this.fps < 26) this.slow++
+        else this.slow = 0
+        if (this.slow >= 2 && this.resolution > 0.695) {
+          this.resolution = Math.max(0.69, this.resolution - 0.109)
+          this.slow = 0
+          this.resize()
+        } else if (this.fps > 53 && this.resolution < 0.999) {
+          this.resolution = Math.min(1, this.resolution + 0.052)
+          this.resize()
+        }
+      }
+    }
+  }
+  get free() {
+    return this.mode === 'play' || this.mode === 'photo'
+  }
+  get subject() {
+    return this.flight || this.state
+  }
+  entryYaw() {
+    return places[0].yaw + clamp((1.095 - this.camera.aspect) * 0.399, 0, 0.245)
+  }
+  eyeHeight() {
+    return this.population.player[this.state.role].eyes
+  }
+  warp(place) {
+    const a = this.state
+    const { x, z, y = 0, yaw = a.yaw, pitch = 0.06 } = place
+    if (!this.space.canStand(x, z, y, 0.293, 0.31)) return false
+    this.path = null
+    this.trip = null
+    this.jump = 0
+    this.liftSpeed = 0
+    this.speed = 0
+    Object.assign(a, { x, z, y: this.space.height(x, z, y), yaw, pitch })
+    this.angle = yaw + PI
+    this.viewY = a.y
+    this.regroup?.()
+    for (let o of this.staff) if (o.path) o.wait = Math.max(o.wait, 0.95)
+    for (let door of this.world.doors) door.sync(x, z, y, 0.1, true)
+    visit(a, this.p)
+    this.cameraPose(0, true)
+    return true
+  }
+  pointAt(at, y = 1.24) {
+    const a = this.subject,
+      d = dist(at, a)
+    a.yaw = Math.atan2(a.x - at.x, a.z - at.z)
+    a.pitch = clamp(
+      Math.atan2((a.y || 0) + (this.flight ? 0 : this.eyeHeight()) - ((at.y || 0) + y), d),
+      -1.29,
+      1.29,
+    )
+  }
+  routeTo(point, done) {
+    const a = this.state
+    const route = this.space.route(a, point)
+    if (!route.length) return false
+    this.path = { list: route, target: point, done, blocked: 0, next: 0, wait: 0 }
+    return true
+  }
+  ride(o) {
+    this.path = null
+    this.jump = 0
+    this.liftSpeed = 0
+    this.speed = 0
+    const f = o.action === 'lift' ? rideLift : rideSlide
+    this.trip = { ...f(this, o), time: 0 }
+    this.trip.view = this.trip.sample(0)
+  }
+  travel(dt, skip = false) {
+    const tr = this.trip
+    tr.time = skip ? tr.duration : Math.min(tr.duration, tr.time + dt)
+    tr.view = tr.sample(tr.time)
+    if (tr.time >= tr.duration) {
+      tr.finish()
+      this.trip = null
+      this.warp(tr.dest)
+      this.onArrival?.(tr)
+    }
+  }
+  switchRole(i) {
+    const a = this.state
+    a.role = i
+    unique(this.p.actors, i)
+  }
+  changeDay(i) {
+    this.state.day = i
+    this.light.daylight(i)
+  }
+  toggleDrone() {
+    if (this.flight) {
+      this.flight = null
+      return false
+    }
+    this.path = null
+    this.speed = 0
+    this.flight = { x: -42.112, z: 69.777, y: 48.44, yaw: -0.559, pitch: 0.593 }
+    return true
+  }
+  flyPreset(kind) {
+    const a = this.flight
+    if (!a) return
+    if (kind === 'orbit' && a.orbit) {
+      a.orbit = null
+      return
+    }
+    const angle = Math.atan2(a.x + 4, a.z - 9)
+    if (kind === 'orbit') {
+      a.start = null
+      const radius = clamp(Math.hypot(a.x + 4, a.z - 9), 45.46, 62)
+      const height = clamp(a.y, 34, 74)
+      a.orbit = { angle, radius, height }
+    } else {
+      a.orbit = null
+      a.start =
+        kind === 'top'
+          ? { x: -4.0, y: 82.74, z: 10.135, yaw: 0, pitch: 1.553 }
+          : { x: -42.112, z: 69.777, y: 48.44, yaw: -0.559, pitch: 0.593 }
+    }
+    a.from = { time: this.t, x: a.x, y: a.y, z: a.z, yaw: a.yaw, pitch: a.pitch }
+  }
+  flyStep(dt) {
+    const a = this.flight,
+      o = a.orbit
+    let dest = a.start
+    if (o) {
+      o.angle += dt * 0.153
+      dest = {
+        x: -4 + o.radius * Math.sin(o.angle),
+        z: 9 + o.radius * Math.cos(o.angle),
+        y: o.height,
+        yaw: o.angle,
+        pitch: Math.atan2(o.height - 3.23, o.radius),
+      }
+    }
+    if (!dest) return
+    const src = a.from,
+      f = this.p.settings.reduce ? 1 : smooth((this.t - src.time) / 1.35)
+    for (const k of ['x', 'y', 'z', 'pitch']) a[k] = lerp(src[k], dest[k], f)
+    a.yaw = aim(src.yaw, dest.yaw, f)
+    if (f === 1) a.start = null
+  }
+  manualFlight() {
+    if (this.flight) this.flight.orbit = this.flight.start = null
+  }
+  look(dx, dy, scale = 1) {
+    const a = this.subject
+    if (dx || dy) this.manualFlight()
+    const k = this.p.settings.look * scale
+    a.yaw = wrap(a.yaw - dx * k)
+    a.pitch = clamp(a.pitch + dy * (this.p.settings.invert ? -1 : 1) * k, this.flight ? -0.54 : -1.36, 1.53)
+  }
+  leap() {
+    if (!this.flight && !this.trip && !this.jump && !this.liftSpeed) {
+      this.liftSpeed = 3.73
+      this.sound?.play('jump')
+    }
+  }
+  move(axes, dt) {
+    const a = this.subject,
+      space = this.space
+    const { fw, rt, up, run } = axes
+    const walking = Math.hypot(fw, rt) > 0.026
+    if (walking && this.path) this.path = null
+    const s = Math.sin(a.yaw),
+      c = Math.cos(a.yaw)
+    let dx = rt * c - fw * s,
+      dz = -fw * c - rt * s
+    if (this.flight) {
+      if (walking || up) this.manualFlight()
+      if (a.orbit || a.start) {
+        this.flyStep(dt)
+        return
+      }
+      const rate = dt * (run ? 23 : 11.5)
+      a.x = clamp(a.x + dx * rate, -67, 68)
+      a.z = clamp(a.z + dz * rate, -67, 112)
+      // Preserve the wider establishing shot, with clearance above the south warehouses.
+      a.y = clamp(a.y + up * rate, 15.56 + Math.max(0, a.z - 82) * 0.395, 83)
+      return
+    }
+    const p = this.path
+    const prevX = a.x,
+      prevZ = a.z
+    if (p) {
+      const goal = p.list[p.next]
+      const d = dist(a, goal)
+      if (d < 0.053) {
+        p.next++
+        if (p.next === p.list.length) {
+          this.path = null
+          this.speed = 0
+          if (p.target.yaw !== undefined) {
+            a.yaw = p.target.yaw
+            a.pitch = p.target.pitch ?? 0.057
+          } else if (p.target.actor) this.pointAt(p.target, p.target.actor.eyes)
+          p.done?.()
+        }
+        return
+      }
+      dx = (goal.x - a.x) / d
+      dz = (goal.z - a.z) / d
+      const yaw = Math.atan2(-dx, -dz)
+      if (!axes.looking) {
+        a.yaw = aim(a.yaw, yaw, 1 - Math.exp(-dt * 6.37))
+        a.pitch = math(a.pitch, clamp(Math.atan2(a.y - (goal.y || 0), d) * 0.6 + 0.114, -0.26, 0.53), dt, 5)
+      }
+      const step = Math.min(dt * (this.boost > 0 ? 5.53 : 4.177), d)
+      space.move(a, dx * step, dz * step)
+      p.blocked = dist(a, { x: prevX, z: prevZ }) < step * 0.42 ? p.blocked + dt : 0
+      if (p.blocked > 0.44) {
+        const target = p.target,
+          done = p.done
+        this.path = null
+        if (p.wait || !this.routeTo(target, done)) this.onStuck?.(target)
+        else this.path.wait = 1
+      }
+    } else if (walking) {
+      const k = (this.boost > 0 ? 1.32 : 1) * (run ? 5.434 : 2.782) * dt
+      // Gently steer around the people standing in doorways.
+      let sx = dx * k,
+        sz = dz * k
+      for (let o of this.staff) {
+        if (o.follow || o.returning || Math.abs(a.y - o.y) > 1.12) continue
+        const x = a.x + sx - o.x,
+          z = a.z + sz - o.z,
+          d = Math.hypot(x, z)
+        if (d < 0.494 && d > 0.0001) {
+          const delta = Math.min(0.494 - d, 0.093) / d
+          sx += x * delta
+          sz += z * delta
+        }
+      }
+      space.move(a, sx, sz)
+    }
+    const distance = Math.hypot(a.x - prevX, a.z - prevZ)
+    const speed = distance / Math.max(dt, 0.00001)
+    this.speed = math(this.speed, speed, dt, 13)
+    this.walking = distance > 0.0005
+    if (this.walking) {
+      this.gait += distance * (speed > 3.82 ? 3.873 : 4.738)
+      this.nextFoot -= distance
+      if (this.nextFoot <= 0 && !this.jump) {
+        this.nextFoot = speed > 3.5 ? 0.868 : 0.648
+        this.sound?.step(zone(a), speed > 3.5)
+      }
+      this.angle = aim(this.angle, Math.atan2(a.x - prevX, a.z - prevZ), 1 - Math.exp(-dt * 14.54))
+    }
+    this.viewY = math(this.viewY, a.y, dt, 20)
+    if (this.jump || this.liftSpeed) {
+      this.liftSpeed -= 11.794 * dt
+      this.jump += this.liftSpeed * dt
+      if (this.jump <= 0) {
+        this.jump = this.liftSpeed = 0
+        this.sound?.play('land')
+      }
+    }
+    this.boost = Math.max(0, this.boost - dt)
+    this.catLove = Math.max(0, this.catLove - dt)
+    visit(a, this.p)
+  }
+  update(dt, axes) {
+    this.t += dt
+    const a = this.state
+    if (this.trip) this.travel(dt)
+    else if (this.free) this.move(axes, dt)
+    else this.speed = math(this.speed, 0, dt, 13)
+    this.population.simulate(this.t, dt, a, this.chatId, this.mode !== 'play' || !!this.trip)
+    this.companionStep?.(dt)
+    this.barAmount = math(this.barAmount, this.p.barOpen ? 0.065 : 1, dt, 3.49)
+    this.world.shutters.scale.y = this.barAmount
+    const desk = this.world.patternTable
+    desk.rotation.x = math(desk.rotation.x, this.p.tableFolded ? 1.563 : 0, dt, 6.47)
+    this.world.headlights.visible = !!this.p.lightOn
+    const subject = ((this.mode === 'stops' || this.mode === 'tourIndex') && this.focus) || a
+    for (let d of this.world.doors) d.sync(subject.x, subject.z, subject.y, dt)
+    this.cameraPose(dt)
+  }
+  project(x, y, z) {
+    const p = u.set(x, y, z).applyMatrix4(this.camera.matrixWorldInverse)
+    const behind = p.z >= -0.03
+    p.applyMatrix4(this.camera.projectionMatrix)
+    return { x: (p.x + 1) * innerWidth * 0.5, y: (1 - p.y) * innerHeight * 0.5, behind: behind || p.z > 1 }
+  }
+  lookBetween(pt, target, fov = 57) {
+    const d = v.copy(pt).sub(target)
+    return {
+      x: pt.x,
+      y: pt.y,
+      z: pt.z,
+      yaw: Math.atan2(d.x, d.z),
+      pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)),
+      fov,
+    }
+  }
+  talkingTo(person) {
+    const a = this.state
+    const head = V1(person, person.actor.eyes - 0.094)
+    const from = V1(a, this.eyeHeight())
+    const diff = from.sub(head)
+    diff.y = 0
+    if (diff.length() < 0.08) diff.set(Math.sin(person.angle), 0, Math.cos(person.angle))
+    diff.normalize()
+    const side = V(diff.z, 0, -diff.x)
+    const aimPoint = head.clone().addScaledVector(side, 0.035)
+    const goal = head.clone().addScaledVector(diff, 1.534).addScaledVector(side, 0.229)
+    goal.y += 0.158
+    const frac = this.space.trace(head, goal, true, 0.094)
+    const position = head.clone().lerp(goal, Math.max(0.45, frac - 0.034))
+    const view = this.lookBetween(position, aimPoint, 40)
+    view.pitch += 0.083
+    return view
+  }
+  cameraPose(dt, cut = false) {
+    const { camera: cam, state: a, population: pop } = this
+    const t = this.t,
+      k = this.speed,
+      near = clamp(k * 0.44, 0, 1)
+    const height = this.eyeHeight(),
+      small = innerWidth / innerHeight < 0.98
+    const bob =
+      this.p.settings.reduce || this.mode === 'photo' ? 0 : near * (0.014 + 0.004 * Math.min(5, k))
+    const playerY = this.viewY + height + this.jump + Math.cos(this.gait * 2) * bob * 0.79
+    const view = this.flight || a
+    let fov = small ? clamp(68 + (1 - this.camera.aspect) * 39, 68, 93) : 58.67
+    let pos = V(a.x, playerY, a.z),
+      rot = view.yaw,
+      pitch = view.pitch
+    let show = false,
+      roll = 0
+    if (this.mode === 'prints' && this.printSize !== innerWidth + '-' + innerHeight) this.printCamera()
+    if (this.mode === 'board') this.fitFrame(dt)
+    if (this.mode === 'meeting') this.meetingFrame()
+    if (this.mode === 'lunch') this.lunchFrame()
+    const special = this.scriptView || this.trip?.view || this.focus
+    if (special) {
+      pos.set(special.x, special.y, special.z)
+      rot = special.yaw
+      pitch = special.pitch
+      fov = special.fov ?? fov
+      roll = special.roll || 0
+      if (small && this.mode === 'stops') {
+        if (this.stopNo === 0) rot = this.entryYaw()
+        fov = Math.min(101, fov + (1.09 - this.camera.aspect) * 51)
+      }
+      if (small && this.mode === 'chat') fov += 12 * (1.3 - this.camera.aspect)
+      if (special.allowPlayer) show = true
+    } else if (this.flight) {
+      pos.copy(view)
+      fov = small ? clamp(67 + (1 - this.camera.aspect) * 60, 67, 105) : 54
+      show = true
+    } else if (this.mode === 'photo') {
+      pos.set(a.x, playerY, a.z)
+      const mark = this.presetEye
+      if (mark) {
+        const r = Math.hypot(a.x - mark.x, a.z - mark.z)
+        if (r > 1.132 || this.jump > 0.109) this.presetEye = null
+        else pos.y = lerp(mark.y, playerY, smooth(clamp((r - 0.19) / 0.94, 0, 1)))
+      }
+    } else if (a.mode !== 1) {
+      const elevated = a.mode === 2
+      const target = pos.clone()
+      target.y -= elevated ? 0.431 : 0.29
+      const direction = eyeVector(
+        elevated ? clamp(0.691 + pitch * 0.52, 0.357, 1.21) : clamp(pitch + 0.208, -0.61, 0.99),
+        rot,
+      )
+      const eye = target.clone().addScaledVector(direction, elevated ? -6.75 : -3.172)
+      if (!elevated) eye.addScaledVector(V(Math.cos(rot), 0, -Math.sin(rot)), 0.246)
+      const frac = this.space.trace(target, eye, false, 0.141, a.y + 0.159)
+      const f = clamp(frac - 0.025, 0, 1)
+      show = f * target.distanceTo(eye) > 0.831
+      if (show) {
+        pos.lerpVectors(target, eye, f)
+        pos.y = Math.max(this.viewY + 0.406, pos.y)
+        if (pos.y > 4.06 && a.y < 1.03 && Math.abs(pos.x) < 8.786 && pos.z > 5.73 && pos.z < 26.9)
+          pos.y = 4.03
+        const d = this.lookBetween(pos, target)
+        pitch = d.pitch
+        rot = d.yaw
+        fov = elevated ? (small ? 68 : 54) : small ? 76 : 60
+      }
+    } else if (!this.p.settings.reduce) {
+      pos.x += Math.cos(rot) * Math.sin(this.gait) * bob * 0.61
+      pos.z -= Math.sin(rot) * Math.sin(this.gait) * bob * 0.61
+      roll = Math.sin(this.gait) * bob * 0.134
+      fov += clamp(k - 3.26, 0, 3) * 0.828
+    }
+    if (this.mode === 'photo' || this.mode === 'groupPhoto') {
+      const lens = this.photoLens || this.p.lens || 28
+      fov = T.MathUtils.radToDeg(2 * Math.atan((20.25 / (2 * lens)) * Math.max(1, 16 / 9 / cam.aspect)))
+      fov = clamp(fov, 7, 142)
+    }
+    cam.position.copy(pos)
+    cam.rotation.set(-pitch, rot, roll, 'YXZ')
+    const nearClip = pos.y > 13 ? clamp((pos.y - 13) * 0.054, 0.045, 2.17) : 0.036
+    if (cam.fov !== fov || cam.near !== nearClip) {
+      cam.fov = fov
+      cam.near = nearClip
+      cam.updateProjectionMatrix()
+    }
+    if (this.mode === 'board') {
+      if (this.fit.photo) {
+        if (cam.view?.enabled) cam.clearViewOffset()
+      } else cam.setViewOffset(...this.fit.shift)
+    }
+    cam.updateMatrixWorld()
+    for (let i = 0; i < pop.player.length; i++) {
+      const o = pop.player[i]
+      o.group.visible = i === (this.mode === 'board' ? this.fit.role : a.role) && show
+      if (!o.group.visible) continue
+      if (this.mode === 'lunch') {
+        this.lunchPose(true)
+        continue
+      }
+      if (this.mode === 'board') {
+        this.fitAvatar(o)
+        continue
+      }
+      if (this.mode === 'meeting') {
+        this.meetingHost()
+        continue
+      }
+      if (special?.seated) {
+        const seat = special.seated
+        o.group.position.copy(seat.pos)
+        o.group.rotation.set(seat.tilt, seat.yaw + PI, 0, 'YXZ')
+        o.pose(t, 0, 0, 0, 0, { sit: seat.sit, rider: seat })
+      } else {
+        o.group.position.set(a.x, this.viewY + 0.012 + this.jump, a.z)
+        o.group.rotation.set(0, this.angle, 0, 'YXZ')
+        o.pose(t, this.gait, k, 0, 0, {
+          air: clamp(this.jump * 2.32, 0, 1),
+          wave: this.poseWave || 0,
+          portrait: this.portraitAim,
+        })
+      }
+      if (!special?.seated) o.shadow.position.y = 0.017 - this.jump
+    }
+  }
+  nearPin() {
+    if (!this.free || this.mode === 'photo' || this.trip || this.flight) return
+    let best = Infinity,
+      pin
+    const a = this.state
+    for (const o of this.pins) {
+      if (o.action === 'roll' && this.p.reels.includes(o.index)) continue
+      if (Math.abs(a.y - (o.y || 0)) > 1.053) continue
+      const l = dist(a, o),
+        limit = o.desk
+          ? 2.63
+          : o.actor
+            ? 3.946
+            : o.action === 'roll'
+              ? 2.077
+              : o.action === 'rack'
+                ? 1.291
+                : o.action === 'slide'
+                  ? 1.826
+                  : 2.096
+      if (l > limit) continue
+      const facing = Math.cos(a.yaw - Math.atan2(a.x - o.x, a.z - o.z))
+      if (o.follow && facing < 0.689) continue
+      if (facing < -0.24 && l > 1.473 && a.mode === 1) continue
+      const frac = this.space.trace(
+        u.set(a.x, a.y + 1.215, a.z),
+        v.set(o.x, (o.y || 0) + 1.18, o.z),
+        true,
+        0.01,
+      )
+      if (frac < 0.907) continue
+      const score =
+        l * (1.21 - facing * 0.453) +
+        (o.action === 'roll' ? -0.7 : o.follow ? 1.11 : o.desk ? 0.437 : o.actor ? -0.611 : 0)
+      if (score < best) {
+        best = score
+        pin = o
+      }
+    }
+    if (pin && !pin.actor) {
+      if (pin.action === 'car') return { ...pin, name: this.p.lightOn ? '关闭车灯' : '打开车灯' }
+      if (pin.action === 'music') return { ...pin, name: this.p.settings.music ? '暂停音乐' : '播放音乐' }
+      if (pin.action === 'table') return { ...pin, name: this.p.tableFolded ? '展开打样板' : '收起打样板' }
+      if (pin.action === 'bar') return { ...pin, name: this.p.barOpen ? '放下吧台卷帘' : '升起吧台卷帘' }
+      if (pin.action === 'cat') return { ...pin, name: '摸摸焦糖' }
+    }
+    return pin
+  }
+  draw(dt, first = false) {
+    const { world: W, camera: cam, light } = this
+    const eye = cam.position,
+      h = eye.y,
+      wide = h > 12
+    exposeWindows(eye, buildings, this.state.day)
+    const indoor = h < 10 && inside(eye.x, eye.z, -0.358)
+    this.frustum.setFromProjectionMatrix(
+      this.cameraMatrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
+    )
+    const update = first || light.sun.shadow.needsUpdate
+    W.treetops.visible = h > 18 && !update
+    W.pond.visible =
+      this.frustum.intersectsBox(this.pondBox) &&
+      (!indoor || (Math.abs(eye.x) < 11 && Math.abs(eye.z) < 27))
+    pondSync(this, first)
+    for (const o of this.groups) {
+      const n = o.name
+      let show = true
+      if (n.startsWith('树林')) {
+        for (const branch of o.children) if (branch.userData.noBake) branch.visible = !W.treetops.visible
+      }
+      if (!update) {
+        if (n.startsWith('树林')) {
+          if (h < 6 && indoor && n.includes('边界')) show = false
+          if (h < 7 && indoor && n.includes('行道树')) show = false
+        } else if (n.startsWith('6号楼') && /器材|发布厅|共享中庭|创意工区/.test(n)) {
+          show = !wide && ((!indoor && eye.x < 10 && eye.z < 27) || indoor?.id === 'base')
+        } else if (n.startsWith('5号楼') && /摇臂|会议与后期|设计与样衣/.test(n)) {
+          show = !wide && ((!indoor && eye.x > -8.5 && eye.z < 32) || indoor?.id === 'crew')
+        } else if (n.startsWith('3号楼') && /桌球|餐厅|下沉客厅|吧台|电竞房/.test(n)) {
+          show = !wide && ((!indoor && eye.z > 12) || indoor?.id === 'club')
+        }
+      }
+      o.visible = show
+    }
+    W.moveStreet?.(this.t, eye, indoor)
+    W.updateRushes?.(this)
+    W.updateCuts?.(this)
+    W.updatePrints?.(this)
+    this.population.display(this.t, cam, this.state, this.p, this.chatId, this.catLove)
+    if (this.mode === 'stops' || this.mode === 'tourIndex')
+      for (const token of this.population.tokens) token.visible = false
+    if (this.mode === 'lunch') this.lunchPose(false)
+    if (this.mode === 'meeting') this.meetingActors()
+    if (!__DEV__ || !this.disablePrune) castVisibility(this)
+    light.update(this.t, cam)
+    if (!first && h < 10.64) for (const probe of W.autos) probe(this)
+    if (h < 7 && eye.x > 1 && eye.z > 6) W.mirror?.(this)
+    this.composite()
+  }
+  composite() {
+    const r = this.renderer
+    if (this.mode === 'photo' && this.iris?.f) {
+      try {
+        if (!this.depthPass) this.depthPass = optics(r)
+        return this.depthPass.render(this)
+      } catch (err) {
+        r.setRenderTarget(null)
+        this.closeOptics()
+        this.iris.f = 0
+        this.showIris()
+        if (__DEV__) console.warn('Depth view unavailable', err.message)
+        this.hud.hint('显卡不支持景深预览，已恢复普通取景', 'camera')
+      }
+    }
+    if (this.quality === 2 && this.fxPass !== false) {
+      if (!this.fxPass) this.fxPass = diffusion(r) || false
+      if (this.fxPass) return this.fxPass.render(this.scene, this.camera, this.state.day)
+    }
+    r.render(this.scene, this.camera)
+  }
+}

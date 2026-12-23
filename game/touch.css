@@ -1,0 +1,1675 @@
+/* Touch controls and compact displays. */
+@media (max-width: 1050px) {
+  #keys {
+    gap: 10px;
+    font-size: 11px;
+    max-width: 48vw;
+    padding: 10px 12px;
+  }
+  #keys span:last-child {
+    display: none;
+  }
+  #tools {
+    gap: 11px;
+  }
+  #tools .tool {
+    width: 40px;
+    height: 40px;
+  }
+  #ability {
+    width: 49px;
+    height: 49px;
+  }
+  #task {
+    min-width: 193px;
+    bottom: calc(var(--pad) + 79px);
+    padding: 9px 12px;
+  }
+  #task strong {
+    font-size: 16px;
+  }
+  .taskSub {
+    gap: 14px;
+  }
+  #rightHud {
+    gap: 12px;
+  }
+  #idcard {
+    height: 60px;
+  }
+  #idcard img {
+    width: 44px;
+    height: 44px;
+  }
+  #miniMap {
+    width: 101px;
+  }
+  .roleHead img {
+    width: 59px;
+    height: 59px;
+  }
+  .roleHead {
+    gap: 10px;
+  }
+  .panel > header {
+    padding: 16px 21px 13px;
+  }
+  .panel .content {
+    padding: 0 21px 19px;
+  }
+  .panel > footer {
+    padding: 13px 21px;
+  }
+  .roleCard {
+    padding: 12px 13px 0;
+  }
+  .line strong {
+    min-width: 90px;
+  }
+}
+@media (max-width: 870px), (max-height: 618px) {
+  :root {
+    --pad: 15px;
+  }
+  #keys {
+    display: none;
+  }
+  #task strong {
+    font-size: 15px;
+  }
+  #task:before {
+    top: 32px;
+    bottom: 12px;
+  }
+  #task .taskSub {
+    font-size: 11px;
+  }
+  #place {
+    height: 37px;
+    padding-right: 11px;
+    gap: 8px;
+  }
+  #place > i {
+    width: 27px;
+    height: 27px;
+  }
+  #place > i svg {
+    width: 20px;
+  }
+  #time,
+  #zone {
+    font-size: 13px;
+  }
+  #time svg {
+    height: 15px;
+    width: 15px;
+  }
+  #idcard span b {
+    font-size: 15px;
+  }
+  #idcard {
+    gap: 9px;
+    height: 56px;
+  }
+  #idcard img {
+    width: 40px;
+    height: 40px;
+  }
+  #interact {
+    padding: 7px 9px;
+    gap: 9px;
+  }
+  #interact span {
+    font-size: 14px;
+  }
+  #tools .cut,
+  #tools [data-act='album'] kbd,
+  #utils .expand {
+    display: none;
+  }
+  #miniMap {
+    width: 88px;
+  }
+  #ability {
+    height: 46px;
+    width: 46px;
+  }
+  #tools .tool {
+    height: 38px;
+    width: 38px;
+  }
+  #tools .tool svg {
+    width: 19px;
+  }
+  .tool {
+    width: 36px;
+    height: 36px;
+  }
+  .tool svg {
+    width: 18px;
+    height: 18px;
+  }
+  #ribbon {
+    font-size: 12px;
+    padding: 10px 11px;
+  }
+  .panel {
+    max-height: 94dvh;
+    max-width: 96vw;
+    border-radius: 16px;
+  }
+  .panel > header h1 {
+    font-size: 22px;
+  }
+  .panel > header {
+    padding: 14px 17px 12px;
+  }
+  .panel .content {
+    padding: 0 17px 17px;
+  }
+  .panel > footer {
+    padding: 10px 17px;
+    gap: 8px;
+  }
+  .panel > header .tool {
+    height: 33px;
+    width: 33px;
+  }
+  .panel p {
+    font-size: 13px;
+  }
+  .panel .note {
+    font-size: 12px;
+  }
+  .panel h2 {
+    font-size: 18px;
+  }
+  .panel .kicker {
+    font-size: 11px;
+  }
+  .roleGrid,
+  .castGrid {
+    gap: 9px;
+  }
+  .roleHead img {
+    width: 49px;
+    height: 49px;
+  }
+  .roleHead h2 {
+    font-size: 16px;
+  }
+  .roleHead small,
+  .roleHead kbd {
+    font-size: 10px;
+  }
+  .roleCard {
+    padding: 10px 10px 0;
+    gap: 8px;
+  }
+  .roleCard p {
+    font-size: 12px;
+  }
+  .roleSkill {
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .roleSkill i {
+    font-size: 10px;
+  }
+  .tabs {
+    margin-bottom: 12px;
+  }
+  .tabs button {
+    height: 33px;
+    font-size: 13px;
+  }
+  .outline,
+  .primary,
+  .plain,
+  .danger {
+    font-size: 13px;
+    min-height: 38px;
+    padding: 8px 12px;
+  }
+  .plan,
+  .settingsGrid {
+    gap: 13px;
+  }
+  .person img {
+    width: 45px;
+    height: 45px;
+  }
+  .person {
+    padding: 9px;
+    gap: 8px;
+  }
+  .person span b {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .person small,
+  .person em {
+    font-size: 11px;
+  }
+  .chat {
+    padding: 17px;
+    gap: 12px;
+    max-height: 76dvh;
+    overflow: auto;
+  }
+  .chatFace img {
+    width: 58px;
+    height: 58px;
+  }
+  .chatCore p {
+    font-size: 14px;
+  }
+  .chatOptions button {
+    min-height: 35px;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .chat .tool {
+    height: 31px;
+    width: 31px;
+  }
+  .chatCore {
+    gap: 9px;
+  }
+  .who h2 {
+    font-size: 19px;
+  }
+  .line {
+    font-size: 12px;
+  }
+  .line strong {
+    font-size: 13px;
+  }
+  .keyList {
+    gap: 0 18px;
+  }
+  .settingsGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rowbtn {
+    padding: 10px 12px;
+  }
+  .finderFoot {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+  }
+  .finderFoot button {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 31px;
+  }
+  .station footer {
+    padding: 11px 14px;
+    gap: 12px;
+  }
+  .station footer h2 {
+    font-size: 18px;
+  }
+  .station footer p,
+  .station footer small {
+    font-size: 12px;
+  }
+  .filmTop {
+    top: 21%;
+  }
+  .meter {
+    display: none;
+  }
+  .switchRow > button {
+    font-size: 12px;
+    padding: 9px 6px;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  #joy {
+    display: grid;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    bottom: max(36px, 7dvh);
+    left: max(26px, 4vw);
+    height: clamp(97px, 20dvh, 122px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid #fff9;
+    background: radial-gradient(
+      circle,
+      #101d2a21 0 38%,
+      #26344322 40% 61%,
+      #eef9ff54 62% 63%,
+      #202d3446 65%
+    );
+    box-shadow: 0 0 24px #18262d2b;
+    pointer-events: auto;
+    touch-action: none;
+  }
+  #knob {
+    width: 44px;
+    height: 44px;
+    background: #f8f9f997;
+    border-radius: 50%;
+    border: 1px solid #fffb;
+    box-shadow: 0 2px 7px #17233038;
+    pointer-events: none;
+  }
+  #joy.held #knob {
+    background: #fff9ece8;
+  }
+  :root {
+    --pad: max(14px, env(safe-area-inset-top));
+  }
+  #keys,
+  #tools kbd,
+  #idcard kbd,
+  #mini > kbd,
+  #droneUI kbd,
+  #interact kbd,
+  .finderTop kbd,
+  .shutterBox small,
+  .chatOptions kbd,
+  .stopActions kbd,
+  .arcPanel kbd {
+    display: none;
+  }
+  #task {
+    top: calc(var(--pad) + 47px);
+    bottom: auto;
+    padding: 7px 10px;
+    min-width: 141px;
+    gap: 0;
+  }
+  #task strong {
+    margin: 2px 0 0;
+    font-size: 14px;
+  }
+  #task .taskTop {
+    font-size: 10px;
+  }
+  #task .taskTop em {
+    font-size: 11px;
+    margin-left: 10px;
+  }
+  #task .taskSub,
+  #task:before {
+    display: none;
+  }
+  #idcard {
+    height: 41px;
+    bottom: max(9px, env(safe-area-inset-bottom));
+    left: calc(max(26px, 4vw) + 118px);
+    border-radius: 23px;
+    padding: 3px 12px 3px 3px;
+  }
+  #idcard img {
+    width: 29px;
+    height: 29px;
+  }
+  #idcard span b {
+    font-size: 13px;
+  }
+  #idcard small {
+    display: none;
+  }
+  #tools {
+    bottom: max(16px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  #tools .tool {
+    width: 43px;
+    height: 43px;
+  }
+  #tools .cut {
+    display: none;
+  }
+  #ability {
+    width: 53px;
+    height: 53px;
+  }
+  .touchJump {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    bottom: calc(var(--pad) + 69px);
+    right: calc(var(--pad) + 3px);
+    height: 46px;
+    width: 46px;
+    touch-action: none;
+  }
+  #interact {
+    bottom: calc(18% + 24px);
+    left: auto;
+    right: calc(var(--pad) + 63px);
+    translate: 0 0;
+    max-width: 49vw;
+    background: #ffbd83;
+    color: #1a2428;
+    gap: 6px;
+    padding: 11px 13px;
+    box-shadow: 0 5px 17px #1b293446;
+  }
+  #interact > svg {
+    color: #815030;
+  }
+  #interact span {
+    font-size: 14px;
+  }
+  #toast {
+    top: 23%;
+    max-width: 72vw;
+  }
+  #ribbon {
+    top: auto;
+    bottom: max(17px, env(safe-area-inset-bottom));
+    padding: 9px 11px;
+  }
+  #labels span {
+    font-size: 12px;
+  }
+  #labels .npc span {
+    font-size: 12px;
+  }
+  #labels small {
+    font-size: 10px;
+  }
+  #droneUI > div {
+    bottom: 27%;
+  }
+  #idcard:hover,
+  .tool:hover {
+    background: var(--glass);
+  }
+}
+@media (max-width: 687px) {
+  :root {
+    --pad: max(12px, env(safe-area-inset-top));
+  }
+  #place {
+    font-size: 12px;
+    height: 34px;
+    gap: 7px;
+  }
+  #place > i {
+    width: 23px;
+    height: 23px;
+  }
+  #place > i svg {
+    width: 18px;
+  }
+  #zone {
+    font-size: 12px;
+  }
+  #time {
+    font-size: 12px;
+  }
+  #rightHud {
+    gap: 7px;
+  }
+  #utils {
+    flex-direction: column-reverse;
+    gap: 6px;
+  }
+  #utils button {
+    width: 33px;
+    height: 33px;
+  }
+  #miniMap {
+    width: 74px;
+  }
+  #mini {
+    padding: 3px;
+  }
+  #mini > b {
+    height: 15px;
+    width: 15px;
+    font-size: 9px;
+  }
+  #task {
+    top: calc(var(--pad) + 43px);
+    bottom: auto;
+    min-width: 137px;
+    gap: 0;
+    padding: 8px 10px;
+  }
+  #task strong {
+    font-size: 14px;
+    margin: 3px 0 0;
+  }
+  #task .taskSub,
+  #task:before,
+  #tools .cut {
+    display: none;
+  }
+  #idcard {
+    left: var(--pad);
+    height: 46px;
+    padding: 3px 12px 3px 3px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    border-radius: 23px;
+  }
+  #idcard img {
+    width: 34px;
+    height: 34px;
+  }
+  #idcard small,
+  #tools .tool kbd {
+    display: none;
+  }
+  #tools {
+    gap: 7px;
+  }
+  #tools .tool {
+    width: 39px;
+    height: 39px;
+  }
+  #ability {
+    height: 47px;
+    width: 47px;
+  }
+  #ability svg {
+    width: 21px;
+    height: 21px;
+  }
+  #interact {
+    bottom: 135px;
+    right: calc(var(--pad) + 2px);
+  }
+  #labels small {
+    display: none;
+  }
+  #ribbon {
+    top: calc(var(--pad) + 110px);
+    bottom: auto;
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+  #joy {
+    left: 24px;
+    bottom: max(85px, 13dvh);
+    height: 105px;
+  }
+  #knob {
+    height: 43px;
+    width: 43px;
+  }
+  .touchJump {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    right: var(--pad);
+  }
+  #droneUI > button {
+    top: calc(var(--pad) + 46px);
+    left: var(--pad);
+    translate: none;
+  }
+  .flightModes {
+    left: var(--pad);
+    translate: none;
+    top: calc(var(--pad) + 95px);
+  }
+  .flightModes button {
+    padding: 6px 10px;
+    font-size: 12px;
+    min-height: 30px;
+  }
+  #toast {
+    padding: 8px 10px;
+    font-size: 12px;
+    max-width: 89vw;
+  }
+  .panel {
+    max-height: 94dvh;
+  }
+  .panel > header {
+    gap: 8px;
+    padding: 14px 15px 12px;
+  }
+  .panel > header h1 {
+    font-size: 21px;
+  }
+  .panel .content {
+    padding: 0 15px 16px;
+  }
+  .panel > footer {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 11px 15px;
+  }
+  .panel > footer > span:first-child:not(.spacer) {
+    font-size: 11px;
+  }
+  .panel > footer .outline,
+  .panel > footer .primary,
+  .panel > footer .plain,
+  .panel > footer .danger {
+    font-size: 12px;
+    padding: 7px 10px;
+    gap: 6px;
+    min-height: 37px;
+  }
+  .panel > footer svg {
+    width: 16px;
+  }
+  .panel > footer kbd,
+  .roleHead kbd {
+    display: none;
+  }
+  .roleGrid,
+  .castGrid,
+  .galleryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .roleHead {
+    gap: 8px;
+    align-items: center;
+  }
+  .roleCard {
+    padding: 9px 10px 0;
+    gap: 7px;
+  }
+  .roleHead img {
+    height: 41px;
+    width: 41px;
+  }
+  .roleHead h2 {
+    font-size: 14px;
+  }
+  .roleHead small {
+    font-size: 9px;
+  }
+  .roleCard p {
+    font-size: 11.5px;
+    min-height: 0;
+    line-height: 1.55;
+  }
+  .roleSkill {
+    font-size: 11px;
+    gap: 4px;
+  }
+  .roleSkill i {
+    margin-left: auto;
+    font-size: 0;
+  }
+  .roleCard.selected .roleSkill i:before {
+    content: '✓';
+    font-size: 13px;
+  }
+  .roleSkill svg {
+    width: 14px;
+  }
+  .person img {
+    width: 38px;
+    height: 38px;
+  }
+  .person > svg {
+    display: none;
+  }
+  .person span b {
+    font-size: 13px;
+  }
+  .person em {
+    font-size: 10px;
+  }
+  .person small {
+    font-size: 10px;
+  }
+  .settingsGrid,
+  .plan,
+  .startGrid,
+  .rollList,
+  .keyList,
+  .awards {
+    grid-template-columns: 1fr;
+  }
+  .settingSection .rowbtn {
+    padding: 7px 11px;
+  }
+  .panel .note {
+    font-size: 12px;
+  }
+  .line strong {
+    min-width: 98px;
+  }
+  .line {
+    padding: 9px 0;
+    gap: 10px;
+  }
+  .tabs button {
+    height: 32px;
+    font-size: 12px;
+  }
+  .tabs button svg,
+  .deck > svg {
+    display: none;
+  }
+  .intro,
+  .briefSummary,
+  .callout,
+  .startCard {
+    padding: 14px;
+  }
+  .startCard p {
+    min-height: 0;
+  }
+  .startCard h2 {
+    margin-top: 9px;
+  }
+  .startCard ol {
+    padding: 8px 0;
+    margin: 10px 0;
+  }
+  .startCard li {
+    line-height: 1.8;
+  }
+  .callout {
+    gap: 9px;
+  }
+  .callout > i,
+  .briefSummary button {
+    display: none;
+  }
+  .callout h3 {
+    font-size: 15px;
+  }
+  .callout p {
+    font-size: 12px;
+  }
+  .callout button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .deck {
+    gap: 7px;
+    justify-content: space-between;
+  }
+  .deck span {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .deck span svg {
+    width: 15px;
+  }
+  .timelineRow,
+  .clips {
+    gap: 6px;
+  }
+  .shotThumb {
+    gap: 2px;
+  }
+  .shotThumb b,
+  .clip > div b {
+    font-size: 11px;
+    white-space: normal;
+  }
+  .shotThumb small {
+    font-size: 10px;
+  }
+  .shotThumb i,
+  .clip i {
+    font-size: 10px;
+    padding: 3px 5px;
+    top: 4px;
+    left: 4px;
+  }
+  .shotThumb > div svg,
+  .clip > button > svg {
+    height: 16px;
+    width: 16px;
+  }
+  .clip > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+  }
+  .clip > div b {
+    order: -1;
+    width: 100%;
+  }
+  .clip > div > span {
+    display: none;
+  }
+  .gradeList button {
+    font-size: 11px;
+    gap: 2px;
+    height: 33px;
+  }
+  .gradeList svg {
+    display: none;
+  }
+  .clip .miniAction {
+    width: 34px;
+    height: 30px;
+  }
+  .filmBin button:not(.outline) {
+    flex: 0 0 115px;
+    height: 65px;
+  }
+  .thumbnail p {
+    font-size: 11px;
+    padding: 7px;
+    flex-wrap: wrap;
+  }
+  .thumbnail p span {
+    font-size: 10px;
+    padding-top: 0;
+  }
+  .editTop,
+  .binTitle {
+    font-size: 12px;
+  }
+  .binTitle small {
+    font-size: 10px;
+  }
+  .mapPage > .panel {
+    width: min(480px, 95vw);
+  }
+  .mapPage .content {
+    padding-bottom: 4px;
+  }
+  .atlas {
+    width: min(100%, 41dvh);
+  }
+  .mapLevel {
+    left: 6px;
+    top: 6px;
+  }
+  .mapLevel button {
+    font-size: 11px;
+    padding: 3px 6px;
+    height: 23px;
+  }
+  #destList {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    max-height: min(23dvh, 225px);
+    padding: 0 1px 9px;
+  }
+  .dest {
+    padding: 7px 9px;
+    min-height: 35px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .dest small {
+    display: none;
+  }
+  .dest > svg {
+    margin-left: auto;
+  }
+  .dest > span {
+    font-size: 11px;
+  }
+  .mapNote {
+    width: 100%;
+  }
+  .mapNote p {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .mapNote b {
+    font-size: 14px;
+  }
+  .chatback {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .chat {
+    padding: 16px 14px;
+    gap: 0;
+    position: relative;
+  }
+  .chat > .tool {
+    position: absolute;
+    top: 11px;
+    right: 11px;
+  }
+  .chatFace {
+    display: none;
+  }
+  .chatOptions {
+    gap: 8px;
+  }
+  .chatOptions button {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 8px 10px;
+  }
+  .chatOptions .plain {
+    font-size: 11px;
+  }
+  .chatCore p {
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .who h2 {
+    font-size: 18px;
+  }
+  .watchBar {
+    padding: 10px;
+  }
+  .watchBar section {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .watchBar section button {
+    font-size: 11px;
+    padding: 7px 8px;
+    min-height: 34px;
+    gap: 5px;
+  }
+  .watchBar section button svg {
+    height: 15px;
+    width: 15px;
+  }
+  #timecode {
+    display: none;
+  }
+  .arcPanel {
+    padding: 14px;
+  }
+  .arcPanel h3 {
+    font-size: 15px;
+  }
+  .station footer {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px;
+  }
+  .stopActions {
+    gap: 6px;
+  }
+  .stopActions button {
+    font-size: 12px;
+    padding-inline: 10px;
+  }
+  .stopActions .tool {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .swatchList {
+    grid-template-columns: 1fr 1fr;
+  }
+  .swatch i {
+    height: 81px;
+  }
+  .stillView .panel > footer > small {
+    display: none;
+  }
+}
+@media (orientation: portrait) {
+  .photo #joy {
+    bottom: max(42px, 9.6dvh);
+  }
+  #shutter {
+    width: 66px;
+    height: 66px;
+  }
+  .shutterBox {
+    bottom: max(42px, 11dvh);
+    translate: 0 0;
+  }
+  .focusBar {
+    bottom: calc(50% - 28.125vw - 63px);
+  }
+  .finderFoot {
+    bottom: max(23px, 4dvh);
+    right: var(--pad);
+  }
+  .finderTop {
+    top: calc(var(--pad) + 10px);
+  }
+  #shootInfo {
+    padding: 8px 11px;
+    font-size: 12px;
+    gap: 7px;
+  }
+  .filmTop {
+    top: 17px;
+    left: 20px;
+    right: 20px;
+    font-size: 11px;
+  }
+  .filmTop em {
+    font-size: 11px;
+  }
+  .frameMarks {
+    inset: 6px;
+  }
+  #previewSnap {
+    top: calc(var(--pad) + 66px);
+  }
+  #previewSnap img {
+    width: 124px;
+  }
+  #previewSnap strong {
+    font-size: 10px;
+  }
+  .lightPage .panel > header {
+    padding: 10px 16px;
+  }
+  .lightPage .panel > header h1 {
+    font-size: 18px;
+    margin-top: 0;
+  }
+  .lightPage .fader {
+    margin-top: 9px;
+  }
+  .lightPage .lightSummary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lightPage .lightSummary b {
+    font-size: 14px;
+  }
+  .lightPage .content {
+    padding-bottom: 10px;
+  }
+  .lightPage #lightStatus {
+    margin-top: 10px;
+  }
+  .lightPage .kicker {
+    display: none;
+  }
+}
+@media (max-height: 538px) and (orientation: landscape) {
+  :root {
+    --pad: 10px;
+  }
+  #leftHud,
+  #task {
+    left: max(13px, env(safe-area-inset-left));
+  }
+  #task {
+    bottom: auto;
+    top: 55px;
+    min-width: 136px;
+    padding: 6px 9px;
+  }
+  #task .taskSub,
+  #task:before,
+  #task .taskTop svg,
+  #idcard kbd {
+    display: none;
+  }
+  #task strong {
+    font-size: 13px;
+    margin: 2px 0 1px;
+  }
+  #task .taskTop {
+    font-size: 10px;
+  }
+  #task .taskTop em {
+    font-size: 11px;
+  }
+  #miniMap {
+    width: 71px;
+  }
+  #rightHud {
+    gap: 7px;
+    right: max(13px, env(safe-area-inset-right));
+  }
+  #tools {
+    right: max(15px, env(safe-area-inset-right));
+  }
+  #idcard {
+    height: 38px;
+    padding: 2px 9px 2px 2px;
+  }
+  #idcard img {
+    height: 28px;
+    width: 28px;
+  }
+  #idcard span b {
+    font-size: 12px;
+  }
+  #idcard small {
+    display: none;
+  }
+  #tools .tool,
+  .tool {
+    width: 35px;
+    height: 35px;
+  }
+  #ability {
+    height: 41px;
+    width: 41px;
+  }
+  #ability svg {
+    width: 21px;
+  }
+  #interact {
+    bottom: 79px;
+    right: 66px;
+  }
+  .touchJump {
+    width: 39px;
+    height: 39px;
+    bottom: 72px;
+  }
+  #joy {
+    bottom: max(16px, 5dvh);
+    height: 89px;
+  }
+  #knob {
+    width: 36px;
+    height: 36px;
+  }
+  #ribbon {
+    display: none;
+  }
+  #toast {
+    top: 14%;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .chat {
+    max-width: 90vw;
+    max-height: 65dvh;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+  .chatFace img {
+    height: 46px;
+    width: 46px;
+  }
+  .chatCore p {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .chatCore {
+    gap: 6px;
+  }
+  .chatOptions button {
+    font-size: 12px;
+    min-height: 30px;
+    padding: 6px 9px;
+  }
+  .who h2 {
+    font-size: 16px;
+  }
+  .panel > header,
+  .panel > footer {
+    padding: 9px 15px;
+  }
+  .panel > header h1 {
+    font-size: 19px;
+    margin-top: 1px;
+  }
+  .panel > header .kicker {
+    font-size: 11px;
+  }
+  .panel > header .kicker svg {
+    height: 13px;
+  }
+  .panel .content {
+    padding: 0 15px 12px;
+  }
+  .panel > footer .primary,
+  .panel > footer .plain,
+  .panel > footer .outline {
+    min-height: 32px;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .panel > footer > span:first-child:not(.spacer) {
+    font-size: 11px;
+  }
+  .panel > footer kbd {
+    display: none;
+  }
+  .panel .tabs {
+    margin: 0 0 9px;
+  }
+  .mapPage .panel {
+    width: min(670px, 94vw);
+  }
+  .mapPage .tabs {
+    display: none;
+  }
+  .atlas {
+    max-width: 50dvh;
+  }
+  .mapNote p {
+    display: none;
+  }
+  #destList {
+    gap: 5px;
+    display: flex;
+    position: absolute;
+    max-height: 100%;
+    flex-direction: column;
+  }
+  .dest {
+    min-height: 36px;
+    padding: 8px 10px;
+  }
+  .plan {
+    grid-template-columns: 1fr 1.2fr;
+  }
+  .arcPanel {
+    padding: 9px 18px;
+    width: min(448px, 72vw);
+    display: grid;
+    grid-template-columns: 1fr max-content;
+    gap: 6px 13px;
+  }
+  .arcPanel h3 {
+    font-size: 13px;
+  }
+  .arcPanel .timing {
+    height: 9px;
+    margin: 4px;
+  }
+  .timing i {
+    height: 9px;
+  }
+  .arcPanel button {
+    font-size: 12px;
+    grid-column: 2;
+    grid-row: 1/3;
+    min-width: 85px;
+    min-height: 32px;
+    padding: 6px 10px;
+  }
+  .arcScore {
+    font-size: 15px;
+    top: var(--pad);
+    padding: 6px 13px;
+  }
+  .arcScore strong {
+    font-size: 23px;
+  }
+  .station footer {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 92vw;
+    padding: 10px 15px;
+    gap: 9px;
+  }
+  .station footer h2 {
+    font-size: 16px;
+  }
+  .station footer p {
+    display: none;
+  }
+  .station footer small {
+    margin: 3px 0 0;
+    font-size: 11px;
+  }
+  .stopActions button {
+    font-size: 12px;
+  }
+  .filmTop {
+    display: none;
+  }
+  #previewSnap img {
+    width: 108px;
+  }
+  #previewSnap strong {
+    font-size: 10px;
+    padding: 5px 8px;
+  }
+  #previewSnap {
+    top: 16%;
+    right: 12%;
+  }
+  .focusBar {
+    padding: 3px;
+  }
+  .focusBar button {
+    height: 30px;
+    min-height: 30px;
+    width: 30px;
+  }
+  .focusBar b {
+    font-size: 14px;
+    min-width: 56px;
+  }
+  .finderFoot {
+    flex-direction: row;
+    bottom: var(--pad);
+  }
+  #shutter {
+    width: 57px;
+    height: 57px;
+  }
+  .lightPage > .panel {
+    width: min(334px, 46vw);
+    border-radius: 13px;
+  }
+  .lightPage > .panel .kicker,
+  .lightSummary small {
+    display: none;
+  }
+  .lightPage .content {
+    padding-bottom: 7px;
+  }
+  .lightSummary {
+    padding: 8px 11px;
+  }
+  .lightSummary b,
+  .fader output {
+    font-size: 14px;
+  }
+  .fader {
+    gap: 1px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .fader input {
+    height: 18px;
+  }
+  #lightStatus {
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .watchBar {
+    padding: 8px 13px;
+    width: 80vw;
+  }
+  .watchBar > div {
+    height: 3px;
+    margin-bottom: 5px;
+  }
+  .watchBar section button {
+    min-height: 26px;
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+}
+@media (min-width: 961px) and (max-height: 805px) {
+  .projectPage .panel {
+    max-height: 95dvh;
+  }
+  .projectPage .panel > header {
+    padding: 14px 22px 12px;
+  }
+  .projectPage .panel .content {
+    padding: 0 22px 14px;
+  }
+  .projectPage .panel > footer {
+    padding: 11px 22px;
+  }
+  .projectPage .tabs {
+    margin-bottom: 12px;
+  }
+  .briefSummary {
+    padding: 12px 16px;
+    margin-bottom: 11px;
+  }
+  .briefSummary small {
+    float: left;
+    margin-right: 12px;
+    line-height: 28px;
+  }
+  .briefSummary h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .projectPage .callout {
+    padding: 10px 14px;
+    margin-top: 10px;
+  }
+}
+@media (max-width: 580px) {
+  .projectPage .briefSummary {
+    padding: 12px;
+  }
+  .projectPage .briefSummary p br {
+    display: none;
+  }
+  .watchTop .tool {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (pointer: coarse) {
+  #cameraUI #joy {
+    opacity: 0.8;
+  }
+}
+/* Crew walks and two-person portraits */
+#buddy {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  border-radius: 13px;
+  top: calc(var(--pad) + 58px);
+  left: var(--pad);
+  overflow: hidden;
+}
+#buddy button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: none;
+  padding: 6px 10px 6px 7px;
+  font-size: 13px;
+  text-align: left;
+}
+#buddy button + button {
+  align-self: stretch;
+  border-left: var(--line);
+  padding: 7px 10px;
+}
+#buddy button:hover {
+  background: #fff2;
+}
+#buddy small {
+  display: block;
+  color: #fff9df;
+  font-size: 10px;
+  margin-top: 2px;
+}
+#buddy img,
+.inviteCard img {
+  display: block;
+  border-radius: 50%;
+  background: #aabbbc;
+}
+.inviteCard {
+  display: grid;
+  gap: 18px;
+}
+.inviteCard > div,
+.crewNow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.crewNow {
+  margin: 12px 0;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.inviteCard > div h2 {
+  margin-top: 3px;
+}
+.inviteCard p {
+  font-size: 16px;
+  line-height: 1.75;
+}
+.inviteCard small {
+  display: block;
+  font-size: 12px;
+  color: #c9d3d6;
+}
+.inviteCard p.note {
+  margin: 0;
+  font-size: 13px;
+}
+.inviteCard .wish {
+  background: #e3b26a12;
+  color: var(--gold);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.wish small {
+  margin-top: 5px;
+}
+.wishButtons button {
+  flex: 1;
+}
+.person em {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.person em svg {
+  color: var(--gold);
+}
+body:has(.pairFrame) #joy {
+  display: none !important;
+}
+#pairAngle {
+  font-size: 14px;
+}
+@media (max-width: 687px), (hover: none), (pointer: coarse), (max-height: 540px) {
+  #buddy {
+    top: calc(var(--pad) + 107px);
+    left: var(--pad);
+    border-radius: 22px;
+  }
+  #buddy button {
+    padding: 4px 8px 4px 5px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  #buddy img {
+    width: 29px;
+    height: 29px;
+  }
+  #buddy kbd,
+  #buddy small,
+  .pairFoot kbd {
+    display: none;
+  }
+  .pairFoot {
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .crewNow {
+    gap: 6px;
+  }
+  .crewNow button {
+    font-size: 12px;
+    padding: 8px 9px;
+    min-height: 35px;
+  }
+  .inviteCard {
+    gap: 12px;
+  }
+  .inviteCard p {
+    font-size: 14px;
+  }
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  #buddy {
+    top: var(--pad);
+    left: calc(var(--pad) + 225px);
+  }
+  .pairFoot {
+    flex-direction: row;
+  }
+  #previewSnap {
+    left: var(--pad);
+    right: auto;
+  }
+}
+@media (max-width: 480px) {
+  .pairFoot {
+    left: var(--pad);
+    right: auto;
+    align-items: flex-start;
+    bottom: max(40px, 10dvh);
+  }
+  #buddy {
+    top: calc(var(--pad) + 102px);
+  }
+}
+@media (orientation: portrait) and (max-height: 650px) {
+  .pairFoot {
+    bottom: var(--pad);
+  }
+  .pairFrame ~ .shutterBox {
+    bottom: var(--pad);
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .companyPanel > .panel {
+    width: min(663px, 96vw);
+  }
+  .companyPanel .inviteCard {
+    grid-template-columns: 28% 1fr;
+    align-items: center;
+    gap: 10px 16px;
+  }
+  .companyPanel .inviteCard > div {
+    gap: 9px;
+  }
+  .companyPanel .inviteCard img {
+    width: 52px;
+    height: 52px;
+  }
+  .companyPanel .inviteCard .wish {
+    padding: 10px;
+  }
+  .companyPanel .wish b {
+    font-size: 13px;
+  }
+  .companyPanel .wish small {
+    display: none;
+  }
+  .companyPanel .inviteCard > p:not(.note) {
+    font-size: 13px;
+    line-height: 1.54;
+  }
+  .companyPanel .inviteCard p.note {
+    display: none;
+  }
+  .companyPanel .content {
+    padding-bottom: 10px;
+  }
+  .companyPanel .wishButtons button {
+    min-height: 34px;
+  }
+  .pairFrame ~ .finderTop #shootInfo {
+    position: fixed;
+    left: var(--pad);
+    bottom: var(--pad);
+    font-size: 11px;
+    padding: 7px 8px;
+    gap: 5px;
+  }
+  .pairFrame ~ .finderTop #shootInfo svg {
+    width: 14px;
+  }
+  .pairFrame ~ .finderFoot {
+    flex-direction: row;
+  }
+}
+@media (max-width: 610px) and (orientation: landscape) {
+  .companyPanel .inviteCard {
+    grid-template-columns: 32% 1fr;
+  }
+  .companyPanel .inviteCard img {
+    width: 39px;
+    height: 39px;
+  }
+  .pairFrame ~ .finderTop #shootInfo {
+    display: none;
+  }
+  .pairFrame ~ .finderFoot {
+    flex-direction: column;
+  }
+}

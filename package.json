@@ -1,0 +1,31 @@
+{
+  "name": "mediastorm-campus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:dev": "node build.mjs --dev",
+    "test": "node --test qa/physics.test.mjs qa/assets.test.mjs && node qa/nav.mjs --all",
+    "test:browser": "npm run build:dev && node qa/journey.mjs && node qa/presets.mjs",
+    "test:production": "npm run build && node qa/live.mjs",
+    "test:extended": "npm run build && npm run build:dev && node qa/suite.mjs",
+    "bake:mesh": "node qa/trace/export.mjs bake",
+    "bake:reflections": "npm run build:dev && node qa/pack-env.mjs",
+    "bake:tour": "npm run build:dev && node qa/index-views.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright-core": "1.61.1"
+  },
+  "description": "An unofficial Three.js game about a day at a film studio. Explore the campus, meet the crew and edit a three-shot short.",
+  "license": "MIT",
+  "repository": "github:jsksjosk199-lang/mediastorm-campus",
+  "homepage": "https://jsksjosk199-lang.github.io/mediastorm-campus/",
+  "engines": {
+    "node": ">=20"
+  }
+}

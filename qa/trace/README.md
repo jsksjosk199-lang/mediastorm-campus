@@ -1,0 +1,52 @@
+# 光照、材质和机位缩略图
+
+普通开发使用仓库里的缓存，`npm ci && npm run build` 就能玩。只有在改动场景的门窗、家具、遮挡关系或相机预设之后，才需要重做相应资源。
+
+## 修改几何之后
+
+在仓库根目录安装 Node 依赖。准备能安装 [embreex](https://pypi.org/project/embreex/) 的 Python 环境，推荐使用独立虚拟环境。下面的命令从当前的几何重算整座园区。
+
+```sh
+npm ci
+python -m pip install -r qa/trace/requirements.txt
+npm run bake:mesh
+python qa/trace/bake.py bake --cell .18 --rays 216 --bounce 336 --output game/art/light.json
+npm run bake:reflections
+npm run bake:tour
+npm run build
+npm test
+```
+
+`bake:mesh` 使用 Node 运行相同的场景代码，将在场景内保持固定的三角面、材质与发光参数写到 `bake/mesh.f32`。烘焙阶段使用 CPU，整栋楼重算需要较长时间。反射贴图和目录图需要本机有支持 WebGL 2 的 Chromium 浏览器，必要时设置 `CHROME_PATH`。
+
+1. `ao` 是近处的遮蔽场。采样间隔 0.18 米，每格向球面上发出 216 条射线，记录遮挡距离的加权平均。
+2. `light` 以 0.36 米的间隔计算来自天光、太阳、反射面和灯具的漫反射贡献。每格 336 条采样方向。显示时配合 `game/indirect.js` 中的室内补光和分时段色温。
+3. 原始结果位于 `bake/`。交付时只需打包好的 `game/art/light.json`。浏览器分块解压后上传到 3D 纹理，沿法线偏移采样，减少墙背漏光。
+4. `bake:reflections` 从场景生成室内及车辆反射。`bake:tour` 按 `game/stops.js` 顺序从游戏相机截取预览，拼成一张 WebP 图。
+
+中断后可用相同的参数再次运行。换场景后先重做 `bake:mesh`。需要完全重算时给 Python 命令加 `--fresh`，或在新目录里执行。若要降低调试成本，可先生成低采样的独立文件，检查视觉效果后再重算正式资源。
+
+## 局部修改
+
+保留原有的完整 `bake/` 目录，在新的子目录输出场景和局部场，最后用 `patch.py` 合并。以下以三号楼客厅为例，覆盖的范围略大于实际房间。
+
+```sh
+node qa/trace/export.mjs bake/club
+python qa/trace/bake.py bake/club --cell .18 --rays 216 --bounce 336 --bounds -33.44 -.8 30.24 -6.8 9.28 46.08
+python qa/trace/patch.py bake bake/club --out bake/merged
+```
+
+检查输出后用 `bake/merged/complete.json` 替换 `game/art/light.json`，接着运行反射和机位命令。下界必须相对全场原点 `(-46.4, -0.8, -36)` 按较粗的 0.36 米网格对齐，范围也要在全场内。保留足够的外扩距离。大改天窗或打开外墙时，应重算全场。局部合并与从头计算在边界附近可能略有不同。
+
+## 仅调整取景
+
+编辑 `game/stops.js` 时保留现有的编号，分享链接按顺序定位。机位里的 `eye` 表示离楼面的高度，`yaw` 和 `pitch` 使用弧度，`fov` 使用度。完成后执行以下检查。
+
+```sh
+npm run bake:tour
+npm run build
+npm run build:dev
+node qa/suite.mjs links tour presets presets:touch
+```
+
+`tour` 验证走入和起飞，`presets` 对比取景器与机位预览的相机参数。测试截图保存在 `visuals/`，可以用来比较修改前后的效果。

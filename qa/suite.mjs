@@ -1,0 +1,59 @@
+// Serial by design: every test owns a clean browser and a WebGL context.
+import { spawnSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
+import { performance } from 'node:perf_hooks'
+
+mkdirSync('visuals', { recursive: true })
+const mobile = { MOBILE: '1', W: '390', H: '844', RATIO: '1.3' }
+const tests = {
+  loading: {},
+  live: {},
+  links: {},
+  bench: {},
+  tour: {},
+  presets: {},
+  aperture: {},
+  'live:touch': mobile,
+  'presets:touch': mobile,
+  'aperture:touch': mobile,
+  saves: {},
+  fitting: {},
+  journey: { EXPORT: '1' },
+  companion: {},
+  meeting: {},
+  lunch: {},
+  prints: {},
+  table: {},
+  slides: {},
+  office: {},
+  pool: {},
+  match: {},
+  mirror: {},
+  visibility: {},
+}
+const selected = process.argv.slice(2)
+for (const name of selected) {
+  if (!Object.hasOwn(tests, name)) throw Error('Unknown test ' + name)
+}
+const list = selected.length ? selected : Object.keys(tests)
+const failures = []
+for (const name of list) {
+  const script = 'qa/' + name.split(':')[0] + '.mjs'
+  const label = name.replace(':', '-')
+  const env = { ...process.env, PREFIX: 'test-' + label, ...tests[name] }
+  console.log('> ' + name)
+  const t = performance.now()
+  const r = spawnSync(process.execPath, [script], {
+    env,
+    stdio: 'inherit',
+    timeout: 900000,
+    windowsHide: true,
+  })
+  const seconds = ((performance.now() - t) / 1000).toFixed(1)
+  if (r.status !== 0 || r.error) failures.push(name)
+  console.log(name, r.status === 0 ? 'passed' : 'failed', seconds + 's')
+}
+if (failures.length) {
+  console.error('Failed tests', failures)
+  process.exitCode = 1
+} else console.log('All ' + list.length + ' browser checks passed')

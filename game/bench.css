@@ -1,0 +1,458 @@
+/* This view shares the game's WebGL context. All framing follows .rigField. */
+.rigWrap {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(320px, 32vw, 480px);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: var(--pad);
+  gap: clamp(10px, 2.3vh, 30px);
+  background: linear-gradient(100deg, #16212c09 40%, #0a151d55 100%);
+}
+.rigTitle,
+.rigTitle > div,
+.rigViews,
+.rigSet,
+.rigHelp,
+.opticScale,
+.opticScale > div:first-child,
+.primeGrid {
+  display: flex;
+  align-items: center;
+}
+.rigTitle {
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  min-height: 42px;
+  gap: 16px;
+}
+.rigTitle > div {
+  gap: 12px;
+}
+.rigTitle > div svg {
+  color: #ffaf72;
+}
+.rigTitle h1 {
+  font-size: clamp(20px, 1.75vw, 30px);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+.rigTitle em {
+  font: 500 14px var(--font);
+  color: #c1cfd5;
+  padding: 0 0 0 13px;
+  border-left: 1px solid #dbe5eb55;
+  white-space: nowrap;
+}
+.rigStage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.rigField {
+  cursor: grab;
+  touch-action: none;
+  flex: 1;
+  min-height: 0;
+}
+.rigField:active {
+  cursor: grabbing;
+}
+.rigViews {
+  justify-content: center;
+  gap: 12px;
+}
+.rigSet,
+#detacher {
+  border-radius: 11px;
+  padding: 4px;
+  border: 1px solid #c0dff233;
+  background: #101b24bd;
+}
+.rigSet button,
+#detacher {
+  height: 36px;
+  color: #e9eff3;
+  font-weight: 600;
+  font-size: 14px;
+}
+.rigSet button {
+  padding: 0 clamp(12px, 1.43vw, 24px);
+  border-radius: 8px;
+}
+#detacher {
+  color: #ffb782;
+  padding: 0 16px;
+  height: 46px;
+}
+.rigSet button:hover,
+#detacher:hover {
+  background: #40505a;
+}
+#detacher[aria-pressed='true'] {
+  color: #273746;
+  background: #ffb892;
+  border-color: #ffd6ac;
+}
+.rigHelp {
+  justify-content: center;
+  gap: 7px;
+  margin: 13px auto 0;
+  color: #c1ccd4;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.opticsPanel {
+  align-self: center;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  background: #101b23e8;
+  border: 1px solid #c3d7e22e;
+  border-radius: 19px;
+  box-shadow: 0 14px 52px #050a1238;
+  padding: clamp(17px, 2vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(15px, 2.44vh, 32px);
+  scrollbar-width: thin;
+}
+.opticsPanel > * {
+  flex-shrink: 0;
+}
+.opticScale {
+  justify-content: space-between;
+}
+.opticScale > div:first-child {
+  gap: 5px;
+  align-items: baseline;
+}
+.opticScale strong {
+  font: 600 clamp(41px, 5.8vh, 62px) / 0.95 var(--num);
+  letter-spacing: -0.025em;
+}
+.opticScale span {
+  color: #b2c1cd;
+  font: 500 17px var(--num);
+}
+.opticScale h2 {
+  color: #ffb984;
+  font-size: 16px;
+  margin-left: 7px;
+  font-weight: 600;
+}
+.fovNumber {
+  display: grid;
+  gap: 3px;
+  text-align: right;
+}
+.fovNumber span {
+  font: 12px var(--font);
+}
+.fovNumber b {
+  font: 500 18px/1 var(--num);
+}
+.opticsPreview {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  margin: 0;
+  background: #20303b;
+}
+.opticsPreview canvas {
+  width: 100%;
+  aspect-ratio: 16/9;
+  display: block;
+}
+.opticsPreview span {
+  position: absolute;
+  top: 9px;
+  left: 11px;
+  background: #11202ccd;
+  font-size: 11px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  letter-spacing: 0.025em;
+}
+.primeGrid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+.primeGrid button {
+  height: clamp(36px, 5.55vh, 52px);
+  font: 600 18px/1 var(--num);
+  border-radius: 9px;
+  border: 1px solid #a8c8df2b;
+  background: #2a3946;
+  color: #e4eef1;
+}
+.primeGrid button:hover {
+  border-color: #d6e1e578;
+}
+.primeGrid button[aria-pressed='true'] {
+  background: #ffd1ab;
+  color: #2e302b;
+  border-color: #ffd5af;
+}
+.primes p {
+  min-height: 3em;
+  line-height: 1.56;
+  margin-top: 11px;
+  font-size: 14px;
+  color: #bcccd2;
+}
+#useLens {
+  min-height: 49px;
+  font-size: 16px;
+}
+@media (max-height: 675px) and (min-aspect-ratio: 11/10) {
+  .rigWrap {
+    padding: 15px 19px;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr) clamp(296px, 31.7vw, 385px);
+  }
+  .rigTitle {
+    min-height: 35px;
+  }
+  .rigTitle h1 {
+    font-size: 18px;
+  }
+  .opticsPanel {
+    gap: 11px;
+    padding: 15px 16px;
+  }
+  .primes p {
+    margin-top: 8px;
+    min-height: 1.5em;
+    font-size: 12px;
+  }
+  .opticScale strong {
+    font-size: 37px;
+  }
+  .rigHelp {
+    font-size: 11px;
+    margin-top: 9px;
+  }
+  .rigViews {
+    gap: 6px;
+  }
+  .rigSet button {
+    padding: 0 11px;
+  }
+  .rigSet button,
+  #detacher {
+    font-size: 13px;
+  }
+  #detacher {
+    padding: 0 10px;
+  }
+  .primeGrid button {
+    height: 34px;
+  }
+  #useLens {
+    min-height: 39px;
+    font-size: 14px;
+  }
+}
+@media (max-height: 510px) and (min-aspect-ratio: 11/10) {
+  .rigWrap {
+    gap: 4px;
+    padding: 7px 14px;
+    grid-template-columns: minmax(0, 1fr) clamp(230px, 36vw, 325px);
+  }
+  .rigTitle .tool {
+    width: 31px;
+    height: 31px;
+  }
+  .rigSet button,
+  #detacher {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .rigSet button {
+    height: 27px;
+  }
+  #detacher {
+    height: 37px;
+  }
+  .opticsPanel {
+    padding: 10px 12px;
+    gap: 7px;
+    align-self: center;
+  }
+  .opticScale strong {
+    font-size: 27px;
+  }
+  .opticScale span {
+    font-size: 13px;
+  }
+  .fovNumber span,
+  .primes p,
+  .rigHelp,
+  .rigTitle em {
+    display: none;
+  }
+  .opticScale h2,
+  .fovNumber b {
+    font-size: 14px;
+  }
+  .opticsPreview {
+    max-height: 31vh;
+    aspect-ratio: 16/9;
+    margin: auto;
+    align-self: center;
+  }
+  .opticsPreview canvas {
+    height: 100%;
+    width: auto;
+  }
+  .primeGrid {
+    gap: 4px;
+  }
+  .primeGrid button {
+    height: 29px;
+    font-size: 15px;
+  }
+  #useLens {
+    min-height: 34px;
+    font-size: 13px;
+    padding: 5px;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .rigWrap {
+    grid-template-columns: auto;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 13px 16px max(14px, env(safe-area-inset-bottom));
+  }
+  .rigTitle {
+    min-height: 40px;
+  }
+  .rigTitle > div {
+    gap: 8px;
+  }
+  .rigTitle h1 {
+    font-size: 19px;
+  }
+  .rigTitle em {
+    font-size: 12px;
+    padding-left: 9px;
+  }
+  .rigSet button,
+  #detacher {
+    font-size: 13px;
+    padding: 0 clamp(8px, 2.8vw, 14px);
+    height: 31px;
+  }
+  #detacher {
+    height: 41px;
+  }
+  .rigViews {
+    gap: 7px;
+  }
+  .rigHelp {
+    margin-top: 7px;
+    font-size: 11px;
+  }
+  .opticsPanel {
+    display: grid;
+    grid-template-columns: 1fr 40%;
+    gap: 12px 6px;
+    align-items: center;
+    max-width: 596px;
+    margin: auto;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 16px;
+  }
+  .opticScale {
+    display: grid;
+    gap: 7px;
+    align-self: center;
+  }
+  .opticScale > div:first-child {
+    gap: 2px;
+  }
+  .opticScale strong {
+    font-size: 35px;
+  }
+  .opticScale h2 {
+    font-size: 14px;
+    margin-left: 5px;
+  }
+  .opticScale span,
+  .fovNumber b {
+    font-size: 14px;
+  }
+  .fovNumber {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .fovNumber span {
+    font-size: 12px;
+  }
+  .opticsPreview span {
+    font-size: 9px;
+    padding: 2px 4px;
+    top: 4px;
+    left: 5px;
+  }
+  .primes,
+  #useLens {
+    grid-column: 1 / -1;
+  }
+  .primeGrid {
+    gap: 6px;
+  }
+  .primeGrid button {
+    font-size: 17px;
+    height: clamp(34px, 4.88vh, 47px);
+  }
+  .primes p {
+    font-size: 12px;
+    margin: 8px auto 0;
+    min-height: 0;
+  }
+  #useLens {
+    min-height: 42px;
+    font-size: 14px;
+  }
+}
+@media (max-height: 703px) and (max-aspect-ratio: 11/10) {
+  .rigWrap {
+    gap: 8px;
+    padding: 9px 12px;
+  }
+  .opticsPanel {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .rigHelp,
+  .primes p,
+  .rigTitle em {
+    display: none;
+  }
+  .rigViews {
+    gap: 6px;
+  }
+  .rigSet button,
+  #detacher {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .opticScale strong {
+    font-size: 29px;
+  }
+  .primeGrid button {
+    height: 30px;
+    font-size: 15px;
+  }
+  #useLens {
+    min-height: 37px;
+  }
+}

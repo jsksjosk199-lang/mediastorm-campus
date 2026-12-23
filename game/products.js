@@ -1,0 +1,297 @@
+import { Batch, PI } from './kit.js'
+import { FLOOR } from './data.js'
+import {
+  white,
+  bone,
+  plaster,
+  porcelain,
+  steel,
+  aluminium,
+  black,
+  dark,
+  oak,
+  graphite,
+  glass,
+  glowWhite,
+  surface,
+  strip,
+} from './materials.js'
+import { signage, partition, cup, deskIsland, cabinet, bottle } from './interior.js'
+import { indoorTree, pot } from './foliage.js'
+
+const HALF = PI / 2
+function rug(b, x, z, w, d, col = 0xffdf67) {
+  b.plane(x, FLOOR + 0.011, z, w, d, 0, -HALF, surface('woven', w / 3.021, d / 3.021, col))
+}
+function productDesk(b, S, x, z, n, k) {
+  const w = n * 1.631
+  rug(b, x, z, w + (n === 2 ? 0.119 : 0.044), n === 2 ? 4.84 : x > 20 ? 5.872 : 5.256, 0xd1b94b)
+  deskIsland(b, S, x, FLOOR, z, 0, n, 1.631, true, k)
+  b.at(x, FLOOR, z, 0, () => {
+    for (let i of [-1, 1]) {
+      b.box(i * (w * 0.5 - 0.202), 0.36, 0, 0.092, 0.716, 1.456, 0xb99c79, 0, 0, -i * 0.299)
+      b.box(i * (w * 0.5 - 0.149), 0.354, 0, 0.037, 0.708, 1.444, 0xe1e1db, 0, 0, -i * 0.299)
+      b.box(i * (w * 0.5 - 0.055), 0.663, 0, 0.107, 0.071, 1.538, 0xe8d5b3)
+      b.box(0.241 * i, 1.676, 0.049, w * 0.331, 0.034, 0.079, aluminium)
+      b.lit(0.241 * i, 1.651, 0.049, w * 0.331, 0.023, 0.07, glowWhite)
+    }
+    b.box(0, 1.215, -0.017, 0.041, 0.991, 0.066, aluminium)
+    b.box(0, 1.694, 0, w * 0.873, 0.059, 0.082, white)
+  })
+}
+function treeIsland(b, S, W) {
+  const x = 19.445,
+    z = -1.636,
+    Y = FLOOR
+  rug(b, x, z, 3.998, 7.716, 0xd3b64a)
+  b.at(x, Y, z, 0, () => {
+    b.shade(0, 0, 4.259, 6.989, 0.023)
+    b.shade(0, 0, 3.386, 4.232, 0.024)
+    b.box(0, 0.528, 0, 1.726, 1.039, 1.849, 0x9ea09c)
+    b.box(0, 1.044, 0, 1.756, 0.033, 1.882, 0xb8b9b4)
+    b.box(0, 1.07, 0, 1.537, 0.04, 1.625, 0x554e41)
+    for (let i of [-1, 1]) {
+      b.box(0, 0.25, i * 1.262, 1.756, 0.407, 0.562, 0xb5b5aa)
+      b.round(0, 0.512, i * 1.29, 1.74, 0.238, 0.686, 0xc7c7bd)
+      b.round(0, 0.421, i * 1.594, 1.738, 0.39, 0.081, 0xcacbc2)
+      b.round(0, 0.717, i * 0.921, 1.772, 0.541, 0.213, 0xd7d8d2)
+      b.box(i * 1.187, 0.823, 0, 0.555, 0.043, 3.536, porcelain)
+      for (let j of [-1, 1]) {
+        b.box(i * 1.187, 0.45, j * 1.527, 0.492, 0.703, 0.405, white)
+        b.box(i * 1.187, 0.105, j * 1.527, 0.52, 0.061, 0.439, 0xa69d8f)
+        b.box(i * 1.187, 0.482, j * 1.733, 0.191, 0.025, 0.02, graphite)
+        b.box(i * 1.187, 0.435, j * 1.734, 0.457, 0.009, 0.014, 0xb6b4aa)
+        b.box(i * 1.187, 0.111, j * 1.748, 0.412, 0.026, 0.012, aluminium)
+        b.shade(i * 1.187, j * 1.547, 0.921, 0.82, 0.027)
+        for (let k of [-1, 1])
+          for (let q of [-1, 1]) {
+            const xx = i * 1.187 + k * 0.207,
+              zz = j * 1.529 + q * 0.152
+            b.pole(xx, 0.078, zz, 0.021, 0.042, 0.022, steel)
+            b.cyl(xx, 0.045, zz, 0.069, 0.034, 0.069, graphite, 0, 0, HALF)
+          }
+      }
+    }
+  })
+  b.box(x + 1.164, Y + 0.017, z + 2.139, 0.176, 0.009, 0.177, 0x8a7965)
+  b.box(x + 1.164, Y + 0.023, z + 2.139, 0.114, 0.011, 0.116, 0xb5b09f)
+  b.box(x + 1.164, Y + 0.031, z + 2.19, 0.054, 0.008, 0.013, steel)
+  // Hinged project table between the two mobile cabinets.
+  const leaf = new Batch(W.scene, '5号楼 · 设计与样衣 · 打样板')
+  leaf.box(0, 0, 0.244, 1.807, 0.044, 0.521, 0xeff0e9)
+  leaf.box(0, -0.012, 0.505, 1.79, 0.035, 0.007, 0xbdbdb0)
+  for (let j of [-1, 1]) {
+    leaf.box(0.662 * j, -0.045, 0.272, 0.03, 0.051, 0.381, aluminium)
+    leaf.box(0.696 * j, -0.06, 0.356, 0.018, 0.026, 0.177, steel)
+    b.cyl(x + j * 0.865, Y + 0.818, z + 1.636, 0.059, 0.144, 0.059, steel, 0, 0, HALF)
+  }
+  W.patternTable = leaf.finish()
+  W.patternTable.position.set(x, Y + 0.828, z + 1.661)
+  W.patternTable.userData.noBake = true
+  W.patternTable.traverse((mesh) => (mesh.castShadow = false))
+  indoorTree(b, x, Y + 1.054, z)
+  S.add(x, z, 2.894, 3.592, 1.238, Y)
+  S.add(x, z, 1.846, 1.819, 4.834, Y)
+  S.add(x, z + 1.936, 1.91, 0.416, 0.861, Y)
+}
+function hangerRack(b, x, z, rot, n = 11, variant = 0) {
+  b.at(x, FLOOR, z, rot, () => {
+    const w = n * 0.182 + 0.243
+    b.metal(() => {
+      b.rod(-w * 0.5, 1.896, 0, w * 0.5, 1.896, 0, 0.018, steel)
+      for (let i of [-1, 1]) {
+        b.rod(w * 0.49 * i, 0.059, 0, w * 0.49 * i, 1.914, 0, 0.018, steel)
+        b.rod(w * 0.49 * i, 0.05, -0.396, w * 0.49 * i, 0.05, 0.396, 0.024, aluminium)
+        for (let j of [-1, 1]) b.pole(w * 0.49 * i, 0.029, 0.327 * j, 0.079, 0.04, 0.079, dark)
+      }
+    })
+    b.shade(0, 0, w * 1.372, 1.66, 0.02)
+    for (let i = 0; i < n; i++) {
+      const X = (i - (n - 1) * 0.5) * 0.182
+      const col = [
+        0x33383d, 0xc4bba4, 0x55534c, 0xbda37a, 0x77868e, 0x23272c, 0xf58537, 0x294453, 0x8c8472, 0x485754,
+        0xebe7d6,
+      ][(i + variant) % 11]
+      const length = 0.71 + Math.sin(i * 2.78) * 0.087
+      b.at(X, 1.742, 0.032 * Math.sin(i), 1.721 + 0.119 * Math.sin(i * 1.93), () => {
+        b.put('hoop', 0, 0.125, 0, 0.132, 0.129, 0.211, steel)
+        for (let j of [-1, 1]) {
+          b.rod(0, 0.042, 0, j * 0.241, -0.057, 0, 0.016, oak)
+          b.round(j * 0.239, -length * 0.491 - 0.044, 0, 0.114, length * 0.934, 0.13, col, 0, 0, j * 0.111)
+        }
+        b.round(0, -length * 0.547, 0, 0.449, length, 0.137, col)
+        b.round(0, -0.061, 0, 0.387, 0.132, 0.139, col)
+        b.box(0, -length * 0.47, 0.074, 0.007, length * 0.881, 0.008, 0x494b4f)
+        b.box(0.109, -0.177, 0.074, 0.062, 0.025, 0.006, i % 2 ? black : white)
+        b.box(0.113, -0.506, 0.073, 0.153, 0.026, 0.012, col, 0, 0, 0.381)
+      })
+    }
+  })
+}
+function fitting(b, S) {
+  const y = FLOOR
+  rug(b, 15.247, -20.471, 11.78, 10.327, 0x5787a8)
+  partition(b, S, 13.637, y, -15.253, 8.511, 3.548, 0, 5, glass, steel)
+  partition(b, S, 21.357, y, -20.565, 10.679, 3.546, HALF, 6, glass, steel)
+  strip(b, S, 15.096, y, -25.571, 11.985, 0.181, 3.639, 0xd1cbc0)
+  for (let j = 0; j < 3; j++) {
+    const x = 12.247 + j * 3.156,
+      z = -23.257
+    rug(b, x, -24.295, 2.872, 2.176, 0xf4da77)
+    for (let k of [-1, 1]) {
+      strip(b, S, x + k * 1.172, y, z, 0.833, 0.163, 3.516, 0xdedfd8)
+      strip(b, S, x + k * 1.56, y, z - 1.073, 0.103, 2.203, 3.427, 0xd9d7cf)
+    }
+    b.box(x, y + 3.048, z, 1.61, 0.926, 0.165, 0xdedfd8)
+    b.box(x, y + 2.932, z + 0.107, 1.18, 0.324, 0.089, steel)
+    b.lit(x, y + 2.932, z + 0.152, 1.133, 0.275, 0.041, 0xc4e6f5)
+    b.text(x, y + 2.932, z + 0.175, 1.102, 0.249, 0, 'fitting room', '#4a7793', '#cee9ed', {
+      size: 0.539,
+      res: 284,
+    })
+    for (let k = 0; k < 5; k++)
+      b.box(x - 0.623 + k * 0.357, y + 3.087, z + 0.086, 0.005, 0.82, 0.006, 0xd1d0cb)
+    b.cyl(x + 0.574, y + 3.493, z - 1.283, 0.113, 0.028, 0.113, steel)
+    b.lit(x + 0.574, y + 3.474, z - 1.283, 0.089, 0.017, 0.085, glowWhite)
+    for (let k = 0; k < 6; k++)
+      b.box(
+        x - 0.789 + k * 0.044,
+        y + 1.295,
+        z + 0.009 + 0.054 * Math.cos(k * 2.634),
+        0.063,
+        2.587,
+        0.081,
+        k % 2 ? 0xc6beac : 0xd6c8ad,
+      )
+  }
+  b.box(15.197, y + 3.706, -20.446, 12.146, 0.388, 10.522, white)
+  b.lit(15.185, y + 3.502, -19.347, 9.115, 0.032, 6.156, glowWhite)
+  hangerRack(b, 12.179, -19.007, HALF, 16)
+  hangerRack(b, 13.881, -22.018, 0, 7, 4)
+  S.add(12.179, -19.007, 0.788, 3.214, 1.992, y)
+  S.add(13.881, -22.018, 1.638, 0.788, 1.992, y)
+  signage(b, 16.073, y + 1.55, -15.198, 0, '5', '样衣间', 'FITTING ROOM', 1.278)
+  strip(b, S, 25.81, y, -20.919, 7.472, 9.725, 3.18, plaster)
+  b.at(25.819, y, -16.006, 0, () => {
+    cabinet(b, 0, 0, 6.889, 0.939, 0, bone, 0.686, 12)
+    for (let j = 0; j < 9; j++) {
+      b.box(0.743 * (j - 4), 1.981, -0.359, 0.739, 1.888, 0.142, white)
+      b.box(0.743 * (j - 4) + 0.272, 1.721, -0.277, 0.016, 0.316, 0.039, aluminium)
+    }
+  })
+  S.add(25.82, -16.01, 6.89, 0.692, 1.054, y)
+}
+function deskLight(b, x, z, side) {
+  b.at(x, 0, z, 0, () => {
+    // Diagonal suspended strips sit just below the ventilation return.
+    b.at(
+      0,
+      9.255,
+      0,
+      0,
+      () => {
+        b.box(0, 0, 0, 5.793, 0.36, 5.927, porcelain)
+        for (let j of [-1, 1]) {
+          b.box(0, -0.204, j * 2.247, 4.953, 0.053, 0.203, white)
+          for (let f of [-1, 0, 1]) b.box(0, -0.241, j * 2.247 + f * 0.049, 4.803, 0.022, 0.023, 0x424444)
+          b.box(0, -0.258, j * 2.247, 2.041, 0.043, 0.015, graphite)
+        }
+      },
+      1,
+      0,
+      side * 0.399,
+    )
+    b.rod(side * 0.504, 9.059, 0, side * 0.905, 8.626, 0, 0.016, graphite)
+    b.rod(side * 0.905, 8.626, 0, side * 3.478, 8.706, 0, 0.016, graphite)
+    b.rod(side * 2.89, 9.945, 0, side * 3.478, 8.706, 0, 0.008, graphite)
+    b.at(
+      side * 2.735,
+      9.396,
+      0,
+      0,
+      () => {
+        b.box(0, 0, 0, 5.834, 0.105, 0.094, dark)
+        b.lit(0, -0.026, 0, 5.405, 0.092, 0.102, 0xfcfeff)
+      },
+      1,
+      0,
+      side * 0.674,
+    )
+  })
+}
+function teaIsland(b, S) {
+  const x = 19.464,
+    z = -6.997
+  b.at(x, FLOOR, z, 0, () => {
+    b.shade(0, 0, 5.044, 4.682, 0.037)
+    b.box(0, 3.463, 0, 3.863, 0.115, 3.961, 0xd0d0c7)
+    b.box(0, 3.543, 0, 3.959, 0.049, 4.021, 0xe4e7e3)
+    b.box(0, 3.411, 0, 3.759, 0.048, 3.892, white)
+    b.lit(0, 3.374, 0, 3.555, 0.028, 3.755, glowWhite)
+    for (const i of [-1, 1]) {
+      b.box(i * 1.69, 2.967, 0, 0.161, 0.802, 3.438, porcelain)
+      b.box(0, 2.994, i * 1.689, 3.536, 0.865, 0.16, white)
+      b.lit(0, 3.429, i * 1.917, 3.145, 0.038, 0.017, glowWhite)
+      b.box(0, 2.59, i * 1.694, 3.567, 0.082, 0.275, 0xbac2bf)
+      b.box(0, 2.657, i * 1.788, 3.451, 0.617, 0.039, 0xe3e6e4)
+      for (let j of [-1, 1]) {
+        b.box(1.603 * i, 1.33, 1.585 * j, 0.183, 2.681, 0.188, 0xdadfdd)
+        b.box(1.461 * i, 1.332, 1.591 * j, 0.051, 2.677, 0.167, aluminium)
+        b.box(1.579 * i, 1.332, 1.403 * j, 0.161, 2.673, 0.042, steel)
+        b.pole(1.639 * i, 3.247, 1.781 * j, 0.061, 0.251, 0.061, graphite)
+      }
+      b.box(0, 0.545, i * 1.352, 3.419, 1.087, 0.683, 0xe8ebe7)
+      b.box(0, 1.084, i * 1.365, 3.453, 0.078, 0.768, white)
+      b.box(0, 0.076, i * 1.702, 3.374, 0.087, 0.032, 0xaab2ad)
+      b.lit(0, 0.149, i * 1.702, 3.365, 0.02, 0.024, 0xffecbf)
+      b.box(i * 1.398, 0.529, -0.056, 0.587, 1.055, 2.043, white)
+      b.box(i * 1.407, 1.063, -0.053, 0.657, 0.053, 2.123, bone)
+    }
+    for (const s of [-1, 1]) {
+      for (let n = 0; n < 3; n++) b.box((n - 1) * 0.996, 0.556, s * 1.706, 0.011, 0.986, 0.014, 0xb5bebb)
+      b.box(0, 1.128, s * 1.617, 3.447, 0.064, 0.061, 0xced5d4)
+    }
+    b.round(0.963, 1.422, 0.961, 0.378, 0.587, 0.356, graphite)
+    b.box(0.966, 1.508, 1.137, 0.346, 0.124, 0.027, black)
+    b.box(0.966, 1.372, 1.163, 0.129, 0.131, 0.047, steel)
+    b.box(0.96, 1.175, 1.214, 0.345, 0.049, 0.241, black)
+    cup(b, 0.955, 1.197, 1.206, porcelain)
+    b.box(-0.935, 1.386, 1.096, 0.485, 0.553, 0.323, 0xb3bbb5)
+    b.box(-0.935, 1.434, 1.265, 0.418, 0.332, 0.032, dark)
+    for (let k = 0; k < 4; k++) {
+      bottle(b, -0.532 + k * 0.114, 1.123, 1.251, [0x697351, 0x633925, 0x9f653d, 0x69837b][k], true, 0.244)
+      cup(b, 0.984 - 0.137 * k, 1.123, -1.257, bone)
+    }
+    b.round(-0.784, 1.341, -1.277, 0.311, 0.423, 0.307, 0x383734)
+    b.box(-0.784, 1.47, -1.44, 0.275, 0.096, 0.016, 0x171b1c)
+    b.pole(-0.783, 1.315, -1.451, 0.043, 0.153, 0.044, steel)
+    b.box(-0.78, 1.148, -1.555, 0.335, 0.046, 0.203, graphite)
+    cup(b, -0.783, 1.171, -1.553, bone)
+    b.pole(-1.038, 1.33, -1.339, 0.136, 0.412, 0.136, 0x9fa7a4)
+    b.pole(-1.038, 1.538, -1.339, 0.128, 0.043, 0.128, 0x2f3231)
+    b.pole(0.136, 1.302, -1.326, 0.054, 0.36, 0.054, aluminium)
+    b.rod(0.136, 1.477, -1.326, 0.136, 1.446, -1.111, 0.023, steel)
+  })
+  S.add(x, z, 3.454, 3.541, 2.971, FLOOR)
+}
+export function productFloor(W) {
+  const b = new Batch(W.scene, '5号楼 · 设计与样衣'),
+    S = W.space
+  treeIsland(b, S, W)
+  productDesk(b, S, 25.761, -11.672, 4, 2)
+  productDesk(b, S, 25.768, -5.713, 4, 6)
+  productDesk(b, S, 25.761, 0.468, 4, 9)
+  productDesk(b, S, 25.767, 6.348, 4, 1)
+  productDesk(b, S, 13.158, -12.383, 4, 4)
+  productDesk(b, S, 13.169, -7.156, 4, 1)
+  fitting(b, S)
+  productDesk(b, S, 15.299, 0.311, 2, 5)
+  teaIsland(b, S)
+  for (let i = 0; i < 5; i++) {
+    const z = 3.123 - i * 5.93
+    if (i < 4) for (let j of [-1, 1]) deskLight(b, 19.51 + j * 7.225, z, -j)
+  }
+  pot(b, 17.719, FLOOR, 7.597, 1.41, white, 222)
+  S.add(17.719, 7.597, 0.689, 0.693, 1.475, FLOOR)
+  b.finish()
+}

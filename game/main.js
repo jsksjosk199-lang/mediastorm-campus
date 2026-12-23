@@ -1,0 +1,703 @@
+import { Fitting } from './fitting.js'
+import { Meeting } from './meeting.js'
+import { Prints } from './keepsakes.js'
+import { Pool } from './pool.js'
+import { Lunch } from './lunch.js'
+import { Companions } from './companion.js'
+import { Match } from './focus-game.js'
+import { Saves } from './archives.js'
+import { Stage } from './render.js'
+import { roles, places, people, reels, spots, briefs, elevators } from './data.js'
+import { PI, V, dist } from './kit.js'
+import { HUD, $, btn } from './hud.js'
+
+import { Gallery } from './gallery.js'
+import { Controls } from './controls.js'
+import { Sound } from './sound.js'
+import { storage, times, zone, zones, unique, projectGoal, visit, shotPlace, captures } from './story.js'
+import { Menus } from './menus.js'
+import { Studio } from './studio.js'
+import { Pastimes } from './pastimes.js'
+import { stops } from './stops.js'
+
+const waitDraw = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+export class Game extends Stage {
+  constructor(el, store) {
+    super(el, store)
+    this.sound = new Sound(this.p.settings)
+    this.gallery = new Gallery(this)
+    this.lastSave = 0
+    this.lastDraw = 0
+    this.current = 0
+  }
+  async setup() {
+    await this.prepare(async (s, n) => {
+      $('load').textContent = s + '…'
+      $('boot').style.setProperty('--progress', n)
+      await waitDraw()
+    })
+    for (const [i, col] of Object.entries(this.p.outfits || {})) {
+      if (roles[i] && Number.isSafeInteger(col) && col > 0 && col <= 0xffffff) this.colorPlayer(+i, col)
+    }
+    if (Object.values(this.p.outfits).some(Boolean)) this.population.refreshBadges()
+    this.restoreBuddy()
+    this.hud = new HUD(this, this.p)
+    this.input = new Controls(this, (a, e) => this.action(a, e))
+    this.onStuck = () => this.hud.hint('前面有点窄，请挪动两步或从地图直接前往', 'walk')
+    this.onArrival = (tr) => {
+      $('rideUI').hidden = true
+      document.body.classList.remove('riding')
+      this.hud.sync()
+      this.hud.hint(tr.slide ? '滑到一楼了' : '已到达' + (tr.dest.y > 1 ? '二楼' : '一楼'), tr.icon)
+      this.keep()
+    }
+    this.el.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault()
+      this.keep()
+      this.lost = true
+      this.hud.hint('显卡正在恢复，进度已尝试保存', 'clock', 15000)
+    })
+    this.el.addEventListener('webglcontextrestored', () => location.reload())
+    window.addEventListener('resize', () => {
+      this.resize()
+      this.cameraPose(0, true)
+      this.redraw = true
+    })
+    window.addEventListener('pagehide', () => this.keep())
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        this.input.clear()
+        this.keep()
+        this.sound.suspend()
+      } else {
+        this.prev = 0
+        this.redraw = true
+        if (this.sound.activated) this.sound.unlock()
+      }
+    })
+    this.hud.frame(this.t, this.nearPin(), this.path, this.boost)
+    this.draw(0)
+    if (!this.store.warn) this.keep()
+    else this.hud.hint('浏览器存储受限，进度可能只在本次游玩中有效', 'album', 4600)
+  }
+  keep() {
+    if (!this.store.save(this.state) && !this.warned) {
+      this.warned = true
+      this.hud?.hint('本地空间不足，请下载珍贵照片并清理相册', 'album', 5000)
+    }
+    this.lastSave = this.t
+  }
+  open(name) {
+    if (this.mode === 'board') this.leaveFit()
+    this.presetEye = null
+    if (this.mode === 'photo' && this.depthPass) this.closeOptics()
+    if (this.mode === 'groupPhoto') this.leavePair()
+    if (this.mode === 'meeting') this.leaveMeeting()
+    if (this.mode === 'lunch') this.leaveLunch()
+    if (this.mode === 'pool') {
+      this.world.billiards.reset()
+      this.pool = null
+    }
+    this.pendingImport = null
+    if (this.mode === 'focusGame' && name !== 'focusGame') {
+      this.world.match.panel.visible = false
+      this.matchState = null
+    }
+    if (this.mode === 'arcade' && name !== 'arcade') this.resetPing()
+    if (this.mode === 'film' && name !== 'film') {
+      this.screening?.dispose()
+      this.screening = null
+    }
+    this.input?.clear()
+    if (name !== 'photo' && name !== 'play') this.input?.release()
+    this.previewRoute = null
+    this.focus = null
+    this.chatId = null
+    this.mode = name
+    this.path = null
+    this.hud.close()
+    if (name !== 'play')
+      document.body.classList.add(name === 'photo' || name === 'groupPhoto' ? 'photo' : 'dialog')
+    else this.hud.sync()
+    this.redraw = true
+    this.nonce = (this.nonce || 0) + 1
+  }
+  close() {
+    this.open('play')
+    this.keep()
+  }
+  async reset() {
+    if (this.mode !== 'reset') return
+    this.busy = true
+    try {
+      await this.gallery.clear()
+      if (!this.store.reset()) throw Error('Storage unavailable')
+      this.store.lock()
+      location.reload()
+    } catch {
+      this.busy = false
+      this.saves('清空失败，请检查浏览器的站点存储权限。')
+    }
+  }
+  frame(dt, rawDt = dt) {
+    if (this.lost) return
+    this.measure(rawDt)
+    // Short substeps keep the stair and collision solver stable on slow GPUs.
+    const axes = this.input.read(dt)
+    const count = Math.max(1, Math.ceil(dt / 0.024))
+    for (let i = 0; i < count; i++) {
+      this.update(dt / count, axes)
+      if (this.mode === 'arcade') this.pingFrame(dt / count)
+      if (this.mode === 'pool') this.poolFrame(dt / count)
+    }
+    if (this.mode === 'lens' && this.bench) {
+      if (this.redraw || this.bench.active()) {
+        this.redraw = false
+        this.bench.render(dt)
+      }
+      return
+    }
+    const moving =
+      this.free ||
+      this.mode === 'board' ||
+      this.mode === 'pool' ||
+      this.mode === 'meeting' ||
+      this.mode === 'lunch' ||
+      this.mode === 'groupPhoto' ||
+      this.mode === 'chat' ||
+      this.mode === 'deskChat' ||
+      this.mode === 'arcade' ||
+      this.mode === 'focusGame' ||
+      this.mode === 'film' ||
+      this.mode === 'light' ||
+      this.trip
+    this.sound.place(zone(this.state), this.state)
+    if (this.t - this.lastSave > 6 && !this.trip) this.keep()
+    if (this.mode === 'focusGame') this.matchFrame(dt)
+    if (this.mode === 'photo') this.photoFrame()
+    if (this.mode === 'film') this.filmFrame(dt)
+    if (this.mode === 'play') this.hud.frame(this.t, this.nearPin(), this.path, this.boost)
+    if (moving || this.redraw || this.t - this.lastDraw > 0.212) {
+      this.draw(dt)
+      this.lastDraw = this.t
+      this.redraw = false
+    }
+  }
+  loop(now) {
+    const raw = this.prev ? (now - this.prev) / 1000 : 0.016
+    this.prev = now
+    if (!document.hidden) this.frame(Math.min(raw, 0.113), raw)
+    requestAnimationFrame((t) => this.loop(t))
+  }
+  landing(o, r = 1.44) {
+    if (o.action === 'slide') return { ...o, yaw: o.id === 's20' ? 0 : -PI / 2, pitch: 0.314 }
+    if (!o.actor && o.action !== 'cat' && o.action !== 'roll') return o
+    const angle = o.actor ? o.angle : Math.atan2(this.state.x - o.x, this.state.z - o.z)
+    const h = o.y || 0
+    for (const l of [r, 1.26, 0.914, 0.697]) {
+      for (const b of [0, 0.47, -0.47, 1.01, -1.01, 1.52, -1.52, PI]) {
+        const x = o.x + Math.sin(angle + b) * l,
+          z = o.z + Math.cos(angle + b) * l
+        if (!this.space.canStand(x, z, h, 0.337, 0.302)) continue
+        const y = this.space.height(x, z, h)
+        const eye = V(x, y + 1.349, z),
+          end = V(o.x, h + 1.24, o.z)
+        if (this.space.trace(eye, end, true, 0.074) < 0.963) continue
+        return {
+          x,
+          z,
+          y,
+          yaw: Math.atan2(x - o.x, z - o.z),
+          pitch: o.actor ? 0.069 : o.action === 'cat' ? 0.628 : 0.384,
+        }
+      }
+    }
+    return o
+  }
+  go(o, kind = 'walk', then = null) {
+    if (!o) return this.hud.hint('这处机位暂不可用', 'pin')
+    this.close()
+    if (this.flight) {
+      this.toggleDrone()
+      this.hud.sync()
+    }
+    if (o === this.buddy) {
+      if (dist(o, this.state) > 3.21 || Math.abs(o.y - this.state.y) > 0.97) this.regroup()
+      this.pointAt(o, o.actor.eyes - 0.086)
+      if (then) then()
+      return
+    }
+    const point = this.landing(o)
+    const faceEntry = o === places[0] && this.camera.aspect < 1
+    const goal = faceEntry ? { ...point, yaw: this.entryYaw() } : point
+    const finish = () => {
+      if (o.actor && dist(this.state, o) < 4.42) this.pointAt(o, o.actor.eyes - 0.086)
+      this.hud.sync()
+      this.keep()
+      if (then) then()
+      else if (o.name) this.hud.hint('已到达 · ' + o.name, 'pin')
+    }
+    if (
+      kind === 'walk' &&
+      (dist(this.state, point) > 0.17 || Math.abs(this.state.y - (point.y || 0)) > 0.34)
+    ) {
+      if (o.actor) o.wait = Math.max(o.wait, Math.min(46, dist(this.state, o) / 2.55 + 10))
+      if (!this.routeTo(goal, finish)) {
+        this.hud.hint('当前位置没有连续步道，可以从地图选择直接前往', 'walk')
+      }
+    } else {
+      if (this.warp(goal)) {
+        if (kind !== 'walk') this.sound.play('switch')
+        finish()
+      } else this.hud.hint('这里无法站立，试试旁边的机位', 'pin')
+    }
+  }
+  advance(kind) {
+    const g = projectGoal(this.p)
+    const where = this.staff.find((q) => q.id === g.point) || g.target
+    if (g.point === 'frame') return this.go(g.target, kind, () => this.photo(24))
+    if (g.point?.startsWith('r'))
+      return this.go(
+        this.pins.find((v) => v.id === g.point),
+        kind,
+      )
+    if (g.step === 7) return this.go(places[0], kind)
+    this.go(where, kind, () => this.use(where))
+  }
+  interact(id) {
+    if (id === 'frame') return this.advance('walk')
+    const o = id ? this.pins.find((t) => t.id === id) : this.nearPin()
+    if (!o) return this.hud.hint('靠近同事或设备后按 E，地图里可以带路', 'walk')
+    const d = dist(this.state, o)
+    if (d > (o.actor ? 4.16 : 2.47) || Math.abs(this.state.y - (o.y || 0)) > 0.981) {
+      return this.go(o, 'walk', () => this.use(o))
+    }
+    this.use(o)
+  }
+  use(o) {
+    this.path = null
+    if (o.desk) return this.deskChat(o)
+    if (o.actor) return this.talk(o)
+    const p = this.p
+    switch (o.action) {
+      case 'photo':
+        return this.photo()
+      case 'mirror':
+        return this.go(o, 'walk', () => {
+          this.state.mode = 1
+          this.pointAt({ x: 9.631, z: 15.933 }, 1.558)
+          this.photo(28)
+          this.hud.hint('圆镜里的自己 · 按快门留张纪念', 'camera')
+        })
+      case 'meeting':
+        return this.startMeeting()
+      case 'prints':
+        return this.printRoom()
+      case 'pool':
+        return this.playPool()
+      case 'lunch':
+        return this.sitForLunch()
+      case 'rack':
+        return this.sitDown(Number(o.id.slice(1)) - 27)
+      case 'slide':
+      case 'lift':
+        this.close()
+        this.input.release()
+        this.ride(o)
+        this.hud.ride(this)
+        if (p.settings.reduce) this.travel(0, true)
+        return
+      case 'roll':
+        if (unique(p.reels, o.index)) {
+          const all = p.reels.length === reels.length
+          this.hud.hint(
+            all
+              ? '胶卷集齐，已解锁老胶片调色'
+              : `拿到第 ${p.reels.length} 卷胶片，还有 ${6 - p.reels.length} 卷`,
+            'film',
+          )
+          this.sound.play(all ? 'finish' : 'ding')
+        }
+        break
+      case 'car':
+        p.lightOn = !p.lightOn
+        this.sound.play('switch')
+        this.hud.hint(p.lightOn ? '展车大灯已打开' : '展车大灯已关闭', 'sun')
+        break
+      case 'table':
+        p.tableFolded = !p.tableFolded
+        this.sound.play('switch')
+        this.hud.hint(
+          p.tableFolded ? '打样板收好了，树下的长凳露出来了' : '打样板展开了，可以在这里对样衣',
+          'role',
+        )
+        break
+      case 'bar':
+        p.barOpen = !p.barOpen
+        this.sound.play('door')
+        this.hud.hint(p.barOpen ? '吧台开张了' : '卷帘已落下', 'coffee')
+        break
+      case 'cat':
+        p.cat = true
+        this.catLove = 2.41
+        this.pointAt(o, 0.374)
+        this.sound.play('cat')
+        this.hud.hint('焦糖歪了歪头，蹭了蹭你。', 'heart')
+        break
+      case 'sun':
+        return this.action('day')
+      case 'screen':
+        return this.playFilm(undefined, true)
+      case 'music':
+        return this.action('music')
+      default:
+        return this.action(o.action)
+    }
+    this.hud.sync()
+    this.keep()
+  }
+  deskChat(o) {
+    this.open('deskChat')
+    this.chatId = o.id
+    this.deskMate = o
+    const a = this.state,
+      h = this.eyeHeight()
+    this.focus = this.lookBetween(
+      V(a.x, a.y + h, a.z),
+      V(o.x, o.y + o.actor.eyes - 0.12, o.z),
+      this.camera.aspect < 0.84 ? 66 : 49,
+    )
+    this.focus.pitch += 0.103
+    const choices =
+      btn('workTip', o.skill, 'primary', 'forward', 'E') + btn('close', '谢谢，回头聊', 'plain')
+    const first = unique((this.p.chatted ??= []), o.id)
+    this.hud.talk(o, o.index, o.hi, choices, !first)
+    this.sound.play('open')
+    this.keep()
+  }
+  tryTip() {
+    const o = this.deskMate
+    this.close()
+    if (o.tool === 'wide') return this.photo(14)
+    if (o.tool === 'slide') return this.go(spots[20], 'walk')
+    return this.action(o.tool)
+  }
+  talk(o, reply = false) {
+    const p = this.p,
+      visited = p.met.includes(o.id)
+    this.open('chat')
+    this.chatId = o.id
+    this.speaker = o
+    this.replied = reply
+    this.focus = this.talkingTo(o)
+    unique(p.met, o.id)
+    if (reply) unique(p.talk, o.id)
+    const role = this.state.role
+    const line = this.roleLine(o, role)
+    const buddy = this.buddy === o
+    const main = reply
+      ? o.reply
+      : buddy
+        ? this.wish()[this.p.partners.includes(o.id) ? 2 : 1]
+        : visited && line
+          ? line
+          : o.hi
+    const special =
+      o.id === 'lin'
+        ? btn('slideTop:20', '去快速滑梯', 'outline', 'down') +
+          btn('slideTop:21', '去弯道滑梯', 'outline', 'down')
+        : ''
+    const choices =
+      btn('accept:' + o.action, o.skill, 'primary', 'forward', 'E') +
+      special +
+      (reply ? '' : btn('ask', o.ask, 'outline', 'talk')) +
+      (buddy
+        ? btn('company', '同行安排', 'outline', 'walk') + btn('together', '合影', 'outline', 'camera')
+        : btn('invite', this.buddy ? '换人同行' : '一起走走', 'outline', 'walk'))
+    this.hud.talk(o, o.index, main, choices, visited)
+    this.sound.play(reply ? 'click' : 'open')
+    this.keep()
+  }
+  roleLine(o, i) {
+    if (o.id === 'he' && this.p.released)
+      return '刚才那三镜我看了。下次试试换个时间来拍，同一条连廊，傍晚的颜色完全不同。'
+    if (o.id === 'he' && this.p.brief >= 0)
+      return (
+        '你在拍《' + briefs[this.p.brief].name + '》。' + projectGoal(this.p).sub + '，完成后再来找我。'
+      )
+    const lines = {
+      he: [
+        '实习生，记得留意地上那些金色胶卷。老高说，他把最后一卷放在了三号楼。',
+        '导演，今天拍什么？选好以后，我把机位和用灯要求都发给你。',
+      ],
+      miao: { 2: '同行啊！试试十四毫米和八十五毫米，用树冠做前景，站着别动，比较两张。' },
+      yan: { 3: '你来控台吧。先把色温调到位，亮度留到最后，盯着屏幕上的白墙。' },
+      qiu: { 5: '剪辑师来了。三张照片的先后顺序，就可以把同一天讲成两个故事。' },
+      bo: { 4: '让咱俩的飞机错开高度吧。用空格升高，按 J 下降，拍完按 X 返航。' },
+      gao: {
+        0:
+          this.p.reels.length === 6
+            ? '六卷找齐了！老胶片预设已经在剪辑台里。'
+            : '慢慢找，屋里屋外都走走。迷路的时候打开地图看楼层。',
+      },
+    }
+    return lines[o.id]?.[i]
+  }
+  select(i) {
+    if (!roles[i]) return
+    this.close()
+    if (this.flight && i !== 4) this.toggleDrone()
+    this.switchRole(i)
+    this.hud.sync()
+    this.keep()
+    this.sound.play('switch')
+    const actionHint = matchMedia('(pointer:coarse)').matches ? ' · 点右下角图标' : ' · 按 Q '
+    this.hud.hint(roles[i].name + actionHint + roles[i].skill, roles[i].icon, 2600)
+  }
+  ability() {
+    const i = this.state.role,
+      p = this.p
+    if (i === 0) {
+      const remain = this.pins
+        .filter((o) => o.action === 'roll' && !p.reels.includes(o.index))
+        .sort((o, q) => dist(o, this.state) - dist(q, this.state))
+      if (!remain.length) return this.rolls()
+      return this.guideReel(remain[0].index)
+    }
+    if (i === 1) return this.brief()
+    if (i === 2) return this.photo()
+    if (i === 3) return this.lightPage()
+    if (i === 4) return this.action('drone')
+    if (i === 5) return this.editPage()
+  }
+  async action(command, event) {
+    if (!command || this.busy || this.lost) return
+    const [key, arg, extra] = command.split(':'),
+      n = Number(arg),
+      m = this.mode
+    if (this.trip) {
+      if (key === 'skip' || key === 'close') this.travel(0, true)
+      else if (key === 'view' && this.trip.slide) this.trip.outside = !this.trip.outside
+      return
+    }
+    try {
+      if (key === 'close') {
+        if (m === 'tourIndex') return this.stop(this.stopNo)
+        if (m !== 'play') {
+          this.sound.play('close')
+          return this.close()
+        }
+        if (!this.p.settings.show) return this.action('quiet')
+        if (this.flight) return this.action('leaveDrone')
+        if (this.path) {
+          this.path = null
+          return
+        }
+        if (this.input.lock) return this.input.release()
+        return this.help()
+      }
+      if (this.wardrobeAction(key, n)) return
+      if (this.meetingAction(key)) return
+      if (this.printAction(key, n)) return
+      if (this.poolAction(key, n)) return
+      if (this.lunchAction(key, n)) return
+      if (this.companionAction(key, n, arg)) return
+      if (key === 'focusShot' && m === 'focusGame') return this.focusShot()
+      if (key === 'roomtone') {
+        this.p.settings.sound = true
+        this.p.settings.music = false
+        this.sound.updateSettings()
+        this.keep()
+        this.hud.sync()
+        this.hud.hint('已关掉配乐 · 去水院听听水声和鸟鸣', 'sound', 3700)
+        return
+      }
+      if (key === 'sound' || key === 'music') {
+        if (key === 'sound') this.p.settings.sound = !this.p.settings.sound
+        else {
+          this.p.settings.music = !this.p.settings.music
+          if (this.p.settings.music) this.p.settings.sound = true
+        }
+        this.sound.updateSettings()
+        this.keep()
+        this.hud.sync()
+        if (m === 'help') this.help()
+        if (key === 'music') this.hud.hint(this.p.settings.music ? '音乐已开启' : '音乐已暂停', 'music')
+        if (key === 'sound')
+          this.hud.hint(
+            this.p.settings.sound ? '环境声已开启' : '已静音',
+            this.p.settings.sound ? 'sound' : 'mute',
+          )
+        return
+      }
+      if (key === 'fullscreen') {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen)
+          await document.documentElement.requestFullscreen()
+        else if (document.fullscreenElement) await document.exitFullscreen()
+        else this.hud.hint('可用浏览器菜单进入全屏', 'full')
+        return
+      }
+      if (key === 'lock') {
+        if (!this.free) this.close()
+        if (this.input.lock) this.input.release()
+        else this.input.request()
+        return
+      }
+      if (key === 'skip') return
+      if (m === 'deskChat' && ['workTip', 'interact', 'enter', 'talkNext'].includes(key))
+        return this.tryTip()
+      if (key === 'talkNext' || (key === 'enter' && m === 'chat'))
+        return this.action('accept:' + this.speaker.action)
+      if (key === 'accept') {
+        this.close()
+        return this.action(arg)
+      }
+      if (key === 'slideTop' && m === 'chat' && [20, 21].includes(n)) return this.go(spots[n], 'warp')
+      if (key === 'ask') return this.talk(this.speaker, true)
+      if (key === 'near' && m === 'play') return this.interact(arg)
+      if (key === 'jump' && this.free) return this.leap()
+      if (key === 'view' && m === 'play' && !this.flight) {
+        const a = this.state
+        a.mode = (a.mode + 2) % 3
+        this.hud.sync()
+        this.keep()
+        this.hud.hint(['第三人称', '第一人称', '高位跟随'][a.mode], 'view')
+        return
+      }
+      if (key === 'quiet' && m === 'play') {
+        this.p.settings.show = !this.p.settings.show
+        this.hud.sync()
+        if (!this.p.settings.show) this.hud.hint('已隐藏界面 · 按 H 或轻点画面恢复', 'view', 1690)
+        return
+      }
+      if (key === 'day' && this.free) {
+        this.changeDay((this.state.day + 1) % 3)
+        this.hud.sync()
+        this.keep()
+        const [ic, time, name] = times[this.state.day]
+        this.hud.hint(name + ' · ' + time, ic)
+        return
+      }
+      if (key === 'role' && (m === 'roles' || m === 'play')) return this.select(n)
+      if (key === 'ability' && m === 'play') return this.ability()
+      if (key === 'interact' || key === 'enter') {
+        if (m === 'play' && !this.flight) return this.interact()
+        if (m === 'stops') return this.stepIn()
+        if (m === 'lens') return this.action('lensEquip')
+        if (m === 'project') return this.advance('walk')
+        if (m === 'map') return this.go(places[this.mapSelection])
+        if (m === 'light') return this.confirmLight()
+        return
+      }
+      if (key === 'fly' && m === 'play' && this.flight) {
+        this.flyPreset(arg)
+        this.sound.play('click')
+        return
+      }
+      if (key === 'drone' || key === 'leaveDrone') {
+        this.close()
+        if (key === 'leaveDrone' && !this.flight) return
+        const on = this.toggleDrone()
+        this.hud.sync()
+        this.hud.hint(
+          on
+            ? matchMedia('(pointer:coarse)').matches
+              ? '用右侧箭头调整高度，点相机航拍'
+              : '空格上升 · J 下降 · O 环绕 · F 航拍'
+            : '已回到起飞位置',
+          'drone',
+          3200,
+        )
+        return
+      }
+      if (key === 'goal' && m === 'play') return this.advance('walk')
+      if (key === 'screenShot' && m === 'play') return this.screenshot()
+      if (
+        !this.free &&
+        ['ability', 'view', 'quiet', 'day', 'jump', 'role', 'screenShot', 'goal'].includes(key)
+      )
+        return
+      if (this.free && key !== 'shutter' && key !== 'zoom' && key !== 'magnify') this.sound.play('click')
+      if (m === 'stops' && key === 'stations') return this.close()
+      if (m === 'stops' && key === 'photo') return this.fromMark()
+      if (
+        key === m &&
+        ['lens', 'help', 'roles', 'album', 'map', 'photo', 'project', 'people', 'stops'].includes(key)
+      )
+        return this.close()
+      if (await this.menuAction(key, n, arg, extra, event)) return
+      if (await this.studioAction(key, n, arg, extra, event)) return
+      await this.funAction(key, n, arg, extra, event)
+    } catch (err) {
+      this.busy = false
+      if (__DEV__) console.error(err?.stack || err)
+      this.hud.hint('操作未完成，请稍后再试', 'help')
+    }
+  }
+}
+Object.assign(
+  Game.prototype,
+  Menus,
+  Studio,
+  Pastimes,
+  Match,
+  Saves,
+  Companions,
+  Lunch,
+  Pool,
+  Prints,
+  Meeting,
+  Fitting,
+)
+
+export async function boot() {
+  try {
+    const game = new Game($('game'), storage())
+    await game.setup()
+    if (__DEV__) {
+      window.game = game
+      window.debugGame = {
+        roles,
+        places,
+        people,
+        reels,
+        spots,
+        briefs,
+        elevators,
+        stops,
+        captures,
+        projectGoal,
+        shotPlace,
+        zone,
+        zones,
+        V,
+        dist,
+        visit,
+      }
+      game.manual = new URL(location.href).searchParams.has('manual')
+    }
+    // An optional share link opens a view card. Keep the saved position
+    // untouched until the visitor explicitly chooses to walk into that view.
+    const spot = location.hash.match(/^#spot-([1-9][0-9]?)$/)
+    if (spot && +spot[1] <= stops.length) {
+      game.stop(+spot[1] - 1)
+      game.draw(0)
+    }
+    document.body.dataset.ok = '1'
+    $('boot').classList.add('ready')
+    if (game.manual) $('boot').remove()
+    else {
+      setTimeout(() => $('boot')?.remove(), 525)
+      requestAnimationFrame((t) => game.loop(t))
+    }
+  } catch (err) {
+    if (__DEV__) console.error(err.stack)
+    $('load').textContent = '未能建立 3D 画面。请使用开启硬件加速的新版浏览器，关闭高负载页面后重试。'
+    const btn = document.createElement('button')
+    btn.textContent = '重新载入'
+    btn.onclick = () => location.reload()
+    $('boot').appendChild(btn)
+    document.body.dataset.ok = 'error'
+  }
+}
+boot()
