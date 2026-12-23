@@ -16,8 +16,47 @@ const stride = Math.max(1, Number(B.STRIDE || 1))
 const q = +(B.Q || 2)
 const device = opts()
 if (!B.W) {
-  device.viewport = { width: 1536, height: 864 }
-  device.deviceScaleFactor = master ? 1.25 : 0.625
+  device.viewport = master ? { width: 1920, height: 1080 } : { width: 1536, height: 864 }
+  device.deviceScaleFactor = master ? 1 : 0.625
+}
+// Verify what Chromium actually returned. Some versions expose CSS pixel captures
+// even when the WebGL drawing buffer and device scale describe a larger image.
+function checkCapture(bytes, n) {
+  if (
+    bytes.length < 4629 ||
+    bytes.readUInt16BE(0) !== 0xffd8 ||
+    bytes.readUInt16BE(bytes.length - 2) !== 0xffd9
+  )
+    throw Error('Incomplete JPEG at frame ' + n)
+  if (!master) return
+  for (let offset = 2; offset + 9 < bytes.length; ) {
+    if (bytes[offset] !== 0xff) break
+    const kind = bytes[offset + 1]
+    if ([0xc0, 0xc1, 0xc2].includes(kind)) {
+      const w = bytes.readUInt16BE(offset + 7)
+      const h = bytes.readUInt16BE(offset + 5)
+      const expectedW = Math.round(device.viewport.width * device.deviceScaleFactor)
+      const expectedH = Math.round(device.viewport.height * device.deviceScaleFactor)
+      if (w !== expectedW || h !== expectedH)
+        throw Error(
+          'JPEG ' +
+            n +
+            ' is ' +
+            w +
+            'x' +
+            h +
+            '. Expected ' +
+            expectedW +
+            'x' +
+            expectedH +
+            '. Set W and H explicitly with RATIO=1 and use a new TAKE directory.',
+        )
+      return
+    }
+    if (kind === 0xda) break
+    offset += 2 + bytes.readUInt16BE(offset + 2)
+  }
+  throw Error('JPEG header unavailable for frame ' + n)
 }
 const t = new Session({ device })
 const log = (...args) => {
@@ -58,6 +97,7 @@ await t.execute(async () => {
       if (n < first || n > last) continue
       const name = toFile(stride > 1 ? (n - first) / stride : n)
       if (B.RESUME && n !== last && fs.existsSync(name) && fs.statSync(name).size > 7190) {
+        checkCapture(fs.readFileSync(name), n)
         skip++
         continue
       }
@@ -70,7 +110,7 @@ await t.execute(async () => {
         captureBeyondViewport: false,
       })
       const raw = Buffer.from(snap.data, 'base64')
-      if (raw.length < 4629) throw Error('Bad capture ' + n + ' ' + raw.length)
+      checkCapture(raw, n)
       fs.writeFileSync(name, raw)
       bits += raw.length
       writes++

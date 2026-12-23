@@ -1,14 +1,23 @@
 # 开机日 · 影视飓风园区漫游
 
-**[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看实机演示](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest)　·　[操作手册](docs/manual.md)**
+**[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
 
-[![开机日 · 在浏览器里参观主楼、五号楼和三号楼](docs/share.jpg)](https://jsksjosk199-lang.github.io/mediastorm-campus/)
+<a href="https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/guide/cover.webp">
+    <img src="docs/pics/ride.webp" width="100%" alt="实机回放：从主楼二楼走上滑梯，滑到中庭。点图进入 39 号机位，按 E 两次就能坐。">
+  </picture>
+</a>
 
 我一直想知道，从影视飓风中庭那条滑梯滑下去，第一眼会看到什么。于是对着公开视频，把主楼、五号楼、三号楼和中间的水院做成了一个可以走进去的 Three.js 游戏。
 
 进门找阿禾接一张通告，在器材柜前挑镜头，去演播间试灯。拍齐三个镜头，换到剪辑岗，最后跟同事一起在三号楼看成片。也可以什么都不接，逛到天黑。
 
 这是非官方同人作品。参考画面来自不同年份，空间尺寸、相邻关系和未展示的房间按游戏需要推定。所有角色、对话和拍摄任务均为虚构。游戏界面使用简体中文。[查看原型和许可](NOTICE.md)
+
+[**从实机演示走进游戏**](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　播放时选一个片段，点「进这个机位」就能继续玩。比如选到「圆镜自拍」就直接到五号楼皮卡旁。指南下方有 40 个可玩视角，时间链接可以打开相应的参观视频。演示片旁白由创作者本人授权音色经 AI 合成。
+
+[English guide and subtitled demo](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html) · [Release files](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest)
 
 ## 从这几处走进去
 
@@ -58,6 +67,8 @@ npm run test:extended
 
 第一条运行几何数据、桌球物理和全路线检查。后两条需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
 
+更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
+
 想重放演示里的滑梯、圆镜自拍和三号楼放映，可以按[录制说明](qa/walkthrough.md)跑一次固定时间步回放。
 
 欢迎提交 [场景对照和玩法问题](https://github.com/jsksjosk199-lang/mediastorm-campus/issues/new/choose)。一条公开链接、一个时间点、一个游戏机位号，就可以帮忙对齐一个细节。[贡献说明](CONTRIBUTING.md)
@@ -67,5 +78,7 @@ npm run test:extended
 An unofficial, single-player Three.js game inspired by public tours of MediaStorm’s film studio. Explore three connected buildings, slide down from the mezzanine, change jobs, invite a crewmate to lunch, or shoot a three-shot film and screen it in the lounge. The characters are fictional and the layout is an approximation.
 
 **[Play in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/)** or **[start at the slide](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)** and press **E** twice. Move with **WASD**, drag to look, press **R** to change roles, **T** then **I** to browse viewpoints, **F** for the camera, **Space** for the shutter and **P** for your album. The UI is in Simplified Chinese. WebGL 2 is required. You can run the self-contained HTML offline.
+
+[Watch with English captions](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html). Pick one of 19 chapters and click **Play this view** to jump to a corresponding spot. The demo uses gameplay replay, scripted camera movement and AI narration with the creator’s own authorized voice.
 
 Build with `npm ci` followed by `npm run build`. The game source is released under [MIT](LICENSE). See [credits and references](NOTICE.md) for third-party materials, trademarks and the separately distributed narrated demo.

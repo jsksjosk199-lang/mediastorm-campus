@@ -1,0 +1,214 @@
+// Build two light, crawlable guide pages independently of the WebGL runtime.
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { stops, archive } from '../game/stops.js'
+import { icon } from '../game/icons.js'
+import { translations, captions } from './translations.mjs'
+const origin = 'https://jsksjosk199-lang.github.io/mediastorm-campus/'
+const repo = 'https://github.com/jsksjosk199-lang/mediastorm-campus'
+const film = repo + '/releases/download/v1.0.0/open-film-campus-demo.mp4'
+const target = new URL('../docs/guide/', import.meta.url)
+const num = (n) => String(n).padStart(2, '0')
+const sec = (n) => num(Math.floor(n / 60)) + ':' + num(n % 60)
+const safe = (s) =>
+  String(s)
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+assert.equal(stops.length, translations.length)
+assert.equal(stops.length, 40)
+assert.equal(captions.length, 39)
+fs.mkdirSync(target, { recursive: true })
+fs.copyFileSync(new URL('../game/art/tour.webp', import.meta.url), new URL('tour.webp', target))
+const keys = [
+  ['WASD', '行走，Shift 加速', 'Move, hold Shift to run'],
+  ['拖动', '看四周，L 锁鼠标', 'Look around, L to lock'],
+  ['空格', '跳跃或按下快门', 'Jump or take a photo'],
+  ['E', '与人或设备互动', 'Talk or interact'],
+  ['V', '切换视角或光圈', 'Change view or aperture'],
+  ['R', '换身份或试衣服', 'Roles or outfits'],
+  ['Q', '用岗位工具', 'Use your role’s tool'],
+  ['K / Y', '找同事或合影', 'Find crew or pose together'],
+  ['M / Z', '地图或任务带路', 'Map or auto-walk'],
+  ['B', '查看通告单', 'Open the shoot brief'],
+  ['G / F', '镜头工作台或取景', 'Lenses or viewfinder'],
+  ['P', '看照片与短片', 'Album and films'],
+  ['5 → Q', '驾驶无人机', 'Fly a drone'],
+  ['N / H', '换天色或隐藏界面', 'Time of day or hide UI'],
+  ['Esc', '返回或跳过乘坐', 'Back or skip the ride'],
+]
+// The 75 s edit uses cuts from qa/direction.mjs. Each segment links to its closest playable stop.
+const chapters = [
+  [0, 39, '坐滑梯', 'Slide'],
+  [497, 3, '中庭', 'Atrium'],
+  [815, 11, '俯瞰园区', 'From above'],
+  [984, 1, '主楼入口', 'Main doors'],
+  [1107, 2, '木楼梯', 'Wooden stairs'],
+  [1386, 4, '器材区', 'Gear room'],
+  [1544, 37, '找阿禾', 'Meet A-He'],
+  [1784, 36, '挑镜头', 'Lenses'],
+  [1921, 1, '拍门头', 'First shot'],
+  [2048, 14, '布灯', 'Lighting'],
+  [2217, 9, '三号楼', 'Building 3'],
+  [2296, 10, '下沉客厅', 'Lounge'],
+  [2568, 6, '五号楼', 'Building 5'],
+  [2668, 8, '产品部', 'Design studio'],
+  [2752, 13, '圆镜自拍', 'Selfie'],
+  [3039, 15, '剪辑室', 'Edit suite'],
+  [3262, 10, '放映', 'Screening'],
+  [3459, 11, '飞手', 'Drone'],
+  [3864, 5, '水院', 'Courtyard'],
+]
+for (const en of [false, true]) {
+  const tr = (zh, us) => (en ? us : zh)
+  const lang = tr('zh-CN', 'en')
+  const page = tr('index.html', 'en.html')
+  const title = tr(
+    '开机日 · 影视飓风 3D 园区游戏 | 试玩指南与实机演示',
+    'Open Film Campus | Playable tour and walkthrough',
+  )
+  const description = tr(
+    '从主楼二楼坐滑梯，在器材区试镜头，换个身份去 3 号楼看自己拍的片。40 个机位随选随玩，另有 75 秒实机演示。非官方开源同人作品。',
+    'Ride two slides, try six crew roles and cut a short film in a browser. Pick a camera view or play the 75-second demo. An unofficial fan game inspired by MediaStorm.',
+  )
+  const home = origin + 'guide/'
+  const canonical = home + (en ? 'en.html' : '')
+  const labels = en
+    ? ['All', 'Main', 'No. 5', 'No. 3', 'Campus']
+    : ['全部', '主楼', '5 号楼', '3 号楼', '园区']
+  const groups = [
+    ['6号楼', '六号楼', 'main building'],
+    ['五号楼', '5号楼', 'building 5'],
+    ['三号楼', '3号楼', 'building 3'],
+    ['园区', 'campus', 'aerial'],
+  ]
+  const rows = Math.ceil(stops.length / 5)
+  const cards = stops
+    .map((card, i) => {
+      const b = card.sky || i === 4 ? 4 : card.pl < 6 ? 1 : card.pl <= 8 ? 2 : 3
+      const face = tr(card.name, translations[i][0])
+      const tip = tr(card.tip, translations[i][1])
+      const position = (i % 5) * 25 + '% ' + (Math.floor(i / 5) / (rows - 1)) * 100 + '%'
+      const find = [
+        labels[b],
+        ...groups[b - 1],
+        card.name,
+        card.tip,
+        translations[i][0],
+        translations[i][1],
+        num(i + 1),
+      ].join(' ')
+      const ref = archive[card.source]
+      const cite = ref
+        ? `<a class="ref" target="_blank" rel="noreferrer" aria-label="${safe(tr('参照视频', 'Reference') + ' ' + num(i + 1) + ' ' + sec(card.time))}" href="https://www.bilibili.com/video/${ref.id}/?t=${card.time}">${sec(card.time)} ↗</a>`
+        : `<em>${tr('游戏机位', 'In-game')}</em>`
+      return `<article data-group="${b}" data-find="${safe(find)}">
+   <a href="../#spot-${i + 1}" class="station" title="${safe(tip)}">
+    <div style="background-position:${position}"><span>${num(i + 1)}</span><i aria-hidden="true">↗</i></div>
+    <strong>${safe(face)}</strong>
+   </a><small>${labels[b]}${cite}</small>
+  </article>`
+    })
+    .join('\n')
+  const help = keys
+    .map(
+      ([key, cn, us]) =>
+        `<div><kbd>${en ? { 拖动: 'Drag', 空格: 'Space' }[key] || key : key}</kbd>${tr(cn, us)}</div>`,
+    )
+    .join('\n')
+  const list = chapters
+    .map(
+      ([frame, spot, cn, us]) =>
+        `<option value="${frame}" data-stop="${spot}">${sec(Math.floor(frame / 60))}　${tr(cn, us)}</option>`,
+    )
+    .join('\n')
+  const doc = `<!doctype html>
+<html lang="${lang}">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>${title}</title>
+ <meta name="description" content="${description}">
+ <meta name="theme-color" content="#11181e">
+ <link rel="canonical" href="${canonical}">
+ <link rel="alternate" hreflang="zh-CN" href="${home}">
+ <link rel="alternate" hreflang="en" href="${home}en.html">
+ <link rel="icon" type="image/svg+xml" href="mark.svg">
+ <meta property="og:title" content="${title}">
+ <meta property="og:description" content="${description}">
+ <meta property="og:type" content="website">
+ <meta property="og:url" content="${canonical}">
+ <meta property="og:image" content="${origin}share.jpg">
+ <meta property="og:image:width" content="1200">
+ <meta property="og:image:height" content="630">
+ <meta property="og:image:alt" content="${tr('滑梯、红色展车与二层连桥', 'Steel slide, red car and bridge in the atrium')}">
+ <meta name="twitter:card" content="summary_large_image">
+ <link rel="stylesheet" href="guide.css">
+ <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoGame', name: '影视飓风 · 开机日', alternateName: 'Open Film Campus', image: origin + 'share.jpg', inLanguage: 'zh-CN', gamePlatform: 'Web browser', applicationCategory: 'GameApplication', playMode: 'https://schema.org/SinglePlayer', isAccessibleForFree: true, url: origin, description, softwareRequirements: 'WebGL 2', license: repo + '/blob/main/LICENSE', genre: tr('探索与摄影', 'Exploration and photography') })}</script>
+ <script src="player.js" defer></script>
+</head>
+<body id="top">
+<header>
+ <b>${icon('logo', 34)}OPEN FILM CAMPUS</b>
+ <nav aria-label="${tr('指南', 'Guide')}"><a href="#how">${tr('操作', 'Controls')}</a><a href="#views">${tr('机位目录', 'Views')}</a><a class="lang" lang="${tr('en', 'zh-CN')}" hreflang="${tr('en', 'zh-CN')}" href="${tr('en.html', 'index.html')}">${tr('English', '中文')}</a><a class="github" target="_blank" rel="noopener" href="${repo}">GitHub ↗</a></nav>
+</header>
+<main>
+ <section class="hero">
+  <button class="watch" id="show" aria-label="${tr('播放 75 秒中文实机演示', 'Play the demo with English subtitles')}" aria-haspopup="dialog">
+   <img alt="${tr('主楼中庭的滑梯和红色展车', 'The atrium slide and red sports car')}" width="1440" height="810" src="cover.webp">
+   <span class="play">${icon('play')}</span><span class="caption">${tr('实机演示', 'Watch gameplay')}<time>01:15</time></span>
+  </button>
+  <div class="intro">
+   <div class="studio">${tr('影视飓风　/　非官方 3D 园区漫游', 'MEDIASTORM　/　FAN GAME')}</div>
+   <h1>${tr('开机日', 'Open Film Campus')}</h1>
+   <p>${tr('从主楼二层滑下来，去器材柜挑一支镜头。<br>今天，你想跟剧组拍点什么？', 'Ride a slide, pick a lens and shoot a short film with the crew. What’s your first shot?')}</p>
+   <div class="action"><a href="../">${icon('walk')}${tr('进入园区', 'Play now')}</a><a href="../#spot-39">${icon('play')}${tr('先坐滑梯', 'Ride the slide')}</a></div>
+   <small>${tr('浏览器本地运行　·　演示旁白使用创作者本人授权音色，由 AI 合成', 'Chinese game UI. English subtitles in the demo. AI narration uses the creator’s own authorized voice.')}</small>
+  </div>
+ </section>
+ <details id="how">
+  <summary>${icon('help')}${tr('怎么操作', 'Controls')}<span>${tr('按 E 互动，R 换身份，F 拍照', 'E to interact, R for roles, F for the camera')}</span></summary>
+  <div class="help">${help}</div>
+  <p>${tr('<b>手机试玩</b>　横屏打开。左手摇杆走动，右手滑动转向，点头像选择身份。<br><b>存档</b>　从「操作和设置 → 我的存档」导出。换网址或设备后，选择空卡导入。每个存档可以收下 48 张照片。', '<b>On a phone</b>　Turn to landscape, move with the left stick, drag on the right to look and tap your portrait to switch roles.<br><b>Progress</b>　Your browser stores photos and progress locally. Use 操作和设置 → 我的存档 to export a save. On another device, import it into an empty slot. Each slot holds 48 photos.')}</p>
+ </details>
+ <details id="first">
+  <summary>${icon('clap')}${tr('第一张通告', 'Your first shoot')}<span>${tr('从主楼门前接活，到三号楼放映', 'From the main doors to the screening room')}</span></summary>
+  <p>${tr(
+    '<b>01　接活</b>　找到主楼入口的制片阿禾，按 E 接下《片场的一天》。按 Z 跟着路线走，或按 B 选择「直接前往」。<br><b>02　拍摄</b>　按 3 换摄影师。用 F 取景，空格拍门头。演播间先调到 4800 K、72% 功率再拍，第三镜留给绿色的下沉客厅。<br><b>03　剪辑</b>　按 6 换剪辑师，Q 打开剪辑台。装入通告镜头，排顺序、调色、保存，到三号楼看九秒短片。<br><b>想自由逛</b>　从下方选一个机位，按 E 走进去。39、40 号再按 E 能坐滑梯。36 号可以给镜头拍特写，32 号能约全剧组看样片。',
+    '<b>01　Accept a job</b>　Press E near A-He, the producer at the main doors. Choose 片场的一天. Press Z to walk to your objective or B and 直接前往 to jump there.<br><b>02　Shoot</b>　Press 3 for the camera role, F to frame the entrance and Space to shoot. In the studio, set the light to 4800 K and 72% before shooting. Take the third shot in the green sunken lounge.<br><b>03　Edit</b>　Press 6 to become the editor, then Q. Load the three shots, reorder them, grade the film and save. You can screen your nine-second film in Building 3.<br><b>Free roam</b>　Pick a view below and press E to step in. At 39 or 40 press E again to ride a slide. Try 36 for a macro shot or 32 to gather the crew.',
+  )}</p>
+ </details>
+ <section id="views">
+  <div class="top">
+   <h2>${tr('机位目录', 'Camera views')} <i id="count">40</i></h2>
+   <label class="find"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6.75"/><path d="M15.5 15.5l6 6"/></svg><input id="query" type="search" placeholder="${tr('搜地点或编号', 'Search place or #')}" aria-label="${tr('按地点或机位号搜索', 'Search by place or view number')}" autocomplete="off"></label>
+  </div>
+  <div class="navBar">
+   <div class="filters" role="group" aria-label="${tr('筛选楼栋', 'Choose building')}">${labels.map((v, i) => '<button data-tab="' + i + '" aria-pressed="' + (i === 0) + '">' + v + '</button>').join('')}</div>
+   <div id="status" aria-live="polite">${tr('点画面进游戏，按 E 走进去。时间链接可查看对应的公开视频。', 'Open a view and press E to walk in. Timestamps link to the public tours.')}</div>
+  </div>
+  <div id="grid">${cards}</div>
+  <div hidden id="empty">${tr('这一区域里没找到匹配的机位。', 'No matches here.')}<br><button>${tr('查看所有机位', 'See all views')}</button></div>
+ </section>
+</main>
+<footer>
+ <p>${tr('非官方同人游戏。场景参考不同时期的公开参观视频搭建，空间尺寸与通道按玩法调整，角色、对白和通告均为虚构。<br>需要 WebGL 2。预览和游戏运行在浏览器里。', 'An unofficial fan project. The layout combines public tours from different years and approximates the interiors. All characters and stories are fictional. A WebGL 2 browser is required.')}</p>
+ <div class="links"><a href="${repo}/releases/latest/download/open-film-campus.html">${tr('离线游戏', 'Get offline game')} ↓</a>
+ <a href="${repo}/issues/new?template=view.md">${tr('场景反馈', 'Suggest a change')} ↗</a>
+ <a href="${repo}">GitHub ↗</a><a href="#top">${tr('回到开头', 'Top')} ↑</a></div>
+</footer>
+<dialog aria-labelledby="videotitle">
+ <div class="slot"><b id="videotitle">${tr('开机日　·　实机演示', 'Open Film Campus')}</b><small>${tr('非官方同人作品　/　AI 合成旁白', 'Fan project　/　AI narration')}</small><button aria-label="${tr('关闭演示', 'Close')}" id="bye">${icon('x', 19)}</button></div>
+ <video controls playsinline preload="none" poster="cover.webp" data-url="${film}" aria-label="${tr('实机演示，中文配音与内嵌字幕', 'Gameplay demo with English subtitles')}"></video>
+ <div id="seekbar">
+  <select id="chapter" aria-label="${tr('跳到这个片段', 'Jump to a chapter')}">${list}</select>
+  <a href="../#spot-39" id="jump">${tr('进这个机位', 'Play this view')} ↗</a>
+ </div>
+ <p id="playerError" hidden>${tr('未能直接播放。请尝试', 'Playback unavailable. Try the ')}<a href="${film}">${tr('下载 MP4', 'MP4 download')} ↗</a></p>
+</dialog>
+<script type="application/json" id="captions">${JSON.stringify(en ? captions : []).replaceAll('<', '\\u003c')}</script>
+</body></html>`
+  fs.writeFileSync(new URL(page, target), doc)
+  console.log('Wrote', page, doc.length)
+}

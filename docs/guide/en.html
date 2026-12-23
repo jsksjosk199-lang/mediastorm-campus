@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Open Film Campus | Playable tour and walkthrough</title>
+ <meta name="description" content="Ride two slides, try six crew roles and cut a short film in a browser. Pick a camera view or play the 75-second demo. An unofficial fan game inspired by MediaStorm.">
+ <meta name="theme-color" content="#11181e">
+ <link rel="canonical" href="https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html">
+ <link rel="alternate" hreflang="zh-CN" href="https://jsksjosk199-lang.github.io/mediastorm-campus/guide/">
+ <link rel="alternate" hreflang="en" href="https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html">
+ <link rel="icon" type="image/svg+xml" href="mark.svg">
+ <meta property="og:title" content="Open Film Campus | Playable tour and walkthrough">
+ <meta property="og:description" content="Ride two slides, try six crew roles and cut a short film in a browser. Pick a camera view or play the 75-second demo. An unofficial fan game inspired by MediaStorm.">
+ <meta property="og:type" content="website">
+ <meta property="og:url" content="https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html">
+ <meta property="og:image" content="https://jsksjosk199-lang.github.io/mediastorm-campus/share.jpg">
+ <meta property="og:image:width" content="1200">
+ <meta property="og:image:height" content="630">
+ <meta property="og:image:alt" content="Steel slide, red car and bridge in the atrium">
+ <meta name="twitter:card" content="summary_large_image">
+ <link rel="stylesheet" href="guide.css">
+ <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"影视飓风 · 开机日","alternateName":"Open Film Campus","image":"https://jsksjosk199-lang.github.io/mediastorm-campus/share.jpg","inLanguage":"zh-CN","gamePlatform":"Web browser","applicationCategory":"GameApplication","playMode":"https://schema.org/SinglePlayer","isAccessibleForFree":true,"url":"https://jsksjosk199-lang.github.io/mediastorm-campus/","description":"Ride two slides, try six crew roles and cut a short film in a browser. Pick a camera view or play the 75-second demo. An unofficial fan game inspired by MediaStorm.","softwareRequirements":"WebGL 2","license":"https://github.com/jsksjosk199-lang/mediastorm-campus/blob/main/LICENSE","genre":"Exploration and photography"}</script>
+ <script src="player.js" defer></script>
+</head>
+<body id="top">
+<header>
+ <b><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="currentColor" stroke="none"><path transform="rotate(0 12 12)" d="M6.8 1.85h10.4l3 5.25H9.83Z"/><path transform="rotate(60 12 12)" d="M6.8 1.85h10.4l3 5.25H9.83Z"/><path transform="rotate(120 12 12)" d="M6.8 1.85h10.4l3 5.25H9.83Z"/><path transform="rotate(180 12 12)" d="M6.8 1.85h10.4l3 5.25H9.83Z"/><path transform="rotate(240 12 12)" d="M6.8 1.85h10.4l3 5.25H9.83Z"/><path transform="rotate(300 12 12)" d="M6.8 1.85h10.4l3 5.25H9.83Z"/></g></svg>OPEN FILM CAMPUS</b>
+ <nav aria-label="Guide"><a href="#how">Controls</a><a href="#views">Views</a><a class="lang" lang="zh-CN" hreflang="zh-CN" href="index.html">中文</a><a class="github" target="_blank" rel="noopener" href="https://github.com/jsksjosk199-lang/mediastorm-campus">GitHub ↗</a></nav>
+</header>
+<main>
+ <section class="hero">
+  <button class="watch" id="show" aria-label="Play the demo with English subtitles" aria-haspopup="dialog">
+   <img alt="The atrium slide and red sports car" width="1440" height="810" src="cover.webp">
+   <span class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5v17l14-8.5Z" fill="currentColor"/></svg></span><span class="caption">Watch gameplay<time>01:15</time></span>
+  </button>
+  <div class="intro">
+   <div class="studio">MEDIASTORM　/　FAN GAME</div>
+   <h1>Open Film Campus</h1>
+   <p>Ride a slide, pick a lens and shoot a short film with the crew. What’s your first shot?</p>
+   <div class="action"><a href="../"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="4" r="2"/><path d="m5 12 2-3 5-2 4 4 4 1M12 8l-2 6 4 2 2 6m-6-8-2 5-4 2"/></svg>Play now</a><a href="../#spot-39"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5v17l14-8.5Z" fill="currentColor"/></svg>Ride the slide</a></div>
+   <small>Chinese game UI. English subtitles in the demo. AI narration uses the creator’s own authorized voice.</small>
+  </div>
+ </section>
+ <details id="how">
+  <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M8.8 9a3.2 3.2 0 1 1 4.8 2.8c-1 .7-1.6.9-1.6 2.2m0 3h.01"/></svg>Controls<span>E to interact, R for roles, F for the camera</span></summary>
+  <div class="help"><div><kbd>WASD</kbd>Move, hold Shift to run</div>
+<div><kbd>Drag</kbd>Look around, L to lock</div>
+<div><kbd>Space</kbd>Jump or take a photo</div>
+<div><kbd>E</kbd>Talk or interact</div>
+<div><kbd>V</kbd>Change view or aperture</div>
+<div><kbd>R</kbd>Roles or outfits</div>
+<div><kbd>Q</kbd>Use your role’s tool</div>
+<div><kbd>K / Y</kbd>Find crew or pose together</div>
+<div><kbd>M / Z</kbd>Map or auto-walk</div>
+<div><kbd>B</kbd>Open the shoot brief</div>
+<div><kbd>G / F</kbd>Lenses or viewfinder</div>
+<div><kbd>P</kbd>Album and films</div>
+<div><kbd>5 → Q</kbd>Fly a drone</div>
+<div><kbd>N / H</kbd>Time of day or hide UI</div>
+<div><kbd>Esc</kbd>Back or skip the ride</div></div>
+  <p><b>On a phone</b>　Turn to landscape, move with the left stick, drag on the right to look and tap your portrait to switch roles.<br><b>Progress</b>　Your browser stores photos and progress locally. Use 操作和设置 → 我的存档 to export a save. On another device, import it into an empty slot. Each slot holds 48 photos.</p>
+ </details>
+ <details id="first">
+  <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 18.5-4.6 1 4L3 11ZM3 11h18v9.5H3zM6 6l3 3m3-4.5 3 3m-8 7h8"/></svg>Your first shoot<span>From the main doors to the screening room</span></summary>
+  <p><b>01　Accept a job</b>　Press E near A-He, the producer at the main doors. Choose 片场的一天. Press Z to walk to your objective or B and 直接前往 to jump there.<br><b>02　Shoot</b>　Press 3 for the camera role, F to frame the entrance and Space to shoot. In the studio, set the light to 4800 K and 72% before shooting. Take the third shot in the green sunken lounge.<br><b>03　Edit</b>　Press 6 to become the editor, then Q. Load the three shots, reorder them, grade the film and save. You can screen your nine-second film in Building 3.<br><b>Free roam</b>　Pick a view below and press E to step in. At 39 or 40 press E again to ride a slide. Try 36 for a macro shot or 32 to gather the crew.</p>
+ </details>
+ <section id="views">
+  <div class="top">
+   <h2>Camera views <i id="count">40</i></h2>
+   <label class="find"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10" cy="10" r="6.75"/><path d="M15.5 15.5l6 6"/></svg><input id="query" type="search" placeholder="Search place or #" aria-label="Search by place or view number" autocomplete="off"></label>
+  </div>
+  <div class="navBar">
+   <div class="filters" role="group" aria-label="Choose building"><button data-tab="0" aria-pressed="true">All</button><button data-tab="1" aria-pressed="false">Main</button><button data-tab="2" aria-pressed="false">No. 5</button><button data-tab="3" aria-pressed="false">No. 3</button><button data-tab="4" aria-pressed="false">Campus</button></div>
+   <div id="status" aria-live="polite">Open a view and press E to walk in. Timestamps link to the public tours.</div>
+  </div>
+  <div id="grid"><article data-group="1" data-find="Main 6号楼 六号楼 main building 连廊下的主楼 门头、木阶、红色展车和水院 Main building under the walkway Look for the sign, the wooden stairs, the red car and the water courtyard. 01">
+   <a href="../#spot-1" class="station" title="Look for the sign, the wooden stairs, the red car and the water courtyard.">
+    <div style="background-position:0% 0%"><span>01</span><i aria-hidden="true">↗</i></div>
+    <strong>Main building under the walkway</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 01 00:00" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=0">00:00 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 展厅与中央台阶 灯带顺着木梯，一直通向二楼 The gallery stairs The lit wooden steps lead up to the second floor. 02">
+   <a href="../#spot-2" class="station" title="The lit wooden steps lead up to the second floor.">
+    <div style="background-position:25% 0%"><span>02</span><i aria-hidden="true">↗</i></div>
+    <strong>The gallery stairs</strong>
+   </a><small>Main<em>In-game</em></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 中庭的滑梯 玻璃栏杆、悬空连桥和金属滑道 Atrium slides Glass railings, the overhead bridge and two steel slides. 03">
+   <a href="../#spot-3" class="station" title="Glass railings, the overhead bridge and two steel slides.">
+    <div style="background-position:50% 0%"><span>03</span><i aria-hidden="true">↗</i></div>
+    <strong>Atrium slides</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 03 00:09" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=9">00:09 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 镜头与机身 按用途分类的器材柜，靠近就能选镜头 Lenses and camera bodies Walk up to a cabinet and pick a lens. 04">
+   <a href="../#spot-4" class="station" title="Walk up to a cabinet and pick a lens.">
+    <div style="background-position:75% 0%"><span>04</span><i aria-hidden="true">↗</i></div>
+    <strong>Lenses and camera bodies</strong>
+   </a><small>Main<em>In-game</em></small>
+  </article>
+<article data-group="4" data-find="Campus 园区 campus aerial 隔水相望 两排厂房之间，橙色廊架落在水里 Across the pool The orange canopy is reflected in the water between the buildings. 05">
+   <a href="../#spot-5" class="station" title="The orange canopy is reflected in the water between the buildings.">
+    <div style="background-position:100% 0%"><span>05</span><i aria-hidden="true">↗</i></div>
+    <strong>Across the pool</strong>
+   </a><small>Campus<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 05 00:20" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=20">00:20 ↗</a></small>
+  </article>
+<article data-group="2" data-find="No. 5 五号楼 5号楼 building 5 五号楼入口 竖向金属肋、发光门框和 STORMCREW Building 5 entrance Follow the vertical fins to the illuminated doorway. 06">
+   <a href="../#spot-6" class="station" title="Follow the vertical fins to the illuminated doorway.">
+    <div style="background-position:0% 14.285714285714285%"><span>06</span><i aria-hidden="true">↗</i></div>
+    <strong>Building 5 entrance</strong>
+   </a><small>No. 5<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 06 00:27" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=27">00:27 ↗</a></small>
+  </article>
+<article data-group="2" data-find="No. 5 五号楼 5号楼 building 5 皮卡与圆镜 走到红色小圆镜前，可以自拍留念 Pickup and mirror Step up to the red round mirror to take a selfie. 07">
+   <a href="../#spot-7" class="station" title="Step up to the red round mirror to take a selfie.">
+    <div style="background-position:25% 14.285714285714285%"><span>07</span><i aria-hidden="true">↗</i></div>
+    <strong>Pickup and mirror</strong>
+   </a><small>No. 5<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 07 01:20" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=80">01:20 ↗</a></small>
+  </article>
+<article data-group="2" data-find="No. 5 五号楼 5号楼 building 5 五号楼产品部 天光落在盆栽树上，两侧是黄色办公区 Product design studio A skylight over a small tree, with bright yellow work areas on each side. 08">
+   <a href="../#spot-8" class="station" title="A skylight over a small tree, with bright yellow work areas on each side.">
+    <div style="background-position:50% 14.285714285714285%"><span>08</span><i aria-hidden="true">↗</i></div>
+    <strong>Product design studio</strong>
+   </a><small>No. 5<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 08 11:18" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=678">11:18 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 三号楼入口 穿过深色门洞，从左侧进客厅 Building 3 entrance Through the dark doorway, turn left into the lounge. 09">
+   <a href="../#spot-9" class="station" title="Through the dark doorway, turn left into the lounge.">
+    <div style="background-position:75% 14.285714285714285%"><span>09</span><i aria-hidden="true">↗</i></div>
+    <strong>Building 3 entrance</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 09 00:43" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=43">00:43 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 下沉客厅 绿色台阶、白沙发、吧台和放映墙 The sunken lounge Green steps, white sofas, a bar and the screening wall. 10">
+   <a href="../#spot-10" class="station" title="Green steps, white sofas, a bar and the screening wall.">
+    <div style="background-position:100% 14.285714285714285%"><span>10</span><i aria-hidden="true">↗</i></div>
+    <strong>The sunken lounge</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 10 00:45" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=45">00:45 ↗</a></small>
+  </article>
+<article data-group="4" data-find="Campus 园区 campus aerial 从空中看三栋楼 沿着红色连廊，从三号楼回到主楼 All three from above Trace the red walkway back to the atrium. 11">
+   <a href="../#spot-11" class="station" title="Trace the red walkway back to the atrium.">
+    <div style="background-position:0% 28.57142857142857%"><span>11</span><i aria-hidden="true">↗</i></div>
+    <strong>All three from above</strong>
+   </a><small>Campus<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 11 00:41" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=41">00:41 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 圆窗陈列墙 奖杯、相机和几件老物件，收进一格格圆窗 Round display niches Look for cameras, trophies and vintage equipment. 12">
+   <a href="../#spot-12" class="station" title="Look for cameras, trophies and vintage equipment.">
+    <div style="background-position:25% 28.57142857142857%"><span>12</span><i aria-hidden="true">↗</i></div>
+    <strong>Round display niches</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 12 09:06" href="https://www.bilibili.com/video/BV18qHL6UEtJ/?t=546">09:06 ↗</a></small>
+  </article>
+<article data-group="2" data-find="No. 5 五号楼 5号楼 building 5 红色小圆镜 走进去，按交互键给自己的角色拍一张照片 Round red mirror Press E to take a picture of yourself in your work outfit. 13">
+   <a href="../#spot-13" class="station" title="Press E to take a picture of yourself in your work outfit.">
+    <div style="background-position:50% 28.57142857142857%"><span>13</span><i aria-hidden="true">↗</i></div>
+    <strong>Round red mirror</strong>
+   </a><small>No. 5<em>In-game</em></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 演播间的机位 试试更换灯光，看看背景的颜色怎样改变 Studio camera Change the lighting to see the backdrop shift in color. 14">
+   <a href="../#spot-14" class="station" title="Change the lighting to see the backdrop shift in color.">
+    <div style="background-position:75% 28.57142857142857%"><span>14</span><i aria-hidden="true">↗</i></div>
+    <strong>Studio camera</strong>
+   </a><small>Main<em>In-game</em></small>
+  </article>
+<article data-group="2" data-find="No. 5 五号楼 5号楼 building 5 三号剪辑室 左屏有时间线，右屏能看到你在园区拍下的镜头 Edit suite 3 The timeline is on the left. Your shots are on the right. 15">
+   <a href="../#spot-15" class="station" title="The timeline is on the left. Your shots are on the right.">
+    <div style="background-position:100% 28.57142857142857%"><span>15</span><i aria-hidden="true">↗</i></div>
+    <strong>Edit suite 3</strong>
+   </a><small>No. 5<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 15 04:15" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=255">04:15 ↗</a></small>
+  </article>
+<article data-group="4" data-find="Campus 园区 campus aerial 园区全景 沿道路看楼前绿地，穿过连廊就能看到水院 Campus panorama Take the road past the grass and walk through to the pool. 16">
+   <a href="../#spot-16" class="station" title="Take the road past the grass and walk through to the pool.">
+    <div style="background-position:0% 42.857142857142854%"><span>16</span><i aria-hidden="true">↗</i></div>
+    <strong>Campus panorama</strong>
+   </a><small>Campus<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 16 00:19" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=19">00:19 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 二楼看中庭 顺着挑空区向北看，两道滑梯在连桥附近落地 Upper atrium Look across the atrium for the slide exits by the bridge. 17">
+   <a href="../#spot-17" class="station" title="Look across the atrium for the slide exits by the bridge.">
+    <div style="background-position:25% 42.857142857142854%"><span>17</span><i aria-hidden="true">↗</i></div>
+    <strong>Upper atrium</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 17 05:53" href="https://www.bilibili.com/video/BV1ZM411E7FY/?t=353">05:53 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 连桥玻璃间 隔着玻璃看升降桌，弯管沿着会议间拐向中庭 Glass meeting room A steel tube curves around the meeting room toward the atrium. 18">
+   <a href="../#spot-18" class="station" title="A steel tube curves around the meeting room toward the atrium.">
+    <div style="background-position:50% 42.857142857142854%"><span>18</span><i aria-hidden="true">↗</i></div>
+    <strong>Glass meeting room</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 18 07:32" href="https://www.bilibili.com/video/BV1ZM411E7FY/?t=452">07:32 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 贴地看滑梯 从低处向上看，能看清滑梯接在哪一侧 Low angle on the slide Look up to the second floor and find the start of the ride. 19">
+   <a href="../#spot-19" class="station" title="Look up to the second floor and find the start of the ride.">
+    <div style="background-position:75% 42.857142857142854%"><span>19</span><i aria-hidden="true">↗</i></div>
+    <strong>Low angle on the slide</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 19 06:03" href="https://www.bilibili.com/video/BV1ZM411E7FY/?t=363">06:03 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 白色对战室 玻璃隔开的两排电脑，坐下试试合焦挑战 Gaming room Pick a computer and try to nail the focus. 20">
+   <a href="../#spot-20" class="station" title="Pick a computer and try to nail the focus.">
+    <div style="background-position:100% 42.857142857142854%"><span>20</span><i aria-hidden="true">↗</i></div>
+    <strong>Gaming room</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 20 00:32" href="https://www.bilibili.com/video/BV16kEC6MEWL/?t=32">00:32 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 键鼠和耳机墙 每队六副耳机和键鼠，方便随时换位 Headset wall Six headsets, keyboards and mice per side. 21">
+   <a href="../#spot-21" class="station" title="Six headsets, keyboards and mice per side.">
+    <div style="background-position:0% 57.14285714285714%"><span>21</span><i aria-hidden="true">↗</i></div>
+    <strong>Headset wall</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 21 00:42" href="https://www.bilibili.com/video/BV16kEC6MEWL/?t=42">00:42 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 三号楼餐区 从入口看临窗高桌、取餐台和手写菜单 Dining room See the handwritten menu, counter and tall window tables. 22">
+   <a href="../#spot-22" class="station" title="See the handwritten menu, counter and tall window tables.">
+    <div style="background-position:25% 57.14285714285714%"><span>22</span><i aria-hidden="true">↗</i></div>
+    <strong>Dining room</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 22 05:56" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=356">05:56 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 卡座与圆桌 三条棕色靠垫，用蓝色绑带固定 Booth seating Three brown cushions held in place with blue straps. 23">
+   <a href="../#spot-23" class="station" title="Three brown cushions held in place with blue straps.">
+    <div style="background-position:50% 57.14285714285714%"><span>23</span><i aria-hidden="true">↗</i></div>
+    <strong>Booth seating</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 23 06:02" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=362">06:02 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 窗边的午餐 桌灯旁放好了四份餐盒 Lunch by the window Four lunch boxes sit beside the table lamp. 24">
+   <a href="../#spot-24" class="station" title="Four lunch boxes sit beside the table lamp.">
+    <div style="background-position:75% 57.14285714285714%"><span>24</span><i aria-hidden="true">↗</i></div>
+    <strong>Lunch by the window</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 24 07:32" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=452">07:32 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 餐台正面 双保温灯、冷热柜和两组三孔风口 Serving counter Find the heat lamps, cabinets and two rows of round vents. 25">
+   <a href="../#spot-25" class="station" title="Find the heat lamps, cabinets and two rows of round vents.">
+    <div style="background-position:100% 57.14285714285714%"><span>25</span><i aria-hidden="true">↗</i></div>
+    <strong>Serving counter</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 25 08:00" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=480">08:00 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 乒乓球桌 弧形桌腿旁边，芝麻在等着接球 Table tennis Zhima is waiting at the table with curved legs. 26">
+   <a href="../#spot-26" class="station" title="Zhima is waiting at the table with curved legs.">
+    <div style="background-position:0% 71.42857142857143%"><span>26</span><i aria-hidden="true">↗</i></div>
+    <strong>Table tennis</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 26 08:44" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=524">08:44 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 桌球区 台球桌靠近天窗，白色隔断通往电竞房 Pool hall Play under the skylight beside the white partition. 27">
+   <a href="../#spot-27" class="station" title="Play under the skylight beside the white partition.">
+    <div style="background-position:25% 71.42857142857143%"><span>27</span><i aria-hidden="true">↗</i></div>
+    <strong>Pool hall</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 27 09:02" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=542">09:02 ↗</a></small>
+  </article>
+<article data-group="3" data-find="No. 3 三号楼 3号楼 building 3 二层休息长廊 紫色长凳与靠垫，顺着天窗走到健身区 Upstairs corridor Pass the purple bench and follow the skylights to the gym. 28">
+   <a href="../#spot-28" class="station" title="Pass the purple bench and follow the skylights to the gym.">
+    <div style="background-position:50% 71.42857142857143%"><span>28</span><i aria-hidden="true">↗</i></div>
+    <strong>Upstairs corridor</strong>
+   </a><small>No. 3<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 28 09:28" href="https://www.bilibili.com/video/BV115DDBkEvD/?t=568">09:28 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 旧手机陈列架 几代手机从左至右摆在薄薄的金属搁板上 Retired phones Generations of phones on a narrow metal shelf. 29">
+   <a href="../#spot-29" class="station" title="Generations of phones on a narrow metal shelf.">
+    <div style="background-position:75% 71.42857142857143%"><span>29</span><i aria-hidden="true">↗</i></div>
+    <strong>Retired phones</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 29 09:20" href="https://www.bilibili.com/video/BV18qHL6UEtJ/?t=560">09:20 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 靠墙的小相框 把自己在园区拍的照片放进金边相框 Frames by the wall Put a photo you took into a gold frame. 30">
+   <a href="../#spot-30" class="station" title="Put a photo you took into a gold frame.">
+    <div style="background-position:100% 71.42857142857143%"><span>30</span><i aria-hidden="true">↗</i></div>
+    <strong>Frames by the wall</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 30 08:40" href="https://www.bilibili.com/video/BV18qHL6UEtJ/?t=520">08:40 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 中庭的两块屏 滑梯下铺着一张垫子，侧墙和远处各有一块屏幕 Two atrium screens Look beyond the landing mat for the side and rear screens. 31">
+   <a href="../#spot-31" class="station" title="Look beyond the landing mat for the side and rear screens.">
+    <div style="background-position:0% 85.71428571428571%"><span>31</span><i aria-hidden="true">↗</i></div>
+    <strong>Two atrium screens</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 31 02:39" href="https://www.bilibili.com/video/BV18qHL6UEtJ/?t=159">02:39 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 木凳与看片会 按互动键召集同事，一起看样片、拍张合影 Crew screening Call the crew over to watch the film and take a group photo. 32">
+   <a href="../#spot-32" class="station" title="Call the crew over to watch the film and take a group photo.">
+    <div style="background-position:25% 85.71428571428571%"><span>32</span><i aria-hidden="true">↗</i></div>
+    <strong>Crew screening</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 32 02:13" href="https://www.bilibili.com/video/BV18qHL6UEtJ/?t=133">02:13 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 量化墙 新拍摄的照片会浮现在屏幕上，空位放着推荐机位 The display wall New shots fill the screen next to suggested views. 33">
+   <a href="../#spot-33" class="station" title="New shots fill the screen next to suggested views.">
+    <div style="background-position:50% 85.71428571428571%"><span>33</span><i aria-hidden="true">↗</i></div>
+    <strong>The display wall</strong>
+   </a><small>Main<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 33 01:07" href="https://www.bilibili.com/video/BV18qHL6UEtJ/?t=67">01:07 ↗</a></small>
+  </article>
+<article data-group="2" data-find="No. 5 五号楼 5号楼 building 5 样衣间外的长桌 让出一半桌面打样，窗边是红色竖格 Pattern cutting table Samples fill one half of the table by the red window fins. 34">
+   <a href="../#spot-34" class="station" title="Samples fill one half of the table by the red window fins.">
+    <div style="background-position:75% 85.71428571428571%"><span>34</span><i aria-hidden="true">↗</i></div>
+    <strong>Pattern cutting table</strong>
+   </a><small>No. 5<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 34 11:22" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=682">11:22 ↗</a></small>
+  </article>
+<article data-group="2" data-find="No. 5 五号楼 5号楼 building 5 天窗下的茶水台 从茶水台望向产品部，两侧是成排的样衣桌 Pantry under the skylight Look across the rows of sample tables. 35">
+   <a href="../#spot-35" class="station" title="Look across the rows of sample tables.">
+    <div style="background-position:100% 85.71428571428571%"><span>35</span><i aria-hidden="true">↗</i></div>
+    <strong>Pantry under the skylight</strong>
+   </a><small>No. 5<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 35 11:28" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=688">11:28 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 定焦镜头的刻度 按 F 同机位取景，点前后两支镜头切换焦点 Prime lens markings Press F, then tap each lens to shift focus between them. 36">
+   <a href="../#spot-36" class="station" title="Press F, then tap each lens to shift focus between them.">
+    <div style="background-position:0% 100%"><span>36</span><i aria-hidden="true">↗</i></div>
+    <strong>Prime lens markings</strong>
+   </a><small>Main<em>In-game</em></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 给阿禾拍一张 按 F 同机位取景，用大光圈把背景虚化 A portrait of A-He Press F and try a wide aperture for a soft background. 37">
+   <a href="../#spot-37" class="station" title="Press F and try a wide aperture for a soft background.">
+    <div style="background-position:25% 100%"><span>37</span><i aria-hidden="true">↗</i></div>
+    <strong>A portrait of A-He</strong>
+   </a><small>Main<em>In-game</em></small>
+  </article>
+<article data-group="2" data-find="No. 5 五号楼 5号楼 building 5 产品部的试衣间 走进去按 E 试穿，转一圈看看自己背的设备 Fitting room Step inside and press E to try on an outfit. Turn to see your gear. 38">
+   <a href="../#spot-38" class="station" title="Step inside and press E to try on an outfit. Turn to see your gear.">
+    <div style="background-position:50% 100%"><span>38</span><i aria-hidden="true">↗</i></div>
+    <strong>Fitting room</strong>
+   </a><small>No. 5<a class="ref" target="_blank" rel="noreferrer" aria-label="Reference 38 11:26" href="https://www.bilibili.com/video/BV1qc6iBfEPT/?t=686">11:26 ↗</a></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 快速滑梯起点 走进去按 E 坐滑梯，途中按 V 改看侧面 The fast slide Press E twice to ride the fast slide. V switches to a side view. 39">
+   <a href="../#spot-39" class="station" title="Press E twice to ride the fast slide. V switches to a side view.">
+    <div style="background-position:75% 100%"><span>39</span><i aria-hidden="true">↗</i></div>
+    <strong>The fast slide</strong>
+   </a><small>Main<em>In-game</em></small>
+  </article>
+<article data-group="1" data-find="Main 6号楼 六号楼 main building 弯道滑梯起点 走进去按 E，滑过转弯的不锈钢隧道 The curved slide Press E twice and ride the steel tube around the bend. 40">
+   <a href="../#spot-40" class="station" title="Press E twice and ride the steel tube around the bend.">
+    <div style="background-position:100% 100%"><span>40</span><i aria-hidden="true">↗</i></div>
+    <strong>The curved slide</strong>
+   </a><small>Main<em>In-game</em></small>
+  </article></div>
+  <div hidden id="empty">No matches here.<br><button>See all views</button></div>
+ </section>
+</main>
+<footer>
+ <p>An unofficial fan project. The layout combines public tours from different years and approximates the interiors. All characters and stories are fictional. A WebGL 2 browser is required.</p>
+ <div class="links"><a href="https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html">Get offline game ↓</a>
+ <a href="https://github.com/jsksjosk199-lang/mediastorm-campus/issues/new?template=view.md">Suggest a change ↗</a>
+ <a href="https://github.com/jsksjosk199-lang/mediastorm-campus">GitHub ↗</a><a href="#top">Top ↑</a></div>
+</footer>
+<dialog aria-labelledby="videotitle">
+ <div class="slot"><b id="videotitle">Open Film Campus</b><small>Fan project　/　AI narration</small><button aria-label="Close" id="bye"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+ <video controls playsinline preload="none" poster="cover.webp" data-url="https://github.com/jsksjosk199-lang/mediastorm-campus/releases/download/v1.0.0/open-film-campus-demo.mp4" aria-label="Gameplay demo with English subtitles"></video>
+ <div id="seekbar">
+  <select id="chapter" aria-label="Jump to a chapter"><option value="0" data-stop="39">00:00　Slide</option>
+<option value="497" data-stop="3">00:08　Atrium</option>
+<option value="815" data-stop="11">00:13　From above</option>
+<option value="984" data-stop="1">00:16　Main doors</option>
+<option value="1107" data-stop="2">00:18　Wooden stairs</option>
+<option value="1386" data-stop="4">00:23　Gear room</option>
+<option value="1544" data-stop="37">00:25　Meet A-He</option>
+<option value="1784" data-stop="36">00:29　Lenses</option>
+<option value="1921" data-stop="1">00:32　First shot</option>
+<option value="2048" data-stop="14">00:34　Lighting</option>
+<option value="2217" data-stop="9">00:36　Building 3</option>
+<option value="2296" data-stop="10">00:38　Lounge</option>
+<option value="2568" data-stop="6">00:42　Building 5</option>
+<option value="2668" data-stop="8">00:44　Design studio</option>
+<option value="2752" data-stop="13">00:45　Selfie</option>
+<option value="3039" data-stop="15">00:50　Edit suite</option>
+<option value="3262" data-stop="10">00:54　Screening</option>
+<option value="3459" data-stop="11">00:57　Drone</option>
+<option value="3864" data-stop="5">01:04　Courtyard</option></select>
+  <a href="../#spot-39" id="jump">Play this view ↗</a>
+ </div>
+ <p id="playerError" hidden>Playback unavailable. Try the <a href="https://github.com/jsksjosk199-lang/mediastorm-campus/releases/download/v1.0.0/open-film-campus-demo.mp4">MP4 download ↗</a></p>
+</dialog>
+<script type="application/json" id="captions">[[15,137,"That slide at MediaStorm..."],[148,241,"Can we ride it in-game?"],[250,388,"Let's try it from upstairs."],[400,471,"It works!"],[497,589,"Everything you just saw"],[594,682,"was in the game."],[692,812,"We watched their public tours"],[818,960,"and built all three buildings in code."],[984,1102,"Step inside the main building."],[1107,1242,"See the glowing wooden stairs?"],[1248,1380,"There's that red sports car beside them."],[1386,1443,"Keep going."],[1445,1519,"Here's the gear room."],[1544,1615,"Let's get to work."],[1620,1773,"Talk to the producer and take a job."],[1784,1852,"Grab a camera,"],[1855,1912,"swap lenses,"],[1922,2026,"and shoot the entrance."],[2048,2206,"Turn the lights on in the studio."],[2217,2296,"Off to Building 3"],[2296,2430,"to shoot the green sunken lounge."],[2439,2566,"That's all three shots."],[2586,2664,"Here's Building 5."],[2668,2747,"Notice anything?"],[2752,2788,"Look."],[2795,2926,"That round mirror by the pickup..."],[2930,3015,"We built that too."],[3039,3110,"In the edit suite,"],[3115,3254,"rearrange the shots,"],[3262,3430,"then screen the film back in the lounge."],[3459,3562,"Switch to drone pilot."],[3571,3639,"Fly a bit higher."],[3651,3756,"You can see our whole route"],[3763,3854,"from up here."],[3864,4000,"It's an unofficial open-source game."],[4008,4101,"Link in the description."],[4105,4194,"Play in your browser."],[4207,4302,"Where would you go first?"],[4310,4393,"Tell me in the comments."]]</script>
+</body></html>

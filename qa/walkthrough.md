@@ -19,7 +19,9 @@ node qa/capture.mjs --master
 ffmpeg -framerate 60 -i visuals/master/%05d.jpg -f s16le -ar 48000 -ac 2 -i visuals/master/foley.s16le -vf "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setsar=1" -c:v libx264 -crf 17 -g 120 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart visuals/demo.mp4
 ```
 
-正式录制生成 4,500 张 JPEG（1920 × 1080，60 帧每秒）以及游戏内音效，建议留出 3 GB 或更多空闲空间。上面的第二条命令需要带有 H.264 编码器的 FFmpeg。输出是完整的实机回放，不含作者个人音色、语音模型、字幕和后期配乐。发布页另有经过配音、混音、字幕处理的版本。
+完整录制默认使用 1920 × 1080 的视口、1 倍设备缩放，生成 4,500 张 JPEG（60 帧每秒）以及游戏内音效，建议留出 5 GB 或更多空闲空间。录制时脚本会检查每个文件的 JPEG 头和像素尺寸。重用旧目录时还会验证已有帧。上面的第二条命令需要带有 H.264 编码器的 FFmpeg。输出是完整的实机回放，不含作者个人音色、语音模型、字幕和后期配乐。发布页另有经过配音、混音、字幕处理的版本。
+
+首版 v1.0.0 的浏览器画布为 1920 × 1080，浏览器将页面保存成了 1536 × 864 的帧，最终编码输出为 1080p60。建议使用当前脚本进行新录制。调试录制失败时可先限制 END=10，打开前 11 张图片检查输出，再在新目录跑完整录制。
 
 ## 自定义镜头
 

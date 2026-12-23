@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "guide": "node site/guide.mjs",
+    "test:guide": "npm run guide && node qa/guide.mjs",
     "build:dev": "node build.mjs --dev",
     "test": "node --test qa/physics.test.mjs qa/assets.test.mjs && node qa/nav.mjs --all",
     "test:browser": "npm run build:dev && node qa/journey.mjs && node qa/presets.mjs",
