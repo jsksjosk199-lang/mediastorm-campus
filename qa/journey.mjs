@@ -71,9 +71,6 @@ async function walkTo(operation, expected, name) {
   assert.ok(!r.stuck, 'stuck ' + operation + ' ' + JSON.stringify(r))
   report.routes.push(r)
   if (expected === 'film') await s.page.waitForFunction(() => game.screening != null)
-  // A click returns before the asynchronous database transaction has finished.
-  if (operation.startsWith('*erase:') && expected === 'album')
-    await s.page.waitForFunction(() => game.mode === 'album', null, { timeout: 15000 })
   await gate(expected)
   await snap(name)
 }

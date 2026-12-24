@@ -31,6 +31,8 @@
 
 ## 从这几处走进去
 
+[下载双面园区导览图（PDF）](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-guide.pdf)　正面是三栋楼和连廊，背面有 40 张可点进游戏的实机画面。也可以双面打印，扫图上的码直达滑梯。
+
 | [主楼 · 镜头与机身](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-4) | [五号楼 · 产品部](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-8) |
 | --- | --- |
 | [![主楼的器材柜和圆窗展墙](docs/pics/shelf.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-4) | [![天窗、树和打样桌](docs/pics/tree.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-8) |
@@ -45,7 +47,7 @@
 
 [![摄影机与镜头工作台](docs/pics/camera.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-36)
 
-[离线试玩包](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-kit.zip) 里有游戏、两份指南、实机视频和中英字幕。完整解压后打开「开机日-试玩指南.html」。游戏本身无声，演示片有旁白。看外部参观视频或访问讨论区时需要网络。
+[离线试玩包](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-kit.zip) 里有游戏、两份指南、双面导览图、实机视频和中英字幕。完整解压后打开「开机日-试玩指南.html」。游戏本身无声，演示片有旁白。看外部参观视频或访问讨论区时需要网络。
 
 初次进入会在本机建立场景。需要支持 WebGL 2 的现代浏览器。下载单文件后可离线打开，游戏资源都在 HTML 内。相册和进度保存在浏览器本地，换设备、换网址或清除浏览数据前，请在「设置 → 我的存档」导出。在线版和离线版不自动同步。
 
@@ -96,6 +98,6 @@ An unofficial, single-player Three.js game inspired by public tours of MediaStor
 
 [Watch with English captions](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html). Pick one of 19 chapters and click **Play this view** to jump to a corresponding spot. The demo uses gameplay replay, scripted camera movement and AI narration with the creator’s own authorized voice.
 
-[Choose a photo walk](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html#scout), tap a reference, press **N** for different lighting and **Space** to shoot. Press **U** to export a six-photo JPEG. The [offline kit](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-kit.zip) includes the game, both guides, the narrated video and captions. Extract the entire ZIP and open `Open-Film-Campus-Guide.html`.
+[Choose a photo walk](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html#scout), tap a reference, press **N** for different lighting and **Space** to shoot. Press **U** to export a six-photo JPEG. The [offline kit](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-kit.zip) includes the game, both guides, a printable map, the narrated video and captions. Extract the entire ZIP and open `Open-Film-Campus-Guide.html`.
 
 Build with `npm ci` followed by `npm run build`. The game source is released under [MIT](LICENSE). See [credits and references](NOTICE.md) for third-party materials, trademarks and the separately distributed narrated demo.
