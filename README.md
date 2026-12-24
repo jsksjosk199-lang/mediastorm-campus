@@ -19,6 +19,8 @@
 
 [English guide and subtitled demo](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html) · [Release files](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest)
 
+试试 [37 号机位的对焦练习](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/#focus)。先对焦眼镜，再试试把焦点放到墙上。对照图来自同一机位、相同光圈的两张游戏相册原图。
+
 ## 从这几处走进去
 
 | [主楼 · 镜头与机身](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-4) | [五号楼 · 产品部](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-8) |

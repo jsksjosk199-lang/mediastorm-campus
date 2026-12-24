@@ -65,6 +65,28 @@
   <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 7 18.5-4.6 1 4L3 11ZM3 11h18v9.5H3zM6 6l3 3m3-4.5 3 3m-8 7h8"/></svg>第一张通告<span>从主楼门前接活，到三号楼放映</span></summary>
   <p><b>01　接活</b>　找到主楼入口的制片阿禾，按 E 接下《片场的一天》。按 Z 跟着路线走，或按 B 选择「直接前往」。<br><b>02　拍摄</b>　按 3 换摄影师。用 F 取景，空格拍门头。演播间先调到 4800 K、72% 功率再拍，第三镜留给绿色的下沉客厅。<br><b>03　剪辑</b>　按 6 换剪辑师，Q 打开剪辑台。装入通告镜头，排顺序、调色、保存，到三号楼看九秒短片。<br><b>想自由逛</b>　从下方选一个机位，按 E 走进去。39、40 号再按 E 能坐滑梯。36 号可以给镜头拍特写，32 号能约全剧组看样片。</p>
  </details>
+ <details id="focus">
+  <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 6.5H7l1.8-3h6.4l1.8 3h3.2c1 0 1.8.8 1.8 1.8v10.4c0 1-.8 1.8-1.8 1.8H3.8c-1 0-1.8-.8-1.8-1.8V8.3c0-1 .8-1.8 1.8-1.8Z"/><circle cx="12" cy="13" r="4.1"/></svg>摄影练习 · 把焦点移开<span>37 号机位，同一位置的两张照片</span></summary>
+  <div class="practice">
+   <div class="compare" role="group" aria-label="点击相框对焦">
+    <img width="1920" height="1080" src="portrait.jpg" alt="对焦阿禾的脸，远处的墙面变虚" id="faceSample">
+    <img width="1920" height="1080" src="wall.jpg" alt="焦点落到灰白墙边，人物变虚" id="wallSample" hidden>
+    <button data-pick="face" aria-label="对焦阿禾" aria-pressed="true"></button>
+    <button data-pick="wall" aria-label="对焦左侧墙面" aria-pressed="false"></button>
+   </div>
+   <div class="lesson">
+    <b>VIEW 37　 /　 ƒ 1.4</b>
+    <h3>你想让观众先看哪里？</h3>
+    <p>点阿禾的眼镜，再点左边的墙。两张照片都是在游戏里拍的，机位和光圈相同。看看哪张更像人物采访的开场。</p>
+    <div class="targets">
+     <button data-pick="face" aria-pressed="true">人物</button>
+     <button data-pick="wall" aria-pressed="false">远墙</button>
+    </div>
+    <a href="../#spot-37">进 37 号机位自己拍 ↗</a>
+    <small>按 F 取景，点画面锁焦，空格拍照。</small>
+   </div>
+  </div>
+ </details>
  <section id="views">
   <div class="top">
    <h2>机位目录 <i id="count">40</i></h2>
@@ -325,7 +347,7 @@
 </footer>
 <dialog aria-labelledby="videotitle">
  <div class="slot"><b id="videotitle">开机日　·　实机演示</b><small>非官方同人作品　/　AI 合成旁白</small><button aria-label="关闭演示" id="bye"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
- <video controls playsinline preload="none" poster="cover.webp" data-url="https://github.com/jsksjosk199-lang/mediastorm-campus/releases/download/v1.0.0/open-film-campus-demo.mp4" aria-label="实机演示，中文配音与内嵌字幕"></video>
+ <video controls playsinline preload="none" poster="cover.webp" data-url="https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-demo.mp4" aria-label="实机演示，中文配音与内嵌字幕"></video>
  <div id="seekbar">
   <select id="chapter" aria-label="跳到这个片段"><option value="0" data-stop="39">00:00　坐滑梯</option>
 <option value="497" data-stop="3">00:08　中庭</option>
@@ -348,7 +370,7 @@
 <option value="3864" data-stop="5">01:04　水院</option></select>
   <a href="../#spot-39" id="jump">进这个机位 ↗</a>
  </div>
- <p id="playerError" hidden>未能直接播放。请尝试<a href="https://github.com/jsksjosk199-lang/mediastorm-campus/releases/download/v1.0.0/open-film-campus-demo.mp4">下载 MP4 ↗</a></p>
+ <p id="playerError" hidden>未能直接播放。请尝试<a href="https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-demo.mp4">下载 MP4 ↗</a></p>
 </dialog>
 <script type="application/json" id="captions">[]</script>
 </body></html>

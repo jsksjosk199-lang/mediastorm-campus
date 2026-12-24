@@ -994,3 +994,145 @@ video::cue {
 html:lang(en) {
   font-family: 'Segoe UI', Arial, 'Microsoft YaHei', sans-serif;
 }
+.practice {
+  display: grid;
+  gap: clamp(22px, 4vw, 53px);
+  grid-template-columns: minmax(0, 1.47fr) minmax(260px, 1fr);
+  padding: 0.5rem 0 24px;
+  align-items: center;
+}
+.compare {
+  position: relative;
+  min-width: 0;
+  background: #0a1016;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: crosshair;
+  aspect-ratio: 16/9;
+}
+.compare img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.compare button {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(38px, 13%, 76px);
+  aspect-ratio: 1;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  filter: drop-shadow(0 1px 2px #0009);
+}
+.compare [data-pick='wall'] {
+  top: 37.6%;
+  left: 26.7%;
+}
+.compare button:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  clip-path: polygon(
+    0 0,
+    28% 0,
+    28% 28%,
+    72% 28%,
+    72% 0,
+    100% 0,
+    100% 28%,
+    72% 28%,
+    72% 72%,
+    100% 72%,
+    100% 100%,
+    72% 100%,
+    72% 72%,
+    28% 72%,
+    28% 100%,
+    0 100%,
+    0 72%,
+    28% 72%,
+    28% 28%,
+    0 28%
+  );
+}
+.compare button[aria-pressed='true'] {
+  color: #ffad47;
+}
+.compare button[aria-pressed='true']:after {
+  border-width: 3px;
+}
+.compare button[aria-pressed='false']:hover {
+  color: #96ebff;
+}
+.lesson b {
+  font: 600 13px/1.2 var(--en);
+  letter-spacing: 1.4px;
+  color: var(--gold);
+}
+.lesson h3 {
+  font-size: clamp(20px, 2.2vw, 28px);
+  line-height: 1.34;
+  margin: 8px 0;
+}
+.lesson p {
+  margin: 0 0 13px;
+  max-width: 34em;
+}
+.targets {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 9px;
+  width: fit-content;
+  background: #080f15;
+  margin-bottom: 16px;
+}
+.targets button {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--soft);
+  padding: 8px 19px;
+  border-radius: 7px;
+}
+.targets button[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--ink);
+}
+.lesson a {
+  display: inline-block;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.lesson a:hover {
+  text-decoration: underline;
+}
+.lesson small {
+  display: block;
+  color: var(--soft);
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+@media (max-width: 705px) {
+  .practice {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .lesson h3 {
+    font-size: 20px;
+  }
+  .lesson p {
+    font-size: 14px;
+  }
+  .lesson small {
+    font-size: 12px;
+  }
+}

@@ -6,7 +6,7 @@ import { icon } from '../game/icons.js'
 import { translations, captions } from './translations.mjs'
 const origin = 'https://jsksjosk199-lang.github.io/mediastorm-campus/'
 const repo = 'https://github.com/jsksjosk199-lang/mediastorm-campus'
-const film = repo + '/releases/download/v1.0.0/open-film-campus-demo.mp4'
+const film = repo + '/releases/latest/download/open-film-campus-demo.mp4'
 const target = new URL('../docs/guide/', import.meta.url)
 const num = (n) => String(n).padStart(2, '0')
 const sec = (n) => num(Math.floor(n / 60)) + ':' + num(n % 60)
@@ -178,6 +178,28 @@ for (const en of [false, true]) {
     '<b>01　接活</b>　找到主楼入口的制片阿禾，按 E 接下《片场的一天》。按 Z 跟着路线走，或按 B 选择「直接前往」。<br><b>02　拍摄</b>　按 3 换摄影师。用 F 取景，空格拍门头。演播间先调到 4800 K、72% 功率再拍，第三镜留给绿色的下沉客厅。<br><b>03　剪辑</b>　按 6 换剪辑师，Q 打开剪辑台。装入通告镜头，排顺序、调色、保存，到三号楼看九秒短片。<br><b>想自由逛</b>　从下方选一个机位，按 E 走进去。39、40 号再按 E 能坐滑梯。36 号可以给镜头拍特写，32 号能约全剧组看样片。',
     '<b>01　Accept a job</b>　Press E near A-He, the producer at the main doors. Choose 片场的一天. Press Z to walk to your objective or B and 直接前往 to jump there.<br><b>02　Shoot</b>　Press 3 for the camera role, F to frame the entrance and Space to shoot. In the studio, set the light to 4800 K and 72% before shooting. Take the third shot in the green sunken lounge.<br><b>03　Edit</b>　Press 6 to become the editor, then Q. Load the three shots, reorder them, grade the film and save. You can screen your nine-second film in Building 3.<br><b>Free roam</b>　Pick a view below and press E to step in. At 39 or 40 press E again to ride a slide. Try 36 for a macro shot or 32 to gather the crew.',
   )}</p>
+ </details>
+ <details id="focus">
+  <summary>${icon('camera')}${tr('摄影练习 · 把焦点移开', 'Photo exercise · Shift focus')}<span>${tr('37 号机位，同一位置的两张照片', 'Two shots from view 37')}</span></summary>
+  <div class="practice">
+   <div class="compare" role="group" aria-label="${tr('点击相框对焦', 'Pick a focus point')}">
+    <img width="1920" height="1080" src="portrait.jpg" alt="${tr('对焦阿禾的脸，远处的墙面变虚', 'A-He in focus against a softly blurred background')}" id="faceSample">
+    <img width="1920" height="1080" src="wall.jpg" alt="${tr('焦点落到灰白墙边，人物变虚', 'The wall comes into focus and the subject softens')}" id="wallSample" hidden>
+    <button data-pick="face" aria-label="${tr('对焦阿禾', 'Focus on A-He')}" aria-pressed="true"></button>
+    <button data-pick="wall" aria-label="${tr('对焦左侧墙面', 'Focus on the wall')}" aria-pressed="false"></button>
+   </div>
+   <div class="lesson">
+    <b>VIEW 37　 /　 ƒ 1.4</b>
+    <h3>${tr('你想让观众先看哪里？', 'Where should the eye go?')}</h3>
+    <p>${tr('点阿禾的眼镜，再点左边的墙。两张照片都是在游戏里拍的，机位和光圈相同。看看哪张更像人物采访的开场。', 'Tap A-He’s glasses, then the wall to the left. Both shots were taken in the game from the same position at the same aperture. Which would you use to open an interview?')}</p>
+    <div class="targets">
+     <button data-pick="face" aria-pressed="true">${tr('人物', 'Face')}</button>
+     <button data-pick="wall" aria-pressed="false">${tr('远墙', 'Wall')}</button>
+    </div>
+    <a href="../#spot-37">${tr('进 37 号机位自己拍', 'Try it at view 37')} ↗</a>
+    <small>${tr('按 F 取景，点画面锁焦，空格拍照。', 'Press F, click to focus, then Space to shoot.')}</small>
+   </div>
+  </div>
  </details>
  <section id="views">
   <div class="top">

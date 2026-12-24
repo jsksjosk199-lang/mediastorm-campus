@@ -135,3 +135,29 @@ window.addEventListener('pageshow', () => {
   update()
   if (location.hash === '#how') el('#how').open = true
 })
+
+// Two photos saved in the in-game album. The markers select the original frames.
+const focusTargets = [...document.querySelectorAll('[data-pick]')]
+function setFocus(which) {
+  for (const target of focusTargets)
+    target.setAttribute('aria-pressed', String(target.dataset.pick === which))
+  el('#faceSample').hidden = which !== 'face'
+  el('#wallSample').hidden = which !== 'wall'
+}
+for (const target of focusTargets)
+  target.addEventListener('click', (e) => setFocus(e.currentTarget.dataset.pick))
+el('.compare').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return
+  const r = e.currentTarget.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width
+  setFocus(x >= 0.368 && x <= 0.64 ? 'face' : 'wall')
+})
+function route() {
+  if (location.hash === '#focus') {
+    el('#focus').open = true
+    el('#focus').scrollIntoView({ block: 'start' })
+  }
+}
+window.addEventListener('hashchange', route)
+window.addEventListener('pageshow', route)
+route()
