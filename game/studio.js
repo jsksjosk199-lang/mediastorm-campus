@@ -469,10 +469,28 @@ export const Studio = {
           btn('still:' + n, '返回') + btn('erase:' + n, '确认删除', 'danger fill'),
         )
         break
-      case 'erase':
-        if (await this.gallery.erase(n)) this.album()
-        else this.hud.hint('该照片正用于短片', 'film')
+      case 'erase': {
+        if (this.mode !== 'erase') break
+        const control = document.querySelector('[data-act="erase:' + n + '"]')
+        if (!control || control.disabled) break
+        if (this.gallery.pending.has(n)) {
+          this.hud.hint('照片正在保存，请稍后再删', 'album')
+          break
+        }
+        const at = this.nonce
+        control.disabled = true
+        control.textContent = '正在删除…'
+        const erased = await this.gallery.erase(n)
+        // A slow IndexedDB completion must not reopen a dismissed dialog.
+        if (this.nonce !== at) break
+        if (erased) this.album()
+        else {
+          control.disabled = false
+          control.textContent = '确认删除'
+          this.hud.hint('该照片正用于短片', 'film')
+        }
         break
+      }
       case 'saveStill':
         await this.gallery.download(this.gallery.find(n))
         break

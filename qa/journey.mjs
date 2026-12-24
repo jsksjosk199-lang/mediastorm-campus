@@ -25,6 +25,9 @@ async function act(operation, expected, name) {
   else if (operation[0] === '+') await s.tick(+operation.slice(1))
   else await s.fire(operation)
   if (expected === 'film') await s.page.waitForFunction(() => game.screening != null)
+  // A click returns before the asynchronous database transaction has finished.
+  if (operation.startsWith('*erase:') && expected === 'album')
+    await s.page.waitForFunction(() => game.mode === 'album', null, { timeout: 15000 })
   const mode = await gate(expected)
   report.entries.push({ operation, mode, ms: Math.round(performance.now() - st) })
   await snap(name)
@@ -68,6 +71,9 @@ async function walkTo(operation, expected, name) {
   assert.ok(!r.stuck, 'stuck ' + operation + ' ' + JSON.stringify(r))
   report.routes.push(r)
   if (expected === 'film') await s.page.waitForFunction(() => game.screening != null)
+  // A click returns before the asynchronous database transaction has finished.
+  if (operation.startsWith('*erase:') && expected === 'album')
+    await s.page.waitForFunction(() => game.mode === 'album', null, { timeout: 15000 })
   await gate(expected)
   await snap(name)
 }
@@ -184,9 +190,42 @@ async function restoreAndManage() {
   await act('*eraseAsk:' + album[0], 'erase')
   await act('*erase:' + album[0], 'album')
   assert.equal((await summary()).album.length, 5)
+  assert.ok(await s.eval(async (id) => !(await game.gallery.tx('get', id)), album[0]))
+
+  // Hold a second transaction open. Leaving the prompt before it settles
+  // must not take the player out of the scene when storage catches up.
+  const other = album[1]
+  await act('*still:' + other, 'still')
+  await act('*eraseAsk:' + other, 'erase')
+  await s.eval((id) => {
+    const g = game.gallery
+    const tx = g.tx.bind(g)
+    const hold = new Promise((resolve) => {
+      window.finishErase = resolve
+    })
+    g.tx = async (...args) => {
+      if (args[0] === 'delete') {
+        g.tx = tx
+        await hold
+      }
+      return tx(...args)
+    }
+    window.heldErase = game.action('erase:' + id)
+  }, other)
+  await s.page.locator('[data-act="erase:' + other + '"]:disabled').waitFor({ timeout: 5000 })
+  await act('close', 'play')
+  await s.eval(async () => {
+    window.finishErase()
+    await window.heldErase
+    delete window.finishErase
+    delete window.heldErase
+  })
+  await gate('play')
+  assert.equal((await summary()).album.length, 4)
+  assert.ok(await s.eval(async (id) => !(await game.gallery.tx('get', id)), other))
+  console.log('Album cleanup and navigation during slow storage passed')
   const finished = await s.eval(() => debugGame.projectGoal(game.p).step === 7)
   assert.ok(finished, 'deleting a finished movie should not retrigger its production')
-  await act('close', 'play')
 }
 async function testCampus() {
   for (let i = 0; i < 6; i++) {
