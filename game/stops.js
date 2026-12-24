@@ -9,6 +9,8 @@ export const archive = [
   { name: '探班记录', id: 'BV18qHL6UEtJ' },
   { name: '三号楼电竞房', id: 'BV16kEC6MEWL' },
 ]
+// Entries into the photo walk are normal, playable cameras too.
+export const comparison = [2, 7, 9]
 export const stops = [
   {
     name: '连廊下的主楼',
@@ -30,7 +32,7 @@ export const stops = [
     source: 1,
     time: 9,
     pl: 2,
-    view: { x: -20.989, z: 6.018, yaw: -0.021, pitch: -0.352, eye: 0.943, fov: 62.671 },
+    view: { x: -21.075, z: 6.126, yaw: -0.0225, pitch: -0.142, eye: 0.887, fov: 58.17, rise: 0.417 },
   },
   {
     name: '镜头与机身',
@@ -68,7 +70,16 @@ export const stops = [
     source: 1,
     time: 678,
     pl: 8,
-    view: { x: 19.532, z: 7.849, yaw: 0.013, pitch: -0.117, eye: 1.589, y: 4.5, fov: 58.194 },
+    view: {
+      x: 19.483,
+      z: 6.784,
+      yaw: 0.0026,
+      pitch: -0.0805,
+      eye: 1.3896,
+      y: 4.5,
+      fov: 59.402,
+      rise: 0.13,
+    },
   },
   {
     name: '三号楼入口',
@@ -84,7 +95,7 @@ export const stops = [
     source: 2,
     time: 45,
     pl: 9,
-    view: { x: -9.493, z: 41.081, yaw: 1.238, pitch: 0.016, eye: 1.347, fov: 60.1 },
+    view: { x: -9.622, z: 41.146, yaw: 1.1716, pitch: 0.0016, eye: 1.105, fov: 55.41, rise: 0.031 },
   },
   {
     name: '从空中看三栋楼',

@@ -1,3 +1,5 @@
+import { fixture, casing } from './gearbox.js'
+import { belt, buckle } from './webbing.js'
 const graphite = 0x282b2c,
   slate = 0x343a40,
   rubber = 0x191c22,
@@ -6,31 +8,45 @@ const graphite = 0x282b2c,
   alloy = 0x9ea3aa
 // Small props use the same rig and draw call as their owner.
 function radio(m, s) {
-  const x = 128 * s
-  m.box(x, 1327, 144, 59, 96, 41, rubber, 0.068, 0.2 * s)
-  m.box(x, 1325, 165, 48, 77, 11, slate, 0.068, 0.2 * s)
-  for (let j = 0; j < 5; j++) m.box(x, 1316 - 6 * j, 171, 36, 3, 3, graphite, 0, 0.2 * s)
-  m.box(x, 1344, 170, 30, 16, 4, 0x778678)
-  m.box(x - 11, 1344, 174, 3, 9, 2, rubber)
-  m.rod([x + 13, 1369, 143], [x + 19, 1451, 122], 4, rubber, 8)
-  m.rod([x - 15, 1372, 147], [x - 15, 1385, 147], 9, graphite, 10)
-  m.box(x + 22, 1327, 168, 6, 9, 3, cord)
+  const x = 132 * s,
+    y = 1324,
+    z = Math.max(...[1286, 1314, 1340, 1366].map((w) => m.front(x, w, 26))) + 16
+  fixture(m, [x, y, z], [0.123, 0.268 * s, 0.016 * s], () => {
+    casing(m, 0, 0, 0, 58, 99, 35, 7, rubber, 4)
+    casing(m, 0, 1, 15, 53, 87, 12, 5, 0x3a4044, 2)
+    m.box(0, 16, 21, 42, 25, 2, 0x22232a)
+    m.box(0, 16, 22, 36, 19, 2, 0x85917e)
+    for (let j = 0; j < 6; j++) m.box(0, -10 - 5 * j, 21, 36 - 1.6 * Math.abs(2 - j), 2.9, 2, 0x17181e)
+    for (let j = 0; j < 3; j++) m.box(-13 + j * 4, 12 + j * 2, 23, 2, 4 + 2 * j, 1, 0x27342c)
+    m.box(7, 17, 23, 13, 2, 1, graphite)
+    m.box(4, 12, 23, 8, 2, 1, graphite)
+    for (let j = 0; j < 3; j++) m.box(-15 + j * 15, -2, 22, 12, 5, 3, j === 2 ? cord : 0x212529)
+    m.box(s * 29, 8, 0, 5, 27, 14, 0x4a4d51)
+    m.rod([s * 16, 44, 0], [s * 16, 63, 0], 6.7, graphite, 10)
+    m.rod([s * 16, 58, 0], [s * 17, 123, 0], 3.2, rubber, 9)
+    m.ball(s * 17, 123, 0, 6, 6, 6, rubber, 0, 0, 0, 6)
+    m.rod([-s * 14, 47, 0], [-s * 14, 60, 0], 8.2, graphite, 12)
+    m.rod([-s * 14, 58, 0], [-s * 14, 61, 0], 5.7, 0x15181c, 10)
+    m.box(1, 36, 21, 13, 3, 1, pale)
+  })
 }
 function mixer(m) {
   const base = 995
   for (let s of [-1, 1]) {
-    m.line(
+    const strap = belt(
+      m,
       [
-        [s * 129, 1482, 26, 13],
-        [s * 158, 1395, 110, 16],
-        [s * 169, 1186, 118, 17],
-        [s * 164, 1037, 179, 16],
+        [s * 117, 1489, 23],
+        [s * 148, 1395, 99],
+        [s * 162, 1206, 135],
+        [s * 155, 1044, 194],
       ],
+      35,
       graphite,
-      12,
-      6,
-      0.32,
+      0x515356,
+      0.85,
     )
+    buckle(m, strap(0.58), 34, 0x65696c)
   }
   m.loft(
     [
@@ -104,41 +120,83 @@ function goggles(m) {
   m.use('spine')
 }
 function tape(m) {
-  for (let d of [-1, 1]) {
-    const p = [
-      [d * 84, 1496, -5, 10],
-      [d * 84, 1468, 79, 10],
-      [d * 94, 1392, 131, 10],
-      [d * 104, 1274, 145, 10],
-      [d * 103, 1102 - d * 56, 148, 10],
-    ]
-    m.line(p, 0xe5be74, 19, 6, 0.286)
-    for (let i = 0; i < 14; i++) {
-      const y = 1262 - i * 10 - d * 16
-      m.box(104 * d, y, 151, 5 + 5 * (i % 5 === 0), 1.93, 2, graphite)
-    }
+  for (let s of [-1, 1]) {
+    const strip = belt(
+      m,
+      [
+        [s * 87, 1494, -5],
+        [s * 92, 1442, 85],
+        [s * 121, 1297, 132],
+        [s * 99, 1145, 146],
+        [s * 87, 1091 - s * 74, 148],
+      ],
+      19,
+      0xedc672,
+      0xd3a957,
+      0.974,
+    )
+    for (let i = 0; i < 33; i++)
+      fixture(m, ...strip(0.285 + i * 0.0215), () => {
+        m.box(-4, 0, 2.48, i % 5 ? 5 : 11, 1.5, 1.05, 0x5c4a30)
+      })
+    fixture(m, ...strip(1), () => casing(m, 0, -3, 0, 20, 13, 6, 2, 0x896740, 1))
   }
 }
 function rigging(m) {
+  const z = m.front(0, 1084, 85) + 13
   for (let d of [-1, 1]) {
+    const strap = belt(
+      m,
+      [
+        [d * 141, 1480, 3],
+        [d * 145, 1414, 78],
+        [d * 152, 1370, 113],
+        [d * 140, 1210, 142],
+        [d * 92, 1088, z],
+      ],
+      38,
+      0x363a30,
+      0x525745,
+      0.91,
+    )
+    buckle(m, strap(0.52), 36, alloy)
     m.line(
       [
-        [d * 151, 1469, 33, 19],
-        [d * 164, 1390, 118, 20],
-        [d * 155, 1190, 132, 20],
-        [d * 121, 995, 155, 17],
+        [d * 142, 1471, 6, 19],
+        [d * 147, 1418, -89, 19],
+        [d * 130, 1278, -126, 19],
+        [d * 29, 1141, -139, 16],
       ],
-      0x333830,
-      14,
-      6,
-      0.42,
+      0x393d34,
+      15,
+      7,
+      0.45,
     )
-    m.box(d * 153, 1279, 142, 49, 33, 12, graphite, 0, 0.137 * d)
-    m.box(d * 153, 1278, 148, 37, 16, 7, alloy, 0, 0.137 * d)
+    m.line(
+      [
+        [d * 29, 1141, -139, 16],
+        [d * 135, 1108, -114, 15],
+        [d * 189, 1100, -9, 16],
+        [d * 162, 1096, 116, 16],
+        [d * 97, 1092, z, 16],
+      ],
+      0x30322f,
+      16,
+      7,
+      0.61,
+    )
   }
-  m.box(0, 1082, 151, 221, 88, 34, 0x43463e)
-  m.box(0, 1116, 176, 214, 23, 13, 0x555649)
-  for (let i = 0; i < 4; i++) m.box(-73 + 48 * i, 1116, 182, 28, 14, 5, [cord, pale, 0x808f89, 0xb98958][i])
+  fixture(m, [0, 1081, z + 9], [0.032, 0, 0.018], () => {
+    casing(m, 0, 0, 0, 225, 92, 39, 14, 0x42473f, 7)
+    m.box(0, 29, 22, 207, 23, 9, 0x545b4e)
+    for (let i = 0; i < 4; i++) {
+      m.box(-75 + i * 50, 29, 27, 29, 12, 5, [cord, pale, 0x808f89, 0xb98958][i])
+      m.box(-75 + i * 50, -7, 20, 44, 52, 8, 0x353a31)
+      m.box(-75 + i * 50, 8, 25, 42, 4, 3, 0x565a53)
+    }
+    m.rod([-97, -4, 27], [-97, 5, 27], 4, alloy, 7)
+    m.box(-96, -10, 26, 3, 15, 3, cord)
+  })
 }
 export function accessories(m, a) {
   m.use('spine')
@@ -156,7 +214,9 @@ export function accessories(m, a) {
   if (a.id === 'gao') {
     for (let j = 0; j < 3; j++) {
       const c = [0xad4e3a, 0x344244, 0xbda278][j]
-      m.box(106 + j * 13, 1361, 142, 8, 42 + j * 6, 6, c, 0, 0.35)
+      const depth = m.front(119, 1357, 22) + 9
+      m.rod([106 + j * 13, 1330, depth], [108 + j * 13, 1385 + j * 5, depth - 9], 4.7, c, 8)
+      m.box(108 + j * 13, 1364, depth + 1, 2.5, 25, 3, alloy, 0.21)
     }
   }
   if (a.en === 'RUNNER') slateBag(m)
@@ -164,9 +224,10 @@ export function accessories(m, a) {
   if (a.en === 'LIGHTING') rigging(m)
   if (a.en === 'DIRECTOR') {
     radio(m, 1)
-    m.box(-104, 1247, 139, 106, 52, 15, slate, 0, -0.25, 0.085)
-    for (let j = 0; j < 3; j++)
-      m.box(-115, 1259 - j * 12, 148, 53 + 12 * j, 5, 4, j === 2 ? cord : pale, 0, -0.25, 0.085)
+    fixture(m, [-108, 1247, m.front(-105, 1247, 58) + 6], [0, -0.157, 0.082], () => {
+      m.box(0, 0, 0, 96, 45, 12, slate)
+      for (let j = 0; j < 3; j++) m.box(-7, 10 - 10 * j, 7, 43 + j * 13, 3.6, 3, j === 2 ? cord : pale)
+    })
   }
   m.use('spine')
 }

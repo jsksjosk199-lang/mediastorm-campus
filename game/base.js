@@ -94,6 +94,15 @@ function envelope(W) {
     for (let j = 0; j < 7; j++)
       roof.pole(-20.709 + i * 0.623, 10.574, -17 + j * 4, 0.016, 2.291, 0.016, steel)
   }
+  // Triangular roof ties connect the two banks of clerestory glazing.
+  for (const z of [-13.2, -7.42, -1.694, 4.164]) {
+    for (const s of [-1, 1]) {
+      roof.rod(-20.709 + s * 4.611, 8.766, z, -20.709 + s * 0.593, 9.847, z, 0.083, white, 'pole')
+      roof.rod(-20.709 + s * 3.54, 8.54, z, -20.709 + s * 3.54, 9.576, z, 0.048, plaster)
+      roof.rod(-20.709 + s * 3.54, 8.79, z, -20.709 + s * 2.496, 9.137, z, 0.018, steel)
+      roof.box(-20.709 + s * 3.545, 8.708, z, 0.277, 0.163, 0.242, plaster)
+    }
+  }
   upperDeck(
     b,
     S,
@@ -108,7 +117,7 @@ function envelope(W) {
   )
   blockFloor(b, S, -20.745, -4.823, 7.996, 1.882)
   for (let z of [-14.209, -8.351, -2.072, 4.011, 9.824, 16.485]) {
-    for (let x of [-24.968, -16.517]) {
+    for (const x of [z === -2.072 ? -25.258 : -24.968, -16.517]) {
       if (x === -16.517 && (z === 9.824 || z === 4.011)) continue
       b.box(x, 2.131, z, 0.414, 4.262, 0.436, white)
       S.wall(x, z, 0.413, 0.433, 4.265)
@@ -228,7 +237,8 @@ function atrium(W) {
     const sections = side
       ? [
           [-10.794, -5.764],
-          [-0.537, 5.822],
+          [-3.887, -2.563],
+          [1.105, 5.822],
         ]
       : [
           [-15.126, -9.128],
@@ -248,15 +258,83 @@ function atrium(W) {
     b.box(-20.751, 4.187, z, 7.99, 0.157, 0.145, white)
     wallLights(b, -20.692, 4.092, z, 7.98, 6)
   }
+  // Shadow line, recessed linear lights and inspection hatches along the
+  // underside of the suspended walkway.
+  for (const end of [-1, 1]) {
+    const z = -4.825 + end * 0.944
+    b.box(-20.75, 4.051, z, 7.971, 0.065, 0.069, 0x434546)
+    b.box(-20.75, 3.963, z - end * 0.098, 7.991, 0.112, 0.288, 0xd4d3cf)
+    b.box(-20.75, 4.165, z + end * 0.043, 7.993, 0.022, 0.037, 0x494947)
+    b.box(-20.75, 4.221, z + end * 0.043, 7.987, 0.069, 0.049, 0xc0c5c3)
+    for (let j = 0; j <= 5; j++) {
+      b.box(-24.72 + 1.588 * j, 4.174, z + end * 0.088, 0.008, 0.262, 0.012, 0x8f9392)
+      b.pole(-24.29 + 1.417 * j, 3.897, z - end * 0.061, 0.065, 0.019, 0.065, white)
+    }
+  }
+  for (let j = 0; j < 4; j++) {
+    const x = -23.698 + 1.97 * j
+    b.box(x, 4.031, -4.815, 1.96, 0.076, 1.419, 0xcdcfcc)
+    for (const d of [-1, 1]) b.box(x, 3.982, -4.82 + 0.463 * d, 1.227, 0.038, 0.115, 0xb2b4b2)
+  }
+  b.cyl(-20.771, 3.914, -3.864, 0.189, 0.089, 0.189, white)
+  b.put('ball', -20.771, 3.881, -3.864, 0.115, 0.125, 0.115, 0x35383b)
+  b.box(-20.771, 4.311, -3.741, 0.144, 0.081, 0.031, plaster)
+  b.lit(-20.771, 4.311, -3.724, 0.125, 0.047, 0.009, glowWhite)
+  for (const [x, z] of [
+    [-25.27, -2.071],
+    [-24.98, -8.351],
+    [-16.529, -8.351],
+  ]) {
+    for (const s of [-1, 1]) {
+      b.box(x + s * 0.202, 2.133, z, 0.047, 4.134, 0.466, 0xeaeae7)
+      b.box(x + s * 0.226, 2.084, z + 0.106, 0.008, 4.093, 0.007, 0xb7babb)
+    }
+    b.box(x, 1.573, z + 0.226, 0.088, 0.119, 0.013, 0x858e90)
+    b.box(x, 1.579, z + 0.235, 0.084, 0.109, 0.008, white)
+  }
+  // Roller shades break the daylight above the north desk run. The last
+  // pane in each bay stays open, preserving a view down the side passage.
+  const scrim = glazing(0xe3e8e9, 0.488, 0.277)
+  for (let j = 2; j <= 4; j++) {
+    const mid = -2 + (j - 3.5) * (47.971 / 8)
+    b.at(-31.596, 0, mid, -HALF, () => {
+      b.box(0, 3.813, 0, 5.649, 0.159, 0.18, 0xe6e4df)
+      b.box(0, 3.711, 0, 5.474, 0.076, 0.177, aluminium)
+      for (let k = 0; k < 4; k++) {
+        const dx = (k - 1.5) * 1.374,
+          h = k === 3 ? 0.625 : 1.749 + 0.619 * Math.sin(j * 4.21 + k) + 0.48
+        withGlass(b, dx, 3.671 - h / 2, -0.079, 1.342, h, 0, scrim)
+        b.box(dx, 3.671 - h, -0.08, 1.347, 0.026, 0.041, 0xb9bcb8)
+        b.box(dx - 0.686, 2.082, -0.023, 0.038, 3.361, 0.033, 0xd6d8d6)
+      }
+      b.box(-1.337, 3.559, -0.136, 2.399, 0.274, 0.391, porcelain)
+      for (let k = -2; k <= 2; k++) b.box(-1.337, 3.565 + k * 0.031, -0.335, 2.354, 0.014, 0.019, 0x646763)
+    })
+  }
+  // Suspended strip lights and short service drops run across the desk bays.
+  for (let i = 0; i < 4; i++) {
+    const z = 1.677 - i * 4.67
+    for (const x of [-26.574, -29.731]) {
+      b.box(x, 3.989, z, 2.749, 0.057, 0.081, 0xb9bebb)
+      b.lit(x, 3.957, z, 2.699, 0.013, 0.051, 0xfeffff)
+      for (const edge of [-1, 1]) b.pole(x + 1.004 * edge, 4.091, z, 0.009, 0.161, 0.009, steel)
+    }
+    const x = -25.344
+    b.box(x, 4.027, z - 0.528, 0.553, 0.104, 0.416, porcelain)
+    b.box(x + 0.276, 4.01, z - 0.528, 0.011, 0.065, 0.375, 0x747b7c)
+    for (let k = 0; k < 6; k++) b.box(x + 0.284, 4.01, z - 0.671 + k * 0.055, 0.004, 0.062, 0.01, white)
+    b.cyl(-28.33, 3.981, z - 0.577, 0.157, 0.046, 0.157, white)
+    b.cyl(-28.33, 3.952, z - 0.577, 0.089, 0.011, 0.089, 0x7e8783)
+  }
   slide(b, W, 0)
   slide(b, W, 1)
   for (let i = 0; i < 3; i++) deskIsland(b, S, -28.675, 0, -10.48 + i * 5.37, 0, 3, 1.62, true, i * 6)
-  extinguisher(b, -24.536, 4.178, 0.59)
+  extinguisher(b, -24.971, 4.178, 2.806)
   extinguisher(b, -16.838, -2.187, -1.038)
   // Kitchenette at the north end of the open room.
-  cabinet(b, -27.826, -14.121, 5.767, 0.857, 0, 0xb48c63, 0.733, 10)
-  b.box(-27.806, 1.822, -14.491, 5.824, 2.316, 0.098, 0xab8057)
-  for (let i = 0; i < 11; i++) b.box(-30.666 + i * 0.571, 2.363, -14.287, 0.036, 0.638, 0.408, 0xa47b51)
+  cabinet(b, -27.826, -14.121, 5.767, 0.857, 0, 0xa4a399, 0.733, 10)
+  b.box(-27.806, 1.822, -14.491, 5.824, 2.316, 0.098, 0x898d8c)
+  for (let i = 0; i < 11; i++) b.box(-30.666 + i * 0.571, 2.363, -14.287, 0.036, 0.638, 0.408, 0x9d9d95)
   for (let i of [0, 1]) b.box(-27.809, 2.026 + i * 0.669, -14.279, 5.778, 0.037, 0.43, oak)
   b.lit(-27.787, 1.991, -14.175, 5.639, 0.027, 0.032, glowWarm)
   for (let i = 0; i < 8; i++)
@@ -279,6 +357,31 @@ function lobby(W) {
   b.box(-12.808, 2.139, 3.527, 7.528, 4.278, 0.167, 0xd4d4d0)
   S.wall(-12.808, 3.527, 7.533, 0.168, 4.267)
   illuminated(b, -12.166, 2.243, 3.647, 2.566, 1.171, 0, 'base')
+  // A shallow brass wall label beneath the original lobby lettering.
+  b.at(-12.166, 1.227, 3.632, 0, () => {
+    b.round(0, 0, 0, 1.117, 0.281, 0.029, 0xa39985)
+    b.box(0, 0, 0.015, 1.103, 0.268, 0.01, 0x353d3c)
+    b.sign(
+      0,
+      0,
+      0.021,
+      1.08,
+      0.25,
+      0,
+      (g, w, h) => {
+        paint('#303839')(g, w, h)
+        txt(g, '创作者手记', w * 0.046, h * 0.365, h * 0.283, '#fff9eb', 'left')
+        txt(g, 'FRAMES  /  01–02', w * 0.047, h * 0.756, h * 0.142, '#c2b8a3', 'left', en)
+        g.fillStyle = '#d8c18c'
+        g.fillRect(0.469 * w, 0.194 * h, w * 0.002, h * 0.612)
+        txt(g, 'Tim   ·   李四维', w * 0.531, h * 0.37, h * 0.218, '#e8e4d7', 'left', cn, 600)
+        txt(g, '公开作品与摄影练习', w * 0.531, h * 0.746, h * 0.152, '#d8c18c', 'left', cn, 500)
+      },
+      { res: 640 },
+    )
+    for (const side of [-1, 1])
+      for (const j of [-1, 1]) b.ball(side * 0.524, j * 0.096, 0.021, 0.006, 0.006, 0.003, aluminium)
+  })
   b.lit(-13.103, 4.02, 3.757, 6.833, 0.035, 0.378, glowWhite)
   b.box(-12.881, 3.968, 6.087, 7.641, 0.227, 4.842, white)
   b.lit(-12.881, 3.837, 6.087, 7.585, 0.041, 4.812, 0xfafaf9)
@@ -466,19 +569,39 @@ function meetingPod(b, S, x, z, rot = 0) {
 function galleryPod(b, S, east = false) {
   // Compact meeting rooms face the strip of natural light.
   const side = east ? -1 : 1,
-    X = east ? -16.661 : -24.834,
-    Z = east ? -7.456 : -2.216,
+    X = east ? -16.661 : -25.594,
+    Z = east ? -7.456 : -0.729,
     Y = FLOOR,
-    w = 2.181,
-    d = 3.357
-  blockFloor(b, S, X + 0.589 * side, Z, 1.015, d + 0.064, Y, 0.232)
+    w = east ? 2.181 : 2.079,
+    d = east ? 3.357 : 3.667
+  blockFloor(b, S, X + (east ? 0.589 : 0.958) * side, Z, east ? 1.015 : 0.292, d + 0.064, Y, 0.232)
   b.at(X, Y, Z, east ? PI : 0, () => {
     b.box(0, -0.164, 0, w + 0.138, 0.283, d + 0.147, 0xa2aaa9)
     b.box(0, -0.041, 0, w + 0.114, 0.031, d + 0.135, graphite)
+    // Shadow gap, satin surround and perforated return below the glass room.
+    for (const s of [-1, 1]) {
+      b.box(0, -0.318, s * (d * 0.5 + 0.023), w + 0.148, 0.038, 0.156, 0xc2c2ba)
+      b.box(0, -0.307, s * (d * 0.5 + 0.077), w + 0.152, 0.031, 0.016, 0x2d3335)
+      b.box(s * (w * 0.5 + 0.041), -0.331, 0, 0.139, 0.053, d + 0.201, 0xc6c9c4)
+      b.box(s * (w * 0.5 + 0.066), -0.291, 0, 0.023, 0.033, d + 0.184, 0x222625)
+      b.box(s * (w * 0.5 - 0.418), -0.314, -0.044, 0.472, 0.037, d - 0.454, 0x979d9b)
+      for (let j = 0; j < 6; j++) {
+        const a = s * (w * 0.5 - 0.581 + j * 0.067)
+        b.box(a, -0.339, -0.036, 0.029, 0.017, d - 0.542, 0xc1c6c3)
+      }
+      for (let j = 0; j < 5; j++)
+        b.cyl(s * (w * 0.5 - 0.111), -0.34, -0.009 + (j - 2) * 0.724, 0.043, 0.029, 0.041, 0x828782)
+    }
+    for (const j of [-1, 0, 1]) {
+      const p = d * 0.25 * j
+      b.box(0, -0.322, p, w - 0.265, 0.05, 0.038, 0xd6d8d5)
+      b.cyl(0.118, -0.35, p + 0.266, 0.105, 0.024, 0.105, plaster)
+    }
     b.box(0, 0.009, 0, w, 0.024, d, 0xc3c8ca)
     b.box(0, 2.871, 0, w + 0.171, 0.827, d + 0.164, porcelain)
     b.box(0, 2.449, 0, w + 0.093, 0.053, d + 0.099, dark)
-    b.lit(0.071, 2.405, 0.2, 1.63, 0.036, 1.794, glowWhite)
+    b.lit(0.071, 2.405, 0.2, 1.536, 0.036, 1.73, 0xffffff)
+    b.box(0, 2.433, 0, w - 0.026, 0.013, d - 0.036, 0xaaaead)
     vent(b, w * 0.5 + 0.084, 2.89, 0, 2.554, 0.173, HALF)
     // South-facing access on both, looking onto either the atrium or bridge.
     windowWall(b, 0, 0.012, -d * 0.5 * side, w, 2.438, 0, 1, dark, glass, 0, 0.031, 0.03)
@@ -492,7 +615,7 @@ function galleryPod(b, S, east = false) {
       0,
       1,
       dark,
-      glazing(0x506777, 0.34, 0.63),
+      glazing(0x8a999d, 0.197, 0.617),
       0,
       0.041,
       0.033,
@@ -530,13 +653,13 @@ function offices(W) {
     [-28.441, -21.376],
     [-29.329, -11.554],
     [-29.329, -5.704],
-    [-28.338, 0.971],
+    [-29.453, 0.971],
     [-12.594, -19.688],
     [-12.637, -9.365],
     [-12.647, -2.729],
     [-12.658, 4.534],
   ]) {
-    deskIsland(b, S, x, FLOOR, z, 0, 3, 1.493, true, Math.round(Math.abs(z * 8)))
+    deskIsland(b, S, x, FLOOR, z, 0, z === 0.971 ? 2 : 3, 1.493, true, Math.round(Math.abs(z * 8)))
   }
   deskIsland(b, S, -20.216, FLOOR, -21.778, 0, 4, 1.59, true, 3)
   deskIsland(b, S, -20.319, FLOOR, 18.912, 0, 4, 1.601, true, 7)

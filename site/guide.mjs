@@ -167,7 +167,7 @@ for (const en of [false, true]) {
  <section class="hero">
   <button class="watch" id="show" aria-label="${tr('播放 75 秒中文实机演示', 'Play the demo with English subtitles')}" aria-haspopup="dialog">
    <img alt="${tr('主楼中庭的滑梯和红色展车', 'The atrium slide and red sports car')}" width="1440" height="810" src="cover.webp">
-   <span class="play">${icon('play')}</span><span class="caption">${tr('实机演示', 'Watch gameplay')}<time>01:15</time></span>
+   <span class="play">${icon('play')}</span><span class="caption">${tr('1.2 实机演示', 'Gameplay 1.2')}<time>01:15</time></span>
   </button>
   <div class="intro">
    <div class="studio">${tr('影视飓风　/　非官方 3D 园区漫游', 'MEDIASTORM　/　FAN GAME')}</div>
@@ -188,6 +188,20 @@ for (const en of [false, true]) {
     '<b>01　接活</b>　找到主楼入口的制片阿禾，按 E 接下《片场的一天》。按 Z 跟着路线走，或按 B 选择「直接前往」。<br><b>02　拍摄</b>　按 3 换摄影师。用 F 取景，空格拍门头。演播间先调到 4800 K、72% 功率再拍，第三镜留给绿色的下沉客厅。<br><b>03　剪辑</b>　按 6 换剪辑师，Q 打开剪辑台。装入通告镜头，排顺序、调色、保存，到三号楼看九秒短片。<br><b>想自由逛</b>　从下方选一个机位，按 E 走进去。39、40 号再按 E 能坐滑梯。36 号可以给镜头拍特写，32 号能约全剧组看样片。',
     '<b>01　Accept a job</b>　Press E near A-He, the producer at the main doors. Choose 片场的一天. Press Z to walk to your objective or B and 直接前往 to jump there.<br><b>02　Shoot</b>　Press 3 for the camera role, F to frame the entrance and Space to shoot. In the studio, set the light to 4800 K and 72% before shooting. Take the third shot in the green sunken lounge.<br><b>03　Edit</b>　Press 6 to become the editor, then Q. Load the three shots, reorder them, grade the film and save. You can screen your nine-second film in Building 3.<br><b>Free roam</b>　Pick a view below and press E to step in. At 39 or 40 press E again to ride a slide. Try 36 for a macro shot or 32 to gather the crew.',
   )}</p>
+ </details>
+ <details id="locations">
+  <summary>${icon('camera')}${tr('三个实拍机位', 'Three tour views')}<span>${tr('看空镜，再走进同一个位置', 'Match a shot, then walk into it')}</span></summary>
+  <div class="otherPaths matchViews">
+   <a href="../#compare-1"><i>03</i>${tr('主楼的滑梯', 'Atrium slides')}<b>↗</b></a>
+   <a href="../#compare-2"><i>08</i>${tr('五号楼的树', 'Skylit studio')}<b>↗</b></a>
+   <a href="../#compare-3"><i>10</i>${tr('三号楼的客厅', 'Sunken lounge')}<b>↗</b></a>
+  </div>
+  <p>${tr('在游戏画面下方点「对照视频」，可另开原片的对应时间。左右键切换空镜。点「叠图对照」，选一张自己的 16∶9 截图，拖动竖线比较。图片只在本机显示。退出叠图，再点「看工作日」让同事回到画面。', 'The link below each in-game view opens the original tour at the reference time. Use the left and right arrows to move through these three shots. Choose 叠图对照 to compare a local 16∶9 screenshot with the game by dragging the divider. The image stays on your device. Exit the comparison and choose 看工作日 to bring the crew back.')}</p>
+  <p>${tr('也可以按 K 读公开作品署名。游戏作者为两张资料卡各写了一组摄影练习。', 'Press K to see public film credits. The game includes an original three-shot exercise for each reading card.')}</p>
+  <div class="otherPaths studyViews">
+   <a href="../#tim"><i>01</i>${tr('Tim · 从进门到开拍', 'Tim · Before a shoot')}<b>↗</b></a>
+   <a href="../#siwei"><i>02</i>${tr('李四维 · 光走过的三个房间', 'Li Siwei · A day in light')}<b>↗</b></a>
+  </div>
  </details>
  <details id="focus">
   <summary>${icon('camera')}${tr('摄影练习 · 把焦点移开', 'Photo exercise · Shift focus')}<span>${tr('37 号机位，同一位置的两张照片', 'Two shots from view 37')}</span></summary>

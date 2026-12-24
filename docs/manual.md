@@ -8,6 +8,8 @@
 
 | 想做的事 | 到达方式 | 到达以后 |
 | --- | --- | --- |
+| 对照原片 | [三处空镜](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare) | 左右键切换。点「对照视频」打开原片时间点，点「看工作日」还原游戏陈设和人物 |
+| 看署名、拍三镜 | **K** 上方的 [Tim](https://jsksjosk199-lang.github.io/mediastorm-campus/#tim) 或 [李四维](https://jsksjosk199-lang.github.io/mediastorm-campus/#siwei) | 读公开作品资料，选下面任一分镜，空格拍一张。回到分镜表可重拍或剪辑 |
 | 坐滑梯 | [快速滑梯 39](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39) 或 [弯道 40](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-40) | **E** 走进去，再按 **E** 出发。中途按 **V** 切换视角 |
 | 逛器材区 | [镜头与机身 04](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-4) | 靠近柜门，按 **G** 看镜头。左右换焦段，**V** 看拆装 |
 | 调焦 | [镜筒刻度 36](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-36) 或 [门前人像 37](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-37) | 按 **F** 沿用机位。点画面锁定焦点，按 **Q** 恢复自动对焦，空格拍照 |
@@ -19,6 +21,22 @@
 | 挂作品 | [旧手机旁的相框 30](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-30) | 在相册里选照片，点「挂相框」。可更换、取下 |
 
 以上链接先打开游戏里的一张机位卡，按 **Esc** 就能回原处。离线玩家用 **T → I** 选同一编号。左右键在机位间切换，链条按钮只分享机位，不分享位置进度或相册。部分机位下方可以跳到对应的 B 站视频片段。
+
+## 三处空镜怎么比
+
+| 机位 | 先找这一处 | 换回工作日 |
+| --- | --- | --- |
+| [03 主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare-1) | 看连桥下沿与滑梯落点。空镜收起后来添加的屏幕和木凳 | 下楼，走到木凳旁开一场看片会 |
+| [08 五号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare-2) | 把树干与天窗中线放在一起看 | 走近打样桌和同事聊聊 |
+| [10 三号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare-3) | 留意玻璃门框、白沙发和两盏黄灯 | 走进绿色下沉客厅，换个角度拍 |
+
+点「叠图对照」进入 16∶9 对照框，点「选本机图」载入一张自己的截图。也可以拖入文件或粘贴图片。支持 24 MB 以内的 JPG、PNG、WebP 和 AVIF，比例不同时居中裁切。拖动竖线左右对照，方向键每次移动 2%，点「构图线」核对位置。图像只在本页显示，退出即清除，不会上传、进入相册或跟随分享链接。按 Esc 先退回机位，再次按 Esc 回到自由行走。点机位空白处或按 H 收起界面，再点一次恢复。
+
+「对照视频」会打开 B 站。离线时可以自由逛三处空镜。原片有镜头畸变和透视变化，园区尺度也经过玩法调整，实拍和游戏有偏差。
+
+## 创作者手记里的练习
+
+按 **K** 选择一张署名卡。实名只出现在作品资料中，下面的练习由游戏作者设计。第一组按地点、道具、结果的顺序讲开拍的故事。第二组分别在白天、黄昏和夜里取景，打开分镜时会自动换到指定时间。点「复位」可找回取景和天色。拍满三张后选「剪成短片」。退出面板也能从相册找回照片。
 
 ## 拍一页勘景本
 

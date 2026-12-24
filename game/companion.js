@@ -1,3 +1,4 @@
+import { radiansPerMetre } from './stride.js'
 import { PI, dist, clamp, wrap } from './kit.js'
 import { places } from './data.js'
 import { zone, unique } from './story.js'
@@ -108,7 +109,7 @@ function walk(g, o, target, v, dt) {
   const travel = Math.hypot(o.x - x, o.z - z),
     speed = travel / Math.max(0.0001, dt)
   if (travel > 0.0001) {
-    o.gait += travel * (speed > 3.82 ? 3.87 : 4.738)
+    o.gait += travel * radiansPerMetre(speed)
     turn(o, Math.atan2(o.x - x, o.z - z), dt)
   }
   o.speed += (speed - o.speed) * (1 - Math.exp(-dt * 12.3))

@@ -1,0 +1,417 @@
+import { T } from './kit.js'
+import { passes, printUV } from './press-pass.js'
+import { eyeData } from './cornea.js'
+import { lightPortrait } from './portrait-light.js'
+import { bytes } from './rig.js'
+import cuts from './art/textiles.json'
+import ensemble from './art/ensemble.json'
+import nuancePlate from './art/nuances.json'
+import { atlasUV, baseColors } from './complexion.js'
+import pigmentPhoto from './art/pigment.json'
+import hair from './art/fibres.json'
+import atlas from './art/dermis.json'
+import contacts from './art/contacts.json'
+
+// The four atlas quadrants contain the face areas of CC0 skin materials.
+// The rest of each body is modelled separately. Skin, eyes, hair and fabric
+// share a single indexed draw, skeleton and shadow receiver per actor.
+const mat = new T.MeshStandardMaterial({
+  side: T.DoubleSide,
+  alphaToCoverage: false,
+  vertexColors: true,
+  roughness: 0.78,
+  metalness: 0.006,
+  envMapIntensity: 0.29,
+})
+const gallery = ensemble.sources.map(() => {
+  const t = new T.Texture()
+  t.flipY = false
+  t.anisotropy = 2
+  return t
+})
+const nuance = new T.Texture()
+nuance.flipY = false
+nuance.anisotropy = 2
+const facePlate = new T.Texture()
+facePlate.flipY = false
+facePlate.anisotropy = 2
+const threads = new T.Texture()
+threads.flipY = false
+threads.anisotropy = 2
+const fibres = new T.Texture()
+fibres.flipY = false
+fibres.anisotropy = 2
+const dermis = new T.Texture()
+dermis.flipY = false
+dermis.anisotropy = 2
+// Keep a single CPU source for switching quality. Resize before the
+// first upload on compact displays, and release replaced GPU copies.
+const sheets = []
+export function sizeSkin(quality, compact) {
+  const limit = quality === 0 ? 768 : quality === 1 && compact ? 1024 : Infinity
+  for (const [map, image] of sheets) {
+    const scale = Math.min(1, limit / Math.max(image.width, image.height))
+    const w = Math.round(image.width * scale),
+      h = Math.round(image.height * scale)
+    if (map.image.width === w && map.image.height === h) continue
+    let dest = image
+    if (scale < 1) {
+      dest = document.createElement('canvas')
+      dest.width = w
+      dest.height = h
+      const ctx = dest.getContext('2d', { willReadFrequently: true })
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(image, 0, 0, w, h)
+    }
+    map.dispose()
+    map.image = dest
+    map.needsUpdate = true
+  }
+}
+let load
+export function prepareSkin() {
+  if (!load) {
+    load = Promise.all(
+      [
+        [dermis, atlas],
+        [fibres, hair],
+        [threads, cuts],
+        [facePlate, pigmentPhoto],
+        [nuance, nuancePlate],
+        ...gallery.map((t, i) => [t, ensemble.sources[i]]),
+      ].map(async ([target, source]) => {
+        const image = new Image()
+        image.src = source.source
+        await image.decode()
+        target.image = image
+        sheets.push([target, image])
+        target.needsUpdate = true
+      }),
+    )
+  }
+  return load
+}
+
+const vertex = `
+attribute vec4 textile;
+attribute vec2 occlusion;
+varying float scalp;
+attribute vec4 follicle;
+varying vec4 vPlate;
+varying vec4 vSurface;
+varying vec3 vDress;
+`
+const frag = `
+varying float scalp;
+varying vec4 vPlate;
+uniform sampler2D filmPlate;
+uniform sampler2D filmPass;
+uniform sampler2D extraSkin;
+uniform sampler2D portraitsOne;
+uniform sampler2D portraitsTwo;
+uniform vec3 skinTone[31];
+uniform float skinLayer;
+varying vec4 vSurface;
+varying vec3 vDress;
+uniform sampler2D filmDermis;
+uniform sampler2D filmHair;
+uniform sampler2D filmDress;
+uniform vec3 filmNeutral[4];
+// Micro-fibres live on the rest mesh. Fade them before they alias at a distance.
+float mottling(vec3 k){
+  k=fract(k*vec3(.1031,.1030,.0973));
+  k+=dot(k,k.zyx+33.33);
+  return fract((k.x+k.y)*k.z)-.5;
+}
+`
+const pigment = `
+float part = floor(vSurface.w*8.+.5);
+vec3 mm=vDress*1000.;
+vec3 footprint=fwidth(mm);
+float spread=max(footprint.x,max(footprint.y,footprint.z));
+float micro=1.-smoothstep(.38,2.6,spread);
+float grain=micro*mottling(floor(mm*1.81));
+if(part==7.){
+  vec3 texel=texture2D(filmDress,vSurface.xy).rgb;
+  float mean=dot(texel,vec3(.28,.55,.17));
+  float dye=clamp(mean/max(.10,vSurface.z),.15,1.82);
+  // Keep the crew-neck tees unprinted. Let the weave and folds read through.
+  if(vSurface.x<.333 && vSurface.y>.5 && mm.y>1030.){
+    float rear=1.-smoothstep(-55.,-6.,mm.z);
+    float smoothPanel=(1.-smoothstep(143.,171.,abs(mm.x)))*smoothstep(1136.,1187.,mm.y)*(1.-smoothstep(1409.,1442.,mm.y));
+    float front=smoothstep(23.,78.,mm.z)*(1.-smoothstep(74.,112.,abs(mm.x-92.)));
+    dye=mix(dye,.96+.057*sin(.047*mm.x+.032*mm.y),max(front,rear)*smoothPanel);
+  }
+  // The original outer jacket and shirt use a very bold woven stripe.
+  // Retain its directional detail but mute the contrast at the neckline.
+  if(vSurface.y<.5 && vSurface.x> .333 && mm.y>1030.){
+    float band=smoothstep(1220.,1450.,mm.y);
+    dye=mix(dye,.947,mix(.348,.57,band));
+  }
+  vec3 tint=(texel-mean)*.26;
+  diffuseColor.rgb*=dye*dye*(1.+tint+grain*.12);
+ } else if(part==0. && vSurface.z>.916) {
+  float u=atan(mm.x,mm.z-13.);
+  float h=mm.y-1642.-.052*(mm.z-13.)-.047*mm.x;
+  float cuff=1.-smoothstep(60.,63.,h);
+  float phase=u*116.+.007*h+.157*sin(.296*h+u*3.);
+  float clear=1.-smoothstep(1.18,3.42,fwidth(phase));
+  float columns=cos(phase);
+  float loops=cos(h*2.11+1.79*abs(sin(.5*phase)));
+  float seam=exp(-10.*abs(sin(3.*u+.26+.016*sin(h*.28))));
+  float yarn=(columns*.186+loops*.087)*clear+grain*.202;
+  diffuseColor.rgb*=1.+yarn-(1.-cuff)*(.051+seam*.35);
+} else if(part==5. && vPlate.w>.91){
+  diffuseColor.rgb*=texture2D(filmPass,vPlate.xy).rgb;
+} else if(part==6.){
+  vec4 lock=texture2D(filmHair, vSurface.xy);
+  float alpha=lock.a;
+  float brow = step(.51,vSurface.z);
+  float edge=mix(.306,.212,brow)+.323*step(.785,vSurface.z);
+  float hairDye=0.;
+  float tendril=0.;
+  if(brow<.5&&scalp<.88){
+    float pulled=1.-step(.03,vSurface.z)+step(.22,vSurface.z)*(1.-step(.30,vSurface.z))+step(.485,vSurface.z);
+    float motion=mix(.353,-.078,pulled);
+    float p=mm.x+motion*mm.y+.72*sin(mm.x*.187+mm.y*.056)+.24*sin(mm.x*.28-mm.y*.228);
+    float lockGroup=sin(.708*p+.66*sin(.187*p)+.74*grain);
+    float fibre=sin(5.37*p+.034*mm.z)*micro;
+    float opacity=smoothstep(.459,.696,scalp+.059*lockGroup+.049*fibre+grain*.06);
+    if(opacity<.17 && alpha<.96)discard;
+    if(opacity<.095 && alpha<.999)discard;
+    if(opacity<.026)discard;
+    hairDye=.14*pulled*(1.-opacity)*(1.-opacity);
+    tendril=(1.-opacity)*(.315+.411*fibre)*micro;
+    edge+=.118*(1.-opacity);
+  }
+  if(alpha<edge*.79) discard;
+
+  float streak=max(.29,lock.g*2.08);
+  diffuseColor.rgb*=streak*streak*(.68+.39*alpha);
+  diffuseColor.rgb*=1.+tendril;
+  diffuseColor.rgb+=hairDye*vec3(.61,.339,.234);
+  if(brow>.5){
+    float weight=mix(.56,.28,step(.785,vSurface.z));
+    float strandCoord=mm.y*2.43-abs(mm.x)*.58+.019*mm.x*mm.x+mm.z*.08;
+    float endFade=1.-smoothstep(10.,24.,abs(abs(mm.x)-33.));
+    float browFade=.15+.76*(1.-smoothstep(.37,.95,alpha));
+    float stroke=sin(strandCoord)*sin(.722*strandCoord+mm.y)*micro;
+    diffuseColor.rgb*=1.+stroke*.139;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.644,.353,.227),.28*(1.-endFade)+.39*browFade);
+    diffuseColor.rgb+=vec3(.49,.25,.18)*weight*(1.-smoothstep(.188,.841,alpha));
+  }
+} else if(part==1.){
+  vec2 uvSkin = vSurface.xy;
+  int doc=int(step(.5,uvSkin.x)+2.*step(.5,uvSkin.y));
+  vec3 c = texture2D(filmDermis,uvSkin).rgb;
+  vec3 rel=clamp(c/filmNeutral[doc],.19,1.41);
+  vec3 shaped=rel*rel;
+  float lip=smoothstep(57.,71.,1642.-mm.y)*(1.-smoothstep(88.,107.,1642.-mm.y));
+  shaped=mix(shaped,vec3(dot(shaped,vec3(.42,.46,.12))),lip*.33);
+  vec3 tone=mix(vec3(1.),shaped,vSurface.z);
+  if(vPlate.z>.001){
+    int number=int(floor(vPlate.w*32.+.5));
+    vec3 target=number<4 ? texture2D(filmPlate,vPlate.xy).rgb : number<13?texture2D(extraSkin,vPlate.xy).rgb:number<22?texture2D(portraitsOne,vPlate.xy).rgb:texture2D(portraitsTwo,vPlate.xy).rgb;
+    vec3 diffuseAvg=skinTone[number];
+    vec3 sampleTone=clamp(target/diffuseAvg,.125,1.37);
+    vec3 pigment=sampleTone*sampleTone;
+    float weight=vPlate.z*skinLayer*(doc<2?.772:.86);
+    pigment=mix(pigment,vec3(dot(pigment,vec3(.37,.49,.14))),.124);
+    float eyeArc=1.-smoothstep(7.,18.,abs(mm.y-1642.));
+    pigment=mix(pigment,sqrt(pigment),eyeArc*.336);
+    tone=mix(tone,pigment,weight);
+  }
+  diffuseColor.rgb*=tone;
+  float noiseLine=grain*.88+.7*sin(mm.x*.673+mm.y*.067+sin(mm.x*.21+mm.y*.12))+micro*.64*sin(mm.x*4.13+mm.y*.562+1.6*sin(mm.x*.23-mm.z*.12+mm.y*.075));
+  float wisps=smoothstep(.285,.683,scalp+noiseLine*.033)*step(1596.,mm.y);
+  diffuseColor.rgb*=1.-wisps*.512;
+  diffuseColor.rgb*=1.+grain*.074;
+} else if(part==0.){
+  float thread=sin(mm.y*3.31+sin(mm.x*.126+mm.z*.18))*sin(3.71*(mm.x+mm.z));
+  float mottled=mottling(floor(mm*.2))*(1.-smoothstep(2.,8.,spread));
+  diffuseColor.rgb*=1.+micro*thread*.068+grain*.18+.052*mottled;
+} else if(part==2.){
+  if(vSurface.z>.01){
+    float u=vSurface.x,v=vSurface.y,k=vSurface.z;
+    float center=(u-.5)*2.;
+    float drift=sin(v*5.+k*52.)*.099+sin(v*12.+k*26.)*.039;
+    float phase=(u+drift)*mix(5.,10.,k)+k*63.;
+    float filterWidth=fwidth(phase);
+    float lobe=1.-smoothstep(.18,.393,abs(fract(phase)-.5));
+    float root=smoothstep(.002,.12,v);
+    float fade=(1.-smoothstep(.657,.995,v))*root;
+    float wing=1.-smoothstep(.294,.939,abs(center+drift)+.19*(1.-fade));
+    float fiber=mix(lobe,.58,smoothstep(.31,.938,filterWidth));
+    float coverage=wing*fade*(.196+fiber*1.07);
+    if(coverage<.195)discard;
+
+    float fts=vPlate.w;
+    float softness=fts*(.28+.216*(1.-fiber)+.347*(1.-smoothstep(.18,.991,coverage)));
+    diffuseColor.rgb=mix(diffuseColor.rgb*(.735+.48*fiber),vPlate.rgb,softness);
+  }
+  diffuseColor.rgb*=1.+grain*.16;
+}
+`
+const skinLayer = { value: 1 }
+export const setComplexion = (v) => {
+  skinLayer.value = v
+}
+mat.onBeforeCompile = (s) => {
+  s.uniforms.skinTone = { value: baseColors.map((c) => new T.Vector3(...c).multiplyScalar(1 / 255)) }
+  s.uniforms.extraSkin = { value: nuance }
+  s.uniforms.portraitsOne = { value: gallery[0] }
+  s.uniforms.portraitsTwo = { value: gallery[1] }
+  s.uniforms.skinLayer = skinLayer
+  s.uniforms.filmPlate = { value: facePlate }
+  s.uniforms.filmPass = { value: passes }
+  s.uniforms.filmDress = { value: threads }
+  s.uniforms.filmHair = { value: fibres }
+  s.uniforms.filmDermis = { value: dermis }
+  s.uniforms.filmNeutral = { value: atlas.neutral.map((c) => new T.Vector3(...c).multiplyScalar(1 / 255)) }
+  s.vertexShader =
+    vertex +
+    s.vertexShader
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n vSurface=textile; vDress=position; vPlate=follicle;',
+      )
+      .replace(
+        '#include <color_vertex>',
+        `
+      #include <color_vertex>
+      vec3 spread = textile.w>.10 && textile.w<.17 ? vec3(.76,.91,1.) : vec3(.96,.975,1.);
+      vColor.rgb*=vec3(1.)-spread*occlusion.x; scalp=occlusion.y;
+    `,
+      )
+  s.fragmentShader =
+    frag +
+    s.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\n' + pigment)
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `
+      #include <roughnessmap_fragment>
+      if(part==1.) roughnessFactor=.606+.093*grain;
+      if(part==2.||part==6.) roughnessFactor=.73+.09*grain;
+      if(part==3.) roughnessFactor=.28;
+      if(part==4.) roughnessFactor=.435;
+      if(part==5.) roughnessFactor=.57;
+    `,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+      if(part==1.) {
+        float fresnel=1.-max(dot(normal,normalize(vViewPosition)),0.);
+        outgoingLight+=diffuseColor.rgb*vec3(.056,.022,.014)*fresnel;
+        float recess=(1.-step(1596.,mm.y))*smoothstep(.068,.82,scalp);
+        outgoingLight=mix(outgoingLight,vec3(.033,.0057,.0039)+diffuseColor.rgb*.071,.994*recess);
+      }
+      #include <opaque_fragment>
+    `,
+      )
+  lightPortrait(s)
+}
+mat.customProgramCacheKey = () => 'crew-surface/1'
+export function finishSkin(m, a, mesh) {
+  mesh.geometry.userData.faceOffset = m.cheeks
+  const uv = new Uint16Array(bytes(a.f ? atlas.female : atlas.male))
+  const surface = new Uint16Array(m.n * 4)
+  for (const [start, end, type] of m.surfaces) {
+    for (let i = start; i < end; i++) {
+      const j = i * 4
+      surface[j + 3] = type * 8192
+    }
+  }
+  for (const { start, src, box, type, slot } of m.patches) {
+    const [x, y, w, h] = box
+    for (let i = 0, j = start * 4; i < src.length; i += type === 7 ? 8 : 5, j += 4) {
+      const u = src[i + 3] < 0 ? -1 - src[i + 3] : src[i + 3]
+      surface[j] = Math.round(65535 * (x + (w * u) / 32767))
+      surface[j + 1] = Math.round(65535 * (y + (h * src[i + 4]) / 32767))
+      surface[j + 2] = type === 7 ? cuts.median[slot * 4 + (src[i + 7] >> 8)] * 257 : slot * 4096
+      surface[j + 3] = type * 8192
+    }
+  }
+  if (m.knit)
+    for (let i = m.knit[0]; i < m.knit[1]; i++) {
+      surface[i * 4 + 3] = 0
+      surface[i * 4 + 2] = 65535
+    }
+  if (m.ribbons) {
+    const { start, params } = m.ribbons
+    for (let i = 0, j = start * 4; i < params.length; i += 3, j += 4) {
+      surface[j] = params[i]
+      surface[j + 1] = params[i + 1]
+      surface[j + 2] = params[i + 2]
+    }
+  }
+  const mature = a.id === 'gao' || a.id === 'yan' || a.id === 'li' || (a.style === 3 && !a.id)
+  atlasUV(m, mesh, a)
+  eyeData(m, mesh.geometry, a, surface)
+  printUV(m, mesh.geometry.attributes.follicle)
+  if (m.ribbons) {
+    const { start, tips } = m.ribbons
+    const data = mesh.geometry.attributes.follicle.array
+    const base = new T.Color(a.skin)
+    for (let i = 0; i < tips.length; i++) {
+      const j = (i + start) * 4
+      data[j] = Math.round(57800 * base.r)
+      data[j + 1] = Math.round(56600 * base.g)
+      data[j + 2] = Math.round(57700 * base.b)
+      data[j + 3] = tips[i]
+    }
+  }
+  const u = a.f ? 32768 : 0,
+    v = mature ? 32768 : 0
+  for (let i = 0, j = m.cheeks * 4; i < uv.length; i += 3, j += 4) {
+    surface[j] = u + (uv[i] >> 1)
+    surface[j + 1] = v + (uv[i + 1] >> 1)
+    const k = (j >> 2) * 3
+    const neck = T.MathUtils.smoothstep(m.v[k + 1], 1.509, 1.544)
+    surface[j + 2] = Math.round(uv[i + 2] * neck)
+    surface[j + 3] = 8192
+  }
+  mesh.geometry.setAttribute('textile', new T.Uint16BufferAttribute(surface, 4, true))
+  const contact = new Uint8Array(m.n * 2)
+  if (m.fringe)
+    for (let i = 0; i < m.fringe.fade.length; i++) contact[2 * (m.fringe.start + i) + 1] = m.fringe.fade[i]
+  if (m.hairline)
+    for (let j = 0; j < m.hairline.length; j++) contact[2 * (m.cheeks + j) + 1] = m.hairline[j]
+  const entry = contacts[a.en || a.id]
+  if (entry && entry[0] === m.n) {
+    const nibbles = new Uint8Array(bytes(entry[1]))
+    for (let i = 0; i < m.n; i++) {
+      const q = (nibbles[i >> 1] >> ((i & 1) * 4)) & 15
+      contact[2 * i] = Math.round(255 * 0.82 * (q / 15) ** 2)
+    }
+  }
+  // The scalp mask is only needed above the brow. Reuse it below the
+  // nose for the recessed lip edge without adding another vertex attribute.
+  for (const [i, v] of m.oral) contact[2 * i + 1] = v
+  for (let i = m.enamel[0]; i < m.enamel[1]; i++) contact[2 * i] = Math.min(155, contact[2 * i])
+  mesh.geometry.setAttribute('occlusion', new T.Uint8BufferAttribute(contact, 2, true))
+  // Remove specular pinches where the irregular cut meets the neck rings.
+  const { normal, position } = mesh.geometry.attributes
+  const n = m.neck
+  const vertexNormal = new T.Vector3(),
+    local = new T.Vector3()
+  for (let k = n.first; k < n.last; k++) {
+    if (k >= n.end && k < n.start) continue
+    const x = position.getX(k),
+      y = position.getY(k),
+      z = position.getZ(k)
+    if (y > 1.534 || y < 1.412) continue
+    const w =
+      T.MathUtils.smoothstep(y, 1.412, 1.486) * (1 - T.MathUtils.smoothstep(y, 1.501, 1.534)) * 0.884
+    local.set(x, 0.004, z - 0.005).normalize()
+    vertexNormal.fromBufferAttribute(normal, k).lerp(local, w).normalize()
+    normal.setXYZ(k, vertexNormal.x, vertexNormal.y, vertexNormal.z)
+  }
+  // Position and tint stay in full precision for animation and wardrobe
+  // edits. Normalized integer normals are decoded by the vertex fetch.
+  const packed = new Int16Array(normal.array.length)
+  for (let i = 0; i < packed.length; i++) packed[i] = Math.round(normal.array[i] * 32767)
+  mesh.geometry.setAttribute('normal', new T.BufferAttribute(packed, 3, true))
+  mesh.material = mat
+}

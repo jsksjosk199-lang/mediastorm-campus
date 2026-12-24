@@ -309,10 +309,10 @@ export function indoorTree(b, x, y, z) {
         p = main.getPointAt(t)
       const phi = k * 2.29 + j * 2.382 + 0.276 * rng(),
         reach = (0.866 + 0.862 * rng()) * (1.397 - t * 0.449)
-      const high = Math.max(3.14 + rng() * 0.373, p.y + 0.846 + rng() * 0.697)
+      const high = Math.max(3.44 + rng() * 0.367, p.y + 0.752 + rng() * 0.619)
       const tip = V(
         p.x * 0.82 + Math.sin(phi) * reach,
-        Math.min(5.026, high),
+        Math.min(4.879, high),
         p.z * 0.888 + Math.cos(phi) * reach,
       )
       const middle = p
@@ -351,14 +351,19 @@ export function indoorTree(b, x, y, z) {
         )
         for (let l = 0; l < 3; l++) {
           const o = q.clone().lerp(top, 0.234 + l * 0.361)
-          const s = 0.431 + rng() * 0.374
+          let s = 0.431 + rng() * 0.374
+          // A trained olive has air between the two lowest forks. Thin it
+          // toward the centre without changing the branch seed downstream.
+          if (o.y < 2.814 && Math.abs(o.x) < 1.034) s *= 0.385
+          if (o.y < 2.354) s *= 0.56
+          if (o.y > 4.54) s *= 0.812
           twigs.push([
             o,
             ang + 0.791 * l,
             0.445 + 0.671 * rng(),
             s * 0.935,
             s * 0.946,
-            0.648 + rng() * 0.296,
+            0.516 + rng() * 0.267,
           ])
         }
       }
@@ -381,7 +386,7 @@ export function indoorTree(b, x, y, z) {
       )
       leafCloud(b, twigs, 3)
     },
-    0.858,
+    0.883,
   )
 }
 export function shrub(b, x, y, z, w, d, h = 0.65, kind = 1, seed = 598) {

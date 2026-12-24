@@ -62,6 +62,16 @@ const modulation = `
  vec3 chroma=vec3(1.+tint*1.36,1.,1.-tint*1.36);
  vec3 local=mix(indoorTint,vec3(1.),openness);
  vec3 illumination=mix(vec3(1.),(.492+daylight*.86+lamp*.32)*chroma*local,feather);
+ // Diffusing skylights above the sample tables. The returning daylight
+ // softens shadows and the transition out to the full-height stairs.
+ if(probePosition.x>8.5&&probePosition.y>4.3&&probePosition.z<11.){
+  vec3 bay=abs(probePosition-vec3(19.49,6.598,-3.411))-vec3(10.38,2.375,12.413);
+  float north=1.-smoothstep(-.175,.111,max(bay.x,max(bay.y,bay.z)));
+  float sunlit=smoothstep(.134,.674,openness);
+  reflectedLight.directDiffuse*=1.-.948*north;
+  reflectedLight.directSpecular*=1.-.568*north;
+  illumination*=1.-north*(.219+.307*sunlit);
+ }
  // The two sealed match rooms and the sunken lounge use hidden cove
  // lights. Smooth area falloff keeps the light from spilling outdoors.
  if(probePosition.z>29. && probePosition.x< -9.){
@@ -72,7 +82,14 @@ const modulation = `
   illumination+=vec3(.411,.418,.449)*(1.+rim*.65)*matchLight;
   vec3 ceiling=abs(probePosition-vec3(-19.51,3.671,39.261))-vec3(9.03,.418,4.74);
   float strip=1.-smoothstep(-.151,.391,max(ceiling.x,max(ceiling.y,ceiling.z)));
-  illumination+=vec3(.551,.541,.593)*strip;
+  illumination+=vec3(.647,.636,.689)*strip;
+  // Diffuse bounce under the suspended light trays and the tall north windows.
+  // Soften direct sun beneath both storeys without filling the pit edges.
+  vec3 sitting=abs(probePosition-vec3(-19.38,1.31,39.67))-vec3(9.04,2.14,5.621);
+  float lounge=1.-smoothstep(-.41,.36,max(sitting.x,max(sitting.y,sitting.z)));
+  illumination+=vec3(.177,.182,.211)*lounge;
+  reflectedLight.directDiffuse*=1.-.837*lounge;
+  reflectedLight.directSpecular*=1.-.46*lounge;
  }
  reflectedLight.indirectDiffuse*=illumination*shade*ambientScale*exposureField;
  reflectedLight.directDiffuse*=mix(1.,shade,.301);

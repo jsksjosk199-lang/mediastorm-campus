@@ -93,11 +93,21 @@ function skyDome(scene) {
   scene.add(mesh)
   return mesh
 }
+export function compactGPU(renderer) {
+  return (
+    renderer.capabilities.maxTextureSize <= 4096 ||
+    (navigator.maxTouchPoints > 0 && Math.min(innerWidth, innerHeight) < 936)
+  )
+}
+export function shadowSize(renderer, q) {
+  const size = compactGPU(renderer) ? [1024, 2048, 3072] : [1536, 3072, 4096]
+  return Math.min(size[q], renderer.capabilities.maxTextureSize)
+}
 export function lightsFor(scene, renderer, world, quality = 1) {
   const hemi = new T.HemisphereLight(0xeaf3ff, 0xffe7cf, 2)
   const sun = new T.DirectionalLight(0xffecd1, 2.358)
   sun.castShadow = true
-  sun.shadow.mapSize.setScalar(quality === 2 ? 4096 : quality === 0 ? 1536 : 3072)
+  sun.shadow.mapSize.setScalar(shadowSize(renderer, quality))
   sun.shadow.camera.left = -57
   sun.shadow.camera.right = 57
   sun.shadow.camera.top = 57

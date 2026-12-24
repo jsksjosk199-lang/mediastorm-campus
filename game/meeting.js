@@ -56,6 +56,7 @@ const lines = {
     '先到三号楼打台球，再去五号楼前厅找圆镜。两张照片里的圆形放在差不多的位置。',
   ],
 }
+import { speak, mouthCue } from './expression.js'
 function sit(member, t, index, active, pic, origin) {
   const { actor } = member,
     { b, look, group } = actor,
@@ -70,7 +71,11 @@ function sit(member, t, index, active, pic, origin) {
   group.visible = true
   group.position.set(x, 0.007, z + 0.042)
   group.rotation.set(0, PI + turn * 0.295, 0)
-  actor.pose(t, 0, 0, 0, active, { wave: wave ? 0.91 : 0, portrait: pic ? { yaw: 0, tilt: 0 } : null })
+  actor.pose(t, 0, 0, 0, active, {
+    cue: mouthCue(member, t, active),
+    wave: wave ? 0.91 : 0,
+    portrait: pic ? { yaw: 0, tilt: 0 } : null,
+  })
   b.root.position.set(0.014 * Math.sin(phase), 0.557 / scale, -0.014)
   b.root.rotation.set(0.015, 0, 0)
   b.spine.rotation.set(0.079 + motion - (pic ? 0.058 : 0.009), turn * 0.234, Math.sin(phase) * 0.033)
@@ -144,6 +149,7 @@ export const Meeting = {
     el.className = 'watchback meetingPage'
     el.hidden = false
     const words = lines[member.id][m.topic]
+    speak(member, words, this.t)
     const page = m.view === 1
     el.innerHTML = `<div class="watchTop">${kicker('film', header)}${tool('close', 'x', '离开看片会')}</div>
    <section class="lunchOptions" role="dialog" aria-label="中庭看片会">

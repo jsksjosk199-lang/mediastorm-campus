@@ -1,0 +1,261 @@
+.crewByline,
+.creditBio,
+.creditTabs {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.crewByline {
+  padding: 12px 16px;
+  margin: 0 0 15px;
+  background: linear-gradient(112deg, #304044, #263238);
+  border-left: 3px solid var(--gold);
+  border-radius: 5px 12px 12px 5px;
+}
+.crewByline div {
+  flex: 1;
+}
+.crewByline span {
+  display: block;
+  font-size: 12px;
+  color: #d7e0e3;
+  margin-top: 4px;
+}
+.crewByline button {
+  min-height: 36px;
+  white-space: nowrap;
+}
+.castGrid .person span b {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.creditTabs {
+  gap: 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #ffffff23;
+}
+.creditTabs button {
+  border-radius: 0;
+  padding: 4px 18px 10px;
+  color: #bfcbcd;
+  font-size: 15px;
+  font-weight: 600;
+}
+.creditTabs button.active {
+  box-shadow: inset 0 -3px var(--gold);
+  color: var(--gold);
+}
+.creditTabs button:hover {
+  background: #ffffff12;
+}
+.creditBio {
+  justify-content: space-between;
+  gap: 26px;
+  margin-top: 17px;
+}
+.creditBio h2 {
+  font-size: 22px;
+  line-height: 1.25;
+  margin: 0;
+}
+.creditBio p,
+.creditList p,
+.studyNote {
+  font-size: 13px;
+  color: #c3cdd0;
+  line-height: 1.65;
+  margin: 6px 0 0;
+}
+.creditBio nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.creditBio a {
+  color: var(--gold);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 3px 0;
+}
+.creditBio a:hover {
+  text-decoration: underline;
+}
+.creditList {
+  color: #c3ced3;
+  font-size: 13px;
+  border-bottom: 1px solid #ffffff20;
+  padding: 10px 0 16px;
+  margin-bottom: 18px;
+}
+.creditList summary {
+  cursor: pointer;
+  color: #c6d6d8;
+  padding: 4px 0;
+  width: fit-content;
+}
+.creditList summary:hover {
+  color: var(--gold);
+}
+.creditList dl {
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: 3.75em 1fr;
+  gap: 5px;
+}
+.creditList dt {
+  color: #99adb0;
+}
+.creditList dd {
+  margin: 0;
+}
+.studyPage .scoutHeading h2 {
+  font-size: 21px;
+}
+.studyGrid {
+  margin: 16px 0 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.studyGrid .scoutImage b {
+  padding: 0 8px;
+  font-size: 12px;
+}
+.studyGrid .scoutTake {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  white-space: normal;
+}
+.studyGrid .scoutTake strong {
+  max-width: 100%;
+}
+.studyGrid .scoutCard {
+  display: flex;
+  flex-direction: column;
+}
+.studyGrid .scoutMeta button {
+  font-weight: 600;
+  padding: 0 2px;
+  color: var(--gold);
+}
+.studyTip {
+  display: block;
+  white-space: normal;
+  color: #bdc9cb;
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 5px 13px;
+  text-align: left;
+}
+.studyNote {
+  font-size: 12px;
+  color: #abb9bd;
+  margin-top: 13px;
+}
+@media (max-width: 680px) {
+  .crewByline {
+    padding: 9px 10px;
+    gap: 6px;
+  }
+  .crewByline button {
+    padding: 0 10px;
+  }
+  .crewByline button svg {
+    display: none;
+  }
+  .crewByline b {
+    font-size: 14px;
+  }
+  .crewByline span {
+    font-size: 11px;
+  }
+  .creditBio {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .creditBio nav {
+    gap: 14px;
+    flex-direction: row;
+  }
+  .creditBio h2,
+  .studyPage .scoutHeading h2 {
+    font-size: 18px;
+  }
+  .creditList {
+    margin-bottom: 13px;
+    padding: 5px 0 11px;
+  }
+  .studyGrid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .studyGrid .scoutCard {
+    display: block;
+    position: relative;
+  }
+  .studyGrid .scoutTake {
+    display: grid;
+    grid-template-columns: 37% 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    height: auto;
+    min-height: 98px;
+  }
+  .studyGrid .scoutImage {
+    grid-row: span 2;
+    align-self: stretch;
+    aspect-ratio: auto;
+  }
+  .studyGrid .scoutImage img {
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+  }
+  .studyGrid .scoutTake strong {
+    padding: 8px 9px 0;
+    font-size: 14px;
+  }
+  .studyGrid .scoutImage b {
+    left: 5px;
+    top: 6px;
+  }
+  .studyGrid .scoutImage i {
+    right: 5px;
+    top: auto;
+    bottom: 6px;
+  }
+  .studyTip {
+    padding: 4px 8px 30px 9px;
+    white-space: normal;
+  }
+  .studyGrid .scoutMeta {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 63%;
+    padding: 0 8px 1px 10px;
+  }
+  .studyGrid .scoutMeta button,
+  .studyGrid .scoutMeta small {
+    height: 30px;
+  }
+}
+@media (max-width: 420px) {
+  .studyPage .panel > header .kicker {
+    display: none;
+  }
+  .studyPage .panel > footer button {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .studyPage .scoutHeading b {
+    font-size: 22px;
+  }
+}

@@ -1,3 +1,4 @@
+import { dispatch, feed } from './cine-body.js'
 import { prime } from './primes.js'
 import { installScreens, hangHalf } from './rushes.js'
 import { keepsakes } from './keepsakes.js'
@@ -5,7 +6,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { T, Batch, PI, TAU, canvas, texture, txt, en, cn, random } from './kit.js'
 import {
   white,
-  porcelain,
   plaster,
   aluminium,
   black,
@@ -100,6 +100,10 @@ export function cart(b, x, z, rot = 0, loaded = true) {
         b.pole(i * 0.516, 0.594, j * 0.252, 0.031, 0.842, 0.031, aluminium)
         b.cyl(i * 0.509, 0.078, j * 0.256, 0.149, 0.055, 0.149, rubber, 0, 0, PI / 2)
         b.box(i * 0.509, 0.14, j * 0.256, 0.071, 0.127, 0.073, graphite)
+        b.cyl(i * 0.509, 0.078, j * 0.256, 0.104, 0.062, 0.104, 0x546069, 0, 0, HALF)
+        b.cyl(i * 0.509, 0.078, j * 0.256, 0.031, 0.09, 0.031, aluminium, 0, 0, HALF)
+        b.box(i * 0.522, 0.128, j * 0.318, 0.052, 0.022, 0.056, j < 0 ? graphite : 0xbc4425, 0, -j * 0.184)
+        b.box(i * 0.516, 0.202, j * 0.253, 0.103, 0.039, 0.092, steel)
         b.pole(i * 0.516, 0.755, j * 0.252, 0.062, 0.039, 0.062, black)
       }
     }
@@ -112,12 +116,41 @@ export function cart(b, x, z, rot = 0, loaded = true) {
     }
     b.rod(-0.52, 0.887, -0.249, -0.761, 0.972, -0.249, 0.021, steel)
     b.rod(-0.52, 0.887, 0.249, -0.761, 0.972, 0.249, 0.021, steel)
-    b.rod(-0.761, 0.972, -0.249, -0.761, 0.972, 0.249, 0.024, black)
+    b.rod(-0.761, 0.972, -0.254, -0.761, 0.972, 0.254, 0.024, black)
+    for (let j of [-1, 1]) {
+      b.cyl(-0.761, 0.972, j * 0.16, 0.067, 0.154, 0.067, rubber, 0, HALF)
+      b.cyl(-0.761, 0.972, j * 0.241, 0.063, 0.014, 0.063, 0xc35234, 0, HALF)
+      b.box(-0.516, 0.904, 0.252 * j, 0.066, 0.073, 0.067, steel)
+    }
+    b.rod(-0.5, 0.826, 0.246, -0.5, 0.826, 0.369, 0.013, steel)
+    for (let k = 0; k < 5; k++)
+      b.put(
+        'hoop',
+        -0.497 + 0.009 * Math.cos(k * 1.61),
+        0.665,
+        0.305 + k * 0.014,
+        0.321 + 0.007 * k,
+        0.351 + 0.004 * k,
+        0.208,
+        0x151a1c,
+        0,
+        0,
+        0.045 * k,
+      )
+    b.box(-0.499, 0.809, 0.335, 0.044, 0.069, 0.095, 0xb65b37)
+    b.rod(-0.58, 0.537, 0.352, -0.521, 0.423, 0.352, 0.007, rubber)
+    b.rod(-0.521, 0.423, 0.352, -0.496, 0.377, 0.352, 0.014, steel)
     b.box(0.23, 0.433, 0, 0.462, 0.343, 0.4, body)
     for (let i of [-1, 1]) b.box(0.23, 0.452, 0.21 * i, 0.45, 0.045, 0.027, steel)
     b.pole(0.469, 1.157, -0.222, 0.028, 0.512, 0.028, steel)
     b.box(0.328, 1.466, -0.209, 0.425, 0.273, 0.028, black, 0.038, -0.16)
-    b.lit(0.328, 1.468, -0.19, 0.397, 0.243, 0.008, loaded ? 0x446575 : 0x192328, 0.038, -0.16)
+    b.sign(0.328, 1.47, -0.19, 0.398, 0.236, 0.038, feed(null), {
+      key: 'cart-screen',
+      res: 384,
+      alpha: false,
+      rx: -0.16,
+    })
+    dispatch(b, 0.229, 0.36, 0.205, 0, loaded ? 12 : 9, 0.184)
     if (loaded) {
       filmCamera(b, -0.203, 1.083, 0.019, 0.781, 0.443)
       mirrorless(b, 0.152, 0.966, 0.082, 0.08, 0)
@@ -372,20 +405,22 @@ function lensCabinet(W, b, x, z, rot, index) {
         for (let k = 0; k < 3; k++) {
           const r = k + j * 3,
             X = (k - 1) * 0.529
-          const size = [0.43, 0.41, 0.412, 0.39, 0.429, 0.376][r % 6]
+          const size = [0.412, 0.405, 0.398, 0.39, 0.409, 0.376][r % 6]
           b.box(X, y + 0.01, 0, 0.358, 0.018, 0.42, 0x323b40)
           filmCamera(
             b,
             X,
             y + 0.019 + size * 0.274,
-            -0.011 + 0.009 * Math.sin(5 * r),
-            0.28 * Math.sin(13 * r + 1) + 0.063,
+            0.0115 + 0.001 * Math.sin(5 * r),
+            0.194 * Math.sin(13 * r + 1) + 0.031,
             size,
+            r,
+            false,
           )
           if (r % 3 !== 2) {
-            b.box(X + 0.123, y + 0.082, -0.034, 0.084, 0.109, 0.168, r % 4 === 1 ? 0x947754 : 0x464c4e)
+            b.box(X + 0.18, y + 0.077, -0.034, 0.084, 0.151, 0.168, r % 4 === 1 ? 0x947754 : 0x464c4e)
             for (let m = 0; m < 4; m++)
-              b.box(X + 0.122, y + 0.109 - m * 0.009, 0.052, 0.06, 0.004, 0.012, 0x14191a)
+              b.box(X + 0.18, y + 0.104 - m * 0.009, 0.052, 0.06, 0.004, 0.012, 0x14191a)
           }
         }
       } else if (index === 0 && j < 2) {
@@ -394,6 +429,15 @@ function lensCabinet(W, b, x, z, rot, index) {
         for (let k = 0; k < 4; k++) {
           const X = (k - 1.5) * 0.39
           b.box(X, y + 0.089, 0.038, 0.294, 0.178, 0.287, body)
+          for (const a of [-1, 1]) {
+            b.box(X + a * 0.12, y + 0.111, 0.026, 0.017, 0.148, 0.254, 0x3a4143)
+            b.box(X + a * 0.098, y + 0.158, 0.034, 0.025, 0.053, 0.146, 0x151c21)
+            b.box(X + a * 0.128, y + 0.058, 0.183, 0.013, 0.092, 0.006, 0x495155)
+          }
+          dispatch(b, X, y + 0.053, 0.183, 0, k + 4 * j, 0.104)
+          b.text(X, y + 0.157, 0.182, 0.164, 0.016, 0, '98 Wh    /    14.4 V', '#b7c1ba', '#22262a', {
+            res: 118,
+          })
           b.box(X, y + 0.116, 0.186, 0.235, 0.053, 0.011, 0x3c4445)
           for (let l = 0; l < 4; l++)
             b.box(X - 0.079 + 0.052 * l, y + 0.115, 0.196, 0.033, 0.026, 0.011, l > k ? 0x25292c : 0x6ae1bd)
@@ -428,7 +472,7 @@ function lensCabinet(W, b, x, z, rot, index) {
         }
       }
       b.text(
-        0,
+        -0.274,
         Y + 0.002,
         0.301,
         0.333,
@@ -559,8 +603,11 @@ function acousticDoors(W, screen) {
   const children = [-1, 1].map((sign) => {
     const b = new Batch(W.scene, '自动移门 · 隔音')
     b.shadow = false
-    hangHalf(b, sign, screen)
-    b.box(0, 1.489, 0, 3.016, 2.948, 0.104, porcelain)
+    const attached = new Batch(b.group, '看片会 · 随门屏')
+    attached.shadow = false
+    hangHalf(attached, sign, screen)
+    W.screeningFurniture.push(attached.finish())
+    b.box(0, 1.489, 0, 3.016, 2.948, 0.104, 0xb7b9b9)
     b.box(0, 0.042, 0.003, 3.014, 0.047, 0.116, 0xc5c7c6)
     b.box(-sign * 1.496, 1.497, 0.002, 0.017, 2.932, 0.119, 0xc8cac9)
     const g = b.finish()
@@ -588,7 +635,7 @@ function acousticDoors(W, screen) {
 export function soundStage(W) {
   const S = W.space,
     b = new Batch(W.scene, '6号楼 · 灯光与发布厅')
-  acousticDoors(W, installScreens(W, b))
+  acousticDoors(W, installScreens(W))
   floor(b, -20.507, -20.25, 22.69, 11.113, 'cement', 0.009, 4.262)
   for (let i of [-1, 1]) {
     const x = i < 0 ? -27.713 : -13.295
@@ -596,6 +643,33 @@ export function soundStage(W) {
   }
   strip(b, S, -20.501, 2.963, -14.69, 6, 0.234, 1.301, white)
   strip(b, S, -20.503, 0, -25.426, 14.88, 0.348, 4.268, 0xc6cac9)
+  // Sound locks flank the real working slider. The sliding halves can still
+  // pass behind the casing as the visitor moves into the studio.
+  for (const sign of [-1, 1]) {
+    const x = -20.504 + sign * 3.548
+    b.box(x, 1.519, -14.561, 0.977, 3.047, 0.027, 0x3a3938)
+    b.box(x, 1.409, -14.541, 0.859, 2.802, 0.027, 0x242629)
+    for (const a of [-1, 1]) b.box(x + 0.457 * a, 1.526, -14.518, 0.038, 3.053, 0.066, 0x777574)
+    b.box(x, 2.881, -14.511, 0.929, 0.057, 0.068, 0x615f5b)
+    b.box(x - sign * 0.344, 1.182, -14.514, 0.021, 0.43, 0.027, steel)
+    b.box(x - sign * 0.347, 1.194, -14.471, 0.026, 0.319, 0.053, aluminium)
+    b.box(x + sign * 0.544, 1.58, -14.438, 0.133, 3.15, 0.323, plaster)
+    b.box(x, 2.873, -14.459, 0.317, 0.133, 0.067, 0x325e50)
+    b.text(x, 2.874, -14.423, 0.269, 0.084, 0, 'EXIT', '#ecffec', '#277453', { res: 96 })
+    b.shade(x, -14.447, 1.203, 0.64, 0.033)
+  }
+  b.box(-20.505, 3.111, -14.412, 8.392, 0.118, 0.432, 0xc6c4c0)
+  b.box(-20.505, 3.032, -14.489, 6.034, 0.04, 0.104, 0x646360)
+  // Shallow acoustic canopy meets the underside of the projection booth.
+  b.box(-20.736, 4.108, -13.734, 8.081, 0.136, 3.031, 0xcbd0cd)
+  b.box(-20.74, 3.913, -12.214, 8.135, 0.443, 0.159, plaster)
+  b.box(-20.74, 3.694, -12.197, 8.13, 0.038, 0.185, 0x8f9392)
+  b.box(-19.174, 4.173, -12.194, 5.016, 0.068, 0.18, steel)
+  for (const x of [-22.833, -20.526, -18.181]) {
+    b.box(x, 3.864, -13.497, 0.211, 0.361, 2.525, plaster)
+    b.lit(x + 0.121, 3.979, -13.449, 0.038, 0.029, 2.272, 0xfffdf2)
+    b.cyl(x, 3.66, -12.274, 0.097, 0.035, 0.097, 0x908f89)
+  }
   b.box(-20.502, 1.965, -25.172, 7.64, 2.181, 0.116, 0x15202a)
   const screen = canvas(1024, 280, (g, w, h) => {
     const sky = g.createLinearGradient(0, 0, 0, h)
@@ -656,8 +730,8 @@ export function soundStage(W) {
     b.at(-20.527 + j * 4.428, 0, -19.702, 0, () => lightStand(b, 0, 0, 3.415, -j * 1.801, false), 0.723)
     S.add(-20.527 + j * 4.428, -19.702, 0.702, 0.711, 2.606)
   }
-  signage(b, -16.808, 1.619, -14.522, 0, '01', '演播间', 'PRESENTATION', 1.281)
-  tripod(b, -22.644, -18.811, 2.018, 2.736, true, 0.69)
+  signage(b, -16.866, 1.619, -14.423, 0, '01', '演播间', 'PRESENTATION', 1.281)
+  tripod(b, -22.644, -18.811, 2.018, 2.736, true, 0.69, screen)
   S.add(-22.644, -18.811, 0.811, 0.821, 1.676)
   table(b, -18.522, -17.011, 2.785, 0.921, 0.753, PI, white, steel)
   gridConsole(b, -18.926, -17.071, PI)

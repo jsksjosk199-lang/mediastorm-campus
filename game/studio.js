@@ -1,3 +1,4 @@
+import { assignmentTitle } from './assignments.js'
 import { V, PI, clamp } from './kit.js'
 import { briefs, spots } from './data.js'
 import { projectGoal, captures, unique, ratioNames, times } from './story.js'
@@ -182,7 +183,11 @@ export const Studio = {
         : g.shot != null
           ? '通告 · ' + briefs[p.brief].labels[g.shot]
           : '自由拍摄'
-    if (!(this.scoutAngle && !ok && this.scoutMeter(info)) && why !== this.photoStatus) {
+    if (
+      !this.studyMeter(info) &&
+      !(this.scoutAngle && !ok && this.scoutMeter(info)) &&
+      why !== this.photoStatus
+    ) {
       info.classList.remove('scoutMeter')
       this.photoStatus = why
       info.innerHTML = icon(ok ? 'check' : 'focus', 16) + why
@@ -204,6 +209,7 @@ export const Studio = {
     preview.innerHTML = `<img src="${photo.thumb}" alt="刚拍下的照片"><strong>${cap ? cap.label + ' · 已入选' : '已存入相册'}</strong>`
     clearTimeout(this.previewTimeout)
     this.previewTimeout = setTimeout(() => (preview.hidden = true), 2447)
+    if (this.study) return this.studyButtons(photo)
     if (cap) {
       const g = projectGoal(p)
       this.hud.hint(g.step === 5 ? '三镜已齐，去五号楼剪辑' : '下一步 · ' + g.title, g.icon)
@@ -294,7 +300,7 @@ export const Studio = {
       gal = this.gallery,
       ids = this.order
     const projected = !p.released && p.brief >= 0 && p.shots.every((id) => id && ids.includes(id))
-    const filmTitle = projected ? briefs[p.brief].name : '自由剪辑'
+    const filmTitle = projected ? briefs[p.brief].name : assignmentTitle(ids, p.album) || '自由剪辑'
     const html = `<div class="editTop"><span>${filmTitle}　·　9 秒</span>${btn('fromShots', '装入通告镜头', 'plain', 'clap')}</div>
    <div class="clips">${[0, 1, 2]
      .map((i) => {
@@ -357,9 +363,9 @@ export const Studio = {
     const nonce = this.nonce
     this.flight = null
     this.warp({ ...spots[8], yaw: PI / 2, pitch: -0.095 })
-    this.focus = this.lookBetween(V(-23.097, 1.792, 39.239), V(-28.23, 1.974, 39.242), 36.94)
+    this.focus = this.lookBetween(V(-23.097, 1.792, 39.239), V(-28.23, 1.754, 39.242), 33.26)
     if (this.camera.aspect < 1.5)
-      this.focus.fov = clamp((2 * Math.atan(0.493 / this.camera.aspect) * 180) / PI, 45, 136)
+      this.focus.fov = clamp((2 * Math.atan(0.452 / this.camera.aspect) * 180) / PI, 45, 136)
     const el = $('overlay')
     el.className = 'watchback'
     el.hidden = false

@@ -1,3 +1,4 @@
+import { assignmentTitle } from './assignments.js'
 import { T, texture, canvas, clamp, cn, en, txt, mark } from './kit.js'
 import { zones, zone, ratioNames, captures } from './story.js'
 import { briefs, people, roles } from './data.js'
@@ -250,7 +251,7 @@ export class Gallery {
     return await Promise.all(film.ids.map(async (id) => loadImg(await this.imageUrl(id))))
   }
   filmName(film) {
-    return briefs[film?.brief]?.name || '我的园区三镜'
+    return briefs[film?.brief]?.name || assignmentTitle(film?.ids, this.p.album) || '我的园区三镜'
   }
   async poster(film) {
     const shots = await this.frames(film)

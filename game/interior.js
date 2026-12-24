@@ -15,6 +15,7 @@ import {
   windowWall,
 } from './materials.js'
 import { monitor } from './props.js'
+import { keyboard, samples } from './desktop.js'
 
 export function partition(
   b,
@@ -79,15 +80,16 @@ export function structure(b, x, y, z, w, d, nx, nz, h = 4.209, lights = true) {
   })
 }
 export function swivel(b, x, z, rot = 0, variant = 0, atWork = false) {
-  const light = b.group.name.includes('5号楼')
-  const trim = variant ? 0x373b3e : 0xccd0cf,
-    fabric = variant ? 0x383f46 : light ? 0x9b9e9e : 0x686f74
+  const light = b.group.name.includes('5号楼') || b.group.name.includes('共享中庭')
+  const trim = variant && !light ? 0x373b3e : 0xccd0cf,
+    fabric = light ? 0xa3a7a6 : variant ? 0x383f46 : 0x686f74
   b.at(x, 0.002, z, rot, () => {
     if (atWork) {
       const pt = V().setFromMatrixPosition(b.mx)
       const dir = V(0, 0, 1).transformDirection(b.mx)
       const seats = (b.group.userData.workSeats ??= [])
-      seats.push({ x: pt.x, y: pt.y, z: pt.z, yaw: Math.atan2(dir.x, dir.z) })
+      const keys = atWork === true ? { x: 0, y: 0.779, z: 0.52, mouse: 1, wide: true } : atWork
+      seats.push({ x: pt.x, y: pt.y, z: pt.z, yaw: Math.atan2(dir.x, dir.z), keys })
     }
     b.shade(0, 0, 1.183, 1.063, 0.018)
     for (let j = 0; j < 5; j++) {
@@ -192,17 +194,30 @@ export function workstation(b, x, z, w = 1.594, rot = 0, k = 0, screen = true) {
   b.at(x, 0, z, rot, () => {
     const product = b.group.name.includes('设计与样衣')
     const display = product ? [5, 3, 4, 4, 5, 3, 4][k % 7] : k % 3
-    if (product && (k % 4 === 2 || k % 4 === 3 || k % 5 === 4)) {
+    const swatches = product && b.mx.elements[14] > -13.75 && b.mx.elements[14] < 3.88
+    if (product && (swatches || k % 4 === 2 || k % 4 === 3 || k % 5 === 4)) {
       // Keep the sample tables clear for fabric and camera tests.
       b.box(0.018, 0.746, -0.266, 0.312, 0.004, 0.094, 0xbabcbd)
       b.box(0.019, 0.749, -0.265, 0.304, 0.003, 0.069, 0xeae9e4)
-      if (k % 4 !== 2) swivel(b, -0.012, 0.643, PI + 0.051 * Math.sin(k * 5.1), 0, true)
+      if (k % 4 !== 2) {
+        if (!swatches || k % 4 === 1) samples(b, k)
+        swivel(b, -0.012, 0.643, PI + 0.051 * Math.sin(k * 5.1), 0, {
+          x: 0,
+          y: 0.74,
+          z: 0.508,
+          mouse: 0,
+          paper: true,
+        })
+      }
+      if (k % 4 === 2) swivel(b, -0.039, 0.717, PI - 0.31, 0, false)
       if (k % 6 === 1) notebook(b, -0.316, 0.746, 0.029, 0.065)
       return
     }
     if (screen) monitor(b, -0.042, 0.744, -0.137, -0.016 * (k % 7), display, 0.449)
     else {
       b.box(0, 0.762, -0.033, 0.376, 0.027, 0.251, aluminium)
+      keyboard(b, 0, 0.775, -0.051, 0.351, 0.001, false, true)
+      b.box(0, 0.7766, 0.053, 0.137, 0.001, 0.062, 0xafb4b7)
       b.box(0, 0.885, -0.178, 0.373, 0.247, 0.017, black, 0, -0.131)
       b.lit(0, 0.885, -0.169, 0.353, 0.219, 0.005, 0x768da0, 0, -0.131)
     }
@@ -224,7 +239,12 @@ export function workstation(b, x, z, w = 1.594, rot = 0, k = 0, screen = true) {
         0.618 + (k % 4) * 0.012,
         PI + 0.074 * Math.sin(k * 4.5),
         !product && k % 5 === 3,
-        true,
+        {
+          x: 0.035 * Math.sin(k * 4.9) - 0.039 * Math.sin(k * 4.5) - (screen ? 0 : 0.042),
+          y: screen ? 0.768 : 0.771,
+          z: screen ? 0.528 + (k % 4) * 0.011 : 0.565,
+          mouse: screen ? 1 : 0,
+        },
       )
     if (k % 3 !== 1) notebook(b, -w * 0.294, 0.746, 0.073, 0.13 * k)
     if (k % 4 === 0) cup(b, w * 0.296, 0.743, 0.071, 0x6d898a)

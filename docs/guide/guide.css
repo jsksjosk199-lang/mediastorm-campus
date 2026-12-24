@@ -1178,13 +1178,21 @@ html:lang(en) {
   margin: 0 0 17px;
   line-height: 1.73;
 }
-.routeList {
+.otherPaths {
+  margin: 0 24px;
+}
+@media (min-width: 931px) {
+  .otherPaths.matchViews {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+:is(.routeList, .otherPaths) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 26px;
   margin-bottom: 16px;
 }
-.routeList a {
+:is(.routeList, .otherPaths) a {
   min-height: 48px;
   display: flex;
   align-items: center;
@@ -1194,15 +1202,15 @@ html:lang(en) {
   border-top: var(--line);
   padding: 7px 4px 7px 0;
 }
-.routeList i {
+:is(.routeList, .otherPaths) i {
   font: 600 14px var(--en);
   color: var(--gold);
 }
-.routeList b {
+:is(.routeList, .otherPaths) b {
   margin-left: auto;
   color: #94a1a9;
 }
-.routeList a:hover,
+:is(.routeList, .otherPaths) a:hover,
 .sharePicture {
   color: var(--gold);
 }
@@ -1219,11 +1227,11 @@ html:lang(en) {
   .scoutGuide {
     gap: 20px;
   }
-  .routeList {
+  :is(.routeList, .otherPaths) {
     grid-template-columns: 1fr;
     margin-bottom: 8px;
   }
-  .routeList a {
+  :is(.routeList, .otherPaths) a {
     min-height: 42px;
   }
   .scoutPaths p {

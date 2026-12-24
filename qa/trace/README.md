@@ -40,7 +40,7 @@ python qa/trace/patch.py bake bake/club --out bake/merged
 
 ## 仅调整取景
 
-编辑 `game/stops.js` 时保留现有的编号，分享链接按顺序定位。机位里的 `eye` 表示离楼面的高度，`yaw` 和 `pitch` 使用弧度，`fov` 使用度。完成后执行以下检查。
+编辑 `game/stops.js` 时保留现有的编号，分享链接按顺序定位。机位里的 `eye` 表示离楼面的高度，`yaw` 和 `pitch` 使用弧度，`fov` 使用度。`rise` 以画幅高度的一半为单位偏移光轴，可在保留竖线透视时截取高处天窗。完成后执行以下检查。
 
 ```sh
 npm run bake:tour
@@ -50,3 +50,21 @@ node qa/suite.mjs links tour presets presets:touch
 ```
 
 `tour` 验证走入和起飞，`presets` 对比取景器与机位预览的相机参数。测试截图保存在 `visuals/`，可以用来比较修改前后的效果。
+
+## 人物模型
+
+`game/art` 已带所需的网格、纹理和缓存。改动头发、服装或人体拓扑后，可以重算角色局部遮蔽和低精度面片。先备好上文的 Python 环境和 Chrome。
+
+```sh
+node qa/trace/cast.mjs bake/people
+python qa/trace/cast.py bake/people --rays 216
+npm run bake:levels
+npm run bake:badges
+npm run build:dev
+npm run test:cast
+node qa/suite.mjs crew-levels seated-cast comparison studies
+```
+
+如果修改了基础发型或发片透明度，先执行 `node qa/trace/guides.mjs` 用新的头部几何生成外层发丝方向的半径表。这一步需要系统能调用 FFmpeg 和 FFprobe。`cast.mjs` 导出绑定姿态。每个顶点半球采样，结果以每顶点 4 位存入 `contacts.json`。人物运动时遮蔽跟随皮肤，动态接触靠实时着色近似。距离切换使用同一顶点和骨骼，只改索引范围。镜子、无人机和长焦各自按当前画幅里的角色高度选择面数，近距离用原始面片。工位角色沿用同一批基础骨架，分别调整脸部纹理、体型和工作动作。
+
+对白没有配音。添加包含新汉字的台词后，可安装 `python -m pip install pypinyin==0.55.0`，在仓库根目录运行 `python qa/trace/articulation.py` 并重建。用首个读音生成口形分组，多音字和语速有误差。测试检查嘴唇闭合、张开、前突、停顿和两帧间跳变，真人相似度无法从这些数字推断。

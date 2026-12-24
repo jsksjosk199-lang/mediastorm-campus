@@ -107,11 +107,7 @@ function surface() {
   }
   return barrels
 }
-export function prime(b, x, y, z, i, version) {
-  const mm = numbers[i],
-    r = 0.062 + Math.max(0, (mm - 65) * 0.000151) + (mm < 24 ? 0.01 : 0)
-  const h = 0.185 + 0.000781 * mm + Math.sin(i * 2.19) * 0.015 + (version % 2) * 0.009
-  const start = 0.015
+function fittedBarrel(b, r, h, i, start, steps) {
   // Profile coordinates are measured vertically from the lower edge.
   const list = [
     [0, 0.76],
@@ -136,7 +132,7 @@ export function prime(b, x, y, z, i, version) {
   ]
   const geo = new T.LatheGeometry(
     list.map(([y, r0]) => new T.Vector2(r * r0, (h * y) / height)),
-    36,
+    steps,
     -PI,
   )
   const u = geo.attributes.uv
@@ -145,11 +141,31 @@ export function prime(b, x, y, z, i, version) {
     u.setXY(k, ((i % 2) + u.getX(k)) * 0.5, 1 - ((i >> 1) + (height - 1 - h0) / height) / 6)
   }
   const mat = surface()
+  geo.translate(0, start, 0)
+  geo.applyMatrix4(b.mx)
+  if (!b.decals.has(mat)) b.decals.set(mat, [])
+  b.decals.get(mat).push(geo)
+}
+
+export function mountedPrime(b, i) {
+  b.at(
+    0,
+    0,
+    0.294,
+    0,
+    () => b.at(0, 0, 0, PI / 2, () => fittedBarrel(b, 0.161, 0.335, i, 0, 28)),
+    1,
+    PI / 2,
+  )
+}
+
+export function prime(b, x, y, z, i, version) {
+  const mm = numbers[i],
+    r = 0.062 + Math.max(0, (mm - 65) * 0.000151) + (mm < 24 ? 0.01 : 0)
+  const h = 0.185 + 0.000781 * mm + Math.sin(i * 2.19) * 0.015 + (version % 2) * 0.009
+  const start = 0.015
   b.at(x, y, z, Math.sin(13.221 * (i + 3 * version)) * 0.199, () => {
-    geo.translate(0, start, 0)
-    geo.applyMatrix4(b.mx)
-    if (!b.decals.has(mat)) b.decals.set(mat, [])
-    b.decals.get(mat).push(geo)
+    fittedBarrel(b, r, h, i, start, 36)
     b.cyl(0, 0.008, 0, r * 1.547, 0.017, r * 1.547, 0x292d2d)
     b.cyl(0, h + 0.014, 0, r * 1.992, 0.012, r * 1.992, 0x151719)
     b.cyl(0, h + 0.021, 0, r * 1.82, 0.009, r * 1.82, 0x2b2e30)

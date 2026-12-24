@@ -63,6 +63,17 @@ function windowBays(b, S, z, rot) {
           0.129,
         )
         b.box(x, y + 0.426, -0.273, 2.341, 0.062, 0.256, white)
+        if (y === 0 && rot === 0 && center + x >= -29) {
+          // White reveals, recessed by one handspan behind the structural mullions.
+          for (const side of [-1, 1]) {
+            b.box(x + side * 1.09, 1.985, -0.243, 0.148, 3.366, 0.198, porcelain)
+            b.box(x + side * 1.013, 1.985, -0.327, 0.031, 3.348, 0.068, white)
+          }
+          b.box(x, 0.189, -0.323, 2.36, 0.376, 0.115, white)
+          b.box(x, 0.405, -0.376, 2.357, 0.089, 0.214, porcelain)
+          b.box(x, 2.971, -0.262, 2.191, 0.081, 0.116, porcelain)
+          b.box(x, 3.662, -0.313, 2.359, 0.177, 0.148, plaster)
+        }
         const inClub = y === FLOOR || (rot === 0 ? center + x : center - x) < -29
         if (inClub) {
           for (let s of [-1, 1]) b.box(x + s * 1.108, y + 2.013, -0.243, 0.105, 3.221, 0.143, white)

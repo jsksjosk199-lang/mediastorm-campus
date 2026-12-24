@@ -7,6 +7,15 @@ mkdirSync('visuals', { recursive: true })
 const mobile = { MOBILE: '1', W: '390', H: '844', RATIO: '1.3' }
 const tests = {
   loading: {},
+  startup: {},
+  'crew-levels': {},
+  'crew-levels:touch': mobile,
+  comparison: {},
+  'comparison:touch': mobile,
+  studies: {},
+  'studies:touch': mobile,
+  'seated-cast': {},
+  'seated-cast:touch': { ...mobile, ACTION: '1' },
   live: {},
   links: {},
   scout: {},

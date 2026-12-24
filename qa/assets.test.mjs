@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync as read } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { people, roles, places, briefs } from '../game/data.js'
-import { stops, archive } from '../game/stops.js'
+import { stops, archive, comparison } from '../game/stops.js'
 
 const asset = (k) => JSON.parse(read('game/art/' + k + '.json'))
 function webp(bytes) {
@@ -32,7 +32,12 @@ test('The ambient and diffuse volumes decompress to aligned world-space grids', 
 test('Preview images and all cached reflections are valid WebP containers', () => {
   for (let file of ['intro', 'tour']) webp(read('game/art/' + file + '.webp'))
   const { maps } = asset('env')
-  for (let key of ['red0', 'red1', 'red2', 'pickup0', 'pickup1', 'pickup2', 'room']) {
+  const rooms = [
+    'room',
+    ...['red', 'pickup', 'atrium', 'kit', 'studio', 'salon'].flatMap((r) => [r + 0, r + 1, r + 2]),
+  ]
+  assert.equal(Object.keys(maps).length, rooms.length)
+  for (const key of rooms) {
     const { size, source, range } = maps[key]
     assert.ok(range > 0 && Number.isFinite(range))
     assert.equal(size[0] * 4, size[1] * 3)
@@ -69,5 +74,76 @@ test('Camera cards, crew, roles and shooting locations are internally consistent
     if (s.source == null) continue
     assert.match(archive[s.source].id, /^BV[A-Za-z0-9]+$/)
     assert.ok(Number.isInteger(s.time) && s.time >= 0)
+  }
+})
+
+test('Reference tour has three working, shift-corrected view presets', () => {
+  assert.equal(new Set(comparison).size, 3)
+  for (const id of comparison) {
+    const stop = stops[id]
+    assert.ok(archive[stop.source]?.id)
+    assert(Number.isInteger(stop.time))
+    assert.ok(Number.isFinite(stop.view.rise) && Math.abs(stop.view.rise) < 1)
+  }
+})
+
+test('Crew badges and materials use local, self-contained image data', () => {
+  const badges = Object.values(asset('badges'))
+  assert.equal(badges.length, 31)
+  assert.equal(new Set(badges).size, 31)
+  const maps = ['dermis', 'fibres', 'textiles', 'pigment', 'nuances'].map((n) => asset(n).source)
+  maps.push(...asset('ensemble').sources.map((o) => o.source))
+  for (const s of badges.concat(maps)) {
+    assert.match(s, /^data:image\/webp;base64,/)
+    webp(Buffer.from(s.split(',')[1], 'base64'))
+  }
+})
+test('Outer hair guides cover the crown and avoid out-of-scale spikes', () => {
+  const { rows, cols, profiles } = asset('perimeter')
+  assert.equal(Object.keys(profiles).length, 10)
+  for (const [name, value] of Object.entries(profiles)) {
+    const bytes = Buffer.from(value, 'base64')
+    assert.equal(bytes.length, rows * cols, name)
+    assert.ok(bytes.filter((n) => n > 90).length > bytes.length * 0.76, name)
+    assert.ok(
+      bytes.slice(-cols).every((n) => n >= 116 && n < 255),
+      name,
+    )
+  }
+})
+test('Contact counts and both reduced index streams match every actor', () => {
+  const models = asset('levels'),
+    shading = asset('contacts')
+  const ids = roles.map((a) => a.en).concat(people.map((a) => a.id))
+  assert.equal(Object.keys(models).length, ids.length)
+  for (const id of ids) {
+    const [n, full, mid, far, a, b] = models[id]
+    const [vertices, values] = shading[id]
+    assert.equal(vertices, n, id)
+    assert.equal(Buffer.from(values, 'base64').length, Math.ceil(n / 2))
+    assert(full % 3 === 0 && mid % 3 === 0 && far % 3 === 0)
+    assert(mid > 0 && mid < full * 0.45 && far > 0 && far < full * 0.23, id)
+    for (const [src, k] of [
+      [a, mid],
+      [b, far],
+    ]) {
+      const stream = Buffer.from(src, 'base64')
+      let p = 0,
+        last = 0
+      for (let j = 0; j < k; j++) {
+        let v = 0,
+          shift = 0,
+          next
+        do {
+          if (shift > 28 || p >= stream.length) assert.fail(id + ' stream length')
+          next = stream[p++]
+          v |= (next & 127) << shift
+          shift += 7
+        } while (next & 128)
+        last += (v >>> 1) ^ -(v & 1)
+        if (last < 0 || last >= n) assert.fail(id + ' out of range vertex')
+      }
+      assert.equal(p, stream.length)
+    }
   }
 })

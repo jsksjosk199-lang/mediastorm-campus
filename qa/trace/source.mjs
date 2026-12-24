@@ -1,0 +1,46 @@
+// Export the same bind-pose vertices the renderer uses, in the same order.
+import { build } from 'esbuild'
+import { mkdir } from 'node:fs/promises'
+import { pathToFileURL } from 'node:url'
+import path from 'node:path'
+export async function castSource(folder) {
+  const dir = path.resolve(folder)
+  await mkdir(dir, { recursive: true })
+  const void2d = () => {}
+  const grad = () => ({ addColorStop: void2d })
+  function element() {
+    const ctx = new Proxy(
+      {
+        createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+        getImageData: () => ({ data: [] }),
+        createRadialGradient: grad,
+        createLinearGradient: grad,
+        createConicGradient: grad,
+        measureText: () => ({ width: 0 }),
+        createPattern: grad,
+      },
+      { get: (x, k) => x[k] ?? void2d },
+    )
+    return { width: 0, height: 0, getContext: () => ctx, addEventListener: void2d }
+  }
+  globalThis.document = { createElement: element, createElementNS: element }
+  globalThis.window = { innerWidth: 1024, innerHeight: 576, devicePixelRatio: 1 }
+  globalThis.Path2D = class {}
+  const out = path.join(dir, 'actor-source.mjs')
+  await build({
+    stdin: {
+      contents:
+        "export {speak,mouthCue} from './game/articulation.js';export {createActor} from './game/actors.js';export {keyboardHands} from './game/hands.js';export {roles,people} from './game/data.js';",
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    define: { __DEV__: 'false' },
+    outfile: out,
+  })
+  const { createActor, keyboardHands, roles, people, speak, mouthCue } = await import(pathToFileURL(out))
+  const actors = [...roles, ...people.map((p, i) => ({ ...p, seed: i, f: !!p.f }))]
+
+  return { createActor, actors, keyboardHands, speak, mouthCue }
+}

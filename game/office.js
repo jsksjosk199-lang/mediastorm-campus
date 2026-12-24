@@ -1,11 +1,31 @@
 // Colleagues at the desks. Workstation builders leave the actual chair poses,
 // so occupants follow their furniture even when the room is rearranged.
 import { T, V, clamp, dist, wrap, lerp } from './kit.js'
+import { followThrough } from './follow-through.js'
+import { expression, mouthCue } from './expression.js'
+import { keyboardHands } from './hands.js'
+import { deskProfiles, setFace } from './complexion.js'
+import { shareLevels } from './detail-level.js'
 import { plantSoles } from './seating.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
 // The first two numbers pick the nearest available chair in that room.
 // Conversations are fictional hints for the player, not quotes.
+const fullNames = [
+  '程昕',
+  '沈南',
+  '秦云',
+  '许言',
+  '麦嘉宁',
+  '方川',
+  '杨一粒',
+  '顾佑',
+  '余莉枝',
+  '时雨',
+  '汪知夏',
+  '伍明',
+  '齐远',
+]
 const desks = [
   [
     -27,
@@ -107,7 +127,7 @@ const desks = [
     27,
     4.5,
     -5,
-    5,
+    4,
     0x625344,
     '莉枝',
     '视觉设计',
@@ -143,7 +163,7 @@ const desks = [
     11,
     0,
     -6,
-    4,
+    8,
     0x293f54,
     '小伍',
     '调色',
@@ -164,16 +184,67 @@ const desks = [
     'album',
   ],
 ]
-function sharedModel(actor, tint) {
+// Leave the camera, apron, radio and field straps off a seated body.
+// Filter each LOD separately; the base remains read-only for the standing rig.
+function deskIndex(mesh, source) {
+  const g = mesh.geometry,
+    src = source.geometry.index.array
+  const removed = g.attributes.textile
+  const ranges = source.userData.ranges || [src.length]
+  const index = new src.constructor(src.length)
+  let read = 0,
+    write = 0
+  const draw = []
+  for (const count of ranges) {
+    const last = read + count
+    const start = write
+    for (; read < last; read += 3) {
+      if (Math.round(8 * removed.getW(src[read])) === 5) continue
+      index[write++] = src[read]
+      index[write++] = src[read + 1]
+      index[write++] = src[read + 2]
+    }
+    draw.push(write - start)
+  }
+  g.setIndex(new T.BufferAttribute(index.slice(0, write), 1))
+  if (draw.length === 3) {
+    mesh.userData.ranges = draw
+    shareLevels(mesh, mesh)
+  }
+}
+function sharedModel(actor, tint, index) {
   const mesh = clone(actor.mesh)
   const base = actor.mesh.geometry,
     g = new T.BufferGeometry()
-  for (const [k, a] of Object.entries(base.attributes)) g.setAttribute(k, k === 'color' ? a.clone() : a)
-  g.setIndex(base.index)
+  for (const [k, a] of Object.entries(base.attributes))
+    g.setAttribute(k, k === 'color' || k === 'follicle' ? a.clone() : a)
+  mesh.userData.skinProfile = deskProfiles[index]
+  setFace(deskProfiles[index], mesh.userData.faceRange, g.attributes.follicle.array)
+  const seed = 3.37 + index * 14.742
+  const [first, last] = mesh.userData.faceRange
+  const brightness = 0.969 + 0.111 * Math.sin(seed)
+  const fibre = 0.94 + 0.292 * Math.cos(seed * 0.71)
+  const head = mesh.skeleton.bones.find((b) => b.name === 'head')
+  head.scale.set(1 + 0.038 * Math.cos(seed), 1 + 0.042 * Math.sin(seed * 1.648), 1 + 0.014 * Math.sin(seed))
+  const textile = g.attributes.textile
   const a = g.attributes.color,
     c = new T.Color(actor.desc.coat),
     d = new T.Color(tint)
   for (let i = 0; i < a.count; i++) {
+    const layer = Math.round(textile.getW(i) * 8)
+    if (layer === 6 || layer === 2) {
+      a.setXYZ(i, a.getX(i) * fibre, a.getY(i) * fibre, a.getZ(i) * fibre)
+      continue
+    }
+    if (layer === 1 && i >= first && i < last) {
+      a.setXYZ(
+        i,
+        a.getX(i) * brightness,
+        a.getY(i) * brightness * (1 + 0.033 * Math.cos(seed)),
+        a.getZ(i) * brightness,
+      )
+      continue
+    }
     const r = a.getX(i) / c.r,
       g = a.getY(i) / c.g,
       b = a.getZ(i) / c.b
@@ -181,6 +252,7 @@ function sharedModel(actor, tint) {
       a.setXYZ(i, d.r * r, d.g * r, d.b * r)
   }
   mesh.geometry = g
+  deskIndex(mesh, actor.mesh)
   mesh.boundingSphere = new T.Sphere(V(0, 0.87, 0.15), 0.974)
   return mesh
 }
@@ -197,7 +269,7 @@ export function occupants(scene, staff, root) {
     if (!chair || dist(chair, { x, z }) > 3.95) continue
     chairs.splice(chairs.indexOf(chair), 1)
     const src = staff[avatar].actor
-    const mesh = sharedModel(src, coat)
+    const mesh = sharedModel(src, coat, i)
     const bones = Object.fromEntries(mesh.skeleton.bones.map((b) => [b.name, b]))
     const group = new T.Group()
     group.name = '工位 · ' + job
@@ -216,13 +288,21 @@ export function occupants(scene, staff, root) {
       icon: 'talk',
       action: 'workChat',
       index: avatar,
+      byline: fullNames[i],
       angle: chair.yaw,
       name,
       job,
       hi,
       skill,
       tool: action,
-      actor: { group, eyes },
+      actor: {
+        group,
+        eyes,
+        mesh,
+        look: src.look,
+        focus: () => bones.head.localToWorld(V(0, 0.057, 0.119)),
+      },
+      attention: 0,
       turn: 0,
       time: -1,
     }
@@ -230,6 +310,7 @@ export function occupants(scene, staff, root) {
     b.root.position.set(0, seat, -0.014)
     b.root.rotation.set(0.039, 0, 0)
     plantSoles(b, tall, -0.006)
+    const settle = followThrough(b, i + 17)
     info.pose = (t, looking, dt, player) => {
       const phase = t + 1.937 * i,
         breath = 0.009 * Math.sin(phase * 2.13)
@@ -237,24 +318,28 @@ export function occupants(scene, staff, root) {
       const target = looking ? clamp(a, -1.477, 1.477) : Math.sin(phase * 0.717) * 0.079
       info.turn = lerp(info.turn, target, 1 - Math.exp(-dt * 5.5))
       const turn = info.turn
-      const typing = (1 - Number(looking)) * (Math.sin(phase * 1.37) > 0.123 ? 0.023 : 0.003)
-      b.spine.rotation.set(looking ? 0.011 : 0.108 + breath, turn * 0.25, -0.011 * Math.sin(phase * 1.1))
+      info.attention = lerp(info.attention, Number(looking), 1 - Math.exp(-dt * 8.1))
+      const focus = info.attention
+      const typing =
+        (chair.keys.paper ? 0 : 1) * (1 - focus) * clamp((Math.sin(phase * 1.37) + 0.096) * 3.45, 0, 1)
+      const thinking = (1 - focus) * (1 - typing) * (0.5 + 0.5 * Math.sin(phase * 1.73))
+      b.spine.rotation.set(
+        lerp(0.104 + breath - 0.027 * thinking, 0.015, focus),
+        turn * 0.285,
+        -0.017 * Math.sin(phase * 1.1),
+      )
       b.head.rotation.set(
-        looking ? -0.237 : -0.034 + 0.087 * Math.sin(phase * 0.753),
-        turn * 0.733,
+        lerp(
+          -0.017 + 0.082 * Math.sin(phase * 0.753) + 0.081 * typing,
+          -0.158 + 0.021 * Math.sin(t * 5),
+          focus,
+        ),
+        turn * 0.72,
         0.025 * Math.sin(phase * 0.872),
       )
-      b.jaw.rotation.x = looking ? 0.036 + 0.026 * Math.sin(phase * 21) : 0
-      b.lid.position.y = 0.056 - 0.008 * clamp((0.118 - Math.abs((phase % 3.76) - 1.58)) / 0.074, 0, 1)
-      for (const sign of [-1, 1]) {
-        const tap = Math.cos(phase * 19.131 + sign * 1.77) * typing
-        // The wrist remains above the keycaps across different body heights.
-        // Roll around the length of the forearm rather than bending the wrist.
-        const curve = 0.277 * (1 - tall)
-        b['arm' + sign].rotation.set(-0.696 - tap, 0.035 * sign - 0.16 * turn, 0.082 * sign)
-        b['elbow' + sign].rotation.set(-1.145 - curve + tap, -sign * 0.303, -sign * 0.098)
-        b['hand' + sign].rotation.set(0.263 + tap * 2.52, sign * 1.241, -sign * 0.079)
-      }
+      expression(b, t, phase, focus, 0, turn * 0.13, { cue: mouthCue(info, t, looking) })
+      keyboardHands(b, tall, chair.keys, phase, typing, thinking, focus)
+      settle?.(t, 0, 0, 0, 0, 1)
     }
     info.pose(0, false, 0, info)
     seated.push(info)
@@ -267,7 +352,7 @@ export function occupants(scene, staff, root) {
       if (!o.actor.group.visible) continue
       if (d > 13 && t - o.time < 0.164) continue
       const speaking = chatId === o.id
-      o.pose(t, speaking, Math.min(0.14, t - o.time), player)
+      o.pose(t, speaking, clamp(t - o.time, 0, 0.14), speaking ? camera.position : player)
       o.time = t
     }
   }

@@ -1,6 +1,6 @@
 {
   "name": "mediastorm-campus",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,10 +9,13 @@
     "portable": "npm run build && npm run guide && node site/portable.mjs",
     "test:guide": "npm run guide && node qa/guide.mjs",
     "build:dev": "node build.mjs --dev",
-    "test": "node --test qa/physics.test.mjs qa/assets.test.mjs && node qa/nav.mjs --all",
+    "test": "node --test qa/physics.test.mjs qa/assets.test.mjs && node qa/nav.mjs --all && npm run test:cast",
+    "test:cast": "node qa/eyelids.mjs && node qa/articulation.mjs && node qa/stride.mjs && node qa/keyboard.mjs && node qa/follow-through.mjs",
     "test:browser": "npm run build:dev && node qa/journey.mjs && node qa/presets.mjs",
     "test:production": "npm run build && node qa/live.mjs && node qa/fieldtrip.mjs",
     "test:extended": "npm run build && npm run build:dev && node qa/suite.mjs",
+    "bake:badges": "npm run build:dev && node qa/pack-portraits.mjs",
+    "bake:levels": "node qa/trace/levels.mjs",
     "bake:mesh": "node qa/trace/export.mjs bake",
     "bake:reflections": "npm run build:dev && node qa/pack-env.mjs",
     "bake:tour": "npm run build:dev && node qa/index-views.mjs"
@@ -22,6 +25,7 @@
   },
   "devDependencies": {
     "esbuild": "0.25.12",
+    "meshoptimizer": "1.3.0",
     "playwright-core": "1.61.1"
   },
   "description": "An unofficial Three.js game about a day at a film studio. Explore the campus, meet the crew and edit a three-shot short.",

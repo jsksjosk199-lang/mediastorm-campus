@@ -116,7 +116,7 @@ export class HUD {
     const el = $('overlay')
     el.hidden = false
     el.className = 'chatback'
-    el.innerHTML = `<section class="chat" role="dialog" aria-label="与${p.name}对话"><div class="chatFace">${badge(this.game.faces[i], 84)}</div><div class="chatCore"><div class="who"><h2>${p.name}</h2><span>${p.job}</span> <small>${amount ? '再次见面' : '初次见面'}</small></div><p>${greet}</p><div class="chatOptions">${choices}</div></div>${tool('close', 'x', '结束对话')}</section>`
+    el.innerHTML = `<section class="chat" role="dialog" aria-label="与${p.name}对话"><div class="chatFace">${badge(p.face || this.game.faces[i], 84)}</div><div class="chatCore"><div class="who"><h2 title="${p.name}">${p.byline || p.name}</h2><span>${p.job}</span> <small>${amount ? '再次见面' : '初次见面'}</small></div><p>${greet}</p><div class="chatOptions">${choices}</div></div>${tool('close', 'x', '结束对话')}</section>`
   }
   flash() {
     let f = $('flash')

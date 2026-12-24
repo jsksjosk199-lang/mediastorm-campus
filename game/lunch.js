@@ -100,8 +100,7 @@ function seated(actor, side, t, chat, photo) {
     glance - turn,
     side * 0.052 + breath,
   )
-  b.jaw.rotation.x = talk * (0.051 + 0.036 * Math.sin(t * 21.37))
-  b.smile.position.y = photo ? -0.001 : -0.006
+  b.smile.position.y = photo ? -0.00635 : -0.00754
   plantSoles(b, scale, -0.006, actor.feet)
   for (let k of [-1, 1]) {
     const gest = photo ? 0 : k === -1 ? (talk ? 0.44 + 0.228 * Math.sin(phase * 6.226) : 0.044 * lift) : 0

@@ -1,3 +1,6 @@
+import { filmCamera, dispatch } from './cine-body.js'
+export { filmCamera }
+import { keyboard } from './desktop.js'
 import { PI, TAU, pick, rng, txt, paint, cn, random } from './kit.js'
 export const ink = 0x27313b,
   black = 0x161f2b,
@@ -8,42 +11,7 @@ export const ink = 0x27313b,
   cream = 0xeae4d7,
   teal = 0x357775,
   yellow = 0xffbe35
-export function filmCamera(b, x, y, z, yaw = 0, s = 1) {
-  b.at(
-    x,
-    y,
-    z,
-    yaw,
-    () => {
-      b.round(0, 0, 0, 0.45, 0.38, 0.52, ink)
-      b.box(-0.24, 0, 0.01, 0.07, 0.28, 0.36, black)
-      b.box(0.24, 0.06, 0, 0.054, 0.19, 0.32, black)
-      for (let i = 0; i < 4; i++) b.box(0.272, 0.103 - i * 0.043, 0, 0.013, 0.012, 0.25, metal)
-      b.box(0, 0.22, -0.017, 0.23, 0.07, 0.36, black)
-      b.rod(0, 0.225, -0.16, 0, 0.35, -0.16, 0.026, ink)
-      b.rod(0, 0.35, -0.16, 0, 0.35, 0.23, 0.033, black)
-      b.round(0, 0.075, -0.34, 0.34, 0.34, 0.19, black)
-      b.lit(0, 0.085, -0.442, 0.216, 0.163, 0.018, 0x4c7894)
-      for (const [pos, diam, h, c] of [
-        [0.28, 0.28, 0.21, black],
-        [0.37, 0.305, 0.045, rust],
-        [0.5, 0.33, 0.19, ink],
-        [0.61, 0.37, 0.06, black],
-        [0.65, 0.32, 0.03, 0x345769],
-        [0.67, 0.215, 0.014, 0x182f44],
-        [0.678, 0.115, 0.012, 0x52869a],
-      ])
-        b.cyl(0, 0, pos, diam, h, diam, c, 0, PI / 2)
-      b.round(0, -0.224, 0.09, 0.42, 0.071, 0.68, black)
-      for (const i of [-1, 1]) b.rod(i * 0.148, -0.26, -0.27, i * 0.148, -0.26, 0.72, 0.017, metal)
-      b.box(0, 0.42, 0.03, 0.42, 0.23, 0.045, ink)
-      b.lit(0, 0.417, 0.005, 0.39, 0.197, 0.01, 0x84bec9)
-      b.lit(0.18, 0.18, 0.268, 0.062, 0.054, 0.021, 0xff301a)
-    },
-    s,
-  )
-}
-export function tripod(b, x, z, h = 1.53, yaw = 0, cam = true, s = 1) {
+export function tripod(b, x, z, h = 1.53, yaw = 0, cam = true, s = 1, screen = null) {
   b.at(
     x,
     0,
@@ -51,18 +19,65 @@ export function tripod(b, x, z, h = 1.53, yaw = 0, cam = true, s = 1) {
     yaw,
     () => {
       b.shade(0, 0, 1.46, 0.89)
+      // Pair the upper tubes around one telescoping lower leg. All clamps and
+      // the mid-level spreader follow the actual tripod height.
+      const L = h - 0.229,
+        legZ = (t) => 0.68 - 0.59 * t,
+        legY = (t) => 0.059 + L * t
+      b.cyl(0, legY(0.231), 0, 0.111, 0.071, 0.111, ink)
       for (let i = 0; i < 3; i++)
         b.at(0, 0, 0, (i * TAU) / 3, () => {
-          b.rod(0, 0.04, 0.68, 0, h - 0.13, 0.043, 0.034, ink)
-          b.rod(0, 0.55, 0.47, 0, h - 0.15, 0.064, 0.048, black)
-          b.rod(0, 0.39, 0.04, 0, 0.39, 0.53, 0.02, metal)
-          b.pole(0, 0.054, 0.68, 0.105, 0.108, 0.105, black)
-          b.round(0, 0.65, 0.42, 0.105, 0.084, 0.105, rust)
+          const foot = 0x141819,
+            carbon = 0x232729
+          b.shade(0, 0.68, 0.313, 0.239, 0.022)
+          b.pole(0, 0.029, 0.68, 0.118, 0.056, 0.118, foot)
+          b.rod(0, 0.04, 0.68, 0, legY(0.429), legZ(0.429), 0.028, carbon)
+          for (const j of [-1, 1]) {
+            b.rod(j * 0.035, legY(0.392), legZ(0.392), j * 0.035, legY(1), legZ(1), 0.022, carbon)
+            b.rod(j * 0.012, legY(0.231), 0.038, j * 0.012, legY(0.277), legZ(0.277), 0.009, metal)
+          }
+          for (const t of [0.027, 0.277, 0.412, 0.687, 0.971]) {
+            b.box(
+              0,
+              legY(t),
+              legZ(t),
+              t > 0.3 ? 0.128 : 0.077,
+              t > 0.9 ? 0.091 : 0.045,
+              0.087,
+              foot,
+              0,
+              -0.281,
+            )
+            if (t > 0.41)
+              b.box(
+                0,
+                legY(t) - 0.013,
+                legZ(t) + 0.043,
+                0.073,
+                0.017,
+                0.015,
+                t > 0.94 ? metal : rust,
+                0,
+                -0.282,
+              )
+          }
+          b.pole(0.068, legY(0.422), legZ(0.422), 0.049, 0.036, 0.049, metal, 0, 0, PI / 2)
+          b.box(0.079, legY(0.398), legZ(0.398), 0.021, 0.098, 0.049, foot, 0, -0.281)
         })
-      b.pole(0, h - 0.19, 0, 0.115, 0.55, 0.115, ink)
-      b.cyl(0, h - 0.064, 0, 0.27, 0.15, 0.27, black)
-      b.rod(0.089, h - 0.057, -0.082, 0.13, h + 0.05, -0.53, 0.027, ink)
-      if (cam) filmCamera(b, 0, h + 0.25, 0, 0, 1)
+      b.cyl(0, h - 0.199, 0, 0.223, 0.148, 0.223, ink)
+      b.cyl(0, h - 0.139, 0, 0.275, 0.026, 0.275, metal)
+      b.cyl(0, h - 0.117, 0, 0.277, 0.019, 0.277, black)
+      b.cyl(0, h - 0.087, 0, 0.268, 0.046, 0.268, ink)
+      b.round(0, h - 0.042, 0, 0.257, 0.111, 0.321, black)
+      for (const x of [-0.134, 0.134]) {
+        b.cyl(x, h - 0.079, 0.021, 0.152, 0.059, 0.152, ink, 0, 0, PI / 2)
+        b.cyl(x * 1.237, h - 0.079, 0.021, 0.111, 0.024, 0.111, black, 0, 0, PI / 2)
+        b.cyl(x * 1.313, h - 0.079, 0.021, 0.052, 0.011, 0.052, metal, 0, 0, PI / 2)
+      }
+      b.rod(0.16, h - 0.087, -0.032, 0.304, h - 0.234, -0.713, 0.017, metal)
+      b.rod(0.244, h - 0.172, -0.427, 0.311, h - 0.239, -0.745, 0.028, black)
+      b.rod(0.245, h - 0.173, -0.431, 0.249, h - 0.176, -0.447, 0.029, rust)
+      if (cam) filmCamera(b, 0, h + 0.27, 0, 0, 1, 6, true, screen)
     },
     s,
   )
@@ -124,7 +139,7 @@ export function caseBox(b, x, y, z, yaw = 0, s = 1, c = ink) {
       }
       b.box(0, 0.334, 0.378, 0.36, 0.163, 0.022, black)
       b.box(0, 0.345, 0.395, 0.26, 0.043, 0.025, metal)
-      b.box(-0.38, 0.311, 0.375, 0.2, 0.089, 0.019, rust)
+      dispatch(b, -0.38, 0.315, 0.382, 0, Math.abs(Math.round((x + z) * 24)) % 14, 0.219)
     },
     s,
   )
@@ -493,9 +508,14 @@ export function monitor(b, x, y, z, yaw = 0, kind = 0, s = 1) {
         },
         { res: 420, key: 'edit' + kind, alpha: false },
       )
-      b.box(0, 0.035, 0.511, 0.71, 0.058, 0.234, ink)
-      for (let i = 0; i < 4; i++) b.box(0, 0.067, 0.435 + 0.05 * i, 0.66, 0.01, 0.026, 0x71818f)
-      b.roll(0.54, 0.054, 0.49, 0.122, 0.092, 0.183, ink)
+      keyboard(b, 0, 0.001, 0.511, 0.724, 0.07, kind < 3)
+      b.roll(0.54, 0.053, 0.49, 0.129, 0.094, 0.211, ink)
+      b.box(0.54, 0.098, 0.457, 0.031, 0.017, 0.061, black)
+      b.box(0.54, 0.105, 0.457, 0.018, 0.011, 0.042, metal)
+      b.box(0, 0.612, -0.012, 1.108, 0.387, 0.053, 0x2c3239)
+      b.box(0, 0.627, -0.041, 0.251, 0.243, 0.023, 0x49505a)
+      b.box(0, 0.342, -0.07, 0.069, 0.467, 0.085, 0x323c44)
+      b.box(0.49, 0.947, 0.086, 0.035, 0.013, 0.008, 0x48494c)
     },
     s,
   )

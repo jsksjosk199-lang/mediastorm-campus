@@ -661,6 +661,45 @@ input[type='range']::-moz-range-thumb {
   background: linear-gradient(#0b152649, transparent 28% 63%, #0b132250);
 }
 .watchTop .kicker,
+.stopHead .compareMode {
+  font: inherit;
+  font-weight: 650;
+  padding: 9px 15px;
+  color: #162025;
+  background: #ffd7b2;
+  border: var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.stopHead .compareMode.daylight {
+  background: #eef3ef;
+}
+.stopHead .compareMode:hover {
+  background: #fff;
+}
+@media (max-width: 680px) {
+  .stopHead.hasCompare {
+    gap: 5px;
+  }
+  .stopHead.hasCompare :is(.kicker, .compareMode, .tourOpen) {
+    font-size: 12px;
+    padding: 8px;
+    white-space: nowrap;
+  }
+  .stopHead.hasCompare .kicker svg,
+  .stopHead.hasCompare .tourOpen svg,
+  .stopHead.hasCompare kbd {
+    display: none;
+  }
+}
+@media (max-width: 404px) {
+  .stopHead.hasCompare .compareMode {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 7px);
+    padding: 8px 12px;
+  }
+}
 .stopHead .kicker {
   padding: 9px 14px;
   border-radius: 10px;

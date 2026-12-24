@@ -45,11 +45,18 @@ await t.execute(async () => {
         G.frame(0.075)
         G.draw(0)
       }
+      W.captureRooms(G, k)
     }
     return Object.fromEntries(Object.entries(W.env).map(([key, target]) => [key, record(target)]))
   })
   const output = process.argv[2] || 'game/art/env.json'
   assert.deepEqual(Object.keys(env).sort(), [
+    'atrium0',
+    'atrium1',
+    'atrium2',
+    'kit0',
+    'kit1',
+    'kit2',
     'pickup0',
     'pickup1',
     'pickup2',
@@ -57,6 +64,12 @@ await t.execute(async () => {
     'red1',
     'red2',
     'room',
+    'salon0',
+    'salon1',
+    'salon2',
+    'studio0',
+    'studio1',
+    'studio2',
   ])
   for (let [k, r] of Object.entries(env)) {
     assert.ok(r.source.startsWith('data:image/webp;base64,'))

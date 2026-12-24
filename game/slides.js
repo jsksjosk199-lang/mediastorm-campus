@@ -26,10 +26,10 @@ const lines = [
     [-23.081, 3.902, -9.417],
     [-23.081, 3.677, -8.694],
     [-23.081, 0.792, -3.255],
-    [-23.081, 0.445, -2.538],
-    [-23.081, 0.301, -2.063],
-    [-23.081, 0.237, -1.531],
-    [-23.081, 0.238, -0.971],
+    [-23.081, 0.402, -2.538],
+    [-23.081, 0.266, -2.063],
+    [-23.081, 0.189, -1.531],
+    [-23.081, 0.183, -0.971],
   ],
 ]
 const up = V(0, 1, 0)
@@ -41,10 +41,10 @@ export function slide(b, W, k) {
   )
   curve.arcLengthDivisions = 480
   const len = curve.getLength()
-  const metal = solid(k ? 0xc7c5c1 : 0xc0c2c3, {
-    roughness: k ? 0.309 : 0.232,
-    metalness: k ? 0.729 : 0.832,
-    envMapIntensity: k ? 1.083 : 1.212,
+  const metal = solid(k ? 0xe0dfdc : 0xd1d1cf, {
+    roughness: k ? 0.129 : 0.197,
+    metalness: k ? 0.878 : 0.832,
+    envMapIntensity: k ? 1.698 : 1.309,
     side: T.DoubleSide,
   })
   const S = W.space,
@@ -55,7 +55,7 @@ export function slide(b, W, k) {
     index = [],
     lips = [[], []]
   const collars = k ? [0, 14, 27, 39, 47, 69, 100, steps] : [0, steps]
-  const bendAt = 0.273
+  const bendAt = 0.183
   const round = (a, b, v) => {
     const s = clamp((v - a) / (b - a), 0, 1)
     return s * s * (3 - 2 * s)
@@ -66,10 +66,10 @@ export function slide(b, W, k) {
       forward = curve.getTangentAt(t),
       right = forward.clone().cross(up).normalize()
     const normal = right.clone().cross(forward)
-    const r = k ? 0.562 - 0.059 * round(0.302, 0.519, t) : 0.474
+    const r = k ? 0.562 - 0.059 * round(0.159, 0.403, t) : 0.474
     const fall = round(0.837, 1, t)
-    const edge = 1.555 - 0.303 * fall
-    const angle = k ? lerp(PI, edge, round(bendAt, 0.361, t)) : edge
+    const edge = 1.555 - (k ? 0.27 : 0.303) * fall
+    const angle = k ? lerp(PI, edge, round(bendAt, 0.262, t)) : edge
     const rib = []
     for (let j = 0; j <= count; j++) {
       const a = ((j / count) * 2 - 1) * angle
@@ -153,18 +153,18 @@ export function slide(b, W, k) {
     if (k)
       b.at(last.x, 0, last.z, orientation, () => {
         for (let i of [-1, 1]) {
-          b.pole(i * 0.336, (last.y + 0.109) / 2, -0.211, 0.038, last.y + 0.109, 0.038, steel)
-          b.pole(i * 0.336, 0.016, -0.211, 0.124, 0.032, 0.124, steel)
+          b.pole(i * 0.336, (last.y + 0.109) / 2, -0.211, 0.031, last.y + 0.109, 0.031, 0xe2e2dd)
+          b.pole(i * 0.336, 0.016, -0.211, 0.074, 0.023, 0.074, 0xe1e3e0)
         }
       })
   })
-  for (let t of k ? [0.451, 0.843] : []) {
+  for (let t of k ? [0.392, 0.825] : []) {
     const q = curve.getPointAt(t),
       f = curve.getTangentAt(t)
     const y = q.y - 0.038
     b.metal(() => {
-      b.pole(q.x, y / 2, q.z, k ? 0.106 : 0.071, y, k ? 0.106 : 0.071, aluminium)
-      b.pole(q.x, 0.026, q.z, 0.189, 0.049, 0.189, steel)
+      b.pole(q.x, y / 2, q.z, 0.077, y, 0.077, 0xdeddd7)
+      b.pole(q.x, 0.026, q.z, 0.141, 0.033, 0.141, 0xbabebd)
       b.box(q.x, y, q.z, 0.271, 0.064, 0.342, steel, orientation, Math.asin(-f.y))
     })
     S.add(q.x, q.z, 0.15, 0.15, y)
@@ -219,10 +219,10 @@ export function slide(b, W, k) {
     lower.setAttribute('position', new T.Float32BufferAttribute(pts, 3))
     lower.setIndex(idx)
     lower.computeVertexNormals()
-    const brushed = solid(0xbab9b6, {
-      roughness: 0.335,
-      metalness: 0.781,
-      envMapIntensity: 1.153,
+    const brushed = solid(0xafa698, {
+      roughness: 0.24,
+      metalness: 0.832,
+      envMapIntensity: 1.186,
       side: T.DoubleSide,
     })
     b.mesh(lower, brushed)

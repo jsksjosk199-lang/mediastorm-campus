@@ -1,4 +1,9 @@
+import cachedBadges from './art/badges.json'
+import { radiansPerMetre } from './stride.js'
 import { T, PI, lerp, clamp, dist, wrap, blob, canvas } from './kit.js'
+import { mouthCue } from './expression.js'
+import { detailLevels } from './detail-level.js'
+import { printPass } from './press-pass.js'
 import { Rig } from './rig.js'
 import { createActor } from './actors.js'
 import { occupants } from './office.js'
@@ -53,6 +58,7 @@ function portraitSheet(renderer, cast) {
       }
       g.putImageData(pixels, 0, 0)
       result.push(cv.toDataURL())
+      printPass(a.desc, cv)
     }
   }
   renderer.setRenderTarget(old)
@@ -203,7 +209,27 @@ function makeRoll() {
   for (let i = 0; i < 6; i++) for (let s of [-1, 1]) b.box(53 + i * 16, s * 52, -55, 6, 11, 7, brass)
   return b.finish().geometry
 }
-export function populate(scene, renderer) {
+// Warm the small UI pictures during campus construction. Rendering six
+// portrait strips on every initial page load forces synchronous GPU reads.
+export async function prepareBadges() {
+  if (__DEV__ && new URL(location.href).searchParams.get('badges') === 'live') return null
+  try {
+    await Promise.all(
+      [...roles, ...people].map(async (desc) => {
+        const im = new Image()
+        const uri = cachedBadges[desc.en || desc.id]
+        if (!uri) throw Error('crew changed')
+        im.src = uri
+        await im.decode()
+        printPass(desc, im)
+      }),
+    )
+    return cachedBadges
+  } catch {
+    return null
+  }
+}
+export function populate(scene, renderer, badges = null) {
   const staff = people.map((desc, i) => ({
     ...desc,
     seed: i,
@@ -219,7 +245,8 @@ export function populate(scene, renderer) {
     index: i,
   }))
   const cast = [...roles, ...staff].map(createActor)
-  const portraits = portraitSheet(renderer, cast)
+  cast.forEach(detailLevels)
+  const portraits = badges ? cast.map((a) => badges[a.desc.en || a.desc.id]) : portraitSheet(renderer, cast)
   const root = new T.Group()
   root.name = '剧组成员'
   scene.add(root)
@@ -258,6 +285,43 @@ export function populate(scene, renderer) {
   const cat = kitten()
   root.add(cat.r)
   const co = occupants(scene, staff, root)
+  // Render a separate contact sheet for the desk workers in their own
+  // clothes, using the same neutral pose as the field team badges.
+  if (badges && co.seated.every((o) => badges[o.id])) {
+    for (const o of co.seated) o.face = badges[o.id]
+  } else {
+    const desks = co.seated.map((o) => {
+      const { group, mesh, look } = o.actor
+      const skeleton = mesh.skeleton
+      const before = skeleton.bones.map((b) => [b.position.clone(), b.quaternion.clone(), b.scale.clone()])
+      const head = skeleton.bones.find((b) => b.name === 'head')
+      const size = head.scale.clone()
+      skeleton.pose()
+      head.scale.copy(size)
+      return {
+        group,
+        look,
+        desc: o,
+        pose: () => {},
+        restore() {
+          before.forEach(([p, q, s], i) => {
+            const b = skeleton.bones[i]
+            b.position.copy(p)
+            b.quaternion.copy(q)
+            b.scale.copy(s)
+          })
+          group.position.set(o.x, o.y + 0.006, o.z)
+          group.rotation.y = o.yaw
+          root.add(group)
+        },
+      }
+    })
+    const deskFaces = portraitSheet(renderer, desks)
+    desks.forEach((d, i) => {
+      d.restore()
+      co.seated[i].face = deskFaces[i]
+    })
+  }
   const geo = makeRoll(),
     mat = new T.MeshStandardMaterial({
       vertexColors: true,
@@ -295,7 +359,7 @@ export function populate(scene, renderer) {
             target = Math.atan2(dx, dz)
             p.x += (dx / l) * d
             p.z += (dz / l) * d
-            p.gait += d * 4.75
+            p.gait += d * radiansPerMetre(1.047)
             speed = 1.375
           } else {
             p.step = (p.step + 1) % p.path.length
@@ -307,6 +371,7 @@ export function populate(scene, renderer) {
       p.angle += delta * ease * 0.816
       p.turn = clamp(delta, -0.739, 0.739)
       p.chat = lerp(p.chat, +talking, ease)
+      p.attention = lerp(p.attention || 0, +(approach || talking), ease)
       p.speed = lerp(p.speed, speed, ease)
       if (approach && p.distant) p.waveAt = t
       p.distant = !approach
@@ -323,7 +388,13 @@ export function populate(scene, renderer) {
       actor.group.rotation.y = o.angle
       const greet = clamp((t - (o.waveAt ?? -5)) / 1.36, 0, 1)
       actor.pose(t, o.gait, o.speed, o.turn, o.chat, {
+        clearance: 0.016,
         portrait: o.portraitAim,
+        pitch:
+          (o.attention || 0) *
+          clamp(Math.atan2(o.y + actor.eyes - (a.y + 1.608), Math.max(0.7, dist(o, a))), -0.235, 0.235),
+        focus: o.attention || 0,
+        cue: mouthCue(o, t, chatId === o.id),
         wave: o.poseWave ?? (chatId ? 0 : Math.pow(Math.sin(greet * PI), 0.87)),
       })
     }

@@ -1,3 +1,4 @@
+import { contacts, upsample } from './contact.js'
 import { T } from './kit.js'
 
 // Lightweight lens diffusion in linear light. The high preset renders to a
@@ -38,7 +39,9 @@ const spread = `
   gl_FragColor=vec4(c,1.);
  }
 `
-const develop = `
+const develop =
+  upsample +
+  `
  uniform sampler2D sceneColor;
  uniform sampler2D bloom;
  uniform vec4 grade;
@@ -46,7 +49,8 @@ const develop = `
  void main(){
   vec3 base=texture2D(sceneColor,vTex).rgb;
   vec3 haze=texture2D(bloom,vTex).rgb;
-  vec3 c=base*grade.x+haze*grade.y;
+  float visible=detailShadow(vTex);
+  vec3 c=base*grade.x*visible+haze*grade.y;
   float luma=dot(c,vec3(.2627,.678,.0593));
   c=mix(vec3(luma),c,grade.z);
   c+=vec3(.0017,.0024,.00365)*exp(-luma*4.6);
@@ -72,7 +76,15 @@ export function diffusion(renderer) {
     type: T.HalfFloatType,
     samples,
     depthBuffer: true,
-    resolveDepthBuffer: false,
+    resolveDepthBuffer: true,
+  })
+  hdr.depthTexture = new T.DepthTexture(2, 2, T.UnsignedIntType)
+  const occlusion = new T.WebGLRenderTarget(2, 2, {
+    type: T.HalfFloatType,
+    format: T.RGFormat,
+    minFilter: T.NearestFilter,
+    magFilter: T.NearestFilter,
+    depthBuffer: false,
   })
   const narrow = new T.WebGLRenderTarget(2, 2, { type: T.HalfFloatType, depthBuffer: false })
   const scratch = narrow.clone(),
@@ -96,7 +108,28 @@ export function diffusion(renderer) {
   const grade = { value: new T.Vector4(1.102, 0.226, 0.96, 0.141) }
   const first = pass(luminous, { sceneColor, stride })
   const blur = pass(spread, { source, delta })
-  const last = pass(develop, { sceneColor, bloom: { value: wide.texture }, grade }, true)
+  const depth = {
+    centreShift: { value: new T.Vector2() },
+    sceneDepth: { value: hdr.depthTexture },
+    invSize: { value: new T.Vector2() },
+    cameraTerms: { value: new T.Vector4() },
+  }
+  const contactPixel = { value: new T.Vector2() },
+    strength = { value: 0.902 }
+  const local = pass(contacts, depth)
+  const last = pass(
+    develop,
+    {
+      sceneColor,
+      bloom: { value: wide.texture },
+      grade,
+      ...depth,
+      contactPixel,
+      contacts: { value: occlusion.texture },
+      strength,
+    },
+    true,
+  )
   const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1)
   const tri = new T.Mesh(shape, first)
   tri.frustumCulled = false
@@ -120,12 +153,23 @@ export function diffusion(renderer) {
         rh = Math.ceil(h / 4)
       for (const rt of [narrow, scratch, wide]) rt.setSize(rw, rh)
       stride.value.set(1.197 / w, 1.197 / h)
+      occlusion.setSize(Math.ceil(w / 2), Math.ceil(h / 2))
+      depth.invSize.value.set(1 / w, 1 / h)
+      contactPixel.value.set(1 / occlusion.width, 1 / occlusion.height)
     }
     if (day === 1) grade.value.set(1.043, 0.295, 0.951, 0.194)
     else if (day === 2) grade.value.set(1.042, 0.413, 0.974, 0.213)
     else grade.value.set(1.103, 0.207, 0.971, 0.157)
     renderer.setRenderTarget(hdr)
     renderer.render(scene, camera)
+    depth.centreShift.value.set(camera.projectionMatrix.elements[8], camera.projectionMatrix.elements[9])
+    depth.cameraTerms.value.set(
+      1 / camera.near,
+      1 / camera.far,
+      1 / camera.projectionMatrix.elements[0],
+      1 / camera.projectionMatrix.elements[5],
+    )
+    if (strength.value > 0.001) fullscreen(local, occlusion)
     fullscreen(first, narrow)
     const s = Math.max(0.74, h / 1030)
     diffuse(narrow, scratch, (1.36 * s) / narrow.width, 0)
@@ -133,7 +177,8 @@ export function diffusion(renderer) {
     fullscreen(last, null)
   }
   function dispose() {
-    for (const res of [hdr, narrow, scratch, wide, first, blur, last, shape]) res.dispose()
+    for (const res of [hdr, narrow, scratch, wide, first, blur, last, shape, occlusion, local])
+      res.dispose()
   }
-  return { render, dispose, grade }
+  return { render, dispose, grade, strength }
 }

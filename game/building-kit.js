@@ -32,10 +32,10 @@ export function slidingDoor(W, x, z, w, h, rot, frameCol = aluminium, plain = fa
     for (let j of [-1, 1]) p.box(j * w * 0.25, h / 2, 0, 0.012, h, 0.024, 0x607879)
     if (band) {
       for (let j of [-1, 1]) {
-        p.box(j * w * 0.25, h / 2, 0, 0.025, h, 0.049, aluminium)
-        p.box(j * w * 0.25, h / 2, 0.025, 0.014, h, 0.004, white)
+        p.box(j * w * 0.25, h / 2, 0, 0.017, h, 0.028, aluminium)
+        p.box(j * w * 0.25, h / 2, 0.015, 0.011, h, 0.003, white)
       }
-      for (let y of [0.941, 1.012]) p.box(0, y, 0.004, w * 0.5, 0.009, 0.007, 0xe3e8df)
+      for (let y of [0.965, 1.003]) p.box(0, y, 0.004, w * 0.5, 0.005, 0.005, 0xe3e8df)
     }
     if (!plain) {
       const count = 8

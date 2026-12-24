@@ -219,7 +219,7 @@ function surfaceTexture(kind) {
         3,
         22,
         '#77462b43',
-        ['#bc9677', '#bc967a', '#c5a088', '#bea28a', '#c0997c', '#b79374'],
+        ['#c8b9aa', '#c5b5a9', '#cfbeaf', '#c7b7a7', '#ccbbae', '#c6b6a7'],
         2,
         1.03,
         1,

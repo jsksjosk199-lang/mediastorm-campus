@@ -1,14 +1,17 @@
+import { radiansPerMetre } from './stride.js'
 import { T, PI, V, clamp, wrap, lerp, dist } from './kit.js'
 import { castVisibility, pondSync } from './visibility.js'
 import { optics } from './aperture.js'
 import { diffusion } from './filmstock.js'
 import { Space, inside } from './space.js'
 import { campus } from './campus.js'
-import { lightsFor, makeRenderer } from './lighting.js'
+import { lightsFor, makeRenderer, compactGPU, shadowSize } from './lighting.js'
 import { exposeWindows } from './materials.js'
+import { prepareSkin, sizeSkin } from './surface.js'
 import { prepareLighting } from './indirect.js'
+import { roomLight, captureRooms } from './room-light.js'
 import { readProbes } from './radiance.js'
-import { populate } from './population.js'
+import { populate, prepareBadges } from './population.js'
 import { places, roles, reels, spots, buildings } from './data.js'
 import { unique, visit } from './story.js'
 import { rideSlide, rideLift, smooth, aim } from './travel.js'
@@ -79,20 +82,67 @@ export class Stage {
   }
   async prepare(report) {
     const light = prepareLighting(),
+      skin = prepareSkin(),
+      badges = prepareBadges(),
       env = readProbes()
     await report('搭建三座厂房', 0.18)
     const W = (this.world = campus(this.scene, this.space))
-    await report('准备剧组和器材', 0.42)
-    this.population = populate(this.scene, this.renderer)
-    const { staff, portraits, faces } = this.population
-    this.staff = staff
-    this.portraits = portraits
-    this.faces = faces
     this.state = initialState(this.p.last, this.space)
     if (!this.p.last) this.state.yaw = this.entryYaw()
     const a = this.state
     this.viewY = a.y
     this.angle = a.yaw + PI
+    await report('打开天窗和室内灯', 0.42)
+    W.lighting = await light
+    W.env = await env
+    roomLight(W)
+    if (__DEV__) W.captureRooms = captureRooms
+    W.lighting?.connect(this.scene)
+    this.light = lightsFor(this.scene, this.renderer, W, this.quality)
+    this.light.daylight(a.day)
+    this.light.setLight(this.p.temp, this.p.power)
+    this.world.headlights.visible = !!this.p.lightOn
+    this.world.patternTable.rotation.x = this.p.tableFolded ? 1.563 : 0
+    this.barAmount = this.p.barOpen ? 0.065 : 1
+    this.groups = this.scene.children.filter((o) => /^[356]号楼 · |^树林 · /.test(o.name))
+    // Only the active character and nearby members need bone matrices.
+    for (const door of W.doors) door.sync(a.x, a.z, a.y, 1, true)
+    for (const lift of this.space.lifts) lift.set(lift.sill)
+    if (W.env.red0 && W.env.pickup0) for (const probe of W.autos) probe(this)
+    // Request static shaders before assembling the skeletons. The water
+    // only reflects exteriors, so skip unrelated interior programs there.
+    const renderer = this.renderer
+    const pending = []
+    const submit = (group) => {
+      if (!renderer.extensions.has('KHR_parallel_shader_compile')) return
+      const saved = renderer.getRenderTarget()
+      // A temporary, read-only list for the compiler. Keep the original
+      // parents and world transforms attached to the game scene.
+      const visible = new T.Group()
+      const omit = new Set([...W.reflectOmit, W.pond])
+      function gather(o) {
+        if (omit.has(o)) return
+        if (o.isMesh || o.isPoints || o.isLine) visible.children.push(o)
+        else for (const child of o.children) gather(child)
+      }
+      gather(group)
+      try {
+        renderer.setRenderTarget(W.pond.getRenderTarget())
+        pending.push(renderer.compileAsync(visible, this.camera, this.scene))
+      } finally {
+        renderer.setRenderTarget(saved)
+      }
+      pending.push(renderer.compileAsync(group, this.camera, this.scene))
+    }
+    submit(this.scene)
+    await report('准备剧组和器材', 0.56)
+    await skin
+    sizeSkin(this.quality, compactGPU(renderer))
+    this.population = populate(this.scene, this.renderer, await badges)
+    const { staff, portraits, faces } = this.population
+    this.staff = staff
+    this.portraits = portraits
+    this.faces = faces
     this.pins = spots.concat(
       reels.map((r, i) => ({
         ...r,
@@ -105,38 +155,12 @@ export class Stage {
       staff,
       this.population.seated,
     )
-    await report('打开天窗和室内灯', 0.66)
-    W.lighting = await light
-    W.env = await env
-    W.lighting?.connect(this.scene)
-    this.light = lightsFor(this.scene, this.renderer, W, this.quality)
-    this.light.daylight(a.day)
-    this.light.setLight(this.p.temp, this.p.power)
-    this.world.headlights.visible = !!this.p.lightOn
-    this.world.patternTable.rotation.x = this.p.tableFolded ? 1.563 : 0
-    this.barAmount = this.p.barOpen ? 0.065 : 1
-    this.groups = this.scene.children.filter((o) => /^[356]号楼 · |^树林 · /.test(o.name))
     W.reflectOmit.push(...this.population.player.map((p) => p.group))
-    // Only the active character and nearby members need bone matrices.
-    for (const door of W.doors) door.sync(a.x, a.z, a.y, 1, true)
-    for (const lift of this.space.lifts) lift.set(lift.sill)
-    if (W.env.red0 && W.env.pickup0) for (const probe of W.autos) probe(this)
+    W.lighting?.connect(this.population.root)
+    submit(this.population.root)
     await report('准备玻璃和金属材质', 0.74)
     this.cameraPose(0, true)
-    // The screen and the real-time pond target output different colour spaces.
-    // Submit both shader sets together, before the first visible frame.
-    const renderer = this.renderer
-    if (renderer.extensions.has('KHR_parallel_shader_compile')) {
-      const saved = renderer.getRenderTarget()
-      let pond
-      try {
-        renderer.setRenderTarget(W.pond.getRenderTarget())
-        pond = renderer.compileAsync(this.scene, this.camera)
-      } finally {
-        renderer.setRenderTarget(saved)
-      }
-      await Promise.all([pond, renderer.compileAsync(this.scene, this.camera)])
-    }
+    await Promise.all(pending)
     await report('绘制日光和阴影', 0.87)
     this.draw(0, true)
     await report('校准镜面反射', 0.96)
@@ -152,7 +176,8 @@ export class Stage {
     this.resolution = 1
     this.slow = 0
     const shadow = this.light.sun.shadow
-    shadow.mapSize.setScalar([1536, 3072, 4096][value])
+    sizeSkin(value, compactGPU(this.renderer))
+    shadow.mapSize.setScalar(shadowSize(this.renderer, value))
     shadow.map?.dispose()
     shadow.map = null
     shadow.needsUpdate = true
@@ -419,7 +444,7 @@ export class Stage {
     this.speed = math(this.speed, speed, dt, 13)
     this.walking = distance > 0.0005
     if (this.walking) {
-      this.gait += distance * (speed > 3.82 ? 3.873 : 4.738)
+      this.gait += distance * radiansPerMetre(speed)
       this.angle = aim(this.angle, Math.atan2(a.x - prevX, a.z - prevZ), 1 - Math.exp(-dt * 14.54))
     }
     this.viewY = math(this.viewY, a.y, dt, 20)
@@ -468,6 +493,31 @@ export class Stage {
       fov,
     }
   }
+  deskView(o) {
+    const a = this.state
+    // Keep the player on the side they approached from. Avoid shooting
+    // through a monitor or a wall, even if they stand behind the chair.
+    const preferred = Math.sin(Math.atan2(a.x - o.x, a.z - o.z) - o.yaw) >= 0 ? 1 : -1
+    const pivot = V1(o, o.actor.eyes)
+    const head = pivot.clone().add(V(Math.sin(o.yaw) * 0.066, -0.115, Math.cos(o.yaw) * 0.066))
+    let best = -Infinity,
+      view
+    for (const offset of [0.983, 1.18, 0.82, 1.29, -0.983, -1.18, -0.82]) {
+      const angle = o.yaw + offset * preferred
+      const goal = pivot.clone().add(V(1.207 * Math.sin(angle), 0.158, 1.207 * Math.cos(angle)))
+      const cap = this.space.trace(pivot, goal, true, 0.105)
+      const camera = pivot.clone().lerp(goal, clamp(cap - 0.023, 0.42, 1))
+      const distance = camera.distanceTo(head)
+      const score = distance - (offset < 0 ? 0.221 : 0) - 0.309 * Math.abs(Math.abs(offset) - 0.983)
+      if (score < best) continue
+      best = score
+      const extent = this.camera.aspect < 0.98 ? 0.458 : 0.355
+      const angleOfView = clamp((360 / PI) * Math.atan2(extent, Math.max(0.405, distance - 0.094)), 29, 68)
+      view = this.lookBetween(camera, head, angleOfView)
+      view.pitch += 0.027 / distance
+    }
+    return view
+  }
   talkingTo(person) {
     const a = this.state
     const head = V1(person, person.actor.eyes - 0.094)
@@ -482,8 +532,13 @@ export class Stage {
     goal.y += 0.158
     const frac = this.space.trace(head, goal, true, 0.094)
     const position = head.clone().lerp(goal, Math.max(0.45, frac - 0.034))
-    const view = this.lookBetween(position, aimPoint, 40)
-    view.pitch += 0.083
+    // A consistent head-and-shoulders frame, including when a wall forces
+    // the camera closer. Keep a little more room for the vertical chat card.
+    const distance = position.distanceTo(head)
+    const extent = this.camera.aspect < 0.98 ? 0.452 : 0.361
+    const angle = clamp((360 / PI) * Math.atan2(extent, Math.max(0.4, distance - 0.083)), 27.7, 69)
+    const view = this.lookBetween(position, aimPoint, angle)
+    view.pitch += 0.0445 / distance
     return view
   }
   cameraPose(dt, cut = false) {
@@ -507,6 +562,7 @@ export class Stage {
     if (this.mode === 'board') this.fitFrame(dt)
     if (this.mode === 'meeting') this.meetingFrame()
     if (this.mode === 'lunch') this.lunchFrame()
+    let rise = 0
     const special = this.scriptView || this.trip?.view || this.focus
     if (special) {
       pos.set(special.x, special.y, special.z)
@@ -514,11 +570,17 @@ export class Stage {
       pitch = special.pitch
       fov = special.fov ?? fov
       roll = special.roll || 0
-      if (small && this.mode === 'stops') {
+      if (this.glass && this.mode === 'stops') {
+        // Match the vertical extent of the centered 16:9 frame even on a phone.
+        fov = (360 / PI) * Math.atan(Math.tan((fov * PI) / 360) * Math.max(1, 16 / 9 / this.camera.aspect))
+      } else if (small && this.mode === 'stops') {
         if (this.stopNo === 0) rot = this.entryYaw()
         fov = Math.min(101, fov + (1.09 - this.camera.aspect) * 51)
       }
-      if (small && this.mode === 'chat') fov += 12 * (1.3 - this.camera.aspect)
+      if (small && (this.mode === 'chat' || this.mode === 'deskChat'))
+        fov += 12 * (1.3 - this.camera.aspect)
+      if (special.rise)
+        rise = (special.rise * Math.tan((special.fov * PI) / 360)) / Math.tan((fov * PI) / 360)
       if (special.allowPlayer) show = true
     } else if (this.flight) {
       pos.copy(view)
@@ -530,7 +592,11 @@ export class Stage {
       if (mark) {
         const r = Math.hypot(a.x - mark.x, a.z - mark.z)
         if (r > 1.132 || this.jump > 0.109) this.presetEye = null
-        else pos.y = lerp(mark.y, playerY, smooth(clamp((r - 0.19) / 0.94, 0, 1)))
+        else {
+          const leave = smooth(clamp((r - 0.19) / 0.94, 0, 1))
+          pos.y = lerp(mark.y, playerY, leave)
+          rise = (mark.rise || 0) * (1 - leave)
+        }
       }
     } else if (a.mode !== 1) {
       const elevated = a.mode === 2
@@ -565,6 +631,7 @@ export class Stage {
       const lens = this.photoLens || this.p.lens || 28
       fov = T.MathUtils.radToDeg(2 * Math.atan((20.25 / (2 * lens)) * Math.max(1, 16 / 9 / cam.aspect)))
       fov = clamp(fov, 7, 142)
+      rise *= Math.min(1, (cam.aspect * 9) / 16)
     }
     cam.position.copy(pos)
     cam.rotation.set(-pitch, rot, roll, 'YXZ')
@@ -578,7 +645,12 @@ export class Stage {
       if (this.fit.photo) {
         if (cam.view?.enabled) cam.clearViewOffset()
       } else cam.setViewOffset(...this.fit.shift)
-    }
+    } else if (rise) {
+      // A small vertical shift preserves the architectural perspective of
+      // a low tripod. Keep the same offset when taking the marked photo.
+      if (!cam.view?.enabled || cam.view.offsetY !== -0.5 * rise || cam.view.fullWidth !== cam.aspect)
+        cam.setViewOffset(cam.aspect, 1, 0, -0.5 * rise, cam.aspect, 1)
+    } else if (cam.view?.enabled) cam.clearViewOffset()
     cam.updateMatrixWorld()
     for (let i = 0; i < pop.player.length; i++) {
       const o = pop.player[i]
@@ -605,6 +677,7 @@ export class Stage {
         o.group.position.set(a.x, this.viewY + 0.012 + this.jump, a.z)
         o.group.rotation.set(0, this.angle, 0, 'YXZ')
         o.pose(t, this.gait, k, 0, 0, {
+          clearance: 0.012,
           air: clamp(this.jump * 2.32, 0, 1),
           wave: this.poseWave || 0,
           portrait: this.portraitAim,
@@ -703,6 +776,12 @@ export class Stage {
     this.population.display(this.t, cam, this.state, this.p, this.chatId, this.catLove)
     if (this.mode === 'stops' || this.mode === 'tourIndex')
       for (const token of this.population.tokens) token.visible = false
+    const cleared = !!(this.focus?.compare || this.presetEye?.compare)
+    if (cleared || this.clearSet) {
+      this.population.root.visible = !cleared
+      for (const piece of W.screeningFurniture) piece.visible = !(cleared && this.stopNo === 2)
+      this.clearSet = cleared
+    }
     if (this.mode === 'lunch') this.lunchPose(false)
     if (this.mode === 'meeting') this.meetingActors()
     if (!__DEV__ || !this.disablePrune) castVisibility(this)
@@ -713,6 +792,23 @@ export class Stage {
   }
   composite() {
     const r = this.renderer
+    const subject = this.mode === 'chat' ? this.speaker : this.mode === 'deskChat' ? this.deskMate : null
+    if (subject?.actor && this.quality === 2 && !this.portraitFallback && this.camera.aspect > 0.802) {
+      try {
+        const c = this.camera
+        const face = subject.actor.focus().applyMatrix4(c.matrixWorldInverse)
+        if (-face.z > 0.34) {
+          if (!this.depthPass) this.depthPass = optics(r)
+          const lens = clamp(10.125 / Math.tan((c.fov * PI) / 360), 22, 51)
+          return this.depthPass.render(this, { focus: Math.max(0.25, -face.z - 0.025), f: 1.994, lens })
+        }
+      } catch (err) {
+        r.setRenderTarget(null)
+        this.closeOptics()
+        this.portraitFallback = true
+        if (__DEV__) console.warn('Portrait depth unavailable', err.message)
+      }
+    }
     if (this.mode === 'photo' && this.iris?.f) {
       try {
         if (!this.depthPass) this.depthPass = optics(r)

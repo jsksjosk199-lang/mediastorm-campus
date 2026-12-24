@@ -86,6 +86,13 @@ try {
       else assert.equal(ref, null)
     }
     assert.equal(await page.locator('.ref').count(), 32)
+    const extra = await page.locator('#locations a').evaluateAll((items) => items.map((a) => a.href))
+    assert.deepEqual(
+      extra,
+      ['compare-1', 'compare-2', 'compare-3', 'tim', 'siwei'].map(
+        (id) => new URL(gameRoot + '#' + id, base).href,
+      ),
+    )
     assert.ok(await page.evaluate(() => document.querySelector('.watch img').naturalWidth > 300))
     for (const [width, height] of dims) {
       await page.setViewportSize({ width, height })
@@ -115,6 +122,9 @@ try {
       assert.equal(bounds.cols, width <= 705 ? 2 : width <= 1080 ? 3 : 4)
       if (height >= 540) assert.ok(bounds.cta < height, JSON.stringify(bounds))
       await page.locator('header a[href="#how"]').click()
+      await page.locator('#locations summary').click()
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
+      await page.locator('#locations summary').click()
       await page.locator('#first summary').click()
       await page.locator('#focus summary').click()
       await page.locator('#focus').evaluate((n) => n.scrollIntoView({ block: 'start' }))

@@ -1,3 +1,6 @@
+import { setCrewTier } from './detail-level.js'
+import { setPortraitDetail } from './portrait-light.js'
+import { speak } from './expression.js'
 import { Fitting } from './fitting.js'
 import { Meeting } from './meeting.js'
 import { Prints } from './keepsakes.js'
@@ -13,12 +16,13 @@ import { HUD, $, btn } from './hud.js'
 
 import { Gallery } from './gallery.js'
 import { Controls } from './controls.js'
+import { Credits } from './credits.js'
 import { Scout } from './scout.js'
 import { storage, times, zone, zones, unique, projectGoal, visit, shotPlace, captures } from './story.js'
 import { Menus } from './menus.js'
 import { Studio } from './studio.js'
 import { Pastimes } from './pastimes.js'
-import { stops } from './stops.js'
+import { stops, comparison } from './stops.js'
 
 const waitDraw = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
 export class Game extends Stage {
@@ -85,10 +89,17 @@ export class Game extends Stage {
     this.lastSave = this.t
   }
   open(name) {
+    this.glass?.dispose()
+    document.body.classList.remove('stillBare')
     if (this.mode === 'board') this.leaveFit()
     this.presetEye = null
     this.scoutAngle = null
-    if (this.mode === 'photo' && this.depthPass) this.closeOptics()
+    this.study = null
+    if (
+      (this.mode === 'photo' || (['chat', 'deskChat'].includes(this.mode) && name !== this.mode)) &&
+      this.depthPass
+    )
+      this.closeOptics()
     if (this.mode === 'groupPhoto') this.leavePair()
     if (this.mode === 'meeting') this.leaveMeeting()
     if (this.mode === 'lunch') this.leaveLunch()
@@ -349,17 +360,11 @@ export class Game extends Stage {
     this.open('deskChat')
     this.chatId = o.id
     this.deskMate = o
-    const a = this.state,
-      h = this.eyeHeight()
-    this.focus = this.lookBetween(
-      V(a.x, a.y + h, a.z),
-      V(o.x, o.y + o.actor.eyes - 0.12, o.z),
-      this.camera.aspect < 0.84 ? 66 : 49,
-    )
-    this.focus.pitch += 0.103
+    this.focus = this.deskView(o)
     const choices =
       btn('workTip', o.skill, 'primary', 'forward', 'E') + btn('close', '谢谢，回头聊', 'plain')
     const first = unique((this.p.chatted ??= []), o.id)
+    speak(o, o.hi, this.t)
     this.hud.talk(o, o.index, o.hi, choices, !first)
     this.keep()
   }
@@ -402,6 +407,7 @@ export class Game extends Stage {
       (buddy
         ? btn('company', '同行安排', 'outline', 'walk') + btn('together', '合影', 'outline', 'camera')
         : btn('invite', this.buddy ? '换人同行' : '一起走走', 'outline', 'walk'))
+    speak(o, main, this.t)
     this.hud.talk(o, o.index, main, choices, visited)
     this.keep()
   }
@@ -467,8 +473,16 @@ export class Game extends Stage {
       return
     }
     try {
+      if (this.glass) return this.glass.command(key)
+      if (
+        m === 'stops' &&
+        (key === 'quiet' || (key === 'close' && document.body.classList.contains('stillBare')))
+      ) {
+        document.body.classList.toggle('stillBare')
+        return
+      }
       if (key === 'close') {
-        if (m === 'tourIndex') return this.stop(this.stopNo)
+        if (m === 'tourIndex') return this.stop(this.stopNo, this.focus?.compare)
         if (m !== 'play') {
           return this.close()
         }
@@ -494,6 +508,7 @@ export class Game extends Stage {
           this.fieldbook()
         return
       }
+      if (this.studyAction(key, n)) return
       if (this.scoutAction(key, n)) return
       if (key === 'fullscreen') {
         if (!document.fullscreenElement && document.documentElement.requestFullscreen)
@@ -605,6 +620,7 @@ export class Game extends Stage {
 }
 Object.assign(
   Game.prototype,
+  Credits,
   Scout,
   Menus,
   Studio,
@@ -626,6 +642,8 @@ export async function boot() {
     if (__DEV__) {
       window.game = game
       window.debugGame = {
+        setCrewTier,
+        setPortraitDetail,
         roles,
         places,
         people,
@@ -652,6 +670,12 @@ export async function boot() {
       game.stop(+spot[1] - 1)
       game.draw(0)
     } else {
+      const empty = location.hash.match(/^#compare(?:-([1-3]))?$/)
+      if (empty) {
+        game.stop(comparison[Number(empty[1] || 1) - 1], true)
+        game.draw(0)
+      }
+      if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       const route = location.hash.match(/^#scout(?:-([1-7]))?$/)
       if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }

@@ -16,6 +16,7 @@ await new Session().execute(async (t) => {
         ...c.position.toArray(),
         ...c.quaternion.toArray(),
         Math.tan((c.fov * Math.PI) / 360) * Math.min(1, c.aspect / (16 / 9)),
+        c.projectionMatrix.elements[9] / Math.min(1, c.aspect / (16 / 9)),
       ]
     })
   const snap = async (name) => {
@@ -31,7 +32,7 @@ await new Session().execute(async (t) => {
     await t.fire('tourPick:' + i)
     const orig = await pose(),
       v = cards[i].view
-    const ref = orig.slice(0, 7).concat(Math.tan((v.fov * Math.PI) / 360))
+    const ref = orig.slice(0, 7).concat(Math.tan((v.fov * Math.PI) / 360), v.rise || 0)
     if (i === 0 && t.page.viewportSize().width < t.page.viewportSize().height)
       ref.splice(
         3,
@@ -68,6 +69,8 @@ await new Session().execute(async (t) => {
     }
     assert.equal(await t.hit('f'), 'play')
     assert.equal(await g(() => game.presetEye), null)
+    await t.tick(0.012)
+    assert.ok(Math.abs((await pose())[8]) < 0.00001)
     if (cards[i].sky) await t.fire('leaveDrone')
   }
   console.log(

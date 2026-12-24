@@ -276,6 +276,7 @@ export const people = [
   {
     id: 'he',
     name: '阿禾',
+    byline: '陈嘉禾',
     job: '制片',
     x: -4.523,
     z: 12.874,
@@ -296,6 +297,7 @@ export const people = [
   {
     id: 'lin',
     name: '林渡',
+    byline: '林渡',
     job: '导演',
     x: -21.383,
     z: -4.116,
@@ -319,6 +321,7 @@ export const people = [
   {
     id: 'miao',
     name: '小满',
+    byline: '宋小满',
     job: '摄影',
     x: -13.51,
     z: -6.52,
@@ -338,6 +341,7 @@ export const people = [
   {
     id: 'yan',
     name: '大岩',
+    byline: '罗岩',
     job: '灯光',
     x: -17.893,
     z: -19.413,
@@ -357,6 +361,7 @@ export const people = [
   {
     id: 'qiu',
     name: '秋秋',
+    byline: '江知秋',
     job: '剪辑',
     x: 22.916,
     z: -6.196,
@@ -377,6 +382,7 @@ export const people = [
   {
     id: 'bo',
     name: '阿泊',
+    byline: '许泊川',
     job: '航拍',
     x: 0.38,
     z: -24.018,
@@ -402,6 +408,7 @@ export const people = [
   {
     id: 'li',
     name: '栗子',
+    byline: '栗安',
     job: '吧台',
     x: -16.81,
     z: 32.03,
@@ -421,6 +428,7 @@ export const people = [
   {
     id: 'gao',
     name: '老高',
+    byline: '高文清',
     job: '器材管理',
     x: -13.86,
     z: -11.848,
@@ -441,6 +449,7 @@ export const people = [
   {
     id: 'su',
     name: '小苏',
+    byline: '苏亦鸣',
     job: '录音',
     x: -26.152,
     z: 43.275,
@@ -461,6 +470,7 @@ export const people = [
   {
     id: 'ran',
     name: '然然',
+    byline: '周然',
     job: '产品设计',
     x: 21.984,
     z: 6.421,
@@ -482,6 +492,7 @@ export const people = [
   {
     id: 'ke',
     name: '可乐',
+    byline: '柯乐',
     job: '场务',
     x: 13.76,
     z: 9.589,
@@ -500,6 +511,7 @@ export const people = [
   {
     id: 'zhi',
     name: '芝麻',
+    byline: '季知行',
     job: '动效',
     x: -18.716,
     z: 34.713,
@@ -639,6 +651,7 @@ export const spots = [
   ['pool', '来一局台球', -14.041, 40.217, FLOOR, 'game'],
   ['prints', '布置作品墙', -10.766, -11.951, 0, 'album'],
   ['meeting', '召集看片会', -20.708, -5.936, 0, 'film'],
+  ['credits', '创作者手记', -12.166, 4.159, 0, 'notebook'],
 ].map(([action, name, x, z, y, icon], i) => ({ action, name, x, z, y, icon, id: 's' + i }))
 export const elevators = [
   { index: 1, x: -28.86, z: 17.47, yaw: 2.83, id: 'base' },

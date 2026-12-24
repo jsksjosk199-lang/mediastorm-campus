@@ -26,6 +26,8 @@ export function bytes(s) {
 export class Rig {
   constructor() {
     this.bones = []
+    this.surfaces = []
+    this.patches = []
     this.b = {}
     this.skin = []
     this.weights = []
@@ -177,8 +179,23 @@ export class Rig {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(this.v, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3))
-    g.setAttribute('skinIndex', new T.Uint16BufferAttribute(this.skin, 4))
-    g.setAttribute('skinWeight', new T.Float32BufferAttribute(this.weights, 4))
+    const joints = this.bones.length <= 256 ? Uint8Array : Uint16Array
+    g.setAttribute('skinIndex', new T.BufferAttribute(new joints(this.skin), 4))
+    // Keep exactly one unit of total influence after quantization so that
+    // translations cannot open cracks between coincident seam vertices.
+    const packed = new Uint16Array(this.weights.length)
+    for (let i = 0; i < packed.length; i += 4) {
+      let total = 0,
+        max = i
+      for (let k = i; k < i + 4; k++) {
+        const w = Math.round(Math.max(0, Math.min(1, this.weights[k])) * 65535)
+        total += w
+        packed[k] = w
+        if (w > packed[max]) max = k
+      }
+      packed[max] += 65535 - total
+    }
+    g.setAttribute('skinWeight', new T.BufferAttribute(packed, 4, true))
     g.setIndex(this.i)
     g.computeVertexNormals()
     const mesh = new T.SkinnedMesh(g, skin),

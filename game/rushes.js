@@ -1,6 +1,6 @@
 // The two review screens show only local shots and real game statistics.
 // A single 16:9 canvas feeds a solid display and two moving acoustic door leaves.
-import { T, PI, texture, canvas, txt, cn, en } from './kit.js'
+import { T, Batch, PI, texture, canvas, txt, cn, en } from './kit.js'
 import { black, graphite, oak, white } from './materials.js'
 import { places, people, roles } from './data.js'
 import { stops } from './stops.js'
@@ -159,7 +159,9 @@ function artwork(W) {
   }
   return new T.MeshBasicMaterial({ map, toneMapped: false })
 }
-export function installScreens(W, b) {
+export function installScreens(W) {
+  const b = new Batch(W.scene, '看片会 · 看片屏和木凳')
+  b.shadow = false
   const screen = artwork(W)
   b.at(-16.362, 1.759, 1.219, -PI / 2, () => {
     b.round(0, 0, 0, 3.482, 1.968, 0.066, black)
@@ -184,6 +186,10 @@ export function installScreens(W, b) {
   // The soft landing mat sits beyond the curved slide.
   b.round(-23.081, 0.015, 0.166, 1.284, 0.022, 1.057, 0x9baba8)
   b.box(-23.081, 0.029, 0.166, 1.221, 0.003, 0.995, 0xc2d0cb)
+  W.screeningFurniture = [b.finish()]
+  // Movable seats keep their own contact shadow when present. Baking
+  // them into the planks would leave a grid of marks in the empty atrium.
+  W.screeningFurniture[0].userData.noBake = true
   return screen
 }
 export function hangHalf(b, sign, screen) {

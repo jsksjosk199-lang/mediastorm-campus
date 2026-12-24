@@ -2,7 +2,8 @@ import { clamp, dist } from './kit.js'
 import { roles, people, places, spots, reels, briefs } from './data.js'
 import { levelOf } from './space.js'
 import { zone, projectGoal, shotPlace, stars, progress } from './story.js'
-import { archive, stops } from './stops.js'
+import { openGlass } from './reference-glass.js'
+import { archive, stops, comparison } from './stops.js'
 import { mapDraw, mapClick } from './map.js'
 import { $, btn, tool, kicker, badge, notes, pad } from './hud.js'
 import { icon } from './icons.js'
@@ -150,10 +151,10 @@ export const Menus = {
     this.open('people')
     const html =
       headerNav('people') +
-      `<p class="introText">点工牌找人，选「一起走走」邀请同事同行。按 Y 合影，完成约定会点亮相机。角色和通告均为虚构。</p>${this.buddy ? `<div class="crewNow">${btn('company', this.buddy.name + ' · 同行安排', 'outline', 'walk')}${btn('together', '合影', 'primary', 'camera', 'Y')}${btn('dismiss', '结束同行', 'plain')}</div>` : ''}<div class="castGrid">${this.staff
+      `<div class="crewByline"><div><b>创作者手记</b><span>公开署名与三镜练习</span></div>${btn('credits:0', 'Tim', 'outline', 'notebook')}${btn('credits:1', '李四维', 'outline', 'notebook')}</div><p class="introText">下方是游戏里的虚构剧组。点工牌找人，选「一起走走」同行，按 Y 合影。</p>${this.buddy ? `<div class="crewNow">${btn('company', this.buddy.name + ' · 同行安排', 'outline', 'walk')}${btn('together', '合影', 'primary', 'camera', 'Y')}${btn('dismiss', '结束同行', 'plain')}</div>` : ''}<div class="castGrid">${this.staff
         .map(
           (o, i) => `<button class="person" data-act="find:${i}">
-   ${badge(this.faces[i], 55)}<span><b>${o.name}<small>${o.job}</small></b><em>${this.p.partners.includes(o.id) ? icon('camera', 13) : ''}${o === this.buddy ? '正在同行' : o.returning ? '回程中' : places[o.place].name}</em></span>${this.p.met.includes(o.id) ? icon('check', 16) : icon('right', 16)}</button>`,
+   ${badge(this.faces[i], 55)}<span><b>${o.byline}<small>${o.name !== o.byline ? o.name + ' · ' : ''}${o.job}</small></b><em>${this.p.partners.includes(o.id) ? icon('camera', 13) : ''}${o === this.buddy ? '正在同行' : o.returning ? '回程中' : places[o.place].name}</em></span>${this.p.met.includes(o.id) ? icon('check', 16) : icon('right', 16)}</button>`,
         )
         .join('')}</div>`
     this.hud.modal(
@@ -291,12 +292,13 @@ export const Menus = {
       .join('')
     this.hud.modal(
       '影视飓风 · 开机日',
-      'OPEN FILM CAMPUS  /  1.0',
+      'OPEN FILM CAMPUS  /  1.2',
       `<div class="about">
    <p>一个非官方的 3D 园区漫游游戏。三栋楼参考影视飓风不同时期公开视频搭建。家具、尺寸和部分房间位置按画面推断，人物和玩法为虚构。</p>
    <h3>重建参考</h3><div class="linkList">${links}</div>
+   <h3>创作者手记</h3><div class="linkList">${btn('credits:0', '潘天鸿 · Tim')}${btn('credits:1', '李四维')}</div>
    <h3>本地存档</h3><p>进度和照片自动保存在当前浏览器，隐私模式或清理网站数据可能使存档丢失。在「设置 → 我的存档」导出文件，就能带到另一台设备或网页版本。</p>
-   <h3>开源与署名</h3><p>原创代码采用 MIT 许可。3D 渲染使用 Three.js，脸部和手部网格基于 MakeHuman 的 CC0 基础模型改编。品牌归各自权利人所有。</p>
+   <h3>开源与署名</h3><p>原创代码采用 MIT 许可。3D 渲染使用 Three.js，人物、服装和头发使用 MakeHuman 的 CC0 素材，皮肤包含 AI 生成的虚构脸部纹理。品牌归各自权利人所有。</p>
    <div class="linkList"><a href="https://github.com/jsksjosk199-lang/mediastorm-campus" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></div></div>`,
       'mediumPanel',
       'logo',
@@ -348,12 +350,45 @@ export const Menus = {
     )
     if (selecting) el.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
   },
-  stop(i = 0) {
+  stop(i = 0, clean = false) {
     this.open('stops')
     this.stopNo = (i + stops.length) % stops.length
     const card = stops[this.stopNo],
       s = card.view
-    this.focus = { x: s.x, y: (s.y || 0) + (s.eye ?? 1.61), z: s.z, pitch: s.pitch, yaw: s.yaw, fov: s.fov }
+    const order = comparison.indexOf(this.stopNo),
+      compare = clean && order >= 0
+    const marker = compare
+      ? '空镜对照　' + (order + 1) + ' / 3'
+      : '视频机位　' + pad(this.stopNo + 1) + ' / ' + stops.length
+    const switcher =
+      order >= 0
+        ? btn(
+            'compareMode',
+            compare ? '看工作日' : '空镜对照',
+            'compareMode' + (compare ? ' daylight' : ''),
+          )
+        : ''
+    const toggles = switcher
+      ? '<div class="stopToggles">' +
+        switcher +
+        (compare ? btn('glassOpen', '叠图对照', 'compareMode glassOpen') : '') +
+        '</div>'
+      : ''
+    const hint = compare
+      ? ['按早期画面收起看片屏和木凳', '看天窗的斜线如何落在树冠两侧', '从玻璃门外对齐沙发和两盏黄灯'][
+          order
+        ]
+      : card.tip
+    this.focus = {
+      x: s.x,
+      y: (s.y || 0) + (s.eye ?? 1.61),
+      z: s.z,
+      pitch: s.pitch,
+      yaw: s.yaw,
+      fov: s.fov,
+      rise: s.rise,
+      compare,
+    }
     for (const d of this.world.doors) d.sync(s.x, s.z, s.y || 0, 0, true)
     const link = archive[card.source]
     const desc = link
@@ -362,9 +397,15 @@ export const Menus = {
     const el = $('overlay')
     el.className = 'stopsback'
     el.hidden = false
-    el.innerHTML = `<section class="station"><div class="stopHead">${kicker('focus', '视频机位　' + pad(this.stopNo + 1) + ' / ' + stops.length)}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
-  <footer><div><h2>${card.name}</h2><p>${card.tip}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
+    el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : ''}">${kicker('focus', marker)}${toggles}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
+  <footer><div><h2>${card.name}</h2><p>${hint}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
     this.cameraPose(0, true)
+  },
+  cycleView(delta) {
+    if (this.focus?.compare) {
+      const index = (comparison.indexOf(this.stopNo) + comparison.length + delta) % comparison.length
+      this.stop(comparison[index], true)
+    } else this.stop(this.stopNo + delta)
   },
   async copyStop() {
     const station = $('overlay').querySelector('.station')
@@ -373,7 +414,11 @@ export const Menus = {
       location.protocol === 'https:'
         ? location.origin + location.pathname
         : 'https://jsksjosk199-lang.github.io/mediastorm-campus/'
-    const url = root + '#spot-' + (this.stopNo + 1)
+    const url =
+      root +
+      (this.focus?.compare
+        ? '#compare-' + (comparison.indexOf(this.stopNo) + 1)
+        : '#spot-' + (this.stopNo + 1))
     const prev = station.querySelector('.stopUrl')
     if (prev) {
       prev.remove()
@@ -400,10 +445,12 @@ export const Menus = {
     if (this.mode !== 'stops') return
     const card = stops[this.stopNo],
       v = card.view
-    this.stepIn()
+    const compare = this.focus?.compare
+    this.stepIn(true)
     const mm = clamp(10.125 / Math.tan((v.fov * Math.PI) / 360), 14, 135)
     this.photo(mm)
-    if (!card.sky) this.presetEye = { x: v.x, z: v.z, y: (v.y || 0) + (v.eye ?? 1.61) }
+    if (!card.sky)
+      this.presetEye = { x: v.x, z: v.z, y: (v.y || 0) + (v.eye ?? 1.61), rise: v.rise, compare }
     if (card.iris) {
       this.iris.f = card.iris
       this.showIris()
@@ -413,7 +460,7 @@ export const Menus = {
     this.photoFrame()
     this.hud.hint(card.iris ? '点画面锁焦，按快门拍照' : '点上方天色换光，原地按快门', 'focus', 2160)
   },
-  stepIn() {
+  stepIn(mark = false) {
     const card = stops[this.stopNo],
       view = card.view
     this.close()
@@ -423,7 +470,11 @@ export const Menus = {
       return
     }
     this.flight = null
-    if (!this.warp(view)) this.warp(places[card.pl])
+    const eye =
+      mark || !view.rise
+        ? view
+        : { ...view, pitch: view.pitch - Math.atan(view.rise * Math.tan((view.fov * Math.PI) / 360)) }
+    if (!this.warp(eye)) this.warp(places[card.pl])
     this.hud.sync()
   },
   async menuAction(key, n, arg, extra, event) {
@@ -503,11 +554,17 @@ export const Menus = {
       case 'tourPick':
         this.stop(n)
         break
+      case 'glassOpen':
+        openGlass(this)
+        break
+      case 'compareMode':
+        this.stop(this.stopNo, !this.focus?.compare)
+        break
       case 'stopNext':
-        this.stop(this.stopNo + 1)
+        this.cycleView(1)
         break
       case 'stopPrev':
-        this.stop(this.stopNo - 1)
+        this.cycleView(-1)
         break
       case 'stopEnter':
         this.stepIn()

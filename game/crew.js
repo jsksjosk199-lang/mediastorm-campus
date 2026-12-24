@@ -79,6 +79,12 @@ function exterior(W) {
   for (let j = 0; j < 126; j++) {
     const z = -25.66 + j * 0.324
     if ((z > -5.67 && z < -1.85) || (z > 2.45 && z < 5.74)) continue
+    // From above the yellow workstations, the east blinds read as light
+    // frames. Leave more daylight between those full-height fins.
+    if (z > -14.92 && z < 9.14 && j % 6 !== 0) {
+      b.box(30.317, 2.218, z, 0.694, 4.289, 0.084, j % 4 === 1 ? 0x925444 : 0x873d2c, -0.113)
+      continue
+    }
     b.box(30.317, 4.311, z, 0.694, 8.476, 0.084, j % 4 === 1 ? 0x925444 : 0x873d2c, -0.113)
     b.box(30.631, 4.323, z + 0.037, 0.078, 8.509, 0.088, 0xb96746)
   }
@@ -88,7 +94,7 @@ function exterior(W) {
   for (let i = 0; i < 55; i++) {
     const z = -15.12 + i * 0.362
     if (z > -3.02 && z < -0.19) continue
-    b.box(8.808, 6.413, z, 0.276, 3.812, 0.074, i % 5 === 1 ? 0xa45046 : 0x913d42, 0.098)
+    b.box(8.808, 6.413, z, 0.276, 3.812, 0.074, i % 5 === 1 ? 0xa04448 : 0x963537, 0.098)
     b.box(8.932, 6.412, z - 0.01, 0.022, 3.82, 0.04, 0xba635d, 0.098)
   }
   // An open, double-height display hall with a projecting lift bridge.

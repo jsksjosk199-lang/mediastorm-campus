@@ -70,7 +70,7 @@ const scatter =
    vec2 pos=vUv+u*(r*a)*px;
    float rad=coc(diopter(pos),target);
    float weight=blur>0.?smoothstep(-.24,min(r*.42,3.4)+.38,rad):1.;
-   vec3 col=min(textureLod(radiance,pos,0.).rgb,vec3(6.));
+   vec3 col=clamp(textureLod(radiance,pos,0.).rgb,vec3(0.),vec3(6.));
    weight*=1.+min(1.3,dot(col,vec3(.206,.592,.102))*.39);
    total+=col*weight;sum+=weight;
    u=stepAngle*u;
@@ -162,8 +162,8 @@ export function optics(renderer) {
     renderer.setRenderTarget(target)
     renderer.render(mesh, ortho)
   }
-  function render(G) {
-    const a = G.iris,
+  function render(G, portrait = null) {
+    const a = portrait || G.iris,
       c = G.camera
     const { x: w, y: h } = renderer.getDrawingBufferSize(buffer)
     if (w < 1 || h < 1) return
@@ -177,7 +177,7 @@ export function optics(renderer) {
     }
     u.clip.value.set(c.near, c.far)
     u.sensorWidth.value = Math.min(w, (h * 16) / 9)
-    u.lens.value = G.photoLens
+    u.lens.value = portrait?.lens ?? G.photoLens
     u.iris.value = a.f
     const phase = G.state.day
     if (G.quality !== 2) u.tone.value.set(1, 0.999, 0.034)

@@ -1,6 +1,6 @@
 # 开机日 · 影视飓风园区漫游
 
-**[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
+**[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
 
 <a href="https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39">
   <picture>
@@ -15,11 +15,21 @@
 
 这是非官方同人作品。参考画面来自不同年份，空间尺寸、相邻关系和未展示的房间按游戏需要推定。所有角色、对话和拍摄任务均为虚构。游戏界面使用简体中文。[查看原型和许可](NOTICE.md)
 
-[**从实机演示走进游戏**](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　播放时选一个片段，点「进这个机位」就能继续玩。比如选到「圆镜自拍」就直接到五号楼皮卡旁。指南下方有 40 个可玩视角，时间链接可以打开相应的参观视频。演示片旁白由创作者本人授权音色经 AI 合成。
+[**从实机演示走进游戏**](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　播放时选一个片段，点「进这个机位」就能继续玩。比如选到「圆镜自拍」就直接到五号楼皮卡旁。指南下方有 40 个可玩视角，时间链接可以打开相应的参观视频。1.2 版演示由游戏按固定时间步录制，介绍环境时使用程序运镜。旁白由创作者本人授权音色经 AI 合成。
 
 [English guide and subtitled demo](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html) · [Release files](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest)
 
 试试 [37 号机位的对焦练习](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/#focus)。先对焦眼镜，再试试把焦点放到墙上。对照图来自同一机位、相同光圈的两张游戏相册原图。
+
+## 试着对齐参观视频里的一个镜头
+
+[主楼中庭](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare-1)　·　[五号楼的树](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare-2)　·　[三号楼客厅](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare-3)
+
+先看空镜。用左右键在三处之间切换，点「对照视频」打开原片的对应时间。试试对齐玻璃连桥的下沿、天窗的两条斜线，或沙发上方的两盏黄灯。再点「看工作日」，让同事回到画面里。按 **E** 走进去，按 **F** 用这个机位拍照。
+
+想逐条看建筑线条，点 **叠图对照**，选一张本机截图。拖动分界线，或按左右键微调。推荐 16∶9 的画面。图片只在当前页面显示，退出叠图就清除。点机位画面的空白处或按 **H** 可以收起和恢复界面。
+
+按 **K** 可以读 [Tim](https://jsksjosk199-lang.github.io/mediastorm-campus/#tim) 和 [李四维](https://jsksjosk199-lang.github.io/mediastorm-campus/#siwei) 的公开作品署名。从手记里选一组游戏原创练习，用三张照片交代开拍前后，或者把白天、黄昏和夜色剪在一起。
 
 ## 拍一组自己的园区照片
 
@@ -69,6 +79,8 @@ npm run build
 | 光照、反射和景深 | [间接光](game/indirect.js)、[反射探针](game/radiance.js)、[取景器景深](game/aperture.js)、[计算说明](qa/trace/README.md) |
 | 机位和自由行走 | [机位表](game/stops.js)、[碰撞与寻路](game/space.js)、[滑梯轨迹](game/slides.js) |
 | 故事和同事 | [角色与地点](game/data.js)、[同行](game/companion.js)、[看片会](game/meeting.js)、[工位](game/office.js) |
+| 人物造型与动作 | [皮肤与头发着色](game/portrait-light.js)、[眼睛](game/cornea.js)、[手指](game/hands.js)、[脚步](game/stride.js)、[台词口形](game/articulation.js) |
+| 三镜练习和对照 | [创作者手记](game/credits.js)、[分镜](game/assignments.js)、[空镜检查](qa/comparison.mjs) |
 | 勘景和拼图 | [路线与机位判定](game/scout.js)、[照片排版](game/contact-sheet.js) |
 | 影片和本地存档 | [剪辑与相册](game/studio.js)、[MP4 封装](game/mp4.js)、[存档卡](game/archives.js) |
 
@@ -80,7 +92,7 @@ npm run test:production
 npm run test:extended
 ```
 
-第一条运行几何数据、桌球物理和全路线检查。后两条需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
+第一条会检查模型数据、桌球物理、园区路线、眨眼、口形、步态和指尖落键。后两条需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
 
 更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
 
@@ -95,6 +107,8 @@ npm run test:extended
 An unofficial, single-player Three.js game inspired by public tours of MediaStorm’s film studio. Explore three connected buildings, slide down from the mezzanine, change jobs, invite a crewmate to lunch, or shoot a three-shot film and screen it in the lounge. The characters are fictional and the layout is an approximation.
 
 **[Play in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/)** or **[start at the slide](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)** and press **E** twice. Move with **WASD**, drag to look, press **R** to change roles, **T** then **I** to browse viewpoints, **F** for the camera, **Space** for the shutter and **P** for your album. The UI is in Simplified Chinese. WebGL 2 is required. You can run the self-contained HTML offline.
+
+[Match three shots from the tours](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare). Use the arrow keys to move between the atrium, the design studio and the lounge. Each view links to a public video at the reference time. The two [three-shot](https://jsksjosk199-lang.github.io/mediastorm-campus/#tim) [exercises](https://jsksjosk199-lang.github.io/mediastorm-campus/#siwei) are original to the game. Names in the reading cards refer to public credits only.
 
 [Watch with English captions](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html). Pick one of 19 chapters and click **Play this view** to jump to a corresponding spot. The demo uses gameplay replay, scripted camera movement and AI narration with the creator’s own authorized voice.
 
