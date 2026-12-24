@@ -55,7 +55,6 @@ export const Pool = {
       help: true,
       prep: 0,
       striking: false,
-      clickT: -1,
       streak: 0,
       lastSink: -1,
       note: full ? '自由练习，随时可以重新摆球' : '六杆内打完三颗球，第一杆已瞄好',
@@ -167,14 +166,8 @@ export const Pool = {
       advancePool(s, dt)
       g.balls(s.balls)
       for (const e of s.events) {
-        if (e.kind === 'cue') this.sound.play('chalk')
-        if ((e.kind === 'hit' || e.kind === 'rail') && this.t - s.clickT > 0.063) {
-          this.sound.play(e.kind === 'rail' ? 'ball' : 'clack')
-          s.clickT = this.t
-        }
         if (e.kind === 'pocket' || e.kind === 'scratch') {
           s.lastSink = s.hits
-          this.sound.play('pocket')
           s.note = e.kind === 'pocket' ? e.id + ' 号球进袋！' : '白球落袋，停稳后回到开球区'
         }
         if (e.kind === 'done') {
@@ -185,7 +178,6 @@ export const Pool = {
           if (s.finished) {
             const win = s.score === s.balls.length - 1
             s.note = win ? s.hits + ' 杆清台 · 漂亮！' : '本局进 ' + s.score + ' 球 · ' + best(this)
-            this.sound.play(win ? 'finish' : 'miss')
           } else if (s.lastSink !== s.hits) s.note = '差一点，拖动瞄准下一杆'
           else if (!s.paid) s.note = '白球已归位，重新瞄准吧'
           else s.note = '进了！在球台上拖动瞄准下一颗'

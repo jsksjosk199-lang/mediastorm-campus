@@ -92,7 +92,6 @@ export const Fitting = {
     if (f.close === on) return
     f.close = on
     this.fitRefresh()
-    this.sound.play('switch')
   },
   fitFrame(dt) {
     const f = this.fit
@@ -157,7 +156,6 @@ export const Fitting = {
       this.redraw = true
     }
     if (!result) return
-    this.sound.play('snap')
     this.hud.flash()
     const b = document.querySelector('.fitPicture')
     b.classList.add('fitSaved')
@@ -222,7 +220,6 @@ export const Fitting = {
       this.keep()
       this.hud.hint('穿好了 · ' + name + '，开始走动就会转身', 'role')
     } else return false
-    this.sound.play('switch')
     return true
   },
   colorPlayer(i, col) {

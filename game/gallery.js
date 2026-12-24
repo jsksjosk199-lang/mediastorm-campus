@@ -180,6 +180,10 @@ export class Gallery {
       target: cap?.i ?? -1,
     }
     if (G.mode === 'photo' && G.iris?.f) photo.iris = G.iris.f
+    if (G.mode === 'photo' && !partner) {
+      const mark = G.matchedAngle()
+      if (mark != null) photo.scout = mark
+    }
     if (Number.isInteger(partner?.fitting)) {
       photo.fitting = true
       photo.role = partner.fitting

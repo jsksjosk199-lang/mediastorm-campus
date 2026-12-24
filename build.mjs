@@ -23,7 +23,7 @@ const js = (
 ).outputFiles[0].text
 const css = (
   await transform(
-    ['styles', 'ui', 'panels', 'touch', 'bench', 'activities']
+    ['styles', 'ui', 'panels', 'touch', 'bench', 'activities', 'scout']
       .map((s) => read('game/' + s + '.css'))
       .join('\n'),
     {

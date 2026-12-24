@@ -20,7 +20,6 @@ export function rideLift(G, spot) {
     dur = 5.92
   const eye = G.eyeHeight()
   const p = { ...G.state }
-  let bell = 0
   return {
     name: down ? '前往一楼' : '前往二楼',
     icon: down ? 'down' : 'up',
@@ -39,14 +38,6 @@ export function rideLift(G, spot) {
       lift.set(floor, down ? openB : openA, down ? openA : openB)
       const yaw = aim(p.yaw, rot, approach) + PI * turn
       const pitch = lerp(p.pitch, 0.038, approach) + 0.062 * Math.sin(turn * PI) + 0.052 * leave
-      if (t > 0.18 && bell === 0) {
-        G.sound?.play('door')
-        bell = 1
-      }
-      if (t > 4.353 && bell === 1) {
-        G.sound?.play('ding')
-        bell = 2
-      }
       const e = enter * (1 - leave)
       return {
         x: lerp(p.x, x, approach),
@@ -108,7 +99,6 @@ export function rideSlide(G, spot) {
   const bearing = (v) => Math.atan2(-v.x, -v.z)
   const up = V(0, 1, 0),
     reduced = G.p.settings.reduce
-  let sound = 0
   return {
     name: idx ? '弯道滑梯' : '快速滑梯',
     icon: 'down',
@@ -144,14 +134,6 @@ export function rideSlide(G, spot) {
         plant: smooth(t, stop - 0.073, stop + 0.179),
         rise,
         distance: 0.726 * (1 - smooth(out, 0.034, 0.948)),
-      }
-      if (t >= start && sound === 0) {
-        sound = 1
-        G.sound?.play(idx ? 'slide' : 'fastSlide')
-      }
-      if (t >= stop && sound === 1) {
-        sound = 2
-        G.sound?.play('land')
       }
       if (this.outside) {
         // There is a clear picture window above the covered bend and a second
@@ -198,7 +180,6 @@ export function rideSlide(G, spot) {
     },
     finish() {
       G.p.slideRides++
-      G.sound?.play('ding')
     },
   }
 }

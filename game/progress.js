@@ -37,14 +37,11 @@ const init = () => ({
   released: false,
   outfits: {},
   settings: {
-    sound: true,
-    music: false,
     quality: 1,
     look: 1,
     invert: false,
     reduce: false,
     show: true,
-    volume: 0.53,
   },
   power: 54,
   temp: 5600,
@@ -86,6 +83,7 @@ function photo(item) {
     brief,
     target,
     thumb,
+    ...(index(item.scout, 40) ? { scout: item.scout } : {}),
     ...([1.4, 2.8, 5.6, 11].includes(item.iris) ? { iris: item.iris } : {}),
     ...(pair && brief < 0
       ? { pair }
@@ -165,11 +163,9 @@ export function normalize(data, strict = false) {
     throw Error('Broken project')
   for (let k of ['released', 'light', 'cat', 'coffee', 'lightOn', 'barOpen', 'tableFolded'])
     p[k] = data[k] === true
-  for (let k of ['sound', 'music', 'invert', 'reduce', 'show'])
-    if (typeof cfg[k] === 'boolean') s[k] = cfg[k]
+  for (let k of ['invert', 'reduce', 'show']) if (typeof cfg[k] === 'boolean') s[k] = cfg[k]
   s.quality = index(cfg.quality, 3) ? cfg.quality : 1
   s.look = numeric(cfg.look, 0.35, 2.4, 1)
-  s.volume = numeric(cfg.volume, 0.01, 1, 0.53)
   p.power = numeric(data.power, 0, 100, 54)
   p.temp = numeric(data.temp, 2900, 6800, 5600)
   p.lens = numeric(data.lens, 14, 135, 28)

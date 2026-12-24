@@ -21,6 +21,14 @@
 
 试试 [37 号机位的对焦练习](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/#focus)。先对焦眼镜，再试试把焦点放到墙上。对照图来自同一机位、相同光圈的两张游戏相册原图。
 
+## 拍一组自己的园区照片
+
+[打开勘景本](https://jsksjosk199-lang.github.io/mediastorm-campus/#scout)　·　[先看七条路线](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/#scout)　·　[分享你的六格照片](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)
+
+点一张参考图，试试在同一个机位拍出不同的光。按 **N** 或点取景器上方的天色换光，按空格拍照，再点「下一处」。每条路线有六张，集齐后按 **U** 导出一张 1620 × 2160 的 JPEG。下面这张来自游戏相册，点击图片就能从同一组机位开始。
+
+<a href="https://jsksjosk199-lang.github.io/mediastorm-campus/#scout-1"><img src="docs/guide/sheet.jpg" width="324" alt="三栋楼的一天，实机导出的六格照片，从主楼滑梯和镜头柜到五号楼、三号楼"></a>
+
 ## 从这几处走进去
 
 | [主楼 · 镜头与机身](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-4) | [五号楼 · 产品部](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-8) |
@@ -36,6 +44,8 @@
 - **拍完带走**　**G** 打开镜头工作台。取景时按 **V** 换光圈，点击画面锁焦，空格拍照。**P** 打开相册，挑三张剪成 9 秒无声短片。浏览器支持时可以下载视频。
 
 [![摄影机与镜头工作台](docs/pics/camera.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-36)
+
+[离线试玩包](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-kit.zip) 里有游戏、两份指南、实机视频和中英字幕。完整解压后打开「开机日-试玩指南.html」。游戏本身无声，演示片有旁白。看外部参观视频或访问讨论区时需要网络。
 
 初次进入会在本机建立场景。需要支持 WebGL 2 的现代浏览器。下载单文件后可离线打开，游戏资源都在 HTML 内。相册和进度保存在浏览器本地，换设备、换网址或清除浏览数据前，请在「设置 → 我的存档」导出。在线版和离线版不自动同步。
 
@@ -57,6 +67,7 @@ npm run build
 | 光照、反射和景深 | [间接光](game/indirect.js)、[反射探针](game/radiance.js)、[取景器景深](game/aperture.js)、[计算说明](qa/trace/README.md) |
 | 机位和自由行走 | [机位表](game/stops.js)、[碰撞与寻路](game/space.js)、[滑梯轨迹](game/slides.js) |
 | 故事和同事 | [角色与地点](game/data.js)、[同行](game/companion.js)、[看片会](game/meeting.js)、[工位](game/office.js) |
+| 勘景和拼图 | [路线与机位判定](game/scout.js)、[照片排版](game/contact-sheet.js) |
 | 影片和本地存档 | [剪辑与相册](game/studio.js)、[MP4 封装](game/mp4.js)、[存档卡](game/archives.js) |
 
 ### 验证改动
@@ -71,6 +82,8 @@ npm run test:extended
 
 更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
 
+运行 `npm run portable` 可在 `dist/` 同时生成游戏与中英离线指南。若需要本地播放，把 [实机演示](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-demo.mp4) 改名为 `开机日-实机演示.mp4`，放在两个指南旁。设置 `PORTABLE_DIR=dist` 和 `WITH_VIDEO=1` 后运行 `node qa/guide.mjs` 可以断网复验。保留 `PORTABLE_DIR`，再运行 `node qa/fieldtrip.mjs`，可以从该目录的游戏进入五号楼，试拍六个机位，验证导出与刷新后的相册。
+
 想重放演示里的滑梯、圆镜自拍和三号楼放映，可以按[录制说明](qa/walkthrough.md)跑一次固定时间步回放。
 
 欢迎提交 [场景对照和玩法问题](https://github.com/jsksjosk199-lang/mediastorm-campus/issues/new/choose)。一条公开链接、一个时间点、一个游戏机位号，就可以帮忙对齐一个细节。[贡献说明](CONTRIBUTING.md)
@@ -82,5 +95,7 @@ An unofficial, single-player Three.js game inspired by public tours of MediaStor
 **[Play in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/)** or **[start at the slide](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)** and press **E** twice. Move with **WASD**, drag to look, press **R** to change roles, **T** then **I** to browse viewpoints, **F** for the camera, **Space** for the shutter and **P** for your album. The UI is in Simplified Chinese. WebGL 2 is required. You can run the self-contained HTML offline.
 
 [Watch with English captions](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html). Pick one of 19 chapters and click **Play this view** to jump to a corresponding spot. The demo uses gameplay replay, scripted camera movement and AI narration with the creator’s own authorized voice.
+
+[Choose a photo walk](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/en.html#scout), tap a reference, press **N** for different lighting and **Space** to shoot. Press **U** to export a six-photo JPEG. The [offline kit](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-kit.zip) includes the game, both guides, the narrated video and captions. Extract the entire ZIP and open `Open-Film-Campus-Guide.html`.
 
 Build with `npm ci` followed by `npm run build`. The game source is released under [MIT](LICENSE). See [credits and references](NOTICE.md) for third-party materials, trademarks and the separately distributed narrated demo.

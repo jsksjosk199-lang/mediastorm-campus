@@ -152,16 +152,10 @@ export function install({ shots, width = 1920, height = 1080, quality = 2 }) {
     dt = 1 / 60
   const { places, briefs } = D
   G.setQuality(quality)
-  G.p.settings.volume = 0.94
-  G.p.settings.music = false
-  G.p.settings.sound = true
   G.p.settings.show = false
-  const audio = new OfflineAudioContext(2, 48000 * 75, 48000)
-  G.sound = new G.sound.constructor(G.p.settings, audio)
   const events = []
   let last = -1,
     current = 0
-  G.sound.record = (...v) => events.push([current, ...v])
   const timer = window.setTimeout.bind(window),
     cancel = window.clearTimeout.bind(window)
   // Keep UI animation and disappearing hints on the same clock as the simulation.
@@ -231,7 +225,6 @@ export function install({ shots, width = 1920, height = 1080, quality = 2 }) {
     render = paint
     clock = (n * 1000) / 60
     current = n
-    G.sound.at = n * dt
     for (let [id, task] of timeouts)
       if (task.at <= clock) {
         timeouts.delete(id)
@@ -458,7 +451,6 @@ export function install({ shots, width = 1920, height = 1080, quality = 2 }) {
         hud(false)
         G.changeDay(2)
         G.p.lightOn = true
-        G.sound.play('switch')
         break
       case 4207:
         at(places[0])
@@ -501,21 +493,5 @@ export function install({ shots, width = 1920, height = 1080, quality = 2 }) {
     shots: G.p.album.map((s) => [s.area, s.lens, s.target]),
     role: A.role,
   })
-  let channels
-  const mix = async () => {
-    const data = await audio.startRendering()
-    channels = [data.getChannelData(0), data.getChannelData(1)]
-    return data.length
-  }
-  const part = ([start, length]) => {
-    const data = new Int16Array(length * 2)
-    for (let j = 0; j < length; j++)
-      for (let i = 0; i < 2; i++)
-        data[2 * j + i] = Math.round(Math.max(-1, Math.min(1, channels[i][j + start])) * 32767)
-    const bytes = new Uint8Array(data.buffer)
-    let s = ''
-    for (let i = 0; i < bytes.length; i += 24576) s += String.fromCharCode(...bytes.subarray(i, i + 24576))
-    return btoa(s)
-  }
-  window.take = { playTo, report, mix, part }
+  window.take = { playTo, report }
 }

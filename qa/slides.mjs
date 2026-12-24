@@ -4,7 +4,6 @@ const s = new Session({ prefix: process.env.PREFIX || 'rider', device: dims(864,
 await s.execute(async (t) => {
   await s.eval(() => {
     game.p.settings.show = true
-    game.p.settings.sound = false
     game.hud.sync()
   })
   await t.fire('find:1')

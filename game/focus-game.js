@@ -161,7 +161,6 @@ export const Match = {
    <div class="watchTop">${kicker('game', '电竞房  /  ' + team + '队 ' + pad(1 + (id % 6)) + ' 号')}${tool('close', 'x', '离座', 'Esc')}</div>
    <div class="matchActions">${btn('focusShot', '开始挑战', 'primary', 'target', 'Space')}${btn('close', '离座', 'outline')}</div>`
     this.matchFrame(0)
-    this.sound.play('open')
   },
   focusShot() {
     const s = this.matchState
@@ -178,7 +177,6 @@ export const Match = {
         hold: 0,
       })
       b.innerHTML = '按快门<kbd>Space</kbd>'
-      this.sound.play('switch')
     } else if (s.pause <= 0) {
       const score = clamp(Math.round(100 - Math.abs(offset(s)) * 1.234), 0, 100)
       s.offset = offset(s)
@@ -191,8 +189,7 @@ export const Match = {
         this.p.focusBest = Math.max(this.p.focusBest, s.score)
         this.keep()
         b.innerHTML = '再来一局<kbd>Space</kbd>'
-        this.sound.play(s.score >= 350 ? 'finish' : 'ding')
-      } else this.sound.play(score > 0 ? 'snap' : 'miss')
+      }
     }
     this.matchFrame(0)
   },

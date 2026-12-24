@@ -1,12 +1,20 @@
 // Browser checks for the lightweight directory. No external requests unless opted in.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { start } from './browser.mjs'
 import { archive, stops } from '../game/stops.js'
 const remote = process.env.GUIDE_URL
-const base = remote ? new URL(remote) : new URL('../docs/guide/', import.meta.url)
+const pack = process.env.PORTABLE_DIR
+const base = pack
+  ? pathToFileURL(path.resolve(pack) + path.sep)
+  : remote
+    ? new URL(remote)
+    : new URL('../docs/guide/', import.meta.url)
+const gameRoot = pack ? './影视飓风·开机日.html' : '../'
 const play = !!process.env.WITH_VIDEO
-const tag = remote ? 'online' : 'local'
+const tag = pack ? 'portable' : remote ? 'online' : 'local'
 const { page, browser } = await start({ reducedMotion: 'reduce' }, ['--disable-gpu'])
 const log = [],
   errors = []
@@ -16,9 +24,10 @@ page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 50)))
 page.on('request', (r) => {
   const a = new URL(r.url())
   if (
-    a.protocol === 'https:' &&
+    (a.protocol === 'https:' || a.protocol === 'http:') &&
     a.origin !== base.origin &&
     !(
+      !pack &&
       play &&
       ['github.com', 'release-assets.githubusercontent.com', 'objects.githubusercontent.com'].includes(
         a.hostname,
@@ -44,7 +53,7 @@ const dims = [
   [1780, 918],
 ]
 try {
-  if (!remote && !play) await page.context().setOffline(true)
+  if (pack || (!remote && !play)) await page.context().setOffline(true)
   for (const en of [false, true]) {
     const name = en ? 'en' : 'zh'
     const shot = (s) =>
@@ -53,7 +62,14 @@ try {
         quality: 90,
         path: 'visuals/guide-' + tag + '-' + name + '-' + s + '.jpg',
       })
-    await page.goto(new URL(en ? 'en.html' : 'index.html', base).href, { waitUntil: 'load' })
+    const filename = pack
+      ? en
+        ? 'Open-Film-Campus-Guide.html'
+        : '开机日-试玩指南.html'
+      : en
+        ? 'en.html'
+        : 'index.html'
+    await page.goto(new URL(filename, base).href, { waitUntil: 'load' })
     await page.evaluate(() => document.fonts.ready)
     const all = await page
       .locator('article')
@@ -62,7 +78,7 @@ try {
       )
     assert.equal(all.length, 40)
     for (const [i, [link, ref]] of all.entries()) {
-      const url = new URL('../#spot-' + (i + 1), base)
+      const url = new URL(gameRoot + '#spot-' + (i + 1), base)
       assert.equal(link, url.href)
       const item = stops[i],
         source = archive[item.source]
@@ -114,6 +130,16 @@ try {
       assert.equal(await page.locator('#wallSample').isVisible(), false)
       assert.ok((await page.locator('.lesson a').getAttribute('href')).endsWith('#spot-37'))
       assert.ok(await page.locator('#how').evaluate((n) => n.open))
+      await page.locator('#scout summary').click()
+      await page.locator('#scout').evaluate((n) => n.scrollIntoView({ block: 'start' }))
+      await page.locator('.scoutSample img').evaluate((n) => n.decode())
+      assert.equal(await page.locator('.routeList a').count(), 7)
+      for (const [i, href] of (
+        await page.locator('.routeList a').evaluateAll((a) => a.map((b) => b.href))
+      ).entries())
+        assert.equal(href, new URL(gameRoot + '#scout-' + (i + 1), base).href)
+      assert.ok((await page.locator('.sharePicture').getAttribute('href')).endsWith('/discussions/1'))
+      if ([320, 390, 706, 1366].includes(width)) await shot('routes-' + width)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
       await page.locator('#views').evaluate((n) => n.scrollIntoView({ block: 'start' }))
       if ([320, 390, 1366].includes(width)) await shot('gallery-' + width)
@@ -180,9 +206,15 @@ try {
         const v = document.querySelector('video')
         return !v.seeking && v.readyState >= 2 && Math.abs(v.currentTime - 2752 / 60) < 0.05
       })
-      assert.ok((await page.locator('#jump').getAttribute('href')).endsWith('#spot-13'))
+      assert.equal(
+        await page.locator('#jump').evaluate((el) => el.href),
+        new URL(gameRoot + '#spot-13', base).href,
+      )
       await page.locator('#chapter').selectOption('3262')
-      assert.ok((await page.locator('#jump').getAttribute('href')).endsWith('#spot-10'))
+      assert.equal(
+        await page.locator('#jump').evaluate((el) => el.href),
+        new URL(gameRoot + '#spot-10', base).href,
+      )
       await page.keyboard.press('Escape')
       await page.locator('dialog').waitFor({ state: 'hidden' })
       assert.ok(await page.locator('video').evaluate((v) => v.paused))

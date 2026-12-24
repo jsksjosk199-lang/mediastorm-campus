@@ -347,7 +347,6 @@ export const Prints = {
       if (at !== -1) p.wall[at] = p.wall[this.printSlot]
       p.wall[this.printSlot] = this.printID
       this.keep()
-      this.sound.play('ding')
       this.hud.hint('已挂到主楼器材区 · 相框 ' + (this.printSlot + 1), 'album', 2280)
     } else return false
     this.printPage()

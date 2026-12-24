@@ -21,6 +21,15 @@ assert.equal(stops.length, 40)
 assert.equal(captions.length, 39)
 fs.mkdirSync(target, { recursive: true })
 fs.copyFileSync(new URL('../game/art/tour.webp', import.meta.url), new URL('tour.webp', target))
+const walks = [
+  ['三栋楼的一天', 'Across three buildings'],
+  ['沿着玻璃连桥', 'Across the glass bridge'],
+  ['主楼里的旧物', 'Objects in the main hall'],
+  ['五号楼的天光', 'Skylights in No. 5'],
+  ['三号楼的饭点', 'Lunch at No. 3'],
+  ['收工之后', 'After the shoot'],
+  ['从人像到航拍', 'From faces to rooftops'],
+]
 const keys = [
   ['WASD', '行走，Shift 加速', 'Move, hold Shift to run'],
   ['拖动', '看四周，L 锁鼠标', 'Look around, L to lock'],
@@ -34,6 +43,7 @@ const keys = [
   ['B', '查看通告单', 'Open the shoot brief'],
   ['G / F', '镜头工作台或取景', 'Lenses or viewfinder'],
   ['P', '看照片与短片', 'Album and films'],
+  ['U', '打开勘景本', 'Open the photo walks'],
   ['5 → Q', '驾驶无人机', 'Fly a drone'],
   ['N / H', '换天色或隐藏界面', 'Time of day or hide UI'],
   ['Esc', '返回或跳过乘坐', 'Back or skip the ride'],
@@ -198,6 +208,23 @@ for (const en of [false, true]) {
     </div>
     <a href="../#spot-37">${tr('进 37 号机位自己拍', 'Try it at view 37')} ↗</a>
     <small>${tr('按 F 取景，点画面锁焦，空格拍照。', 'Press F, click to focus, then Space to shoot.')}</small>
+   </div>
+  </div>
+ </details>
+ <details id="scout">
+  <summary>${icon('notebook')}${tr('勘景本 · 拍六张照片', 'Six-shot photo walks')}<span>${tr('选一条路线，带走一张六格拼图', 'Seven routes and a printable contact sheet')}</span></summary>
+  <div class="scoutGuide">
+   <a class="scoutSample" href="sheet.jpg" target="_blank" rel="noopener">
+    <img src="sheet.jpg" loading="lazy" width="1620" height="2160" alt="${tr('游戏导出的六格照片，第一条路线《三栋楼的一天》', 'A six-shot contact sheet exported from the first route')}" />
+    <span>${tr('看原图', 'Full size')} ↗</span>
+   </a>
+   <div class="scoutPaths">
+    <h3>${tr('从哪儿开拍？', 'Where will you start?')}</h3>
+    <p>${tr('选路线，点一张参考图，原地按空格或快门。点取景器顶部的天色可以换光。拍完六处，按 U 回到勘景本导出照片。', 'Choose a route and tap a reference photo. Press Space or tap the shutter without moving. Try changing the light at the top of the viewfinder. After six shots, press U to export your sheet.')}</p>
+    <div class="routeList">
+     ${walks.map(([zh, en], i) => `<a href="../#scout-${i + 1}"><i>${num(i + 1)}</i>${tr(zh, en)}<b>↗</b></a>`).join('')}
+    </div>
+    <a class="sharePicture" href="${repo}/discussions/1" target="_blank" rel="noopener">${tr('去讨论区晒一张片场照', 'Share a shot in Discussions')} ↗</a>
    </div>
   </div>
  </details>

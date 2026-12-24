@@ -10,7 +10,7 @@ import { prepareLighting } from './indirect.js'
 import { readProbes } from './radiance.js'
 import { populate } from './population.js'
 import { places, roles, reels, spots, buildings } from './data.js'
-import { zone, unique, visit } from './story.js'
+import { unique, visit } from './story.js'
 import { rideSlide, rideLift, smooth, aim } from './travel.js'
 
 const u = V(),
@@ -59,7 +59,6 @@ export class Stage {
     this.gait = 0
     this.jump = 0
     this.liftSpeed = 0
-    this.nextFoot = 0
     this.t = 0
     this.viewY = 0
     this.walking = false
@@ -336,7 +335,6 @@ export class Stage {
   leap() {
     if (!this.flight && !this.trip && !this.jump && !this.liftSpeed) {
       this.liftSpeed = 3.73
-      this.sound?.play('jump')
     }
   }
   move(axes, dt) {
@@ -422,11 +420,6 @@ export class Stage {
     this.walking = distance > 0.0005
     if (this.walking) {
       this.gait += distance * (speed > 3.82 ? 3.873 : 4.738)
-      this.nextFoot -= distance
-      if (this.nextFoot <= 0 && !this.jump) {
-        this.nextFoot = speed > 3.5 ? 0.868 : 0.648
-        this.sound?.step(zone(a), speed > 3.5)
-      }
       this.angle = aim(this.angle, Math.atan2(a.x - prevX, a.z - prevZ), 1 - Math.exp(-dt * 14.54))
     }
     this.viewY = math(this.viewY, a.y, dt, 20)
@@ -435,7 +428,6 @@ export class Stage {
       this.jump += this.liftSpeed * dt
       if (this.jump <= 0) {
         this.jump = this.liftSpeed = 0
-        this.sound?.play('land')
       }
     }
     this.boost = Math.max(0, this.boost - dt)
@@ -662,7 +654,6 @@ export class Stage {
     }
     if (pin && !pin.actor) {
       if (pin.action === 'car') return { ...pin, name: this.p.lightOn ? '关闭车灯' : '打开车灯' }
-      if (pin.action === 'music') return { ...pin, name: this.p.settings.music ? '暂停音乐' : '播放音乐' }
       if (pin.action === 'table') return { ...pin, name: this.p.tableFolded ? '展开打样板' : '收起打样板' }
       if (pin.action === 'bar') return { ...pin, name: this.p.barOpen ? '放下吧台卷帘' : '升起吧台卷帘' }
       if (pin.action === 'cat') return { ...pin, name: '摸摸焦糖' }

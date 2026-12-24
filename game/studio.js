@@ -26,7 +26,6 @@ export const Studio = {
     const shot = this.el.toDataURL('image/jpeg', 0.95)
     downloadUrl(shot, '开机日-实机画面-' + Date.now() + '.jpg')
     this.hud.flash()
-    this.sound.play('snap')
   },
   lensPage() {
     const focal = this.mode === 'photo' ? Math.round(this.photoLens) : this.p.lens
@@ -75,7 +74,6 @@ export const Studio = {
     this.bench.preview(n, $('glassPreview'))
     $('detacher').setAttribute('aria-pressed', 'false')
     $('detacher').textContent = '拆下镜头'
-    if (!first) this.sound.play('switch')
   },
   benchView(arg) {
     if (this.mode !== 'lens') return
@@ -84,7 +82,6 @@ export const Studio = {
       const off = this.bench.removed
       $('detacher').setAttribute('aria-pressed', String(off))
       $('detacher').textContent = off ? '装回镜头' : '拆下镜头'
-      this.sound.play('switch')
     }
   },
   showIris() {
@@ -121,7 +118,6 @@ export const Studio = {
       this.closeOptics()
     }
     if (a.f === 1.4) this.hud.hint('点画面锁焦 · 按快门拍照，试试 50 或 85 mm', 'focus', 3107)
-    this.sound.play('switch')
     this.showIris()
     this.redraw = true
   },
@@ -141,7 +137,6 @@ export const Studio = {
       a.marker = { x: u, y: v }
     }
     this.showIris()
-    this.sound.play('click')
     this.redraw = true
   },
   closeOptics() {
@@ -187,7 +182,8 @@ export const Studio = {
         : g.shot != null
           ? '通告 · ' + briefs[p.brief].labels[g.shot]
           : '自由拍摄'
-    if (why !== this.photoStatus) {
+    if (!(this.scoutAngle && !ok && this.scoutMeter(info)) && why !== this.photoStatus) {
+      info.classList.remove('scoutMeter')
       this.photoStatus = why
       info.innerHTML = icon(ok ? 'check' : 'focus', 16) + why
       info.classList.toggle('ready', !!ok)
@@ -201,7 +197,6 @@ export const Studio = {
     if (!result) return
     const { photo, cap } = result,
       p = this.p
-    this.sound.play('snap')
     this.hud.flash()
     this.hud.sync()
     const preview = $('previewSnap')
@@ -217,7 +212,7 @@ export const Studio = {
         bar.innerHTML =
           btn('close', '继续走动', 'tiny', 'walk') +
           btn('advance:warp', '去下一站', 'tiny accent', 'forward')
-    }
+    } else this.afterScout(photo)
   },
   zoom(increase) {
     if (this.mode !== 'photo') return
@@ -232,7 +227,7 @@ export const Studio = {
     this.open('album')
     const p = this.p,
       gal = this.gallery
-    const tabs = `<nav class="tabs">${btn('stills', '底片 ' + p.album.length, tab === 'stills' ? 'active' : '', 'album')}${btn('movies', '短片 ' + p.films.length, tab === 'movies' ? 'active' : '', 'film')}</nav>`
+    const tabs = `<nav class="tabs">${btn('stills', '底片 ' + p.album.length, tab === 'stills' ? 'active' : '', 'album')}${btn('movies', '短片 ' + p.films.length, tab === 'movies' ? 'active' : '', 'film')}${btn('scout', '勘景本', '', 'notebook')}</nav>`
     const empty = tab === 'stills' ? !p.album.length : !p.films.length
     let grid = empty
       ? `<div class="empty">${icon(tab === 'stills' ? 'camera' : 'film', 48)}<h2>${tab === 'stills' ? '在园区留下第一张照片' : '剪出你的第一支短片'}</h2><p>${tab === 'stills' ? '按 F 打开取景器，用空格或快门按钮拍照。' : '选三张相册里的照片，排好顺序，决定色调。'}</p>${tab === 'stills' ? btn('photo', '开始取景', 'primary', 'camera') : btn('edit', '打开剪辑台', 'primary', 'film')}</div>`
@@ -329,7 +324,6 @@ export const Studio = {
     if (![0, 1, 2].every((i) => this.gallery.find(ids[i])))
       return this.hud.hint('每个位置都放一张照片，凑齐三镜再剪', 'film')
     const film = this.gallery.commit(ids, this.grade)
-    this.sound.play('ding')
     this.hud.sync()
     const project = film.brief >= 0
     this.open('cut')
@@ -400,7 +394,6 @@ export const Studio = {
       if (this.p.cut === s.film.id && !this.p.released) {
         this.p.released = true
         unique(this.p.done, s.film.brief)
-        this.sound.play('finish')
         this.hud.hint('放映完成 · 《' + this.gallery.filmName(s.film) + '》收工！', 'clap', 4000)
         this.hud.sync()
       }

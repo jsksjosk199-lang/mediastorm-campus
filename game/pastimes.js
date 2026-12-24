@@ -59,7 +59,6 @@ export const Pastimes = {
     const research = p.brief === 0 && this.litOK && !p.light
     if (p.brief === 0 && this.litOK) p.light = true
     this.close()
-    this.sound.play(this.litOK ? 'ding' : 'click')
     if (research) {
       this.open('lit')
       this.hud.modal(
@@ -120,7 +119,6 @@ export const Pastimes = {
         ready: false,
       })
       this.arcUI()
-      this.sound.play('ball')
       return
     }
     if (s.returning) return
@@ -134,7 +132,6 @@ export const Pastimes = {
       this.keep()
       $('arcCount').textContent = s.streak
       $('arcHint').textContent = '接到了！'
-      this.sound.play('ball')
     } else this.missBall()
   },
   missBall() {
@@ -142,7 +139,6 @@ export const Pastimes = {
     s.active = false
     s.fail = true
     this.arcUI()
-    this.sound.play('miss')
   },
   resetPing() {
     const { x, y, z, pads, ball } = this.world.ping
@@ -158,10 +154,8 @@ export const Pastimes = {
     const s = this.gameBall
     if (!s) return
     const { x, y, z, pads, ball } = this.world.ping
-    const prev = s.time
     if (s.active) s.time += dt
     const d = s.returning ? 0.78 : s.dur
-    if (s.active && prev < 0.57 * d && s.time >= 0.57 * d) this.sound.play('ball')
     if (s.time >= d && s.active) {
       if (s.returning) {
         s.returning = false
@@ -170,11 +164,9 @@ export const Pastimes = {
         if (s.streak >= 3) {
           s.won = true
           s.active = false
-          this.sound.play('finish')
           this.arcUI()
         } else {
           $('arcHint').textContent = '下一球来了'
-          this.sound.play('ball')
         }
       } else this.missBall()
     }
@@ -208,7 +200,6 @@ export const Pastimes = {
         this.boost = 50
         this.p.coffee = true
         this.keep()
-        this.sound.play('coffee')
         this.hud.hint('青柠气泡水 · 接下来 50 秒脚步更轻快', 'coffee')
         break
       case 'light':
@@ -219,7 +210,6 @@ export const Pastimes = {
         break
       case 'lightAuto':
         this.faders(true)
-        this.sound.play('switch')
         break
       case 'arcade':
         this.arcade()

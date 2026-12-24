@@ -154,7 +154,6 @@ export const Lunch = {
     this.lunchPage()
     this.cameraPose(0, true)
     this.keep()
-    this.sound.play('coffee')
   },
   lunchPage() {
     const l = this.lunch,
@@ -204,7 +203,6 @@ export const Lunch = {
     if (!record) return
     const done = o.id === 'li' && unique(this.p.partners, o.id)
     this.hud.flash()
-    this.sound.play('snap')
     this.keep()
     this.hud.hint(done ? '完成了和栗子的合影之约' : '午餐合影已存入相册', 'camera', 2110)
   },
@@ -223,7 +221,6 @@ export const Lunch = {
     else if (key === 'mealView') {
       l.photo = false
       l.view = (l.view + 1) % 3
-      this.sound.play('click')
       composition(this)
       this.cameraPose(0, true)
       return true
@@ -233,9 +230,8 @@ export const Lunch = {
     l.photo = false
     if (l.reply) {
       unique(this.p.talk, l.o.id)
-      if (unique(this.p.meals, l.o.id)) this.sound.play('ding')
-      else this.sound.play('click')
-    } else this.sound.play('click')
+      unique(this.p.meals, l.o.id)
+    }
     this.lunchPage()
     this.keep()
     return true

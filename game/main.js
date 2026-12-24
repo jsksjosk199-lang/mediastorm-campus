@@ -13,7 +13,7 @@ import { HUD, $, btn } from './hud.js'
 
 import { Gallery } from './gallery.js'
 import { Controls } from './controls.js'
-import { Sound } from './sound.js'
+import { Scout } from './scout.js'
 import { storage, times, zone, zones, unique, projectGoal, visit, shotPlace, captures } from './story.js'
 import { Menus } from './menus.js'
 import { Studio } from './studio.js'
@@ -24,7 +24,6 @@ const waitDraw = () => new Promise((resolve) => requestAnimationFrame(() => setT
 export class Game extends Stage {
   constructor(el, store) {
     super(el, store)
-    this.sound = new Sound(this.p.settings)
     this.gallery = new Gallery(this)
     this.lastSave = 0
     this.lastDraw = 0
@@ -68,11 +67,9 @@ export class Game extends Stage {
       if (document.hidden) {
         this.input.clear()
         this.keep()
-        this.sound.suspend()
       } else {
         this.prev = 0
         this.redraw = true
-        if (this.sound.activated) this.sound.unlock()
       }
     })
     this.hud.frame(this.t, this.nearPin(), this.path, this.boost)
@@ -90,6 +87,7 @@ export class Game extends Stage {
   open(name) {
     if (this.mode === 'board') this.leaveFit()
     this.presetEye = null
+    this.scoutAngle = null
     if (this.mode === 'photo' && this.depthPass) this.closeOptics()
     if (this.mode === 'groupPhoto') this.leavePair()
     if (this.mode === 'meeting') this.leaveMeeting()
@@ -171,7 +169,6 @@ export class Game extends Stage {
       this.mode === 'film' ||
       this.mode === 'light' ||
       this.trip
-    this.sound.place(zone(this.state), this.state)
     if (this.t - this.lastSave > 6 && !this.trip) this.keep()
     if (this.mode === 'focusGame') this.matchFrame(dt)
     if (this.mode === 'photo') this.photoFrame()
@@ -247,7 +244,6 @@ export class Game extends Stage {
       }
     } else {
       if (this.warp(goal)) {
-        if (kind !== 'walk') this.sound.play('switch')
         finish()
       } else this.hud.hint('这里无法站立，试试旁边的机位', 'pin')
     }
@@ -316,17 +312,14 @@ export class Game extends Stage {
               : `拿到第 ${p.reels.length} 卷胶片，还有 ${6 - p.reels.length} 卷`,
             'film',
           )
-          this.sound.play(all ? 'finish' : 'ding')
         }
         break
       case 'car':
         p.lightOn = !p.lightOn
-        this.sound.play('switch')
         this.hud.hint(p.lightOn ? '展车大灯已打开' : '展车大灯已关闭', 'sun')
         break
       case 'table':
         p.tableFolded = !p.tableFolded
-        this.sound.play('switch')
         this.hud.hint(
           p.tableFolded ? '打样板收好了，树下的长凳露出来了' : '打样板展开了，可以在这里对样衣',
           'role',
@@ -334,22 +327,18 @@ export class Game extends Stage {
         break
       case 'bar':
         p.barOpen = !p.barOpen
-        this.sound.play('door')
         this.hud.hint(p.barOpen ? '吧台开张了' : '卷帘已落下', 'coffee')
         break
       case 'cat':
         p.cat = true
         this.catLove = 2.41
         this.pointAt(o, 0.374)
-        this.sound.play('cat')
         this.hud.hint('焦糖歪了歪头，蹭了蹭你。', 'heart')
         break
       case 'sun':
         return this.action('day')
       case 'screen':
         return this.playFilm(undefined, true)
-      case 'music':
-        return this.action('music')
       default:
         return this.action(o.action)
     }
@@ -372,7 +361,6 @@ export class Game extends Stage {
       btn('workTip', o.skill, 'primary', 'forward', 'E') + btn('close', '谢谢，回头聊', 'plain')
     const first = unique((this.p.chatted ??= []), o.id)
     this.hud.talk(o, o.index, o.hi, choices, !first)
-    this.sound.play('open')
     this.keep()
   }
   tryTip() {
@@ -415,7 +403,6 @@ export class Game extends Stage {
         ? btn('company', '同行安排', 'outline', 'walk') + btn('together', '合影', 'outline', 'camera')
         : btn('invite', this.buddy ? '换人同行' : '一起走走', 'outline', 'walk'))
     this.hud.talk(o, o.index, main, choices, visited)
-    this.sound.play(reply ? 'click' : 'open')
     this.keep()
   }
   roleLine(o, i) {
@@ -450,7 +437,6 @@ export class Game extends Stage {
     this.switchRole(i)
     this.hud.sync()
     this.keep()
-    this.sound.play('switch')
     const actionHint = matchMedia('(pointer:coarse)').matches ? ' · 点右下角图标' : ' · 按 Q '
     this.hud.hint(roles[i].name + actionHint + roles[i].skill, roles[i].icon, 2600)
   }
@@ -484,7 +470,6 @@ export class Game extends Stage {
       if (key === 'close') {
         if (m === 'tourIndex') return this.stop(this.stopNo)
         if (m !== 'play') {
-          this.sound.play('close')
           return this.close()
         }
         if (!this.p.settings.show) return this.action('quiet')
@@ -503,33 +488,13 @@ export class Game extends Stage {
       if (this.lunchAction(key, n)) return
       if (this.companionAction(key, n, arg)) return
       if (key === 'focusShot' && m === 'focusGame') return this.focusShot()
-      if (key === 'roomtone') {
-        this.p.settings.sound = true
-        this.p.settings.music = false
-        this.sound.updateSettings()
-        this.keep()
-        this.hud.sync()
-        this.hud.hint('已关掉配乐 · 去水院听听水声和鸟鸣', 'sound', 3700)
+      if (key === 'scout') {
+        if (m === 'scout') this.close()
+        else if (['play', 'help', 'photo', 'stops', 'album', 'tourIndex', 'chat'].includes(m))
+          this.fieldbook()
         return
       }
-      if (key === 'sound' || key === 'music') {
-        if (key === 'sound') this.p.settings.sound = !this.p.settings.sound
-        else {
-          this.p.settings.music = !this.p.settings.music
-          if (this.p.settings.music) this.p.settings.sound = true
-        }
-        this.sound.updateSettings()
-        this.keep()
-        this.hud.sync()
-        if (m === 'help') this.help()
-        if (key === 'music') this.hud.hint(this.p.settings.music ? '音乐已开启' : '音乐已暂停', 'music')
-        if (key === 'sound')
-          this.hud.hint(
-            this.p.settings.sound ? '环境声已开启' : '已静音',
-            this.p.settings.sound ? 'sound' : 'mute',
-          )
-        return
-      }
+      if (this.scoutAction(key, n)) return
       if (key === 'fullscreen') {
         if (!document.fullscreenElement && document.documentElement.requestFullscreen)
           await document.documentElement.requestFullscreen()
@@ -575,6 +540,11 @@ export class Game extends Stage {
         this.hud.sync()
         this.keep()
         const [ic, time, name] = times[this.state.day]
+        if (m === 'photo') {
+          const clock = $('cameraUI').querySelector('.filmTop > span')
+          if (clock) clock.textContent = time
+          this.photoFrame()
+        }
         this.hud.hint(name + ' · ' + time, ic)
         return
       }
@@ -591,7 +561,6 @@ export class Game extends Stage {
       }
       if (key === 'fly' && m === 'play' && this.flight) {
         this.flyPreset(arg)
-        this.sound.play('click')
         return
       }
       if (key === 'drone' || key === 'leaveDrone') {
@@ -617,7 +586,6 @@ export class Game extends Stage {
         ['ability', 'view', 'quiet', 'day', 'jump', 'role', 'screenShot', 'goal'].includes(key)
       )
         return
-      if (this.free && key !== 'shutter' && key !== 'zoom' && key !== 'magnify') this.sound.play('click')
       if (m === 'stops' && key === 'stations') return this.close()
       if (m === 'stops' && key === 'photo') return this.fromMark()
       if (
@@ -637,6 +605,7 @@ export class Game extends Stage {
 }
 Object.assign(
   Game.prototype,
+  Scout,
   Menus,
   Studio,
   Pastimes,
@@ -682,6 +651,9 @@ export async function boot() {
     if (spot && +spot[1] <= stops.length) {
       game.stop(+spot[1] - 1)
       game.draw(0)
+    } else {
+      const route = location.hash.match(/^#scout(?:-([1-7]))?$/)
+      if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }
     document.body.dataset.ok = '1'
     $('boot').classList.add('ready')

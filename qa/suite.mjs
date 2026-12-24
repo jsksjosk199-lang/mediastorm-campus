@@ -9,6 +9,8 @@ const tests = {
   loading: {},
   live: {},
   links: {},
+  scout: {},
+  'scout:touch': mobile,
   bench: {},
   tour: {},
   presets: {},

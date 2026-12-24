@@ -16,10 +16,10 @@ node qa/capture.mjs
 
 ```sh
 node qa/capture.mjs --master
-ffmpeg -framerate 60 -i visuals/master/%05d.jpg -f s16le -ar 48000 -ac 2 -i visuals/master/foley.s16le -vf "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setsar=1" -c:v libx264 -crf 17 -g 120 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart visuals/demo.mp4
+ffmpeg -framerate 60 -i visuals/master/%05d.jpg -vf "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p,setsar=1" -c:v libx264 -crf 17 -g 120 -colorspace bt709 -color_primaries bt709 -color_trc bt709 -an -movflags +faststart visuals/demo.mp4
 ```
 
-完整录制默认使用 1920 × 1080 的视口、1 倍设备缩放，生成 4,500 张 JPEG（60 帧每秒）以及游戏内音效，建议留出 5 GB 或更多空闲空间。录制时脚本会检查每个文件的 JPEG 头和像素尺寸。重用旧目录时还会验证已有帧。上面的第二条命令需要带有 H.264 编码器的 FFmpeg。输出是完整的实机回放，不含作者个人音色、语音模型、字幕和后期配乐。发布页另有经过配音、混音、字幕处理的版本。
+完整录制默认使用 1920 × 1080 的视口、1 倍设备缩放，生成 4,500 张 JPEG（60 帧每秒），建议留出 5 GB 或更多空闲空间。录制时脚本会检查每个文件的 JPEG 头和像素尺寸。重用旧目录时还会验证已有帧。上面的第二条命令需要带有 H.264 编码器的 FFmpeg，生成无声实机回放。发布页的版本另有配音和字幕，个人声音素材和音色模型不随源码提供。
 
 首版 v1.0.0 的浏览器画布为 1920 × 1080，浏览器将页面保存成了 1536 × 864 的帧，最终编码输出为 1080p60。建议使用当前脚本进行新录制。调试录制失败时可先限制 END=10，打开前 11 张图片检查输出，再在新目录跑完整录制。
 
@@ -29,7 +29,3 @@ ffmpeg -framerate 60 -i visuals/master/%05d.jpg -f s16le -ar 48000 -ac 2 -i visu
 - 设定 `TAKE` 环境变量可使用不同的输出目录。仅在相同代码、画质和录制参数下用 `RESUME=1` 重跑未完成的录制。脚本从头推进游戏逻辑，跳过已有的帧文件。
 - `PICKS` 可指定用逗号隔开的帧号，适用于快速检验。`STRIDE=3` 可以只捕获每三帧中的一帧，合成时使用 20 fps。
 - 视口与图形设备会影响字体、抗锯齿、反射和导出编码器。录制速度取决于机器，视频时间由固定步长控制。实际游玩帧率需要单独测试。
-
-## 选用配乐
-
-[配乐脚本](music.py) 只用到合成波形和噪声。要单独导出伴奏，在独立 Python 环境安装 `numpy scipy soundfile` 后运行 `python qa/music.py visuals/score.wav`。如需解说，请自行录制有权使用的旁白。

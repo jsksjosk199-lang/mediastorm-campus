@@ -41,7 +41,7 @@ const lines = {
   ],
   su: [
     '刚才进门的声音很好听。谁愿意跟我去一次水院？我想收一条从屋里走到屋外的声音。',
-    '先把配乐关小。沿着连廊走一圈，看看什么时候脚步声会盖过水声。',
+    '我跑外景会先拍几张照片。回来看见水边的树，就知道那一段要留出风吹树叶的空隙。',
   ],
   ran: [
     '这回拍样衣，能不能别只拍衣服正面？我想留一个同事收起打样板的动作。',
@@ -209,7 +209,6 @@ export const Meeting = {
     if (!saved) return
     this.hud.flash()
     this.keep()
-    this.sound.play('snap')
     this.hud.hint('13 人合影已存入相册', 'camera', 1870)
   },
   meetingAction(key) {
@@ -239,7 +238,6 @@ export const Meeting = {
       m.view = 0
     }
     m.start = this.t
-    this.sound.play('click')
     this.meetingPage()
     this.cameraPose(0, true)
     return true

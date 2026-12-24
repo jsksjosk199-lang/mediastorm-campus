@@ -5,7 +5,6 @@ const s = new Session({ device: dims(1366, 768) })
 await s.execute(async (t) => {
   const g = (cb) => t.eval(cb)
   await g(() => {
-    game.p.settings.sound = false
     game.setQuality(2)
     game.hud.sync()
   })

@@ -4,7 +4,6 @@ import { strict as assert } from 'node:assert'
 const s = new Session({ prefix: process.env.PREFIX || 'match', device: dims(1184, 666) })
 await s.execute(async (t) => {
   await t.eval(() => {
-    game.p.settings.sound = false
     game.hud.sync()
   })
   const goto = async (i) => {

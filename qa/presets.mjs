@@ -7,7 +7,6 @@ await new Session().execute(async (t) => {
   const p = t.page
   const cards = await g(() => {
     game.setQuality(2)
-    game.p.settings.sound = false
     return debugGame.stops
   })
   const pose = () =>

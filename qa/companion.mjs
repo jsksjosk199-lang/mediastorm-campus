@@ -12,7 +12,6 @@ const stamp = async (t, a) => {
 }
 await s.execute(async (t) => {
   await t.eval(() => {
-    game.p.settings.sound = false
     game.hud.sync()
   })
   if (!fast) {

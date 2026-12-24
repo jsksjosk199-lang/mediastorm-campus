@@ -64,7 +64,6 @@ const log = (...args) => {
   fs.appendFileSync(out('take.log'), line + '\n')
   console.log(line)
 }
-const saveAudio = master || B.FOLEY
 const start = performance.now()
 log('Starting', new Date().toISOString(), JSON.stringify(device), 'quality', q, 'start', first, 'end', last)
 await t.execute(async () => {
@@ -142,19 +141,6 @@ await t.execute(async () => {
     if (list.at(-1) < last) await t.eval((n) => take.playTo(n, false), last)
     let r = await t.eval(() => take.report())
     log('Slides', r.slides, 'album', JSON.stringify(r.shots), 'order', JSON.stringify(r.order))
-    if (saveAudio && last === 4499) {
-      const length = await t.eval(() => take.mix())
-      const f = fs.openSync(out('foley.s16le'), 'w')
-      try {
-        for (let start = 0; start < length; start += 96000) {
-          const block = await t.eval((a) => take.part(a), [start, Math.min(length - start, 96000)])
-          fs.writeSync(f, Buffer.from(block, 'base64'))
-        }
-      } finally {
-        fs.closeSync(f)
-      }
-      log('In-game audio', length, 'frames per channel')
-    }
     fs.writeFileSync(
       out('replay.json'),
       JSON.stringify({

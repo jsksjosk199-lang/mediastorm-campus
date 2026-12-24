@@ -153,9 +153,10 @@ el('.compare').addEventListener('click', (e) => {
   setFocus(x >= 0.368 && x <= 0.64 ? 'face' : 'wall')
 })
 function route() {
-  if (location.hash === '#focus') {
-    el('#focus').open = true
-    el('#focus').scrollIntoView({ block: 'start' })
+  if (['#focus', '#scout', '#first', '#how'].includes(location.hash)) {
+    const page = el(location.hash)
+    page.open = true
+    page.scrollIntoView({ block: 'start' })
   }
 }
 window.addEventListener('hashchange', route)

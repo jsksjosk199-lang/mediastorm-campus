@@ -334,7 +334,6 @@ export const Companions = {
     this.setBuddy(o)
     this.hud.sync()
     this.keep()
-    this.sound.play('open')
     this.buddyPage()
   },
   buddyPage() {
@@ -369,7 +368,6 @@ export const Companions = {
     if (!o) return
     this.setBuddy(null)
     this.close()
-    this.sound.play('close')
     this.hud.hint(o.name + ' 回去工作了，按 K 可以再见面', 'talk')
   },
   pair() {
@@ -454,7 +452,6 @@ export const Companions = {
     if (!r) return
     const fresh = zone(this.state) === this.wish()[0] && unique(p.partners, o.id)
     this.keep()
-    this.sound.play('snap')
     this.hud.flash()
     this.hud.sync()
     const preview = $('previewSnap')
@@ -484,7 +481,6 @@ export const Companions = {
     } else if (this.mode === 'groupPhoto') {
       if (key === 'pairAngle') {
         this.pairView(n)
-        this.sound.play('click')
       } else if (key === 'pairPose') {
         const s = this.pairScene
         s.pose = (s.pose + 1) % 3

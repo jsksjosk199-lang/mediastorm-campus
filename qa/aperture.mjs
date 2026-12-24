@@ -21,7 +21,6 @@ await new Session().execute(async (t) => {
   const dist = await g(() => {
     const G = game
     G.setQuality(2)
-    G.p.settings.sound = false
     if (!G.warp({ x: -3.315, z: 14.721, yaw: 0.58, pitch: 0.065 })) throw Error('blocked: entry')
     const o = G.staff[0],
       a = G.state

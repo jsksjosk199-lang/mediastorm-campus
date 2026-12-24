@@ -28,7 +28,7 @@ export class HUD {
     <div id="buddy" class="frost" hidden></div>
     <button data-act="project" id="task" title="今日通告 [B]"></button>
     <div id="rightHud"><div id="utils">
-     ${tool('sound', p.settings.sound ? 'sound' : 'mute', '声音', '', 'sound')}
+     ${tool('scout', 'notebook', '勘景本 · 拍六张同机位照片', '', 'scoutBook')}
      ${tool('fullscreen', 'full', '全屏', '', 'expand')}
      ${tool('help', 'menu', '操作和设置')}
     </div>
@@ -75,7 +75,6 @@ export class HUD {
     $('task').innerHTML =
       `<div class="taskTop"><i>${icon(g.icon, 16)}</i> ${g.step === 7 ? (g.icon === 'spark' ? '今天收工' : '自由探索') : '今日通告'} <em>${g.step === 7 ? icon('check', 14) : pad(n) + ' / ' + pad(m)}</em>${icon('right', 12)}</div><strong>${g.title}</strong><div class="taskSub"><span>${g.sub}</span><i id="range"></i></div>`
     $('time').innerHTML = icon(times[a.day][0], 18) + '<span>' + times[a.day][1] + '</span>'
-    $('utils').querySelector('.sound').innerHTML = icon(p.settings.sound ? 'sound' : 'mute')
     $('centerDot').hidden = a.mode !== 1 || !!this.game.flight
     this.mapAt = -1
     this.z = -1

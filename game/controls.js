@@ -27,7 +27,7 @@ const keyActions = {
   KeyX: 'leaveDrone',
   KeyO: 'fly:orbit',
   KeyC: 'screenShot',
-  KeyU: 'sound',
+  KeyU: 'scout',
   Digit1: 'role:0',
   Digit2: 'role:1',
   Digit3: 'role:2',
@@ -155,14 +155,12 @@ export class Controls {
     const G = this.G,
       el = G.el,
       action = this.action
-    const unlock = () => G.sound.unlock()
     window.addEventListener('blur', () => this.clear())
     window.addEventListener('contextmenu', (e) => {
       if (e.target === el) e.preventDefault()
     })
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return
-      unlock()
       const code = e.code
       if (
         (e.target.matches('input,select,textarea') && code !== 'Escape') ||
@@ -248,7 +246,6 @@ export class Controls {
     })
     document.addEventListener('pointerlockerror', () => G.hud.hint('这里可以按住鼠标拖动转身', 'mouse'))
     window.addEventListener('pointerdown', (e) => {
-      unlock()
       if (e.pointerType === 'touch') document.body.classList.add('touched')
       if (e.target.closest('#joy') && G.free) {
         if (this.stick) return

@@ -99,7 +99,6 @@ export const Menus = {
     Object.assign(p, { brief: i, shots: [null, null, null], cut: null, released: false, light: false })
     this.hud.sync()
     this.keep()
-    this.sound.play('ding')
     this.projectPage()
   },
   map(index = null, floor) {
@@ -227,12 +226,11 @@ export const Menus = {
    ${menuButton('stars', '查看收集、通告和小游戏', '片场纪念册', 'star')}
    ${menuButton('keys', '行走、交谈、取景与航拍', '操作指南', 'help', '?')}
    ${menuButton('about', '重建依据、开源和存档说明', '关于游戏', 'logo')}
-   </div><div class="settingSection"><h3>画面与声音</h3>
+   </div><div class="settingSection"><h3>画面与操作</h3>
    <div class="seg">${['流畅', '标准', '高清'].map((v, i) => btn('quality:' + i, v, s.quality === i ? 'selected' : '')).join('')}</div>
    <p class="note">流畅和标准会按帧率调节渲染分辨率。高清保留更多细节。</p>
    ${range('look', '转向灵敏度', s.look, 0.35, 2.2, 0.05)}
-   ${range('volume', '声音大小', s.volume, 0.01, 1, 0.01)}
-   <div class="switchRow">${btn('sound', s.sound ? '环境声开' : '环境声关', 'outline', s.sound ? 'sound' : 'mute')}${btn('music', s.music ? '音乐开' : '音乐关', 'outline', 'music')}</div>
+   <div class="switchRow">${btn('scout', '六张照片，逛遍三栋楼', 'outline', 'notebook', 'U')}</div>
    <div class="switchRow">${toggle('invert', '反转纵轴')}${toggle('reduce', '减弱晃动')}</div>
    <div class="switchRow">${btn('lock', '锁定鼠标', 'outline', 'mouse', 'L')}${btn('fullscreen', '全屏', 'outline', 'full')}</div>
    <div class="settingsFoot">${btn('home', '回主楼入口', 'plain', 'home')}${btn('saves', '我的存档', 'outline', 'album')}</div></div></div>`
@@ -244,12 +242,10 @@ export const Menus = {
       'menu',
       `<span>进度和照片保存在本机浏览器</span>${btn('close', '继续探索', 'primary', 'play', 'Esc')}`,
     )
-    for (const id of ['volume', 'look'])
-      $(id).oninput = () => {
-        s[id] = Number($(id).value)
-        $(id + 'Out').textContent = Math.round(s[id] * 100) + '%'
-        if (id === 'volume') this.sound.updateSettings()
-      }
+    $('look').oninput = () => {
+      s.look = Number($('look').value)
+      $('lookOut').textContent = Math.round(s.look * 100) + '%'
+    }
   },
   keys() {
     this.open('keys')
@@ -269,6 +265,7 @@ export const Menus = {
       ['空格 / 快门', '在取景器里拍照，关闭光圈时也可单击画面'],
       ['取景时按 V', '切换光圈，点选画面锁焦，按 Q 恢复自动对焦'],
       ['P / C', '打开相册或保存当前画面'],
+      ['U', '打开勘景本，收集同机位照片'],
       ['N / H', '切换光照或隐藏界面'],
       ['T / L', '视频机位或锁定鼠标'],
       ['机位里按 I / F', '浏览全部机位或用当前构图取景'],
@@ -412,7 +409,9 @@ export const Menus = {
       this.showIris()
     }
     this.cameraPose(0, true)
-    this.hud.hint(card.iris ? '点画面锁焦，按快门拍照' : '已对齐机位 · 移动即可自由取景', 'focus', 2240)
+    this.rememberAngle(this.stopNo)
+    this.photoFrame()
+    this.hud.hint(card.iris ? '点画面锁焦，按快门拍照' : '点上方天色换光，原地按快门', 'focus', 2160)
   },
   stepIn() {
     const card = stops[this.stopNo],

@@ -4,7 +4,6 @@ const s = new Session({ prefix: process.env.PREFIX || 'lunch' })
 const ids = []
 await s.execute(async (t) => {
   await t.eval(() => {
-    game.p.settings.sound = false
     game.hud.sync()
   })
   const done = await t.eval(() => {

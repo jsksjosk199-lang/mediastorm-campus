@@ -22,8 +22,7 @@ const icons = {
     '<circle cx="5.6" cy="5.6" r="3.35"/><circle cx="18.4" cy="5.6" r="3.35"/><circle cx="5.6" cy="18.4" r="3.35"/><circle cx="18.4" cy="18.4" r="3.35"/><path d="m5.6 5.6 12.8 12.8m-12.8 0L18.4 5.6"/><rect x="10" y="9" width="4" height="6" rx="1" fill="currentColor"/>',
   megaphone: '<path d="m3 10 15-6v14L3 14Zm3 5 2 6h4l-1.5-5M21 9v4"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-  sound: '<path d="M11 3 5.4 8H2v8h3.4l5.6 5ZM15 8a6 6 0 0 1 0 8M18 4.5a10 10 0 0 1 0 15"/>',
-  mute: '<path d="M11 3 5.4 8H2v8h3.4l5.6 5ZM16 9l6 6m0-6-6 6"/>',
+  notebook: '<path d="M6 3h14v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM4 17h16M8 3v14M11 7h6M11 10h4"/>',
   help: '<circle cx="12" cy="12" r="9.5"/><path d="M8.8 9a3.2 3.2 0 1 1 4.8 2.8c-1 .7-1.6.9-1.6 2.2m0 3h.01"/>',
   full: '<path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>',
   view: '<path d="M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
@@ -42,8 +41,6 @@ const icons = {
   talk: '<path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 11h.1M12 11h.1M17 11h.1" stroke-width="2.5"/>',
   coffee:
     '<path d="M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5Zm13 1h2a3 3 0 0 1 0 6h-2M6 2v2m4-2v2m4-2v2M3 22h16"/>',
-  music:
-    '<path d="M9 17V5l12-3v14M9 9l12-3"/><ellipse cx="5.6" cy="18" rx="3.5" ry="3"/><ellipse cx="17.6" cy="16" rx="3.5" ry="3"/>',
   paw: '<path d="M12 11c-2.5 0-6 4.2-6 6.9C6 21 9 20 12 20s6 1 6-2.1c0-2.7-3.5-6.9-6-6.9Z"/><circle cx="4" cy="10" r="1.7"/><circle cx="20" cy="10" r="1.7"/><circle cx="9" cy="5" r="1.8"/><circle cx="15" cy="5" r="1.8"/>',
   game: '<path d="M6 5h12c2.5 0 4.7 11.6 3.7 13.5-1.4 2.3-4.1-.9-6.2-3.5h-7c-2.1 2.6-4.8 5.8-6.2 3.5C1.3 16.6 3.5 5 6 5Z"/><path d="M8 8v5m-2.5-2.5h5M16 11h.1m1.9-2h.1"/>',
   spark: '<path d="m11 3 2.5 6.4L20 12l-6.5 2.6L11 21l-2.5-6.4L2 12l6.5-2.6Zm8-2v5m-2.5-2.5h5"/>',
