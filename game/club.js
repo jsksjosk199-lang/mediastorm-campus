@@ -174,13 +174,17 @@ function facade(W) {
   guardrail(b, S, -8.884, FLOOR, 38.011, 1.764)
   // The dark lobby rises three shallow steps from the arcade.
   const sill = 0.417
+  const landing = 38.016
   for (let i = 0; i < 3; i++) {
     const z = 39.212 - i * 0.466,
       h = (sill * (i + 1)) / 3
-    b.box(-7.084, h / 2, z, 5.782, h, 0.478, 0x686c6b)
+    // Keep the front nosing fixed. Extend the top block back to the foot
+    // of the flight so short steps cannot fall into a gap at the join.
+    const overlap = i === 2 ? z - 0.234 - landing + 0.008 : 0
+    b.box(-7.084, h / 2, z - overlap / 2, 5.782, h, 0.478 + overlap, 0x686c6b)
     b.box(-7.084, h - 0.032, z + 0.237, 5.797, 0.057, 0.032, 0x575b5c)
     b.box(-7.084, h + 0.003, z + 0.171, 5.746, 0.006, 0.021, 0x494d4c)
-    S.step(-7.084, z, 5.784, 0.468, h)
+    S.step(-7.084, z - overlap / 2, 5.784, 0.468 + overlap, h)
   }
   b.box(-6.028, sill / 2, 36.66, 3.864, sill, 2.769, 0x6c706f)
   S.step(-6.023, 36.666, 3.904, 2.819, sill)
@@ -194,7 +198,7 @@ function facade(W) {
   }
   b.box(-4.355, 0.196, 37.931, 0.494, 0.404, 4.922, 0x656966)
   S.add(-4.359, 37.941, 0.476, 4.938, 1.29)
-  staircase(b, S, -8.906, 38.016, -8.906, 31.209, 1.754, {
+  staircase(b, S, -8.906, landing, -8.906, 31.209, 1.754, {
     y0: sill,
     h: FLOOR - sill,
     color: 0x424748,

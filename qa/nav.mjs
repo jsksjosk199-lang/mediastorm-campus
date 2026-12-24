@@ -107,7 +107,42 @@ for (let src of routes) {
       fails.push(['missed', src.id, fmt(target), coords(p)])
   }
 }
+// Low frame rates can jump over a missing strip of floor at a landing.
+// Walk both ways across each join at several frame rates and offsets.
+let crossings = 0
+for (const [id, r] of S.stairs.entries()) {
+  for (const sign of [1, -1])
+    for (const offset of [-0.28, 0, 0.28])
+      for (const fps of [24, 30, 50, 60, 90, 120, 144])
+        for (const speed of [1.32, 2.782, 4.177, 5.434]) {
+          const initial = sign > 0 ? -0.135 : r.L + 0.135
+          const p = {
+            x: r.start.x + r.u * initial + r.v * offset,
+            z: r.start.z + r.v * initial - r.u * offset,
+            y: sign > 0 ? r.y0 : r.y1,
+          }
+          p.y = S.height(p.x, p.z, p.y)
+          const goal = sign > 0 ? r.L + 0.135 : -0.135
+          let done = false
+          for (let i = 0; i < fps * 18; i++) {
+            const pos = (p.x - r.start.x) * r.u + (p.z - r.start.z) * r.v
+            if (sign * (goal - pos) < 1e-6) {
+              done = true
+              break
+            }
+            const k = sign * Math.min(Math.abs(goal - pos), world.footing.pace(p, speed) / fps)
+            S.move(p, r.u * k, r.v * k)
+            const next = (p.x - r.start.x) * r.u + (p.z - r.start.z) * r.v
+            if (Math.abs(next - pos) < 1e-7) break
+          }
+          if (!done || Math.abs(p.y - (sign > 0 ? r.y1 : r.y0)) > 0.012)
+            fails.push(['stair', id, sign, fps, speed, offset, coords(p)])
+          crossings++
+        }
+}
+console.log('stair and landing traversals', crossings)
 const report = {
+  crossings,
   ms: Math.round(performance.now() - start),
   boxes: S.items.length,
   slabs: S.slabs.length,
