@@ -95,6 +95,7 @@ function sit(member, t, index, active, pic, origin) {
   group.rotation.set(0, PI + turn * 0.295, 0)
   actor.pose(t, 0, 0, 0, active, {
     cue: mouthCue(member, t, active),
+    handsFree: true,
     wave: wave ? 0.91 : 0,
     portrait: pic ? { yaw: 0, tilt: 0 } : null,
   })

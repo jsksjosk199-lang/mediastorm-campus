@@ -172,9 +172,10 @@ export function cameraBody(m) {
   m.box(0, 1184, 185, 18, 3, 23, rim)
   for (const s of [-1, 1]) {
     m.box(s * 10, 1186, 185, 2.5, 4, 21, silver)
-    m.rod([s * 78, 1151, 185], [s * 90, 1151, 185], 4.8, rim, 10)
-    m.rod([s * 88, 1150, 185], [s * 88, 1162, 185], 2.4, silver, 8)
-    m.rod([s * 81, 1159, 185], [s * 91, 1159, 185], 2.3, silver, 8)
+    // A narrow eyelet sits on the rear edge of each shoulder, behind the dials.
+    m.box(s * 73, 1163, 172, 15, 4, 8, rim)
+    for (const dx of [-6, 6]) m.rod([s * 73 + dx, 1164, 172], [s * 73 + dx, 1174, 172], 1.65, silver, 8)
+    m.rod([s * 73 - 7, 1174, 172], [s * 73 + 7, 1174, 172], 1.87, silver, 9)
   }
   wheel(m, 56, 1167, 191, 16, 11)
   wheel(m, -57, 1166, 192, 12, 10)
@@ -241,7 +242,9 @@ export function transmitter(m) {
       casing(m, 0, 43, 0, 13, 99, 12, 5, 0x42484e, 3)
       casing(m, 0, 43, 0, 14, 5, 13, 5, 0x717576, 1)
     })
-    m.rod([s * 45, 1146, 246], [s * 45, 1151, 236], 3.1, ink, 8)
+    // Top mounting ears keep the lanyard clear of the thumbs and antennae.
+    for (const dx of [-6, 6]) m.rod([s * 17 + dx, 1160, 251], [s * 17 + dx, 1172, 251], 1.67, gripGrey, 8)
+    m.rod([s * 17 - 7, 1172, 251], [s * 17 + 7, 1172, 251], 2.16, rim, 8)
   }
 }
 const gripGrey = 0x494f55

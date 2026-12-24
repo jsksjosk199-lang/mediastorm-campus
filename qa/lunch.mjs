@@ -42,6 +42,14 @@ await s.execute(async (t) => {
           heads = [],
           hands = []
         for (let a of [g.population.player[g.state.role], g.buddy.actor]) {
+          if (a.look.equipment) {
+            const data = a.mesh.userData
+            if (!data.stowed || !data.packedCounts.includes(a.mesh.geometry.drawRange.count))
+              throw Error('Camera on the table')
+            const neutral = a.gripLight.rest.array
+            if (a.mesh.geometry.attributes.occlusion.array.some((v, k) => v !== neutral[k]))
+              throw Error('Stale hand shading')
+          }
           if (!a.group.visible) throw Error('invisible')
           for (const s of [-1, 1]) {
             const v = g.camera.position.clone()
@@ -84,6 +92,18 @@ await s.execute(async (t) => {
     if (i === 10) await t.shot('smile')
     assert.equal(await t.hit('Escape'), 'play')
     await t.tick(0.179)
+    assert.equal(
+      await t.eval(() => {
+        const g = game
+        return [g.population.player[g.state.role], g.buddy.actor].every(
+          (a) =>
+            !a.look.equipment ||
+            (!a.mesh.userData.stowed && a.mesh.userData.ranges.includes(a.mesh.geometry.drawRange.count)),
+        )
+      }),
+      true,
+      'equipment returned',
+    )
   }
   await t.fire('album')
   await t.shot('album')

@@ -11,7 +11,7 @@
     "build:dev": "node build.mjs --dev",
     "test": "node --test qa/physics.test.mjs qa/assets.test.mjs && node qa/nav.mjs --all && npm run test:cast",
     "test:cast": "node qa/eyelids.mjs && node qa/articulation.mjs && node qa/stride.mjs && node qa/keyboard.mjs && node qa/follow-through.mjs && npm run test:contacts",
-    "test:contacts": "node qa/grips.mjs && node qa/lap.mjs && node qa/footing.mjs && node qa/stairs.mjs",
+    "test:contacts": "node qa/grips.mjs && node qa/lap.mjs && node qa/tray.mjs && node qa/footing.mjs && node qa/stairs.mjs",
     "test:stairs": "node qa/stairs.mjs --all && node qa/footing.mjs --all",
     "test:browser": "npm run build:dev && node qa/journey.mjs && node qa/presets.mjs",
     "test:production": "npm run build && node qa/live.mjs && node qa/fieldtrip.mjs",

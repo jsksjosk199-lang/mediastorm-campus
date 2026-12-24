@@ -776,7 +776,16 @@ export class Stage {
     W.updateRushes?.(this)
     W.updateCuts?.(this)
     W.updatePrints?.(this)
-    this.population.display(this.t, cam, this.state, this.p, this.chatId, this.catLove)
+    this.population.display(
+      this.t,
+      cam,
+      this.state,
+      this.p,
+      this.chatId,
+      this.catLove,
+      this.mode === 'meeting',
+      this.mode === 'lunch' ? this.lunch.o : null,
+    )
     if (this.mode === 'stops' || this.mode === 'tourIndex')
       for (const token of this.population.tokens) token.visible = false
     const cleared = !!(this.focus?.compare || this.presetEye?.compare)

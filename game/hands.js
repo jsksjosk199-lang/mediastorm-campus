@@ -247,9 +247,9 @@ const fitted = {
     wrist: [-0.12258, 1.115423, 0.133679, -1.70327, 0.16356, 0.08121],
     curl: [
       [
-        [0.35825, 0.15736, 0.93517],
-        [0.64819, 0.92707, 0.39263],
-        [0.20822, 0.00872, -0.21284],
+        [0.1523, -0.04154, 0.99495],
+        [0.96536, 0.53131, 0.19748],
+        [-0.29187, -0.30318, -0.46251],
       ],
       [
         [-0.42807, -0.06138, 0.40285],
@@ -387,9 +387,14 @@ export function grip(kind, s) {
 }
 // Solve the elbow from the intersection of the upper-arm and forearm spheres.
 // The desired hand pose lives in the spine frame, just like the actual camera.
-function reach(b, s, kind, weight, mount) {
+function reach(b, s, kind, weight, mount, release) {
   const [x, y, z, rx, ry, rz] = grip(kind, s)
-  w.set(x, y, z + mount)
+  const controller = kind === 'pilot'
+  w.set(
+    x + s * 0.113 * release,
+    y + (controller ? 0.004 : 0.024) * release,
+    z + mount + (controller ? 0.057 : 0.008) * release,
+  )
   q3.setFromEuler(orientation.set(rx, ry, rz, 'YXZ'))
   solveArm(b, s, weight)
 }
@@ -445,6 +450,34 @@ export function keyboardHands(b, tall, keys, t, typing, thinking, attention) {
       b[digit(s, i, 1)].rotation.z -= s * press * 0.089
       b[digit(s, i, 0)].rotation.z -= s * ((i === 4 ? 0.024 : 0.168) + press * 0.041)
     }
+  }
+}
+// Lunch is a seated conversation. Brace the hands on the free part of
+// the table on either side of the tray instead of moving with the chest.
+export function mealHands(b, look, phase, talk, lift, photo, top) {
+  b.root.updateMatrix()
+  b.spine.updateMatrix()
+  spineFromSeat.multiplyMatrices(b.root.matrix, b.spine.matrix).invert()
+  tiltFromSeat.setFromRotationMatrix(spineFromSeat)
+  // Longer fingers need a shallower resting angle. The elbow pole keeps
+  // long cuffs clear of the rim even when the torso leans forward.
+  const pitch = -1.132 + (look.f ? 0.406 * (1.196 / look.tall - 1) : 0.654 * (1.055 / look.tall - 1))
+  const accent = T.MathUtils.smoothstep(1 - talk, 0, 0.09) * talk
+  for (const s of [-1, 1]) {
+    const offset = Math.sin(0.347 * look.features.seed + 1.253 * s)
+    const motion = Math.sin(phase * 5.621 + 0.18)
+    const rise = photo || s === 1 ? 0 : accent * (0.805 + 0.214 * motion) + 0.05 * lift
+    const spread = 0.341 + 0.012 * offset
+    const wrist = 0.391 + 0.013 * offset + 0.011 * s
+    w.set(s * (spread - rise * 0.091 * rise), top + 0.067 + 0.18 * rise, wrist - 0.03 * rise)
+      .multiplyScalar(1 / look.tall)
+      .applyMatrix4(spineFromSeat)
+      .add(b.spine.userData.base)
+    q3.setFromEuler(
+      orientation.set(pitch - 0.844 * rise, -s * (1.424 - rise * 0.754), s * (0.209 + 0.285 * rise), 'XYZ'),
+    ).premultiply(tiltFromSeat)
+    solveArm(b, s, 1, 1.083)
+    fingers(b, s, 0.251 + 0.074 * rise, 0, null, 0.46 * rise)
   }
 }
 // Seat-frame points travel with the thighs, independent of the speaker's
@@ -513,14 +546,22 @@ export function lapHands(b, a, index, phase, emphasis, wave) {
     fingers(b, s, 0.307 + 0.044 * variation + 0.097 * arc * lift, 0, null, lift * 0.34)
   }
 }
-export function handle(b, a, s, phase, wave, walk, air, sit, gesture) {
-  const kind = a.id !== 'zhi' && a.style === 2 ? 'camera' : a.style === 4 ? 'pilot' : null
-  const strength = kind ? (1 - unit(wave)) * (1 - unit(sit)) * (1 - unit(air)) : 0
-  if (strength > 0.001) reach(b, s, kind, strength, a.mount ?? 0)
+export function handle(b, a, s, phase, wave, walk, gesture, free) {
+  const kind = free ? null : a.id !== 'zhi' && a.style === 2 ? 'camera' : a.style === 4 ? 'pilot' : null
+  // Keep a secure grip in a jump or on a slide. When greeting someone,
+  // clear the housing with the right hand before swinging above the shoulder.
+  const strength = kind ? 1 - T.MathUtils.smoothstep(wave, 0.26, 0.91) : 0
+  if (strength > 0) reach(b, s, kind, strength, a.mount ?? 0, T.MathUtils.smoothstep(wave, 0, 0.355))
   const rest = clamp(
     0.523 + 0.137 * Math.sin(phase * 1.127 + s * 1.21) + 0.31 * walk - 0.237 * gesture,
     0.146,
     1,
   )
-  fingers(b, s, rest, strength, kind, wave)
+  const curl = kind ? 1 - T.MathUtils.smoothstep(wave, 0.12, 0.46) : 0
+  fingers(b, s, rest, curl, kind, wave)
+  if (kind === 'pilot' && wave > 0) {
+    // The thumb needs to lift off the orange stick before the controller clears.
+    const lift = T.MathUtils.smoothstep(wave, 0, 0.089) * (1 - T.MathUtils.smoothstep(wave, 0.13, 0.39))
+    b[digit(s, 0, 0)].rotation.x -= 0.147 * lift
+  }
 }

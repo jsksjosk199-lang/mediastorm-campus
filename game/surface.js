@@ -453,4 +453,40 @@ export function finishSkin(m, a, mesh) {
   for (let i = 0; i < packed.length; i++) packed[i] = Math.round(normal.array[i] * 32767)
   mesh.geometry.setAttribute('normal', new T.BufferAttribute(packed, 3, true))
   mesh.material = mat
+  if (a.equipment && entry?.length === 4 && entry[0] === m.n)
+    return gripShade(mesh.geometry.attributes.occlusion, entry)
+}
+
+// Most actors have a single static occlusion buffer. Four carry equipment.
+// Keep the two hands separate so the lens stays shaded during a greeting.
+// Only update the sparse records when contact changes.
+function gripShade(attribute, entry) {
+  const rest = attribute.clone()
+  const base = rest.array,
+    out = attribute.array
+  const layers = entry.slice(2).map((s) => new Uint8Array(bytes(s)))
+  let previous = -1
+  function update(wave, free) {
+    const level = free ? -1 : Math.round(12 * (1 - T.MathUtils.smoothstep(wave, 0, 0.136)))
+    if (level === previous) return
+    previous = level
+    for (const layer of layers) {
+      for (let i = 0; i < layer.length; i += 3) {
+        const j = (layer[i] | (layer[i + 1] << 8)) * 2
+        out[j] = base[j]
+      }
+    }
+    if (!free) {
+      for (let side = 0; side < 2; side++) {
+        const layer = layers[side],
+          weight = (side ? 1 : level / 12) / 255
+        for (let i = 0; i < layer.length; i += 3) {
+          const j = (layer[i] | (layer[i + 1] << 8)) * 2
+          out[j] += Math.round((255 - out[j]) * layer[i + 2] * weight)
+        }
+      }
+    }
+    attribute.needsUpdate = true
+  }
+  return { rest, update }
 }

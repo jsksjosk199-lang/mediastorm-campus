@@ -255,8 +255,11 @@ function props(m, a) {
     // Lift the camera clear of the coat, and solve both wrists from the same offset.
     const shell = Math.max(...[1068, 1102, 1125, 1152, 1171].map((y) => m.front(0, y, 104)))
     a.mount = Math.max(0, shell - (style === 2 ? 121 : 137)) * 0.001
+    const loop = m.n
     harness(m, a)
+    const gear = m.n
     fixture(m, [0, 0, a.mount * 1000], [0, 0, 0], () => (style === 2 ? cameraBody(m) : transmitter(m)))
+    a.equipment = { loop, gear, end: m.n }
   } else if (a.en !== 'LIGHTING') pass(m, accent, a)
   if (style === 6 || style === 0) {
     m.loft(

@@ -21,7 +21,15 @@ const HALF = PI / 2,
   plinth = 0xa48965,
   brandy = 0xa25632,
   cobalt = 0x32388c
-export const lunchTable = { x: -35.423, z: 44.351, h: 0.792 }
+export const lunchTable = {
+  x: -42.1415 + 2 * 3.359,
+  z: 44.351,
+  h: 0.792,
+  trays: [
+    { x: -0.177, z: -0.485, yaw: -HALF + 0.045, seed: 49 },
+    { x: 0.165, z: -0.483, yaw: HALF + 0.031, seed: 81 },
+  ],
+}
 function mushroom(b, x, y, z) {
   b.at(x, y, z, 0, () => {
     b.cone(0, 0.103, 0, 0.122, 0.204, 0.122, 0xf5ecdc)
@@ -169,8 +177,7 @@ function windowTables(b, S) {
         if (s > 0 && k === 2) {
           meal(b, -0.185, h + 0.006, 0.429, -HALF + 0.073, 17)
           meal(b, 0.171, h + 0.006, 0.43, HALF - 0.077, 89)
-          meal(b, -0.177, h + 0.006, -0.485, -HALF + 0.045, 49)
-          meal(b, 0.165, h + 0.006, -0.483, HALF + 0.031, 81)
+          for (const tray of lunchTable.trays) meal(b, tray.x, h + 0.006, tray.z, tray.yaw, tray.seed)
         }
       })
       S.add(x, z, 1.781, 1.97, 0.83)

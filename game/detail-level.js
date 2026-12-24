@@ -29,7 +29,6 @@ function unpack(data, array, j, count) {
   if (__DEV__ && offset !== packed.length) throw Error('Malformed level buffer')
 }
 function selectTriangles(renderer, scene, camera, g) {
-  const [near, middle, far] = this.userData.ranges
   let tier = 0
   if (camera.isPerspectiveCamera) {
     center.set(0, 0.954, 0).applyMatrix4(this.matrixWorld).applyMatrix4(camera.matrixWorldInverse)
@@ -47,10 +46,24 @@ function selectTriangles(renderer, scene, camera, g) {
     tier = pixels > (was === 0 ? 313 : 355) ? 0 : pixels > (was === 2 ? 121 : 106) ? 1 : 2
     if (__DEV__ && force >= 0) tier = force
   }
-  this.userData.tier = tier
-  if (tier === 0) g.setDrawRange(0, near)
-  if (tier === 1) g.setDrawRange(near, middle)
-  if (tier === 2) g.setDrawRange(near + middle, far)
+  applyTier(g, this.userData, tier)
+}
+function applyTier(g, data, tier) {
+  data.tier = tier
+  const { stowed, packedCounts, ranges } = data
+  const [near, middle] = ranges
+  const count = stowed && packedCounts ? packedCounts[tier] : ranges[tier]
+  g.setDrawRange(tier === 0 ? 0 : tier === 1 ? near : near + middle, count)
+}
+// A participant can be off camera or hidden in first person when lunch ends.
+// Restore the active range immediately, even before the next render pass.
+export function stowKit(actor, value) {
+  const { mesh, gripLight } = actor
+  const data = mesh.userData
+  if (!data.packedCounts || data.stowed === value) return
+  data.stowed = value
+  applyTier(mesh.geometry, data, data.tier ?? 0)
+  if (!value) gripLight?.update(0, false)
 }
 export function shareLevels(mesh, source) {
   const ranges = source.userData.ranges
@@ -70,7 +83,29 @@ export function detailLevels(actor) {
   indices.set(g.index.array)
   unpack(first, indices, near, middle)
   unpack(last, indices, near + middle, far)
-  g.setIndex(new T.BufferAttribute(indices, 1))
   mesh.userData.ranges = [near, middle, far]
+  // Pack the hanging kit last in each level. At lunch it is put away.
+  // Changing the visible prefix keeps the same skin, materials and shadows.
+  if (actor.look.equipment) {
+    const { loop, end } = actor.look.equipment
+    let first = 0
+    mesh.userData.packedCounts = mesh.userData.ranges.map((count) => {
+      const stop = first + count
+      const held = []
+      let write = first
+      for (let i = first; i < stop; i += 3) {
+        if (indices[i] >= loop && indices[i] < end) held.push(indices[i], indices[i + 1], indices[i + 2])
+        else {
+          indices[write++] = indices[i]
+          indices[write++] = indices[i + 1]
+          indices[write++] = indices[i + 2]
+        }
+      }
+      indices.set(held, write)
+      first = stop
+      return count - held.length
+    })
+  }
+  g.setIndex(new T.BufferAttribute(indices, 1))
   shareLevels(mesh, mesh)
 }

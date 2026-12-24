@@ -15,7 +15,7 @@ export function createActor(desc) {
   face(rig, look)
   const b = rig.b,
     mesh = rig.finish()
-  finishSkin(rig, look, mesh)
+  const gripLight = finishSkin(rig, look, mesh)
   const group = new T.Group()
   group.name = desc.name || '职员'
   group.add(mesh)
@@ -53,6 +53,7 @@ export function createActor(desc) {
     const wave = opts.wave || 0,
       air = opts.air || 0,
       sit = opts.sit || 0
+    gripLight?.update(wave, opts.handsFree)
     const phase = t + offset
     const breath = Math.sin(phase * 2.09) * 0.0042
     const swing = cycle()
@@ -136,6 +137,9 @@ export function createActor(desc) {
         ankle.rotation.x = lerp(ankle.rotation.x, angle - knee, plant)
       }
       const hand = wave * (i ? 0 : 1)
+      // The raised arm no longer drives the running cycle. Leave the
+      // opposite arm free to balance the stride.
+      const drive = 1 - T.MathUtils.smoothstep(hand, 0.142, 0.792)
       const speak = (0.24 * chat + 0.76 * speaking) * (s === stance ? 0.355 : 0.859)
       const loose = rest * (1 - wave) * (1 - 0.74 * chat) * (s * stance > 0 ? 1 : 0.26)
       const gesture = speak * (0.83 + 0.158 * Math.sin(t * 4.4 + i))
@@ -148,8 +152,7 @@ export function createActor(desc) {
         lerp(
           0.172 +
             loose * (0.078 + 0.103 * wristBias) +
-            sway +
-            run * 0.11 +
+            drive * (sway + run * 0.11) +
             0.038 * Math.cos(phase * 1.48 + i) -
             gesture * 0.395 -
             0.61 * hand,
@@ -162,9 +165,9 @@ export function createActor(desc) {
           (0.137 +
             0.093 * loose +
             (look.style === 7 ? 0.062 : 0) +
-            run * 0.106 +
+            drive * run * 0.106 +
             0.024 * Math.sin(phase * 1.24 + i) +
-            air * 0.869 +
+            drive * air * 0.869 +
             hand * 0.94 +
             gesture * 0.157 +
             sit * 0.52 -
@@ -173,8 +176,7 @@ export function createActor(desc) {
       b['elbow' + s].rotation.set(
         -0.294 -
           loose * (0.296 + 0.077 * wristBias) +
-          curl -
-          walk * (0.126 + run * 0.695) -
+          drive * (curl - walk * (0.126 + run * 0.695)) -
           0.024 * Math.sin(phase * 2.13 + i) -
           gesture * 0.92 -
           1.91 * hand -
@@ -190,7 +192,7 @@ export function createActor(desc) {
         -s * (0.186 + 0.303 * wristBias * rest) + hand * 1.39,
         s * (0.009 + 0.077 * gesture),
       )
-      handle(b, look, s, phase, hand, walk, air, sit, gesture)
+      handle(b, look, s, phase, hand, walk, gesture, opts.handsFree)
       const contact = 1 - lift * 0.73 * walk
       feet[i].position.x = 0.118 * s
       feet[i].position.z = (reach + 0.046) * look.tall
@@ -218,5 +220,5 @@ export function createActor(desc) {
     return head.clone().applyMatrix4(group.matrixWorld)
   }
   pose(0)
-  return { desc, group, mesh, shadow, feet, b, look, pose, dispose, focus, eyes: head.y }
+  return { desc, group, mesh, shadow, feet, b, look, pose, dispose, focus, eyes: head.y, gripLight }
 }

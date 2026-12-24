@@ -2,6 +2,8 @@ import { V, PI, clamp } from './kit.js'
 import { spots } from './data.js'
 import { lunchTable as seat } from './dining.js'
 import { plantSoles } from './seating.js'
+import { mealHands } from './hands.js'
+import { stowKit } from './detail-level.js'
 import { unique } from './story.js'
 import { $, btn, tool, kicker, pad } from './hud.js'
 
@@ -88,7 +90,11 @@ function seated(actor, side, t, chat, photo) {
   group.visible = true
   group.position.set(seat.x + side * 0.682, 0.003, seat.z - 0.461)
   group.rotation.set(0, -side * HALF, 0)
-  actor.pose(t, 0, 0, 0, talk, { portrait: photo ? { yaw: 0, tilt: 0 } : null })
+  stowKit(actor, true)
+  actor.pose(t, 0, 0, 0, talk, {
+    handsFree: true,
+    portrait: photo ? { yaw: 0, tilt: 0 } : null,
+  })
   b.root.position.set(0, 0.55 / scale, -0.018)
   b.root.rotation.set(0.037, 0, 0)
   const glance = photo ? -1.31 * side : Math.sin(phase * 0.88) * 0.063
@@ -102,12 +108,7 @@ function seated(actor, side, t, chat, photo) {
   )
   b.smile.position.y = photo ? -0.00635 : -0.00754
   plantSoles(b, scale, -0.006, actor.feet)
-  for (let k of [-1, 1]) {
-    const gest = photo ? 0 : k === -1 ? (talk ? 0.44 + 0.228 * Math.sin(phase * 6.226) : 0.044 * lift) : 0
-    b['arm' + k].rotation.set(-0.624 + gest * 0.183 + breath, 0.061 * k - turn * 0.57, 0.188 * k)
-    b['elbow' + k].rotation.set(-1.339 - 0.932 * gest - (1 - scale) * 0.284, -0.494 * k, -k * 0.134)
-    b['hand' + k].rotation.set(-0.048 + 0.317 * gest, -1.088 * k, -k * 0.169)
-  }
+  mealHands(b, look, phase, talk, lift, photo, seat.h + 0.001)
   actor.shadow.position.y = 0.019
 }
 function composition(g) {
@@ -236,7 +237,10 @@ export const Lunch = {
     return true
   },
   leaveLunch() {
-    this.photoLens = this.lunch?.oldLens
+    if (!this.lunch) return
+    stowKit(this.population.player[this.state.role], false)
+    stowKit(this.lunch.o.actor, false)
+    this.photoLens = this.lunch.oldLens
     this.lunch = null
   },
 }

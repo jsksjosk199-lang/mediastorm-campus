@@ -377,8 +377,9 @@ export function populate(scene, renderer, badges = null, ground = null) {
       p.distant = !approach
     }
   }
-  function display(t, camera, a, p, chatId, catLove) {
+  function display(t, camera, a, p, chatId, catLove, meeting, guest) {
     for (const o of staff) {
+      if (meeting || o === guest) continue
       const { actor } = o
       const d = dist(camera.position, o)
       actor.group.visible =

@@ -218,6 +218,7 @@ function sharedModel(actor, tint, index) {
     g = new T.BufferGeometry()
   for (const [k, a] of Object.entries(base.attributes))
     g.setAttribute(k, k === 'color' || k === 'follicle' ? a.clone() : a)
+  if (actor.gripLight) g.setAttribute('occlusion', actor.gripLight.rest)
   mesh.userData.skinProfile = deskProfiles[index]
   setFace(deskProfiles[index], mesh.userData.faceRange, g.attributes.follicle.array)
   const seed = 3.37 + index * 14.742

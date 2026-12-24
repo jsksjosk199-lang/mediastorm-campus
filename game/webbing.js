@@ -205,9 +205,11 @@ export function buckle(m, site, w, highlight = 0x685d4a) {
 }
 export function harness(m, a) {
   const camera = a.style === 2
-  const p = camera ? 88 : 45
+  // The shutter grip needs the space behind the top plate. On the
+  // controller route the two ends between the sticks, above the display.
+  const p = camera ? 73 : 17
   for (const s of [-1, 1]) {
-    const endpoint = camera ? 185 : 234
+    const endpoint = camera ? 172 : 251
     const d = a.mount * 1000
     const strap = belt(
       m,
@@ -216,13 +218,13 @@ export function harness(m, a) {
         [s * 96, 1468, 60],
         [s * 107, 1407, 104],
         [s * 113, 1342, 131],
-        [s * (camera ? 105 : 94), 1262, 142 + d * 0.59],
-        [s * p, camera ? 1156 : 1149, endpoint + d],
+        [s * (camera ? 94 : 73), 1262, (camera ? 142 : 171) + d * 0.59],
+        [s * p, camera ? 1173 : 1171, endpoint + d],
       ],
       camera ? 25 : 17,
       camera ? 0x212328 : 0x343b41,
       camera ? 0x955240 : 0x748185,
-      0.556,
+      camera ? 0.33 : 0.48,
     )
     buckle(m, strap(0.726), camera ? 20 : 16, 0x757271)
   }
