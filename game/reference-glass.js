@@ -160,7 +160,46 @@ export function openGlass(g) {
     },
     on,
   )
+  // A touch release immediately after a slider drag can arrive without a click.
+  // Give native activation priority. Retry only an unambiguous tap on this
+  // exact close button, and never carry a pending tap into another viewer.
+  const closeButton = get('[data-act="glassClose"]')
+  let press = null,
+    pendingClose
+  closeButton.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType !== 'touch' || !e.isPrimary) return
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }
+    },
+    on,
+  )
+  closeButton.addEventListener(
+    'pointercancel',
+    () => {
+      press = null
+    },
+    on,
+  )
+  closeButton.addEventListener(
+    'pointerup',
+    (e) => {
+      const start = press
+      press = null
+      if (!start || e.pointerId !== start.id || e.timeStamp - start.at > 650) return
+      const { clientX: x, clientY: y } = e
+      if (Math.hypot(x - start.x, y - start.y) > 12) return
+      const r = closeButton.getBoundingClientRect()
+      if (x < r.left || x > r.right || y < r.top || y > r.bottom) return
+      clearTimeout(pendingClose)
+      pendingClose = setTimeout(() => {
+        if (closeButton.isConnected && !controller.signal.aborted) closeButton.click()
+      }, 100)
+    },
+    on,
+  )
   const dispose = () => {
+    clearTimeout(pendingClose)
     clearTimeout(timer)
     version++
     controller.abort()

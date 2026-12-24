@@ -85,6 +85,50 @@ export async function testGlass(t) {
   await t.tap('glassGrid')
   assert.ok(await page.locator('.glassGuide').isVisible())
   await t.shot('frameSplit', 60)
+  if (await page.evaluate(() => navigator.maxTouchPoints)) {
+    // Verify the touch path after the slider has captured a pointer. Some
+    // browsers suppress a click following a pan, even when pointerup arrives.
+    const close = page.locator('[data-act="glassClose"]')
+    const bounds = await close.boundingBox()
+    const x = bounds.x + bounds.width / 2
+    const y = bounds.y + bounds.height / 2
+    const cdp = await page.context().newCDPSession(page)
+    const touch = (type, dx = 0) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: ['touchStart', 'touchMove'].includes(type) ? [{ x: x + dx, y }] : [],
+      })
+    try {
+      await touch('touchStart')
+      await touch('touchMove', -65)
+      await touch('touchEnd')
+      await page.waitForTimeout(175)
+      assert.ok(await close.isVisible(), 'Dragging away must not dismiss the viewer')
+      await touch('touchStart')
+      await touch('touchCancel')
+      await page.waitForTimeout(175)
+      assert.ok(await close.isVisible(), 'A cancelled tap must not close anything')
+    } finally {
+      await cdp.detach()
+    }
+    // Make the missing browser click deterministic on fast and slow hosts.
+    await close.evaluate((button) => {
+      button.addEventListener(
+        'click',
+        (e) => {
+          if (e.isTrusted) e.stopImmediatePropagation()
+        },
+        { capture: true, once: true },
+      )
+    })
+    await close.tap()
+    await page.locator('.glassViewer').waitFor({ state: 'detached', timeout: 2700 })
+    assert.deepEqual(await state(), ['stops', false, false, false])
+    await t.tap('glassOpen')
+    await page.waitForTimeout(180)
+    assert.ok(await page.locator('.glassViewer').isVisible())
+    console.log('Touch drag-off, cancel, missing click and reopen OK')
+  }
   await t.hit('Escape')
   assert.deepEqual(await state(), ['stops', false, false, false])
   assert.equal(await page.locator('.glassViewer').count(), 0)
