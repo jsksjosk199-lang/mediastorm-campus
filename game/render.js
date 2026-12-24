@@ -138,7 +138,7 @@ export class Stage {
     await report('准备剧组和器材', 0.56)
     await skin
     sizeSkin(this.quality, compactGPU(renderer))
-    this.population = populate(this.scene, this.renderer, await badges)
+    this.population = populate(this.scene, this.renderer, await badges, W.footing)
     const { staff, portraits, faces } = this.population
     this.staff = staff
     this.portraits = portraits
@@ -411,7 +411,7 @@ export class Stage {
         a.yaw = aim(a.yaw, yaw, 1 - Math.exp(-dt * 6.37))
         a.pitch = math(a.pitch, clamp(Math.atan2(a.y - (goal.y || 0), d) * 0.6 + 0.114, -0.26, 0.53), dt, 5)
       }
-      const step = Math.min(dt * (this.boost > 0 ? 5.53 : 4.177), d)
+      const step = Math.min(dt * this.world.footing.pace(a, this.boost > 0 ? 5.53 : 4.177), d)
       space.move(a, dx * step, dz * step)
       p.blocked = dist(a, { x: prevX, z: prevZ }) < step * 0.42 ? p.blocked + dt : 0
       if (p.blocked > 0.44) {
@@ -422,7 +422,8 @@ export class Stage {
         else this.path.wait = 1
       }
     } else if (walking) {
-      const k = (this.boost > 0 ? 1.32 : 1) * (run ? 5.434 : 2.782) * dt
+      const pace = (this.boost > 0 ? 1.32 : 1) * (run ? 5.434 : 2.782)
+      const k = this.world.footing.pace(a, pace) * dt
       // Gently steer around the people standing in doorways.
       let sx = dx * k,
         sz = dz * k
@@ -678,12 +679,14 @@ export class Stage {
         o.group.rotation.set(0, this.angle, 0, 'YXZ')
         o.pose(t, this.gait, k, 0, 0, {
           clearance: 0.012,
+          ground: this.trip ? null : this.world.footing,
+          lift: this.jump,
           air: clamp(this.jump * 2.32, 0, 1),
           wave: this.poseWave || 0,
           portrait: this.portraitAim,
         })
       }
-      if (!special?.seated) o.shadow.position.y = 0.017 - this.jump
+      if (this.trip && !special?.seated) o.shadow.position.y = 0.017 - this.jump
     }
   }
   nearPin() {

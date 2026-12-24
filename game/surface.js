@@ -131,7 +131,26 @@ vec3 footprint=fwidth(mm);
 float spread=max(footprint.x,max(footprint.y,footprint.z));
 float micro=1.-smoothstep(.38,2.6,spread);
 float grain=micro*mottling(floor(mm*1.81));
-if(part==7.){
+float nail=0.;
+if(part==8.){
+  // A rounded nail bed, translucent free edge and darker cuticle. Fade
+  // from material detail to vertex colour before the lines turn subpixel.
+  vec3 tip=(vSurface.xyz*2.-1.)*vec3(3.,10.,12.);
+  float closeView=1.-smoothstep(2.6,9.,spread);
+  float back=smoothstep(.68,3.17,tip.z);
+  vec2 pad=abs(tip.xy);
+  float outline=length(max(vec2(0.),pad-vec2(.31,.27)))-.648;
+  float aa=.047+.123*min(spread,1.8);
+  nail=(1.-smoothstep(-aa,aa,outline))*back*closeView;
+  float rim=(1.-smoothstep(.018,.185+aa,abs(outline-.061)))*back*closeView;
+  float edge=smoothstep(.593,.881,tip.y);
+  float flex=abs(tip.y+3.21+.152*cos(tip.x*1.69)+.021*sin(tip.x*8.));
+  float fold=(1.-smoothstep(.082,.24,flex))*back*closeView;
+  float blush=(1.-smoothstep(1.1,3.,abs(tip.y)))*closeView;
+  diffuseColor.rgb*=vec3(1.,1.-.084*blush,1.-.069*blush)*(1.-.192*rim-.169*fold);
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.971,.784,.812)+vec3(.053,.047,.051)+vec3(.187,.19,.196)*edge,nail);
+  diffuseColor.rgb*=1.+grain*.082+.026*closeView*mottling(floor(mm*.37));
+} else if(part==7.){
   vec3 texel=texture2D(filmDress,vSurface.xy).rgb;
   float mean=dot(texel,vec3(.28,.55,.17));
   float dye=clamp(mean/max(.10,vSurface.z),.15,1.82);
@@ -292,6 +311,7 @@ mat.onBeforeCompile = (s) => {
         `
       #include <roughnessmap_fragment>
       if(part==1.) roughnessFactor=.606+.093*grain;
+      if(part==8.) roughnessFactor=mix(.598+.11*grain,.347,nail);
       if(part==2.||part==6.) roughnessFactor=.73+.09*grain;
       if(part==3.) roughnessFactor=.28;
       if(part==4.) roughnessFactor=.435;
@@ -301,6 +321,7 @@ mat.onBeforeCompile = (s) => {
       .replace(
         '#include <opaque_fragment>',
         `
+      if(part==8.)outgoingLight+=diffuseColor.rgb*vec3(.079,.028,.013)*(1.-max(dot(normal,normalize(vViewPosition)),0.));
       if(part==1.) {
         float fresnel=1.-max(dot(normal,normalize(vViewPosition)),0.);
         outgoingLight+=diffuseColor.rgb*vec3(.056,.022,.014)*fresnel;
@@ -312,7 +333,7 @@ mat.onBeforeCompile = (s) => {
       )
   lightPortrait(s)
 }
-mat.customProgramCacheKey = () => 'crew-surface/1'
+mat.customProgramCacheKey = () => 'crew-surface/2'
 export function finishSkin(m, a, mesh) {
   mesh.geometry.userData.faceOffset = m.cheeks
   const uv = new Uint16Array(bytes(a.f ? atlas.female : atlas.male))
@@ -331,6 +352,14 @@ export function finishSkin(m, a, mesh) {
       surface[j + 1] = Math.round(65535 * (y + (h * src[i + 4]) / 32767))
       surface[j + 2] = type === 7 ? cuts.median[slot * 4 + (src[i + 7] >> 8)] * 257 : slot * 4096
       surface[j + 3] = type * 8192
+    }
+  }
+  for (const { start, marks } of m.hands || []) {
+    for (let i = 0, j = start * 4; i < marks.length; i += 3, j += 4) {
+      surface[j] = marks[i]
+      surface[j + 1] = marks[i + 1]
+      surface[j + 2] = marks[i + 2]
+      surface[j + 3] = 65535
     }
   }
   if (m.knit)
@@ -394,6 +423,16 @@ export function finishSkin(m, a, mesh) {
   // Remove specular pinches where the irregular cut meets the neck rings.
   const { normal, position } = mesh.geometry.attributes
   const n = m.neck
+  if (m.cuffs) {
+    const left = new T.Vector3(),
+      right = new T.Vector3()
+    for (const [i, j] of m.cuffs.joints) {
+      left.fromBufferAttribute(normal, i).add(right.fromBufferAttribute(normal, j)).normalize()
+      normal.setXYZ(i, left.x, left.y, left.z)
+      normal.setXYZ(j, left.x, left.y, left.z)
+      contact[i * 2] = contact[j * 2] = Math.min(contact[i * 2], contact[j * 2])
+    }
+  }
   const vertexNormal = new T.Vector3(),
     local = new T.Vector3()
   for (let k = n.first; k < n.last; k++) {

@@ -1,3 +1,4 @@
+import { registerSurface } from './footing.js'
 import { T, PI, TAU, canvas, texture, txt, en, cn, paint, random, clamp } from './kit.js'
 
 export const white = 0xebece9,
@@ -352,6 +353,7 @@ export function surface(kind, rx = 1, rz = 1, col = 0xffffff) {
   return m
 }
 export function floor(b, x, z, w, d, kind = 'tile', y = 0.006, tile = 5, ry = 0, c = 0xffffff) {
+  registerSurface(b, x, y, z, w, d, ry)
   b.plane(x, y, z, w, d, ry, -PI / 2, surface(kind, w / tile, d / tile, c))
 }
 export function strip(b, space, x, y, z, w, d, h, col = white, blocking = true) {

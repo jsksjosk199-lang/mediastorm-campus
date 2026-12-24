@@ -79,7 +79,7 @@ npm run build
 | 光照、反射和景深 | [间接光](game/indirect.js)、[反射探针](game/radiance.js)、[取景器景深](game/aperture.js)、[计算说明](qa/trace/README.md) |
 | 机位和自由行走 | [机位表](game/stops.js)、[碰撞与寻路](game/space.js)、[滑梯轨迹](game/slides.js) |
 | 故事和同事 | [角色与地点](game/data.js)、[同行](game/companion.js)、[看片会](game/meeting.js)、[工位](game/office.js) |
-| 人物造型与动作 | [皮肤与头发着色](game/portrait-light.js)、[眼睛](game/cornea.js)、[手指](game/hands.js)、[脚步](game/stride.js)、[台词口形](game/articulation.js) |
+| 人物造型与动作 | [皮肤与头发着色](game/portrait-light.js)、[眼睛](game/cornea.js)、[手指](game/hands.js)、[脚步](game/stride.js)、[台阶与门槛](game/footing.js)、[台词口形](game/articulation.js) |
 | 三镜练习和对照 | [创作者手记](game/credits.js)、[分镜](game/assignments.js)、[空镜检查](qa/comparison.mjs) |
 | 勘景和拼图 | [路线与机位判定](game/scout.js)、[照片排版](game/contact-sheet.js) |
 | 影片和本地存档 | [剪辑与相册](game/studio.js)、[MP4 封装](game/mp4.js)、[存档卡](game/archives.js) |
@@ -88,11 +88,12 @@ npm run build
 
 ```sh
 npm test
+npm run test:stairs
 npm run test:production
 npm run test:extended
 ```
 
-第一条会检查模型数据、桌球物理、园区路线、眨眼、口形、步态和指尖落键。后两条需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
+`npm test` 检查模型数据、桌球物理、园区路线、眨眼、口形、步态、握持、坐姿和指尖落键。`npm run test:stairs` 让 6 个可玩身份和 12 位同事逐一走过三段楼梯，包括上下楼、急停、横移和转身。后两条需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
 
 更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
 

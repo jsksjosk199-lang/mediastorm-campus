@@ -1,3 +1,4 @@
+import { walkingBlock } from './footing.js'
 import { T, V, Batch, PI, lerp, txt, en } from './kit.js'
 import { FLOOR } from './data.js'
 import {
@@ -131,6 +132,7 @@ export function staircase(b, space, x, z, endX, endZ, w, opts = {}) {
   })
   if (glass) glassRamp(b, x, z, ux, uz, l, w, h, y0)
   const stair = space.stair(x, z, endX, endZ, w - 0.082, y0, y0 + h)
+  stair.treads = n
   for (let i of [-1, 1]) {
     const px = x + ux * l * 0.5 - i * uz * w * 0.5,
       pz = z + uz * l * 0.5 + i * ux * w * 0.5
@@ -245,7 +247,7 @@ export function portal(W, b, wid, side) {
     top = isCrew ? 3.118 : 3.014
   b.at(x, 0, z, rot, () => {
     b.box(0, (h + top) / 2, -0.946, wid, h - top, 2.09, col)
-    b.box(0, 0.018, 0.71, doorWidth + 0.089, 0.024, 1.612, 0x343738)
+    walkingBlock(b, 0, 0.018, 0.71, doorWidth + 0.089, 0.024, 1.612, 0x343738)
     for (const i of [-1, 1]) {
       const sideW = (wid - doorWidth) / 2
       b.box(i * (doorWidth / 2 + sideW * 0.5), h / 2, -0.94, sideW, h, 2.085, col)
@@ -254,8 +256,8 @@ export function portal(W, b, wid, side) {
       b.box(i * (wid / 2 - 0.031), h / 2, -0.93, 0.09, h, 2.168, col)
     }
     b.box(0, top - 0.028, -0.313, doorWidth, 0.063, 0.813, isCrew ? 0xdbd4c6 : 0xdfddd3)
-    b.box(0, 0.028, -0.336, doorWidth, 0.043, 0.813, 0x9c9f9d)
-    b.box(0, 0.015, -1.342, doorWidth, 0.028, 1.194, 0xd7d8d2)
+    walkingBlock(b, 0, 0.028, -0.336, doorWidth, 0.043, 0.813, 0x9c9f9d)
+    walkingBlock(b, 0, 0.015, -1.342, doorWidth, 0.028, 1.194, 0xd7d8d2)
     if (isCrew) {
       for (let j = 0; j < 127; j++) {
         const t = ((j + 0.5) / 127) * wid - wid * 0.5

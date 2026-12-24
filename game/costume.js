@@ -6,6 +6,7 @@ import { jacket, belt, harness, pass, buckle } from './webbing.js'
 import { cameraBody, transmitter, casing, fixture } from './gearbox.js'
 import { hand } from './hands.js'
 import cuts from './art/textiles.json'
+import cuffs from './art/wrists.json'
 const jeans = [0x343d48, 0x495669, 0x303133, 0x4b463d, 0x44484c, 0x383439, 0x384452, 0x303438, 0x454a52]
 const footwear = [
   0xac875d, 0x393a41, 0x424956, 0x645949, 0x364f61, 0xacaaa4, 0xc5c2b7, 0x5b584f, 0x6a5243, 0x696460,
@@ -72,12 +73,17 @@ function wear(m, a, pattern) {
         const cuff = arm * t01((1121 - y) / 153) * (1 - t01((833 - y) / 40))
         const depth = pattern === 0 ? 1.34 : 1.13
         if (
-          cuff > 0 &&
+          (cuff > 0 || (pattern === 2 && y < 1030)) &&
           ((bone & 15) === 4 || (bone & 15) === 10 || (bone & 15) === 5 || (bone & 15) === 11)
         ) {
           const centre = 197 * Math.sign(x)
           x = lerp(x, centre + (x - centre) * 1.23, cuff)
           z = lerp(z, z * depth, cuff)
+          if (pattern === 2) {
+            const gather = t01((1014 - y) / 101)
+            x = lerp(x, centre + (x - centre) * 0.702, gather)
+            z *= 1 - 0.244 * gather
+          }
         }
       }
       const trunk = t01((186 - u) / 67) * t01((y - 910) / 79)
@@ -121,7 +127,21 @@ function wear(m, a, pattern) {
     }
   }
   if (pattern === 4) soleShape(m, a, start)
-  for (const j of index) m.i.push(start + j)
+  if (!surface && pattern.startsWith('sleeve')) {
+    // The visible forearms and hands have common source vertices. Strip
+    // the doubled faces, retaining vertex numbers for the baked shadows.
+    const table = a.f ? cuffs.female : cuffs.male
+    const inHand = new Uint8Array(m.n - start)
+    for (const [, left, right] of table.pairs) inHand[left] = inHand[right] = 1
+    m.cuffs = { start, table, joints: [] }
+    for (let i = 0; i < index.length; i += 3) {
+      const x = index[i],
+        y = index[i + 1],
+        z = index[i + 2]
+      if (inHand[x] && inHand[y] && inHand[z]) continue
+      m.i.push(start + x, start + y, start + z)
+    }
+  } else for (const j of index) m.i.push(start + j)
   if (surface) m.patches.push({ start, src, type: 7, box: cuts.regions[pattern], slot: pattern })
   else m.surfaces.push([start, m.n, 1])
 }
@@ -395,17 +415,50 @@ export function costume(m, a) {
     hand(m, a, s, x, 865, 0)
     if (s === 1 && cut === 3) {
       m.use('elbow' + s)
+      const start = m.n
+      const band = a.f ? 26 : 29
+      const rim = a.f ? 28 : 30
+      const y = 907
       m.loft(
         [
-          [875, 39, 39, x, 0],
-          [898, 39, 39, x, 0],
+          [y - 11, band - 1, rim - 1, x - 1, 1],
+          [y - 10, band, rim, x - 1, 1],
+          [y + 10, band + 1, rim + 1, x - 1, 1],
+          [y + 11, band, rim, x - 1, 1],
         ],
-        black,
-        { n: 20 },
+        0x1b2027,
+        { n: 24, power: 0.89 },
       )
-      m.ball(x + 36, 887, 0, 14, 39, 41, 0x5c6062, 0, 0, 0, 16)
-      m.ball(x + 40, 887, 0, 11, 34, 36, 0x1a1e21, 0, 0, 0, 16)
-      m.box(x + 46, 888, 0, 1, 14, 2, 0xcedddc, 0.23)
+      const bezel = x + band + 7
+      m.rod([bezel - 10, y, 1], [bezel, y, 1], 20.7, 0x686760, 32)
+      m.rod([bezel, y, 1], [bezel + 0.9, y, 1], 18.8, 0x171e24, 32)
+      m.rod([bezel - 5, y, 20], [bezel - 5, y, 24], 2.81, 0x90918c, 9)
+      for (let j = 0; j < 12; j++) {
+        const phi = (j * Math.PI) / 6
+        m.box(
+          bezel + 1.2,
+          y + Math.cos(phi) * 16,
+          1 + Math.sin(phi) * 16,
+          0.55,
+          j % 3 ? 2.45 : 3.97,
+          1.07,
+          0xf9ebcf,
+          phi,
+        )
+      }
+      for (let k = 0; k < 2; k++) {
+        const phi = k ? 0.921 : -1.155,
+          length = k ? 10 : 14
+        m.rod(
+          [bezel + 1.43, y, 1],
+          [bezel + 1.43, y + Math.cos(phi) * length, 1 + Math.sin(phi) * length],
+          0.927,
+          0xfaf6de,
+          6,
+        )
+      }
+      m.rod([bezel + 1.9, y, 1], [bezel + 1.9, y - 12, -5], 0.495, 0xda7243, 5)
+      m.surfaces.push([start, m.n, 5])
     }
   }
   const start = m.n

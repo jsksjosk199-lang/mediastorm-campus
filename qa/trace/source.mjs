@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 import { mkdir } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import path from 'node:path'
-export async function castSource(folder) {
+export async function castSource(folder, includeScene = false) {
   const dir = path.resolve(folder)
   await mkdir(dir, { recursive: true })
   const void2d = () => {}
@@ -29,8 +29,16 @@ export async function castSource(folder) {
   const out = path.join(dir, 'actor-source.mjs')
   await build({
     stdin: {
-      contents:
-        "export {speak,mouthCue} from './game/articulation.js';export {createActor} from './game/actors.js';export {keyboardHands} from './game/hands.js';export {roles,people} from './game/data.js';",
+      contents: [
+        "export {speak,mouthCue} from './game/articulation.js'",
+        "export {createActor} from './game/actors.js'",
+        "export {keyboardHands,lapHands} from './game/hands.js'",
+        "export {plantSoles} from './game/seating.js'",
+        "export {roles,people} from './game/data.js'",
+        "export {Rig} from './game/rig.js'",
+        "export {cameraBody,transmitter} from './game/gearbox.js'",
+        includeScene ? "export {campus} from './game/campus.js'" : '',
+      ].join(';'),
       resolveDir: process.cwd(),
     },
     bundle: true,
@@ -39,8 +47,8 @@ export async function castSource(folder) {
     define: { __DEV__: 'false' },
     outfile: out,
   })
-  const { createActor, keyboardHands, roles, people, speak, mouthCue } = await import(pathToFileURL(out))
-  const actors = [...roles, ...people.map((p, i) => ({ ...p, seed: i, f: !!p.f }))]
+  const model = await import(pathToFileURL(out))
+  const actors = [...model.roles, ...model.people.map((p, i) => ({ ...p, seed: i, f: !!p.f }))]
 
-  return { createActor, actors, keyboardHands, speak, mouthCue }
+  return { ...model, actors }
 }

@@ -1,3 +1,4 @@
+import { registerSurface } from './footing.js'
 import { Batch, PI, V } from './kit.js'
 import { FLOOR } from './data.js'
 import {
@@ -21,6 +22,7 @@ import { indoorTree, pot } from './foliage.js'
 
 const HALF = PI / 2
 function rug(b, x, z, w, d, col = 0xffdf67) {
+  registerSurface(b, x, FLOOR + 0.011, z, w, d)
   b.plane(x, FLOOR + 0.011, z, w, d, 0, -HALF, surface('woven', w / 3.021, d / 3.021, col))
 }
 function productDesk(b, S, x, z, n, k) {

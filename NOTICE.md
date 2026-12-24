@@ -6,7 +6,7 @@
 
 - 游戏程序、虚构角色与对白、任务、场景几何、程序材质、录屏与测试工具由本项目制作，采用 [MIT](LICENSE) 许可。
 - 渲染库 [Three.js r180](https://github.com/mrdoob/three.js/tree/r180) 的代码与示例模块沿用 [Three.js MIT 许可](licenses/THREE.txt)。构建的单文件保留了这份声明。
-- 人物以 [MakeHuman Community](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482) 的基础网格和 [官方素材包的 CC0 版](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) 为起点，按 [CC0 1.0](licenses/CC0.md) 使用。素材涉及头、手、肤色底图、发型、衣裤和鞋。项目对它们重新裁剪、拟合、绑定、着色和量化，结果保存在 `game/art/` 的 `crew`、`dermis`、`fibres`、`crown` 和 `textiles` 等数据文件中。[许可说明](https://static.makehumancommunity.org/about/license.html)
+- 人物以 [MakeHuman Community](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482) 的基础网格和 [官方素材包的 CC0 版](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) 为起点，按 [CC0 1.0](licenses/CC0.md) 使用。素材涉及头、手、肤色底图、发型、衣裤和鞋。项目对它们重新裁剪、拟合、绑定、着色和量化，结果保存在 `game/art/` 的 `crew`、`dermis`、`fibres`、`crown` 和 `textiles` 等数据文件中。`wrists.json` 记录了同一拓扑上手部与前臂共用的顶点，供拼合腕部使用。[许可说明](https://static.makehumancommunity.org/about/license.html)
 - `pigment`、`nuances` 和 `ensemble` 保存了用 AI 生成的虚构成年角色面部纹理。游戏按三维顶点投射肤色，眼球、镜框和动作由程序控制。工牌照片从着装后的游戏角色渲染。
 - 离线制作低面数网格使用 [meshoptimizer](https://github.com/zeux/meshoptimizer)（MIT）。开发时用 [pypinyin](https://github.com/mozillazg/python-pinyin) 归类台词口形，结果只记录发音动作分类。游玩时无需连接这两项工具，也不需要麦克风。
 - `game/art/light.json` 来自场景几何的离线照明计算。`game/art/env.json`、`intro.webp` 和 `tour.webp` 从实机画面生成。相框、屏幕及内置相册示例均来自游戏自身。

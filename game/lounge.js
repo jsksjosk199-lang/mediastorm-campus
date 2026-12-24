@@ -1,3 +1,4 @@
+import { registerSurface } from './footing.js'
 import { T, V, Batch, PI, TAU, txt, en, paint, texture, canvas, random } from './kit.js'
 import {
   white,
@@ -134,6 +135,7 @@ function loungeGroup(b, S, far) {
   const rx = x + (far ? 0.052 : -0.114),
     w = far ? 3.535 : 4.392,
     d = far ? 4.491 : 3.557
+  registerSurface(b, rx, -0.379, z, w, d)
   b.plane(rx, -0.379, z, w, d, 0, -HALF, surface('woven', 1, 1, far ? 0xded7ce : 0xe1dcd5))
   for (const j of [-1, 1]) {
     b.box(rx + j * (w * 0.5 - 0.085), -0.375, z, 0.046, 0.004, d - 0.02, 0xbc9c7e)

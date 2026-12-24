@@ -132,8 +132,11 @@ export const Fitting = {
     const f = this.fit
     o.group.position.set(x, FLOOR + 0.014, z)
     o.group.rotation.set(0, f.angle, 0, 'YXZ')
-    o.shadow.position.y = 0.016
-    o.pose(this.t, 0, 0, 0, 0, { portrait: { yaw: -0.278 * Math.sin(f.angle * 2), tilt: -0.022 } })
+    o.pose(this.t, 0, 0, 0, 0, {
+      ground: this.world.footing,
+      clearance: 0.014,
+      portrait: { yaw: -0.278 * Math.sin(f.angle * 2), tilt: -0.022 },
+    })
     o.b.spine.rotation.y -= 0.061
     o.b.arm1.rotation.x += 0.084
     o.b.elbow1.rotation.x -= 0.179

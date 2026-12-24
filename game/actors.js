@@ -1,3 +1,4 @@
+import { GroundFrame } from './footing.js'
 import { followThrough } from './follow-through.js'
 import { stepCycle } from './stride.js'
 import { expression } from './expression.js'
@@ -33,21 +34,31 @@ export function createActor(desc) {
   const stance = Math.sin(look.features.seed * 31.48) > 0 ? 1 : -1
   const angleBias = 0.034 + 0.052 * Math.abs(Math.sin(0.149 * look.features.seed))
   const wristBias = Math.sin(0.271 * look.features.seed)
+  const surface = new GroundFrame()
   const settle = followThrough(b, look.features.seed)
   const armLag = 0.091 + 0.047 * Math.cos(0.393 * look.features.seed)
   const armArc = 0.344 + 0.048 * Math.cos(0.264 * look.features.seed)
   function pose(t, gait = 0, speed = 0, turn = 0, chat = 0, opts = {}) {
-    const walk = clamp(speed / 1.55, 0, 1),
+    const clearance = opts.clearance ?? 0
+    const contact = opts.ground
+      ? surface.begin(opts.ground, group, clearance, opts.lift || 0, speed, t)
+      : null
+    const onStairs = contact?.mix || 0
+    // Fade the two oscillators independently. Interpolating a phase
+    // modulo 2π could reverse both arms at the end of the flight.
+    const beat = onStairs ? contact.dir * (contact.phase + 1) * PI : gait
+    const cycle = (lag = 0) => lerp(Math.sin(gait - lag), Math.sin(beat - lag), onStairs)
+    const walk = clamp(speed / (1.55 - 0.64 * onStairs), 0, 1),
       run = clamp((speed - 2.64) / 2.5, 0, 1)
     const wave = opts.wave || 0,
       air = opts.air || 0,
       sit = opts.sit || 0
     const phase = t + offset
     const breath = Math.sin(phase * 2.09) * 0.0042
-    const swing = Math.sin(gait)
+    const swing = cycle()
     const rest = (1 - walk) * (1 - sit) * (1 - air)
     const weight = rest * stance * (0.021 + 0.012 * Math.sin(phase * 0.913))
-    const shift = lerp(Math.sin(phase * 0.912) * 0.007, Math.cos(gait) * 0.022, walk) + weight
+    const shift = lerp(Math.sin(phase * 0.912) * 0.007, cycle(-PI * 0.5) * 0.022, walk) + weight
     const lead = angleBias * rest * stance
     const r = 1 - sit,
       riding = opts.rider ? sit : 0
@@ -59,10 +70,14 @@ export function createActor(desc) {
     b.root.rotation.set(
       0.015 + run * 0.089 - 0.24 * sit,
       walk * swing * 0.125 - lead * 0.61,
-      0.014 * walk * blinkSin(gait) + 0.72 * weight,
+      0.014 * walk * cycle(-PI * 0.5) * 0.74 + 0.72 * weight,
     )
     b.spine.rotation.set(
-      0.012 + run * 0.132 + breath * 1.5 - 0.19 * sit,
+      0.012 +
+        run * 0.132 +
+        breath * 1.5 -
+        0.19 * sit +
+        (onStairs && contact.dir > 0 ? onStairs * 0.087 * walk : 0),
       -walk * swing * 0.237 + turn * 0.185 + 0.009 * Math.sin(phase * 1.4) + lead * 1.38,
       -shift * 0.81 - 0.56 * weight,
     )
@@ -126,9 +141,9 @@ export function createActor(desc) {
       const gesture = speak * (0.83 + 0.158 * Math.sin(t * 4.4 + i))
       // The wrist trails the shoulder. Flex on the forward swing, extend
       // on the return. A held camera uses its own two-hand contact solver.
-      const pendulum = Math.sin(angle - armLag)
+      const pendulum = -s * cycle(armLag)
       const sway = walk * pendulum * (armArc + 0.304 * run) * (1 + s * stance * 0.044)
-      const curl = walk * (1 - gesture) * (0.082 + 0.046 * run) * Math.sin(angle - 0.403)
+      const curl = walk * (1 - gesture) * (0.082 + 0.046 * run) * -s * cycle(0.403)
       b['arm' + s].rotation.set(
         lerp(
           0.172 +
@@ -168,7 +183,10 @@ export function createActor(desc) {
         -s * (0.091 + 0.111 * loose + 0.03 * walk - hand * 0.35 + gesture * 0.225),
       )
       b['hand' + s].rotation.set(
-        0.089 - walk * 0.048 * Math.cos(angle - 0.285) + gesture * 0.13 + hand * Math.sin(t * 9.27) * 0.31,
+        0.089 -
+          walk * 0.048 * -s * cycle(0.285 - PI * 0.5) +
+          gesture * 0.13 +
+          hand * Math.sin(t * 9.27) * 0.31,
         -s * (0.186 + 0.303 * wristBias * rest) + hand * 1.39,
         s * (0.009 + 0.077 * gesture),
       )
@@ -181,15 +199,14 @@ export function createActor(desc) {
       if (plant) feet[i].position.z = Math.min(opts.rider.distance, 0.542) + 0.049
       feet[i].visible = !air && (!sit || plant > 0.67)
     }
-    if (!opts.rider)
-      stepCycle(b, look, feet, gait, speed, lead, run, opts.clearance ?? 0, (1 - sit) * (1 - air))
+    if (!opts.rider) {
+      stepCycle(b, look, feet, gait, speed, lead, run, clearance, (1 - sit) * (1 - air), contact)
+      shadow.position.y = contact ? contact.center + 0.004 - clearance - contact.jump : 0.015
+    }
     settle?.(t, gait, walk, run, air, sit, !!(opts.rider || opts.portrait))
     shadow.visible = !sit || plant > 0.178
     if (opts.rider) shadow.position.y = 0.021 - (plant ? opts.rider.pos.y : 0)
     shadow.scale.set(1.17 + air * 0.154, 0.86 + walk * 0.239, 1)
-  }
-  function blinkSin(a) {
-    return Math.cos(a) * 0.74
   }
   function dispose() {
     mesh.geometry.dispose()

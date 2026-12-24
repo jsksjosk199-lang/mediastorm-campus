@@ -102,7 +102,7 @@ function flank(g, o, stay = false) {
 }
 function walk(g, o, target, v, dt) {
   const d = dist(o, target),
-    step = d > 0.0001 ? Math.min(v * dt, d) / d : 0
+    step = d > 0.0001 ? Math.min(g.world.footing.pace(o, v) * dt, d) / d : 0
   const x = o.x,
     z = o.z
   g.space.move(o, (target.x - x) * step, (target.z - z) * step, 0.256)

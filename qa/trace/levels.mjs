@@ -58,7 +58,7 @@ function simplifyActor(actor) {
       type = Math.round(t.getW(a) * 8)
     if (type === 2 || (type === 6 && t.getZ(a) > 0.53)) continue
     const group =
-      type === 1
+      type === 1 || type === 8
         ? p.getY(a) > 1.297 && Math.abs(p.getX(a)) < 0.127
           ? 'skin'
           : 'hands'

@@ -3,6 +3,7 @@
 import { V, PI, clamp } from './kit.js'
 import { stools } from './rushes.js'
 import { plantSoles } from './seating.js'
+import { lapHands } from './hands.js'
 import { unique } from './story.js'
 import { $, btn, tool, kicker, pad } from './hud.js'
 
@@ -57,6 +58,27 @@ const lines = {
   ],
 }
 import { speak, mouthCue } from './expression.js'
+function ease(x) {
+  x = clamp(x, 0, 1)
+  return x * x * (3 - 2 * x)
+}
+// Group the accents of nearby syllables into broad, overlapping hand
+// beats. The hands lead the mouth slightly, and settle at a sentence end.
+function gesture(person, t, active) {
+  if (!active || !person.speech) return 0
+  const { keys, end } = person.speech
+  const window = ease((t - keys[0][0]) / 0.38) * ease((end - t) / 0.51)
+  if (!window) return 0
+  let beat = 0
+  for (let i = 1; i < keys.length; i++) {
+    const [at, , , , , stress] = keys[i]
+    if (at < t - 0.4) continue
+    if (at > t + 0.51) break
+    const shape = 1 - ((t + 0.086 - at) / 0.394) ** 2
+    if (shape > 0) beat = Math.max(beat, stress * shape * shape)
+  }
+  return window * (0.389 + 0.732 * beat)
+}
 function sit(member, t, index, active, pic, origin) {
   const { actor } = member,
     { b, look, group } = actor,
@@ -78,28 +100,19 @@ function sit(member, t, index, active, pic, origin) {
   })
   b.root.position.set(0.014 * Math.sin(phase), 0.557 / scale, -0.014)
   b.root.rotation.set(0.015, 0, 0)
-  b.spine.rotation.set(0.079 + motion - (pic ? 0.058 : 0.009), turn * 0.234, Math.sin(phase) * 0.033)
+  const shift = Math.sin(index * 2.489)
+  b.spine.rotation.set(
+    0.079 + motion - (pic ? 0.058 : 0.009) + shift * 0.042,
+    turn * 0.234,
+    Math.sin(phase) * 0.021 + 0.038 * shift,
+  )
   b.head.rotation.set(
     -0.228 + 0.084 * active * Math.sin(t * 7) + motion,
     turn * 0.484,
     0.043 * Math.sin(phase * 0.784),
   )
   plantSoles(b, scale, 0, actor.feet)
-  for (const k of [-1, 1]) {
-    if (wave && k === -1) continue
-    const lift = k === -1 ? active * (0.77 + 0.143 * Math.cos(phase * 4.433)) : 0
-    b['arm' + k].rotation.set(
-      -0.405 + 0.017 * Math.cos(phase) - lift * 0.109,
-      0.047 * k,
-      (0.076 + 0.09 * lift) * k,
-    )
-    b['elbow' + k].rotation.set(
-      -0.971 - 1.231 * lift + (scale - 1) * 0.543,
-      (-0.349 + 0.143 * lift) * k,
-      -k * 0.176,
-    )
-    b['hand' + k].rotation.set(-0.142 + 0.151 * lift, -1.139 * k, -k * 0.118)
-  }
+  lapHands(b, look, index, phase, gesture(member, t, active), wave)
   actor.shadow.position.y = 0.021
 }
 function position(g) {
@@ -172,7 +185,7 @@ export const Meeting = {
   meetingActors() {
     const m = this.meet
     const dt = this.t - m.start,
-      active = clamp(1 - dt / 4.31, 0, 1)
+      active = clamp(((m.team[m.cursor].speech?.end ?? m.start + 4.31) - m.start - dt) / 0.34, 0, 1)
     for (let i = 0; i < m.team.length; i++) {
       const enabled = !m.snap && m.view !== 1 && i === m.cursor
       sit(m.team[i], this.t, i, enabled ? active : 0, m.snap, this.camera.position)
@@ -185,14 +198,11 @@ export const Meeting = {
       me.group.visible = true
       me.group.position.set(-17.218, 0.009, -9.158)
       me.group.rotation.set(0, PI + 0.535, 0)
-      me.pose(
-        this.t,
-        0,
-        0,
-        0,
-        0,
-        m.snap ? { portrait: { yaw: -0.074, tilt: 0.035 }, wave: 1 } : { lookDown: 0.09 },
-      )
+      me.pose(this.t, 0, 0, 0, 0, {
+        ground: this.world.footing,
+        clearance: 0.009,
+        ...(m.snap ? { portrait: { yaw: -0.074, tilt: 0.035 }, wave: 1 } : { lookDown: 0.09 }),
+      })
     } else me.group.visible = false
   },
   meetingShot() {

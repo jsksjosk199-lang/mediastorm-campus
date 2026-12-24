@@ -82,6 +82,21 @@ function profile(sex) {
   const index = new Uint16Array(bytes(i))
   const bones = joints[sex]
   const points = []
+  // Store a small local coordinate frame per fingertip in the existing
+  // surface attribute. These coordinates follow both skinning and grip.
+  const marks = new Uint16Array(vertices.length)
+  const axes = bones.map((chain, i) => {
+    const tip = V(...chain[3])
+    const dir = tip
+      .clone()
+      .sub(V(...chain[2]))
+      .normalize()
+    const normal = V(1, 0, i ? 0 : 0.96)
+    normal.addScaledVector(dir, -normal.dot(dir)).normalize()
+    return { tip, dir, normal, side: V().crossVectors(dir, normal) }
+  })
+  const fromTip = V()
+  const encode = (v) => Math.round(unit(v * 0.5 + 0.5) * 65535)
   for (let j = 0; j < vertices.length; j += 3) {
     const x = vertices[j] * 0.01,
       y = vertices[j + 1] * 0.01,
@@ -112,6 +127,24 @@ function profile(sex) {
     const mix = unit(0.5 + (where - cut) * 2.06) * unit((53 - Math.sqrt(near)) / 26)
     const coverage =
       which === 0 ? unit((z - 27) / 21) * unit((25 - x) / 22) : unit((-y - (f ? 75 : 87)) / 20)
+    // The web is close to the thumb bones in Euclidean distance but
+    // still belongs to the palm. Ease its weight across the thenar pad.
+    const pad = which ? 1 : unit((29 - Math.sqrt(near)) / 16)
+    const thumb = which ? 1 : unit((z - 24) / 28) * unit((19 - x) / 26) * pad
+    const { tip, dir, normal, side } = axes[which]
+    fromTip
+      .set(x, y, z)
+      .sub(tip)
+      .multiplyScalar(f ? 1.14 : 1)
+    const width = [7.46, 5.614, 6.04, 5.778, 4.951][which]
+    const shift = [-4.3, -2.24, -0.27, -0.4, 0.29][which]
+    const bed = [7.47, 6.896, 8.252, 6.689, 5.931][which]
+    const half = [7.51, 6.085, 6.798, 6.42, 5.773][which]
+    marks[j] = encode((fromTip.dot(side) - shift) / (3 * width))
+    marks[j + 1] = encode((fromTip.dot(dir) + bed) / (10 * half))
+    marks[j + 2] = encode(fromTip.dot(normal) / 12)
+    const joint = Math.exp(-(((where - Math.round(where)) / 0.205) ** 2))
+    const warm = coverage * (0.112 * joint + 0.036 + 0.055 * unit(where - 1.65))
     const flare = unit((y + 11) / 43)
     const cuff = 1 - 0.317 * flare
     points.push([
@@ -122,14 +155,48 @@ function profile(sex) {
       cut,
       coverage * mix,
       1 - unit((y - 7) / 36) * 0.174 - unit((-y - 125) / 81) * 0.059,
+      warm,
+      thumb,
     ])
   }
-  const value = { points, bones, index, scale }
+  const value = { points, bones, index, scale, marks }
   cache.set(sex, value)
   return value
 }
+function weldCuff(m, s, start) {
+  const { table, joints } = m.cuffs
+  const edge = new Set(table.edge)
+  const wrist = m.b['hand' + s].userData.index
+  const fore = m.b['elbow' + s].userData.index
+  for (const [j, left, right] of table.pairs) {
+    const i = start + j,
+      other = m.cuffs.start + (s < 0 ? left : right)
+    const rim = edge.has(j)
+    const t = unit((m.v[3 * i + 1] - 0.861) / 0.031)
+    const mix = rim ? 1 : t * t * (3 - 2 * t)
+    // Separate copies on the UV seam let the skin and nail shaders
+    // use their own coordinates. Positions and weights must agree.
+    for (let k = 0; k < 3; k++) {
+      m.v[3 * i + k] = lerp(m.v[3 * i + k], m.v[3 * other + k], mix)
+      m.c[3 * i + k] = lerp(m.c[3 * i + k], m.c[3 * other + k], mix)
+    }
+    if (rim) {
+      for (let k = 0; k < 4; k++) {
+        m.skin[4 * i + k] = m.skin[4 * other + k]
+        m.weights[4 * i + k] = m.weights[4 * other + k]
+      }
+      joints.push([i, other])
+    } else if (mix > 0) {
+      m.skin[4 * i] = wrist
+      m.skin[4 * i + 1] = fore
+      m.weights[4 * i + 1] = lerp(m.weights[4 * i + 1], 1, mix)
+      m.weights[4 * i] = 1 - m.weights[4 * i + 1]
+      m.weights[4 * i + 2] = m.weights[4 * i + 3] = 0
+    }
+  }
+}
 export function hand(m, a, s, x0, y0, z0) {
-  const { points, bones, index, scale } = profile(a.f ? 'female' : 'male')
+  const { points, bones, index, scale, marks } = profile(a.f ? 'female' : 'male')
   const top = 'hand' + s
   for (let i = 0; i < 5; i++)
     for (let k = 0; k < 3; k++) {
@@ -143,14 +210,24 @@ export function hand(m, a, s, x0, y0, z0) {
       )
     }
   const start = m.n
-  for (const [x, y, z, i, k, mix, value] of points) {
+  for (const [x, y, z, i, k, mix, value, warm, thumb] of points) {
+    const pigment = color(a.skin, value)
+    pigment.g *= 1 - warm
+    pigment.b *= 1 - warm * 1.17
     if (y > -16) {
       m.use(top, 'elbow' + s)
       const fore = unit((y + 16) / 44)
-      m.vert(x0 + x * s, y0 + y, z0 + z, color(a.skin, value), fore * fore * (3 - 2 * fore))
+      m.vert(x0 + x * s, y0 + y, z0 + z, pigment, fore * fore * (3 - 2 * fore))
     } else {
       m.use(k === 0 ? top : digit(s, i, k - 1), digit(s, i, k))
-      m.vert(x0 + x * s, y0 + y, z0 + z, color(a.skin, value), mix)
+      m.vert(x0 + x * s, y0 + y, z0 + z, pigment, mix)
+      if (!i && thumb < 1) {
+        const base = m.weights.length - 4
+        m.skin[base + 2] = m.b[top].userData.index
+        m.weights[base] *= thumb
+        m.weights[base + 1] *= thumb
+        m.weights[base + 2] = 1 - thumb
+      }
     }
   }
   for (let j = 0; j < index.length; j += 3) {
@@ -158,116 +235,132 @@ export function hand(m, a, s, x0, y0, z0) {
       v = index[j + 1]
     m.i.push(start + (s < 0 ? v : u), start + (s < 0 ? u : v), start + index[j + 2])
   }
-  m.surfaces.push([start, m.n, 1])
+  if (m.cuffs) weldCuff(m, s, start)
+  if (!m.hands) m.hands = []
+  m.hands.push({ start, marks })
 }
 // Constrained finger poses, fitted offline to the housing, shutter, zoom ring
 // and flight sticks. A preset describes one full wrist and 15 local XYZ angles.
 // Only the flight controls are symmetric. A camera is held asymmetrically.
 const fitted = {
   release: {
-    wrist: [-0.1097, 1.1187, 0.1266, -1.6308, 0.1046, 0.0209],
+    wrist: [-0.12258, 1.115423, 0.133679, -1.70327, 0.16356, 0.08121],
     curl: [
       [
-        [0.5263, 0.0852, 0.5089],
-        [0.6133, 0.9186, 0.3118],
-        [0.2081, 0.0101, -0.1304],
+        [0.35825, 0.15736, 0.93517],
+        [0.64819, 0.92707, 0.39263],
+        [0.20822, 0.00872, -0.21284],
       ],
       [
-        [-0.4271, -0.0853, 0.4725],
-        [-0.0089, 0.006, 0.6552],
-        [0.0064, 0.0082, 0.4739],
+        [-0.42807, -0.06138, 0.40285],
+        [-0.00546, 0.01422, 0.6579],
+        [0.01047, 0.01125, 0.50887],
       ],
       [
-        [0.0037, 0.0334, 0.3791],
-        [-0.0003, 0.0026, 0.6892],
-        [0.0027, 0.0015, 0.542],
+        [0.00918, 0.05962, 0.26115],
+        [-0.00053, 0.00408, 0.70461],
+        [0.00255, 0.00199, 0.54195],
       ],
       [
-        [0.11, -0.0874, 0.4541],
-        [-0.0084, -0.0108, 0.397],
-        [-0.0055, -0.0079, 0.4358],
+        [0.13128, -0.06894, 0.3443],
+        [-0.00404, -0.0111, 0.3634],
+        [-0.00531, -0.00786, 0.44264],
       ],
       [
-        [0.1417, -0.0271, 0.2662],
-        [-0.0172, -0.0052, 0.3222],
-        [-0.0054, -0.0035, 0.2913],
+        [0.13661, 0.00524, 0.0757],
+        [-0.01638, -0.00231, 0.22189],
+        [-0.00485, -0.00397, 0.29422],
       ],
     ],
   },
   barrel: {
-    wrist: [0.0812, 1.061, 0.2311, 0.0875, 0.5502, -1.6735],
+    wrist: [0.103235, 1.021915, 0.238585, 0.20118, 0.44601, -1.87773],
     curl: [
       [
-        [0.2099, -0.2636, -0.1997],
-        [-0.1382, 0.0817, -0.2008],
-        [-0.0614, 0.0293, -0.1685],
+        [0.4585, -0.40752, -0.00467],
+        [-0.08186, 0.05725, -0.09069],
+        [-0.05463, 0.02525, -0.12177],
       ],
       [
-        [0.4958, -0.1746, 0.0099],
-        [0.0736, -0.0269, -0.0903],
-        [0.0218, -0.0131, -0.2133],
+        [0.5368, -0.15418, 0.1357],
+        [0.08293, -0.02491, -0.00315],
+        [0.02536, -0.01395, -0.19546],
       ],
       [
-        [0.265, -0.109, -0.2412],
-        [0.021, -0.0072, -0.3553],
-        [-0.0016, 0.0014, -0.3306],
+        [0.26261, -0.14859, -0.0415],
+        [0.02441, -0.01519, -0.15814],
+        [-0.00015, -0.00173, -0.23275],
       ],
       [
-        [0.2323, -0.0491, -0.3735],
-        [0.0143, -0.0017, -0.3473],
-        [-0.007, 0.0046, -0.2788],
+        [0.16493, -0.10626, -0.14149],
+        [0.00797, -0.01725, -0.10793],
+        [-0.00983, -0.00484, -0.19202],
       ],
       [
-        [0.2109, -0.1296, -0.2494],
-        [0.0159, -0.0153, -0.2445],
-        [0.0008, -0.0019, -0.2075],
+        [0.18315, -0.16793, -0.0044],
+        [0.01456, -0.02161, -0.08252],
+        [0.00041, -0.00282, -0.14488],
       ],
     ],
   },
   stick: {
-    wrist: [-0.1377, 1.0989, 0.1392, -1.5049, 0.2114, 0.0982],
+    wrist: [-0.137323, 1.117, 0.138111, -1.43429, 0.12972, 0.06598],
     curl: [
       [
-        [-0.6861, 0.6963, 0.2438],
-        [0.0266, -0.2828, -0.3669],
-        [0.4727, 0.1051, -0.1313],
+        [-0.72723, 0.57023, 0.26141],
+        [-0.01456, -0.29637, -0.02873],
+        [0.46062, 0.0852, -0.02521],
       ],
       [
-        [-0.0409, -0.0315, 0.19],
-        [-0.0032, -0.004, 0.3285],
-        [-0.0011, 0, 0.4045],
+        [0.07003, -0.03663, -0.03324],
+        [0.00485, -0.00121, 0.24281],
+        [-0.00106, 0.00035, 0.42248],
       ],
       [
-        [0.029, -0.132, 0.3141],
-        [-0.0086, -0.0185, 0.61],
-        [-0.0113, -0.0084, 0.3336],
+        [-0.00018, -0.13326, 0.40885],
+        [-0.00949, -0.01589, 0.62257],
+        [-0.01086, -0.008, 0.32961],
       ],
       [
-        [0.0554, -0.2099, 0.3688],
-        [-0.0042, -0.0281, 0.6471],
-        [-0.0169, -0.0153, 0.3781],
+        [0.03336, -0.26164, 0.55847],
+        [-0.00735, -0.03604, 0.73777],
+        [-0.0178, -0.01619, 0.38046],
       ],
       [
-        [0.0724, -0.1754, 0.5786],
-        [-0.0215, -0.0139, 0.4224],
-        [-0.0092, -0.0057, 0.2864],
+        [0.07957, -0.2482, 0.77631],
+        [-0.02483, -0.02884, 0.55885],
+        [-0.01203, -0.00918, 0.34335],
       ],
     ],
   },
 }
 const preset = (kind, s) => (kind === 'camera' ? (s < 0 ? fitted.release : fitted.barrel) : fitted.stick)
-export function fingers(b, s, relax, hold, kind, wave = 0, press = 0) {
+export function fingers(b, s, relax, hold, kind, wave = 0, press = 0, typing = false) {
   const target = preset(kind, s)
   const mirror = kind === 'pilot' ? -s : 1
   const open = 1 - 0.88 * wave
   for (let i = 0; i < 5; i++) {
-    const loose = relax * open * (0.72 + i * 0.091)
+    const loose = relax * open * (typing ? 0.72 + i * 0.091 : 0.61 + i * 0.154)
+    // A neutral mesh already has space between its fingers. Gather them
+    // toward the middle finger when relaxed and open them to wave.
+    const fan = typing ? 0.055 : lerp(-0.09, 0.092, wave)
     for (let k = 0; k < 3; k++) {
       const seg = b[digit(s, i, k)]
       const [x, y, z] = target.curl[i][k]
-      const ax = i ? (k === 0 ? (i - 2.4) * 0.055 : 0) : 0.093 * (k === 0 ? 1 : 0.61)
+      const ax = i ? (k === 0 ? (i - 2.4) * fan : 0) : 0.093 * (k === 0 ? 1 : 0.61)
       const ay = i ? 0 : -s * 0.115 * open * (k === 0 ? 1.2 : 0.49)
-      const az = i ? -s * loose * (k === 0 ? 0.37 : k === 1 ? 0.426 : 0.218) : s * 0.043
+      const bend = typing
+        ? k === 0
+          ? 0.37
+          : k === 1
+            ? 0.426
+            : 0.218
+        : k === 0
+          ? 0.378
+          : k === 1
+            ? 0.549
+            : 0.288
+      const az = i ? -s * loose * bend : s * (typing ? 0.043 : 0.061 + 0.026 * relax)
       seg.rotation.set(
         lerp(ax, x, hold) + (target === fitted.release && i === 1 && !k ? 0.022 * press * hold : 0),
         lerp(ay, y * mirror, hold),
@@ -300,7 +393,7 @@ function reach(b, s, kind, weight, mount) {
   q3.setFromEuler(orientation.set(rx, ry, rz, 'YXZ'))
   solveArm(b, s, weight)
 }
-function solveArm(b, s, weight) {
+function solveArm(b, s, weight, spread = 0.588) {
   const upper = b['arm' + s],
     fore = b['elbow' + s],
     hand = b['hand' + s]
@@ -312,7 +405,7 @@ function solveArm(b, s, weight) {
   d.multiplyScalar(1 / D)
   const along = clamp((L * L + D * D - R * R) / (0.0000001 + 2 * D), -L, L)
   const height = Math.sqrt(Math.max(0, L * L - along * along))
-  pole.set(s * 0.588, -0.927, -0.739)
+  pole.set(s * spread, -0.927, -0.739)
   pole.addScaledVector(d, -d.dot(pole)).normalize()
   el.copy(a).addScaledVector(d, along).addScaledVector(pole, height)
   q1.setFromUnitVectors(temp.copy(fore.position).normalize(), e.copy(el).sub(a).normalize())
@@ -344,7 +437,7 @@ export function keyboardHands(b, tall, keys, t, typing, thinking, attention) {
       tiltFromSeat,
     )
     solveArm(b, s, 1)
-    fingers(b, s, 0.369 + 0.032 * mouse, 0, null)
+    fingers(b, s, 0.369 + 0.032 * mouse, 0, null, 0, 0, true)
     b[digit(s, 0, 0)].rotation.z += 0.191 * s
     b[digit(s, 0, 0)].rotation.y += 0.081 * s
     for (let i = 1; i <= 4; i++) {
@@ -352,6 +445,72 @@ export function keyboardHands(b, tall, keys, t, typing, thinking, attention) {
       b[digit(s, i, 1)].rotation.z -= s * press * 0.089
       b[digit(s, i, 0)].rotation.z -= s * ((i === 4 ? 0.024 : 0.168) + press * 0.041)
     }
+  }
+}
+// Seat-frame points travel with the thighs, independent of the speaker's
+// lean. solveArm expects an absolute position in the unposed spine frame.
+// Millimetres above the thigh centre, fitted to the skinned cuffs,
+// fingers and trouser cut for each person. Check with qa/lap.mjs.
+const lapPitch = { yan: [0.052, 0.085], ke: [0.051, 0.103], qiu: [0.052, 0] }
+const palmHeight = {
+  he: [132, 134],
+  lin: [139, 143],
+  miao: [140, 133],
+  yan: [144, 145],
+  qiu: [145, 155],
+  bo: [123, 122],
+  li: [144, 137],
+  gao: [135, 135],
+  su: [137, 147],
+  ran: [139, 145],
+  ke: [147, 145],
+  zhi: [135, 118],
+}
+const onLap = V(),
+  thigh = V(),
+  gesturePoint = V()
+export function lapHands(b, a, index, phase, emphasis, wave) {
+  b.root.updateMatrix()
+  b.spine.updateMatrix()
+  spineFromSeat.multiplyMatrices(b.root.matrix, b.spine.matrix).invert()
+  tiltFromSeat.setFromRotationMatrix(spineFromSeat)
+  const lead = index % 4 === 1 || index % 4 === 3 ? 1 : -1
+  for (const s of [-1, 1]) {
+    if (wave && s === -1) continue
+    const hip = b['hip' + s]
+    const apron = a.id === 'li'
+    const prop = a.style === 2 || a.style === 4 || a.id === 'su' || apron
+    const variation = Math.sin(index * 4.793 + 1.27 * s)
+    thigh.copy(b['knee' + s].position).applyQuaternion(hip.quaternion)
+    const reach = (prop ? 0.643 : 0.543) + 0.036 * variation
+    onLap
+      .copy(thigh)
+      .multiplyScalar(reach)
+      .add(hip.position)
+      .applyQuaternion(b.root.quaternion)
+      .add(b.root.position)
+    thigh.applyQuaternion(b.root.quaternion)
+    onLap.x += s * ((apron ? 0.081 : prop ? 0.05 : 0.018) + 0.009 * variation)
+    onLap.y += (palmHeight[a.id]?.[s > 0 ? 1 : 0] ?? 146) * 0.001
+    const arc = Math.sin(phase * 1.808 + s * 1.43)
+    const spread = index % 3
+    const lift = emphasis * (s === lead ? 1 : index % 5 === 3 ? 0.66 : 0)
+    gesturePoint.set(
+      s * (0.196 + 0.047 * arc + 0.026 * spread),
+      0.922 + 0.053 * spread + 0.041 * arc,
+      0.312 + 0.04 * Math.cos(phase * 2.067),
+    )
+    w.copy(onLap).lerp(gesturePoint, lift)
+    if (prop) w.x += s * 0.058 * Math.sin(lift * Math.PI)
+    w.applyMatrix4(spineFromSeat).add(b.spine.userData.base)
+    const relax = lapPitch[a.id]?.[s > 0 ? 1 : 0] ?? 0
+    const rest = -Math.PI * 0.5 + Math.atan2(-thigh.y, thigh.z) - 0.042 + relax
+    const rx = lerp(rest, -1.86 - 0.091 * spread + 0.158 * arc, lift)
+    const ry = s * lerp(-1.396 + 0.119 * variation, -0.47 + 0.638 * spread + 0.273 * arc, lift)
+    const rz = s * lerp(-0.11 - 0.155 * variation, -0.315 + 0.223 * Math.cos(phase * 1.283), lift)
+    q3.setFromEuler(orientation.set(rx, ry, rz, 'XYZ')).premultiply(tiltFromSeat)
+    solveArm(b, s, 1, apron ? 1.44 : prop ? 0.957 : 0.873)
+    fingers(b, s, 0.307 + 0.044 * variation + 0.097 * arc * lift, 0, null, lift * 0.34)
   }
 }
 export function handle(b, a, s, phase, wave, walk, air, sit, gesture) {

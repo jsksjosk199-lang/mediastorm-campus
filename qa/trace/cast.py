@@ -25,7 +25,7 @@ def calc(src, rays):
     # The face gets a shorter integration radius and a slightly warmer light wrap.
     # Contact from the back of an arm must not travel across the upper torso.
     at_head = p[:,1]>1.465
-    skin = zone==1
+    skin = (zone==1)|(zone==8)
     iris = zone==3
     cloth = zone==0
     alpha = zone==6

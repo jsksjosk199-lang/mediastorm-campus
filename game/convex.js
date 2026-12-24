@@ -102,10 +102,12 @@ export function roundMirror(W, px, pz, heading) {
         actor.group.position.set(a.x, G.viewY + 0.012 + G.jump, a.z)
         actor.group.rotation.y = a.yaw + PI
         actor.pose(G.t, G.gait, G.speed, 0, 0, {
+          clearance: 0.012,
+          ground: W.footing,
+          lift: G.jump,
           air: clamp(G.jump * 2.32, 0, 1),
           wave: G.mode === 'photo' ? 0.901 + 0.061 * Math.sin(G.t * 4.71) : 0,
         })
-        actor.shadow.position.y = 0.017 - G.jump
       }
       sun.shadow.needsUpdate = false
       r.setRenderTarget(target)

@@ -1,3 +1,4 @@
+import { walkingBlock } from './footing.js'
 import { Batch, PI, txt, en, cn, paint } from './kit.js'
 import { FLOOR } from './data.js'
 import {
@@ -52,7 +53,7 @@ function envelope(W) {
   const S = W.space,
     b = new Batch(W.scene, '6号楼 · 主体结构')
   const roof = new Batch(W.scene, '6号楼 · 侧高窗')
-  b.box(-20.5, -0.129, -2, 23, 0.248, 48, concrete)
+  walkingBlock(b, -20.5, -0.129, -2, 23, 0.248, 48, concrete)
   shellWindows(b, -31.954, -2, 47.971, -HALF, 8, 0, 8.244, 0x636965)
   S.wall(-31.865, -2, 0.4, 48, 8.215, 0, { glass: true })
   shellWindows(b, -9.063, -8.855, 34.27, HALF, 6, 0, 8.244, 0x616969)

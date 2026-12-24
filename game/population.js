@@ -229,7 +229,7 @@ export async function prepareBadges() {
     return null
   }
 }
-export function populate(scene, renderer, badges = null) {
+export function populate(scene, renderer, badges = null, ground = null) {
   const staff = people.map((desc, i) => ({
     ...desc,
     seed: i,
@@ -389,6 +389,7 @@ export function populate(scene, renderer, badges = null) {
       const greet = clamp((t - (o.waveAt ?? -5)) / 1.36, 0, 1)
       actor.pose(t, o.gait, o.speed, o.turn, o.chat, {
         clearance: 0.016,
+        ground,
         portrait: o.portraitAim,
         pitch:
           (o.attention || 0) *

@@ -1,3 +1,4 @@
+import { Footing } from './footing.js'
 import { Space } from './space.js'
 import { buildBase } from './base.js'
 import { buildCourt } from './court.js'
@@ -24,6 +25,7 @@ export function campus(scene, space = new Space()) {
   buildClub(W)
   buildGrounds(W)
   buildGroves(W)
+  W.footing = new Footing(scene, space)
   W.reflectOmit.push(
     ...scene.children.filter((g) =>
       /器材|发布厅|展厅|工区|共享中庭|展车灯|摇臂|会议与后期|设计与样衣/.test(g.name),

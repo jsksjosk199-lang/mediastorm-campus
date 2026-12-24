@@ -1,3 +1,4 @@
+import { walkingBlock } from './footing.js'
 import { T, Batch, PI, TAU } from './kit.js'
 import {
   white,
@@ -54,7 +55,7 @@ function exterior(W) {
   const b = new Batch(W.scene, '5号楼 · 玻璃厂房'),
     r = new Batch(W.scene, '5号楼 · 廊顶天窗'),
     S = W.space
-  b.box(19.531, -0.147, -2, 21.093, 0.271, 48, concrete)
+  walkingBlock(b, 19.531, -0.147, -2, 21.093, 0.271, 48, concrete)
   floor(b, 19.566, -2, 20.916, 47.94, 'tile', 0.007, 4.881)
   floor(b, 8.118, 12.593, 2.174, 4.737, 'tile', 0.009, 5.038)
   const eaves = 8.536,
