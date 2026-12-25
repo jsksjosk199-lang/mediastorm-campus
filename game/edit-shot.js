@@ -1,3 +1,4 @@
+import { finishOutside } from './head-start.js'
 import { $, pad } from './hud.js'
 import { icon } from './icons.js'
 import { clamp, lerp, V, PI } from './kit.js'
@@ -345,6 +346,10 @@ export class EditShot {
     this.meter(this.take)
   }
   keydown(e) {
+    if (this.departing) {
+      e.preventDefault()
+      return
+    }
     const k = e.code
     const live = this.stage === 'live'
     const c = {
@@ -373,6 +378,12 @@ export class EditShot {
     this.command(...c.split(':'))
   }
   command(k, arg) {
+    if (this.departing) return
+    if (
+      (k === 'walkIn' || k === 'close' || (k === 'album' && this.stage === 'screen')) &&
+      finishOutside(this, k, arg)
+    )
+      return
     if (k === 'close') return this.g.close()
     if (k === 'walkIn') {
       if (this.g.warp(outside)) {

@@ -1,4 +1,25 @@
 /* Camera head, tools and proof. The live scene remains the WebGL canvas. */
+.jitLeaving {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 0.64rem;
+  background: rgba(10, 14, 18, 0.78);
+  z-index: 32;
+  pointer-events: auto;
+  cursor: progress;
+}
+.jitLeaving strong {
+  letter-spacing: 0.06em;
+  font-size: clamp(19px, 3.8vw, 32px);
+  font-weight: 650;
+}
+.jitLeaving span {
+  color: var(--tape);
+  font-size: 14px;
+}
 .atBay #shade {
   display: none;
 }

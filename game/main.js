@@ -1,3 +1,4 @@
+import { idlePrep } from './head-start.js'
 import { icon } from './icons.js'
 import { passes } from './press-pass.js'
 import { BadgeRoom } from './id-room.js'
@@ -101,6 +102,8 @@ export class Game extends Stage {
     if (fromBay) {
       new EditShot(this)
       await progress('接通双屏', 0.87)
+      await this.draw(0, true, true)
+      await progress('绘制日光和阴影', 0.924)
       this.draw(0, true)
       await progress('检查取景器', 0.96)
     }
@@ -122,7 +125,7 @@ export class Game extends Stage {
     this.breakShot?.leave()
     this.booth?.dispose()
     if (this.editShot) {
-      while (this.dressing) this.prepareNextGroup()
+      while (this.dressing || this.exteriorTask) this.prepareNextGroup()
       this.editShot.dispose()
     }
     this.leaveEpisode()
@@ -190,7 +193,7 @@ export class Game extends Stage {
     }
   }
   frame(dt, rawDt = dt) {
-    if (this.lost) return
+    if (this.lost || this.editShot?.departing) return
     if (this.booth) {
       this.booth.tick()
       this.sound.update(dt)
@@ -253,34 +256,11 @@ export class Game extends Stage {
       this.redraw = false
     }
   }
-  canPrepareOutside() {
-    const shot = this.editShot
-    // Do not take time away from the glimpse or from touch gestures.
-    if (document.hidden || this.lost || !shot || shot.drag || this.t < 0.9) return false
-    if (shot.stage === 'proof') return true
-    return Math.abs(shot.target - shot.progress) < 0.01 && shot.take.stage === 'work' && shot.target < 0.3
-  }
   loop(now) {
     const raw = this.prev ? (now - this.prev) / 1000 : 0.016
     this.prev = now
     if (!document.hidden) this.frame(Math.min(raw, 0.113), raw)
-    if ((this.dressing || this.exteriorTask) && !this.idlePending && this.canPrepareOutside()) {
-      this.idlePending = true
-      const part = (idle) => {
-        this.idlePending = false
-        if (!this.canPrepareOutside()) return
-        const max = this.editShot.stage === 'proof' ? 12 : 5
-        const start = performance.now()
-        const budget = idle && !idle.didTimeout ? Math.min(max, idle.timeRemaining() - 1.4) : max
-        if (budget <= 0) return
-        do {
-          if (!this.dressing && !this.exteriorTask) break
-          this.prepareNextGroup()
-        } while (performance.now() - start < budget)
-      }
-      if (typeof requestIdleCallback === 'function') requestIdleCallback(part, { timeout: 450 })
-      else setTimeout(part, 32)
-    }
+    idlePrep(this)
     requestAnimationFrame((t) => this.loop(t))
   }
   landing(o, r = 1.44) {
