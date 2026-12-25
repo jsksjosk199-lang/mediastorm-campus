@@ -1,3 +1,6 @@
+import { prepareFoliage } from './botany.js'
+import { district } from './district.js'
+import { atmosphere } from './atmosphere.js'
 import { radiansPerMetre } from './stride.js'
 import { T, PI, V, clamp, wrap, lerp, dist } from './kit.js'
 import { castVisibility, pondSync } from './visibility.js'
@@ -56,7 +59,7 @@ export class Stage {
     this.store = store
     this.scene = new T.Scene()
     this.space = new Space()
-    this.camera = new T.PerspectiveCamera(59, innerWidth / innerHeight, 0.036, 317)
+    this.camera = new T.PerspectiveCamera(59, innerWidth / innerHeight, 0.036, 1820)
     this.renderer = makeRenderer(el, this.p.settings.quality)
     this.speed = 0
     this.gait = 0
@@ -81,6 +84,8 @@ export class Stage {
     this.mode = 'play'
   }
   async prepare(report) {
+    const weather = atmosphere(),
+      green = prepareFoliage()
     const light = prepareLighting(),
       skin = prepareSkin(),
       badges = prepareBadges(),
@@ -93,12 +98,15 @@ export class Stage {
     this.viewY = a.y
     this.angle = a.yaw + PI
     await report('打开天窗和室内灯', 0.42)
+    W.air = await weather
+    W.green = await green
     W.lighting = await light
     W.env = await env
     roomLight(W)
     if (__DEV__) W.captureRooms = captureRooms
     W.lighting?.connect(this.scene)
     this.light = lightsFor(this.scene, this.renderer, W, this.quality)
+    this.district = W.district = district(this)
     this.light.daylight(a.day)
     this.light.setLight(this.p.temp, this.p.power)
     this.world.headlights.visible = !!this.p.lightOn
@@ -747,7 +755,6 @@ export class Stage {
       this.cameraMatrix.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse),
     )
     const update = first || light.sun.shadow.needsUpdate
-    W.treetops.visible = h > 18 && !update
     W.pond.visible =
       this.frustum.intersectsBox(this.pondBox) &&
       (!indoor || (Math.abs(eye.x) < 11 && Math.abs(eye.z) < 27))
@@ -755,9 +762,6 @@ export class Stage {
     for (const o of this.groups) {
       const n = o.name
       let show = true
-      if (n.startsWith('树林')) {
-        for (const branch of o.children) if (branch.userData.noBake) branch.visible = !W.treetops.visible
-      }
       if (!update) {
         if (n.startsWith('树林')) {
           if (h < 6 && indoor && n.includes('边界')) show = false
@@ -800,6 +804,7 @@ export class Stage {
     light.update(this.t, cam)
     if (!first && h < 10.64) for (const probe of W.autos) probe(this)
     if (h < 7 && eye.x > 1 && eye.z > 6) W.mirror?.(this)
+    this.district.update(this, indoor)
     this.composite()
   }
   composite() {

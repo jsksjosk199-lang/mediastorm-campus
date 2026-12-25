@@ -1,0 +1,65 @@
+import { dayprint } from './dayprint.js'
+import { T } from './kit.js'
+import { construction, Flashes } from './fixtures.js'
+import { streetmarks } from './streetmarks.js'
+import { passage } from './passage.js'
+import { bridges } from './bridges.js'
+import { viaduct } from './viaduct.js'
+import { traceway } from './traceway.js'
+import { pavement } from './pavement.js'
+import { river, swell } from './tide.js'
+import { boulevard } from './boulevard.js'
+import { banks } from './lands.js'
+import { skyline } from './skyline.js'
+
+export function district(g) {
+  const { world: W, scene } = g
+  const parent = new T.Group()
+  parent.name = '外景 · 江岸追光'
+  parent.userData.noBake = true
+  scene.add(parent)
+  const U = W.air.uniforms,
+    route = traceway()
+  const shade = dayprint(g)
+  const reflectSet = new T.Group()
+  parent.add(reflectSet)
+  const ground = banks(reflectSet, U)
+  const waves = swell()
+  const water = river(g, parent, reflectSet, waves)
+  const { plots, ...stats } = skyline(reflectSet, U, route)
+  const street = pavement(g, parent, reflectSet, route, waves)
+  const beams = construction(U),
+    flashes = new Flashes()
+  viaduct(reflectSet, beams, route, street, flashes)
+  bridges(reflectSet, beams, route, flashes)
+  passage(reflectSet, beams, route, flashes)
+  streetmarks(reflectSet, beams, route, flashes, U)
+  const sparks = flashes.mount(reflectSet, U, '灯晕 · 公路')
+  const trees = boulevard(reflectSet, W, route)
+  ground(plots, trees.sites)
+  shade.sync(reflectSet, trees, scene.children)
+  stats.trees = trees.count
+  W.reflectOmit.push(parent)
+  return {
+    route,
+    parent,
+    stats,
+    water,
+    waves,
+    sparks,
+    reflectSet,
+    street,
+    trees,
+    shade,
+    update(g, indoor = false) {
+      const outside = !indoor || g.mode === 'drive'
+      shade.update(
+        g,
+        outside && (g.camera.position.z > 46 || g.mode === 'drive' || g.camera.position.y > 12),
+      )
+      trees.update(g)
+      street.update(g)
+      water.update(g, outside && (g.camera.position.y > 13 || g.camera.position.z > 117))
+    },
+  }
+}

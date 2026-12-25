@@ -1,9 +1,9 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { T, V, Batch, PI, random, clamp } from './kit.js'
+import { T, Batch, PI, random, clamp } from './kit.js'
 import { white, graphite, steel, glowWarm, floor } from './materials.js'
 import { buildings } from './data.js'
 import { landscape } from './horizon.js'
-import { tree, shrub } from './foliage.js'
+import { shrub } from './foliage.js'
 const HALF = PI / 2
 function compact(group) {
   const bins = new Map()
@@ -102,11 +102,9 @@ export function buildGroves(W) {
       )
       const width = Math.min(1, (distance - 0.083) / (0.822 * height))
       W.canopyPoints.push([x, z, height, kind, width])
-      const seed = id++ * 71
-      b.at(x, 0.013, z, 0, () => {
-        b.mx.scale(V(width, 1, width))
-        tree(b, 0, 0, 0, height, kind, seed, far)
-      })
+      id++
+      b.shade(x, z, height * 0.627 * width, height * 0.63 * width, 0.084)
+      b.shade(x, z, height * 0.213 * width, height * 0.218 * width, 0.126)
       if (!far) {
         const d = height * 0.052
         S.add(x, z, d, d, height * 0.641)

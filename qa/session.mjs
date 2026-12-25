@@ -35,7 +35,11 @@ export class Session {
     page.setDefaultNavigationTimeout(192000)
     page.on('pageerror', (e) => this.errors.push(e.message.slice(0, 256)))
     page.on('console', (m) => {
-      if (m.type() === 'error') this.errors.push(m.text().slice(0, 250))
+      if (
+        m.type() === 'error' ||
+        /GL_INVALID|WebGL: INVALID|GL_OUT_OF_MEMORY|WebGL context (?:was )?lost/i.test(m.text())
+      )
+        this.errors.push(m.text().slice(0, 250))
       if (m.type() === 'warning') this.warnings.push(m.text().slice(0, 250))
     })
     if (this.options.init) await page.addInitScript(this.options.init)

@@ -5,7 +5,7 @@ const schemes = [
   {
     sky: 0x84b6dd,
     horizon: 0xf4f6f4,
-    haze: 0xf6f7f5,
+    haze: 0xbbcde3,
     sun: 0xffecd1,
     hemi: 0xe8f2ff,
     bounce: 0xe9e3d8,
@@ -17,82 +17,28 @@ const schemes = [
   {
     sky: 0x7a94ba,
     horizon: 0xffce9f,
-    haze: 0xf6c3a0,
-    sun: 0xffba71,
-    hemi: 0xd9e6ff,
-    bounce: 0xefb388,
-    power: 2.628,
-    ambient: 1.284,
-    pos: [-69, 25, -29],
+    haze: 0xb37e75,
+    sun: 0xffa35c,
+    hemi: 0xbacdfb,
+    bounce: 0xe49882,
+    power: 3.79,
+    ambient: 1.015,
+    pos: [-93, 14.86, -16.32],
     exposure: 1.045,
   },
   {
     sky: 0x0d1932,
     horizon: 0x45628d,
-    haze: 0x23375a,
+    haze: 0x304469,
     sun: 0x97bcff,
     hemi: 0xabcaff,
     bounce: 0x716871,
     power: 0.397,
     ambient: 0.668,
-    pos: [29, 63, -18],
+    pos: [-95, 7.91, 7.82],
     exposure: 1.04,
   },
 ]
-function skyDome(scene) {
-  const m = new T.ShaderMaterial({
-    uniforms: {
-      zenith: { value: new T.Color() },
-      horizon: { value: new T.Color() },
-      sunColor: { value: new T.Color() },
-      sunDir: { value: V() },
-      day: { value: 0 },
-    },
-    depthWrite: false,
-    side: T.BackSide,
-    vertexShader: `
-   varying vec3 direction;
-   void main(){
-    direction=position;
-    vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);
-    gl_Position=p.xyww;
-   }`,
-    fragmentShader: `
-   uniform vec3 zenith,horizon,sunColor,sunDir;
-   uniform float day;
-   varying vec3 direction;
-   float hash(vec2 p){
-    vec3 p3=fract(vec3(p.xyx)*.1031);
-    p3+=dot(p3,p3.yzx+33.33);
-    return fract((p3.x+p3.y)*p3.z);
-   }
-   float noise(vec2 p){
-    vec2 i=floor(p), f=fract(p);
-    f=f*f*(3.-2.*f);
-    return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-   }
-   void main(){
-    vec3 d=normalize(direction);
-    float h=max(0.,d.y),s=max(dot(d,sunDir),0.);
-    vec3 c=mix(horizon,zenith,1.-exp(-h*2.58));
-    vec2 p=d.xz/(h+.137)*vec2(4.,7.);
-    float cloud=noise(p)*.54+noise(p*2.23)*.27+noise(p*4.92)*.165+noise(p*11.41)*.094+noise(p*24.91)*.045;
-    float veil=smoothstep(.48,.899,cloud)*smoothstep(.015,.36,h);
-    c=mix(c,day>1.5?vec3(.12,.17,.27):mix(horizon,vec3(1.),.51),veil*.68);
-    c+=sunColor*(pow(s,14.)*.228+pow(s,480.)*.867+smoothstep(.9995,.99987,s)*3.1);
-    if(day>1.5)c+=step(.99946,hash(floor(p*152.)))*.48;
-    gl_FragColor=vec4(c,1.);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-   }`,
-  })
-  const mesh = new T.Mesh(new T.SphereGeometry(220, 48, 24), m)
-  mesh.name = '天空'
-  mesh.frustumCulled = false
-  mesh.renderOrder = -40
-  scene.add(mesh)
-  return mesh
-}
 export function compactGPU(renderer) {
   return (
     renderer.capabilities.maxTextureSize <= 4096 ||
@@ -122,7 +68,8 @@ export function lightsFor(scene, renderer, world, quality = 1) {
   sun.shadow.autoUpdate = false
   sun.shadow.needsUpdate = true
   scene.add(hemi, sun, sun.target)
-  const dome = skyDome(scene)
+  const dome = world.air.dome
+  scene.add(dome)
   scene.fog = new T.FogExp2(0xe5e9ee, 0.0061)
   if (!world.env.room) {
     const gen = new T.PMREMGenerator(renderer)
@@ -152,15 +99,10 @@ export function lightsFor(scene, renderer, world, quality = 1) {
     hemi.groundColor.set(style.bounce)
     hemi.intensity = style.ambient
     scene.fog.color.set(style.haze)
-    scene.fog.density = [0.00435, 0.00515, 0.006][k]
+    scene.fog.density = [0.00388, 0.00464, 0.00559][k]
     renderer.toneMappingExposure = style.exposure
-    scene.environmentIntensity = [0.679, 0.534, 0.314][k]
-    const u = dome.material.uniforms
-    u.zenith.value.set(style.sky)
-    u.horizon.value.set(style.horizon)
-    u.sunDir.value.set(...style.pos).normalize()
-    u.sunColor.value.set(style.sun)
-    u.day.value = k
+    scene.environmentIntensity = [0.62, 0.353, 0.196][k]
+    world.air.set(k, style.pos, scene.fog.color)
     glow.intensity = [3.8, 6.9, 12.3][k]
     sun.shadow.needsUpdate = true
     world.lighting?.setTime?.(k)
@@ -187,6 +129,7 @@ export function lightsFor(scene, renderer, world, quality = 1) {
     setLight,
     update(t, camera) {
       dome.position.copy(camera.position)
+      world.air.uniforms.weatherTime.value = t
       if (world.pond) world.pond.material.uniforms.t.value = t
       if (prev === -1 || Math.abs(t - prev) > 1) {
         prev = t

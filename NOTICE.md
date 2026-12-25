@@ -12,6 +12,19 @@
 - `game/art/light.json` 来自场景几何的离线照明计算。`game/art/env.json`、`intro.webp` 和 `tour.webp` 从实机画面生成。相框、屏幕及内置相册示例均来自游戏自身。
 - 开源许可不授予第三方的商标、名称、视频、配音或个人肖像权。分发演示视频与游戏源码分开处理，演示中的旁白基于创作者本人授权的音色由 AI 合成。代码仓库没有声音参考文件或语音模型。
 
+## 江岸外景与植被
+
+影棚大门外的环线、建筑轮廓、桥梁、码头、隧道和地名为原创虚构场景。道路与园区的相接方式服务于游戏拍摄。请勿用于实地导航。道路几何、楼窗、交通设施与灯光均由程序构建。
+
+以下素材来自 [Poly Haven](https://polyhaven.com/license)，均为 CC0。随仓库分发的派生纹理与树木网格沿用 CC0。来源页和制作者如下。
+
+- 天空光照采用 [Kloofendal](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) 的 Greg Zaal 与 Jarod Guest、[Wasteland Clouds](https://polyhaven.com/a/wasteland_clouds_puresky) 的 Sergej Majboroda 与 Jarod Guest、[Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) 的 Dimitrios Savva、Greg Zaal 与 Jarod Guest 的环境贴图。程序再根据时段和太阳方位计算光照。
+- 道路表层使用 Rob Tuytel 的 [Asphalt 02](https://polyhaven.com/a/asphalt_02)。
+- 树木来自 Rob Tuytel 与 Rico Cilliers 的 [Island Tree 01](https://polyhaven.com/a/island_tree_01)、[02](https://polyhaven.com/a/island_tree_02)、[03](https://polyhaven.com/a/island_tree_03)，以及 Rico Cilliers 的 [Tree Small 02](https://polyhaven.com/a/tree_small_02)。
+- 低矮植被来自 James Ray Cock 与 Jenelle van Heerden 的 [Wild Rooibos Bush](https://polyhaven.com/a/wild_rooibos_bush)，以及 Rico Cilliers 的 [Grass Bermuda 01](https://polyhaven.com/a/grass_bermuda_01)。
+
+开发工具 `qa/trace/weather.mjs` 将上半球天空光照与沥青表面编码为 `game/art/weather.json`。`qa/trace/nursery.mjs` 从原始 glTF 采样枝叶分布、简化枝干和生成远景图集，输出 `game/art/nursery.json`。程序运行时使用已打包的结果。
+
 ## 创作者手记
 
 姓名按 [《一个百大UP主的创业故事》公开署名](https://www.youtube.com/watch?v=sXDwR0r_4-I) 记录，另参考 [北京国际电影节对潘天鸿（Tim）的介绍](https://www.bjiff.com/ztlt/dsb_19490/202604/t20260409_192359_ext.html) 和 [Tim、李四维的探班访谈](https://www.bilibili.com/video/BV1HUckzCEwg/)。署名只对应相关作品。手记里的两组摄影练习由游戏作者设计。园区里能同行、合影、聊天的角色都是虚构人物。

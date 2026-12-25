@@ -1,5 +1,5 @@
 import { T, PI, Batch, canvas, texture, mark } from './kit.js'
-import { floor, surface, concrete, aluminium, graphite, glowWarm } from './materials.js'
+import { floor, surface, concrete, aluminium, graphite } from './materials.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 // Turf beside the south entrance, cut back from pedestrian paths.
@@ -221,19 +221,8 @@ export function southGarden(W, b) {
   for (let j = 0; j < 4; j++) b.box(-0.3, 0.0025, 64.783 + j * 0.088, 90.814, 0.008, 0.051, 0xc9ac6e)
   for (let j = 0; j < 4; j++) b.box(34.377 + j * 0.088, 0.002, 63.099, 0.051, 0.008, 5.279, 0xc9ac6e)
   borders(b)
-  for (let i = -4; i <= 4; i++)
-    if (i !== 1 && i !== 0) {
-      const x = i * 15.45
-      for (let k of [-1, 1]) {
-        const z = 75.264 + 9.947 * k
-        b.pole(x, 3.938, z, 0.141, 7.912, 0.141, aluminium)
-        b.pole(x, 0.61, z, 0.245, 1.323, 0.245, graphite)
-        b.rod(x, 7.831, z, x, 8.352, z - 1.716 * k, 0.059, aluminium)
-        b.box(x, 8.323, z - 1.877 * k, 0.434, 0.137, 0.98, 0x697178)
-        b.lit(x, 8.244, z - 1.884 * k, 0.381, 0.039, 0.917, glowWarm)
-        if (k < 0 && Math.abs(x) < 45) S.add(x, z, 0.254, 0.254, 7.968)
-      }
-    }
+  // Metal pole positions match the ring road. Only the inner three are walkable.
+  for (const x of [-23.548, 0, 23.548]) S.add(x, 65.313, 0.297, 0.297, 8.18)
   // Low guide rail at the edge of the forecourt.
   for (let x = -45.4; x < 44; x += 2.35) {
     if (x > 31 && x < 38) continue
