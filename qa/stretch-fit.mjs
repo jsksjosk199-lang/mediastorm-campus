@@ -23,6 +23,9 @@ let turn = 0,
   stride = 0
 const count = 96
 const planted = []
+const contacts = [],
+  palms = []
+let armSpeed = 0
 let swing = 0
 for (const [id, role] of crew.entries()) {
   const actor = createActor(role),
@@ -119,6 +122,37 @@ for (const [id, role] of crew.entries()) {
       }
     }
   }
+  // Upper palm and lower palm share a plane only at the end of the
+  // reach. Use the correct signed triangle gap even as the hands cross.
+  const removeTraining = gymKit(actor, slot)
+  const lower = []
+  for (const k of tips[0]) lower[k] = k
+  const working = ['arm', 'elbow', 'hand'].flatMap((n) => [b[n + '-1'], b[n + '1']])
+  for (const reverse of [false, true]) {
+    let previous
+    for (let j = 0; j <= 110; j++) {
+      const t = bar * 2 + (reverse ? 2.64 : 0) + j / 60
+      const pose = beatAt(t)
+      stretchPose(actor, 14.7 + t, pose)
+      group.updateMatrixWorld(true)
+      const next = working.map((p) => p.quaternion.clone())
+      if (previous)
+        next.forEach((n, k) => {
+          armSpeed = Math.max(armSpeed, n.angleTo(previous[k]))
+        })
+      previous = next
+      if (!(pose.up > 0.79)) continue
+      const top = topSurface(m, lower, vertex)
+      let gap = Infinity
+      for (const k of tips[1]) {
+        const p = vertex(k)
+        gap = Math.min(gap, 1000 * (p.y - top(p)))
+      }
+      if (Number.isFinite(gap)) contacts.push(gap)
+      if (pose.up === 1) palms.push(gap)
+    }
+  }
+  removeTraining()
   if (role.id === 'lin') {
     // Project the tee diagonally outwards, so both the side and the
     // front of the garment are under the planted fingers.
@@ -172,6 +206,9 @@ console.log({
   closest: span(gaps)[0],
   held: span(final),
   waist: span(planted),
+  overhead: span(palms),
+  nearest: span(contacts)[0],
+  armSpeed,
   swing,
   soles: span(feet),
   stride,
@@ -184,3 +221,6 @@ assert(stride < 0.24)
 assert(planted.length >= 150 && Math.max(...planted) < 1.4)
 assert(swing < 0.42)
 assert(turn < 0.16)
+assert(palms.length >= 18 && Math.max(...palms) < 1.28)
+assert(Math.min(...contacts) > 0.18)
+assert(armSpeed < 0.185)

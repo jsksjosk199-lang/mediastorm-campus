@@ -12,6 +12,7 @@ const {
   stretchPose,
   beatAt,
   bar,
+  delay,
   stowKit,
   gymKit,
   marks,
@@ -22,16 +23,28 @@ const {
 const crew = [...roles, ...['li', 'yan', 'lin'].map((name) => actors.find((a) => a.id === name))]
 const aspects = [9 / 21, 390 / 844, 3 / 4, 1, 4 / 3, 16 / 9, 21 / 9]
 const lenses = shots.flatMap((name, shot) =>
-  aspects.map((aspect) => {
-    const v = gymFrame(shot, aspect)
-    const cam = new T.PerspectiveCamera(v.fov, aspect, 0.032, 450)
-    cam.position.set(v.x, v.y, v.z)
-    cam.rotation.set(-v.pitch, v.yaw, 0, 'YXZ')
-    cam.updateMatrixWorld()
-    const pv = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse)
-    return { shot, aspect, pv, high: -10, right: -10, left: -10, low: -10, at: {} }
-  }),
+  aspects.map((aspect) => ({
+    shot,
+    aspect,
+    pv: new T.Matrix4(),
+    high: -10,
+    right: -10,
+    left: -10,
+    low: -10,
+    at: {},
+  })),
 )
+const cam = new T.PerspectiveCamera(60, 1, 0.032, 450)
+function compose(f, up) {
+  const v = gymFrame(f.shot, f.aspect, up)
+  cam.fov = v.fov
+  cam.aspect = f.aspect
+  cam.updateProjectionMatrix()
+  cam.position.set(v.x, v.y, v.z)
+  cam.rotation.set(-v.pitch, v.yaw, 0, 'YXZ')
+  cam.updateMatrixWorld()
+  f.pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)
+}
 const pos = V(),
   v = V()
 let samples = 0
@@ -48,10 +61,17 @@ for (const [id, desc] of crew.entries()) {
   const g = m.geometry,
     { position } = g.attributes
   const vertices = new Set(g.index.array.subarray(g.drawRange.start, g.drawRange.start + g.drawRange.count))
-  for (const side of [0, 1]) {
-    for (const u of [0.1, 0.51, 0.65, 0.765, 0.88, 1.094, 1.328, 1.51, 2.66, 3.012]) {
+  for (const side of [0, 1, 2]) {
+    for (const u of side === 2
+      ? [
+          0.221, 0.484, 0.657, 0.806, 0.927, 1.078, 1.173, 1.295, 1.393, 1.529, 1.658, 1.713, 1.89, 2.32,
+          2.77, 3.165, 3.286, 3.435, 3.525, 3.6, 3.7, 3.816, 4.002,
+        ]
+      : [0.1, 0.51, 0.65, 0.765, 0.88, 1.094, 1.328, 1.51, 2.66, 3.012]) {
       const t = bar * side + u
-      stretchPose(actor, 14.7 + t, beatAt(t))
+      const realTime = t - delay[slot]
+      for (const f of active) compose(f, beatAt(realTime).up)
+      stretchPose(actor, 14.7 + realTime, beatAt(t))
       group.updateMatrixWorld(true)
       for (const k of vertices) {
         m.applyBoneTransform(k, pos.fromBufferAttribute(position, k)).applyMatrix4(m.matrixWorld)

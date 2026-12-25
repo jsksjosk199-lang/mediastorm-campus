@@ -106,8 +106,18 @@ function tailor(actor, slot, base) {
   }
   const index = base.index.array
   const layers = mesh.userData.ranges ?? [index.length]
+  // Keep both hands at their authored resolution. Coarse triangles
+  // can bridge the gaps between fingers and cut into the other palm.
+  const palms = []
+  const wrist = (k) => k >= collar && k < from
+  for (let i = 0; i < layers[0]; i += 3) {
+    const a = index[i],
+      b = index[i + 1],
+      c = index[i + 2]
+    if (keep[a] && keep[b] && keep[c] && (wrist(a) || wrist(b) || wrist(c))) palms.push(a, b, c)
+  }
   const total = new (offset + m.n >= 65535 ? Uint32Array : Uint16Array)(
-    index.length + m.i.length * layers.length,
+    index.length + m.i.length * layers.length + palms.length * (layers.length - 1),
   )
   let at = 0,
     cursor = 0
@@ -118,11 +128,13 @@ function tailor(actor, slot, base) {
       const a = index[at],
         b = index[at + 1],
         c = index[at + 2]
-      if (!keep[a] || !keep[b] || !keep[c]) continue
+      if (!keep[a] || !keep[b] || !keep[c] || wrist(a) || wrist(b) || wrist(c)) continue
       total[cursor++] = a
       total[cursor++] = b
       total[cursor++] = c
     }
+    total.set(palms, cursor)
+    cursor += palms.length
     for (const k of m.i) total[cursor++] = offset + k
     return cursor - begin
   })

@@ -1,14 +1,13 @@
 import { T, PI, lerp, clamp } from './kit.js'
 import { FLOOR, spots } from './data.js'
 import { marks, soles } from './stretch-set.js'
-import { beatAt, bar, stretchPose } from './stretch-pose.js'
+import { beatAt, bar, stretchPose, delay } from './stretch-pose.js'
 import { radiansPerMetre } from './stride.js'
 import { gymKit } from './gym-kit.js'
 import { stowKit } from './detail-level.js'
 import { gymFrame, shots } from './stretch-frame.js'
 import { $, kicker, tool, btn } from './hud.js'
 
-const delay = [0.106, -0.079, -0.21, 0.043]
 const approach = 2.236
 const ease = T.MathUtils.smoothstep
 function now(g) {
@@ -21,6 +20,7 @@ function place(actor, slot, time, mix = 1) {
   actor.group.position.set(m.x, FLOOR + soles, m.z)
   actor.group.rotation.set(0, -PI * 0.5, 0)
   const pose = beatAt(time + delay[slot])
+  if (pose.up) pose.up *= mix
   pose.lift *= mix
   pose.lean *= mix
   stretchPose(actor, time + 14.7, pose)
@@ -89,7 +89,7 @@ export const Stretch = {
     this.redraw = true
   },
   stretchView() {
-    this.focus = gymFrame(this.stretch.shot, this.camera.aspect)
+    this.focus = gymFrame(this.stretch.shot, this.camera.aspect, beatAt(now(this)).up)
     const fov = this.focus.fov
     this.focus.allowPlayer = true
     this.photoLens = Math.round(10.125 / Math.tan((fov * PI) / 360))

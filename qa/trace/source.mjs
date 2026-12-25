@@ -36,7 +36,7 @@ export async function castSource(folder, includeScene = false) {
         "export {keyboardHands,lapHands} from './game/hands.js'",
         "export {plantSoles} from './game/seating.js'",
         "export {pausePose,sink} from './game/rest-pose.js'",
-        "export {stretchPose,beatAt,crown,bar} from './game/stretch-pose.js'",
+        "export {stretchPose,beatAt,crown,bar,delay} from './game/stretch-pose.js'",
         "export {quietCorner,quietSeat} from './game/quiet-corner.js'",
         "export {Batch,T,V} from './game/kit.js'",
         "export {FLOOR} from './game/data.js'",

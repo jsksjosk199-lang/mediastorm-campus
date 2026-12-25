@@ -3,11 +3,19 @@ import { fingers } from './hands.js'
 
 const smooth = T.MathUtils.smoothstep
 export const bar = 5.54
+export const delay = [0.106, -0.079, -0.21, 0.043]
 // One continuous rehearsal, with two mirrored beats. A little anticipation
 // from the person on the left, then the row behind, then the player.
 export function beatAt(t) {
-  const beat = Math.floor(t / bar),
-    u = t - bar * beat
+  const cycle = 2 * bar + 4.66
+  const phase = t - cycle * Math.floor(t / cycle)
+  if (phase >= 2 * bar) {
+    const u = phase - 2 * bar
+    const up = smooth(u, 0.091, 1.802) * (1 - smooth(u, 2.665, 4.488))
+    return { side: 1, lift: 0, lean: 0, up }
+  }
+  const beat = Math.floor(phase / bar),
+    u = phase - beat * bar
   const lift = smooth(u, 0.132, 1.419) * (1 - smooth(u, 4.045, 5.381))
   const lean = smooth(u, 1.433, 2.312) * (1 - smooth(u, 3.17, 4.024))
   const glance = beat % 2 ? smooth(u, 2.501, 3.012) * (1 - smooth(u, 3.351, 4.02)) : 0
@@ -132,6 +140,41 @@ function brace(b, amount) {
   b.digit1_2_0.rotation.z -= 0.082 * a
   b.digit1_3_0.rotation.z -= 0.034 * a
 }
+// Lift in the sagittal plane first, then roll the palms up. The lower
+// hand arrives just before the upper one and takes the weight of the fingers.
+function overhead(b, look, u) {
+  const arc = Math.sin(PI * u)
+  const height = 0.392
+  const seat = smooth(u, 0.962, 1)
+  const slim = look.f
+  const across = slim ? 0.108184 : 0.114821
+  const atop = slim ? 0.032216 : 0.03391
+  for (const s of [-1, 1]) {
+    const shoulder = b['arm' + s].position
+    const join = smooth(u, 0.737, 1)
+    const palm = smooth(u, 0.615, 0.968)
+    const top = s > 0
+    const y = top ? 0.932 : 0.887 + (0.045 - atop) * seat - 0.011 * smooth(u, 0.815, 0.918) * (1 - seat)
+    const side = lerp(Math.abs(shoulder.x), across, join) + 0.121 * arc
+    const z = 0.067 + 0.477 * arc - (top ? (slim ? 0.002623 : 0.0036165) * join : 0)
+    wrist.set(s * side, height - Math.cos(PI * u) * lerp(0.505, y - height, u), z)
+    guide.set(0.689 * s, -0.061, -0.394)
+    handQ
+      .setFromEuler(angles.set(-PI * u, 0, -s * PI * 0.5 * palm, 'XYZ'))
+      .multiply(tmp.setFromEuler(angles.set(0, s * PI * smooth(u, 0.129, 0.851), 0, 'XYZ')))
+    if (top) {
+      const orient = slim
+        ? angles.set(-0.079033, 0.032651, -PI / 2 + 0.089396, 'XYZ')
+        : angles.set(-0.041237, -0.02593, -PI / 2 + 0.078194, 'XYZ')
+      handQ.slerp(tmp.setFromEuler(orient), smooth(u, 0.759, 0.989))
+    }
+    reach(b, s, smooth(u, 0.003, 0.37), true)
+    fingers(b, s, 0.328 - 0.292 * palm, 0, null, 0.097 * palm)
+    b['digit' + s + '_0_0'].rotation.z += s * 0.389 * palm
+  }
+  b.spine.rotation.x -= 0.036 * u
+  b.head.rotation.x -= 0.036 * u + 0.084 * arc * arc * smooth(u, 0.43, 0.732)
+}
 // Pose in spine coordinates, keeping the palm attached to the rotating
 // top of the head. The elbow sweeps in front of the shoulder on the way up
 // to avoid the neighbouring hands on the narrow shared mat.
@@ -143,6 +186,7 @@ export function stretchPose(actor, t, motion) {
     stance: look.id === 'yan' ? 0.221 : look.id === 'lin' ? 0.191 : look.id === 'li' ? 0.157 : undefined,
     portrait: { yaw: 0, tilt: 0 },
   })
+  if (motion.up > 0) return overhead(b, look, motion.up)
   if (lift === 0) return
   const glance = look.id === 'yan' ? (motion.glance ?? 0) * lift : 0
   const sway =

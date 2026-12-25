@@ -133,7 +133,39 @@ await s.execute(async (t) => {
   assert.equal(await click('KeyE', 'joinCast'), 'stretch')
   await t.tick(1.49)
   assert((await inspect()).cast[1].visible)
-  const until = await t.eval(() => game.stretch.start + 13.717 - game.t)
+  // Stop during the upward tilt, not on the static hold. Both the
+  // optically framed view and the entire hand pose should stay frozen.
+  await click('KeyV', 'castView')
+  const near = await t.eval(() => game.stretch.start + 11.78 - game.t)
+  await t.tick(near)
+  await click('KeyE', 'joinCast')
+  const position = () =>
+    t.eval(() => [
+      ...game.camera.matrixWorld.elements,
+      ...game.stretch.player.b.hand1.matrixWorld.elements,
+      ...game.stretch.members[0].actor.b.elbow1.matrixWorld.elements,
+    ])
+  const at = await position()
+  await t.tick(0.693)
+  assert.deepEqual(await position(), at)
+  await click('KeyE', 'joinCast')
+  await t.tick(0.21)
+  const after = await position()
+  assert.notDeepEqual(after.slice(0, 16), at.slice(0, 16))
+  assert.notDeepEqual(after.slice(16), at.slice(16))
+  for (let i = 0; i < 4; i++) await click('KeyV', 'castView')
+  const wave = await t.eval(() => game.stretch.start + 13.311 - game.t)
+  await t.tick(wave)
+  assert(
+    await t.eval(() => {
+      const { player, members } = game.stretch
+      return [player, ...members.map((o) => o.actor)].every(({ b }) => {
+        const y = (bone) => b[bone].getWorldPosition(debugGame.V()).y
+        return y('hand1') > y('head') + 0.24 && y('hand-1') > y('head') + 0.24
+      })
+    }),
+  )
+  const until = await t.eval(() => game.stretch.start + 18.377 - game.t)
   assert(until > 0)
   await t.tick(until)
   assert.equal(await click('KeyE', 'joinCast'), 'stretch')
