@@ -63,12 +63,27 @@ function pit(b, S) {
         roughness: 0.265,
         metalness: 0.052,
         envMapIntensity: 0.698,
+        userData: { surface: i === 3 ? 'resin' : 'stairs' },
       }),
     )
     if (i < 3) S.step(cx, cz, w - i * 0.648, d - i * 0.648, -0.13 * (i + 1))
   }
   // A green threshold wraps around the last step nearest the glass door.
-  b.box(-11.355, 0.0015, 39.262, 2.319, 0.004, 8.916, 0x357858)
+  b.plane(
+    -11.355,
+    0.0036,
+    39.262,
+    2.319,
+    8.916,
+    0,
+    -HALF,
+    solid(0x428c70, {
+      roughness: 0.369,
+      metalness: 0.032,
+      envMapIntensity: 0.709,
+      userData: { surface: 'sill' },
+    }),
+  )
   // The white circulation path extends to the glazed threshold.
   floor(b, -19.57, 30.565, 18.725, 2.113, 'tile', 0.006, 4.352)
   b.box(-10.35, -0.11, 39.25, 0.323, 0.212, 12.657, plaster)

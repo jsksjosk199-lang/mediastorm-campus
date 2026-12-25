@@ -50,7 +50,7 @@ function corrected(source, room) {
   } else if (source.userData.surface === 'planks') {
     result.roughness = 0.417
     result.envMapIntensity = 0.568
-  } else if (name === 'salon' && source.roughness === 0.302) {
+  } else if (name === 'salon' && source.userData.surface === 'resin') {
     result.envMapIntensity = 0.868
     result.roughness = 0.226
   } else {
@@ -97,7 +97,7 @@ export function roomLight(W) {
         const polished =
           m.metalness > 0.518 ||
           m.userData.surface === 'planks' ||
-          (id === 'salon' && m.roughness === 0.302)
+          (id === 'salon' && ['sill', 'resin', 'stairs'].includes(m.userData.surface))
         if (!window && !polished) return
         if (!instances.has(m)) instances.set(m, corrected(m, room))
         obj.material = instances.get(m)

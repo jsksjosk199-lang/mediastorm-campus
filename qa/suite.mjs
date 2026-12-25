@@ -18,6 +18,7 @@ const tests = {
   show: {},
   sound: {},
   salon: {},
+  floorlight: {},
   'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,

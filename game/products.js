@@ -17,6 +17,7 @@ import {
   glazing,
   glowWhite,
   surface,
+  solid,
   strip,
 } from './materials.js'
 import { signage, partition, cup, deskIsland, cabinet, bottle } from './interior.js'
@@ -348,6 +349,21 @@ function teaIsland(b, S) {
 export function productFloor(W) {
   const b = new Batch(W.scene, '5号楼 · 设计与样衣'),
     S = W.space
+  // Keep the white flooring between the yellow work mats separate from
+  // the structure. The west stair opening remains completely unobstructed.
+  const vinyl = solid(plaster, {
+    roughness: 0.439,
+    metalness: 0.018,
+    envMapIntensity: 0.345,
+    userData: { surface: 'vinyl' },
+  })
+  for (const [x0, x1, z0, z1] of [
+    [13.487, 29.912, -15.18, 9.204],
+    [9.069, 13.487, -15.18, -2.692],
+    [9.069, 10.628, -2.692, 4.538],
+    [9.069, 13.487, 4.538, 9.204],
+  ])
+    b.plane((x0 + x1) * 0.5, FLOOR + 0.006, (z0 + z1) * 0.5, x1 - x0, z1 - z0, 0, -HALF, vinyl)
   treeIsland(b, S, W)
   // The first bay frames the view down the long white aisles.
   for (const side of [-1, 1]) {

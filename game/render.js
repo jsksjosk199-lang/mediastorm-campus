@@ -4,6 +4,7 @@ import { district } from './district.js'
 import { atmosphere } from './atmosphere.js'
 import { radiansPerMetre } from './stride.js'
 import { T, PI, V, clamp, wrap, lerp, dist } from './kit.js'
+import { floorLight } from './floorlight.js'
 import { roomSight } from './roomsight.js'
 import { castVisibility, pondSync } from './visibility.js'
 import { optics } from './aperture.js'
@@ -105,6 +106,7 @@ export class Stage {
     W.lighting = await light
     W.env = await env
     roomLight(W)
+    this.floorLight = floorLight(this)
     if (__DEV__) W.captureRooms = captureRooms
     W.lighting?.connect(this.scene)
     this.light = lightsFor(this.scene, this.renderer, W, this.quality)
@@ -832,9 +834,11 @@ export class Stage {
     if (h < 7 && eye.x > 1 && eye.z > 6) W.mirror?.(this)
     this.district.update(this, indoor)
     try {
+      if (!first) this.floorLight.draw()
       if (!first && (!__DEV__ || !this.disableRooms)) this.rooms.apply(this)
       this.composite()
     } finally {
+      this.floorLight.state.x = 0
       this.rooms.restore()
     }
   }

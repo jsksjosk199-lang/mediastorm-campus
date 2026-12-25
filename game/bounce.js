@@ -4,6 +4,43 @@
 import { T, V } from './kit.js'
 import { up } from './stagecraft.js'
 
+// Reflect a perspective camera in a plane and fold that plane into the
+// projection's near clip. The lookup coordinates use the unclipped rows.
+export function planeCamera() {
+  const a = V(),
+    dir = V(),
+    plane = new T.Plane(),
+    clip = new T.Vector4(),
+    q = new T.Vector4()
+  return function place(c, point, normal, mirror, matrix, gap = 0.013) {
+    const h = normal.dot(a.subVectors(c.position, point))
+    if (h < 0.045) return false
+    mirror.position.copy(c.position).addScaledVector(normal, -2 * h)
+    mirror.up.copy(up).applyQuaternion(c.quaternion).reflect(normal)
+    mirror.lookAt(c.getWorldDirection(dir).reflect(normal).add(mirror.position))
+    mirror.near = c.near
+    mirror.far = c.far
+    mirror.updateMatrixWorld()
+    mirror.projectionMatrix.copy(c.projectionMatrix)
+    matrix.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
+    plane.setFromNormalAndCoplanarPoint(normal, point)
+    plane.constant -= gap
+    plane.applyMatrix4(mirror.matrixWorldInverse)
+    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant)
+    const p = mirror.projectionMatrix.elements
+    q.set((Math.sign(clip.x) + p[8]) / p[0], (Math.sign(clip.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14])
+    const f = clip.dot(q)
+    if (f <= 0.001) return false
+    clip.multiplyScalar(2 / f)
+    p[2] = clip.x
+    p[6] = clip.y
+    p[10] = clip.z + 1 - 0.000056
+    p[14] = clip.w
+    mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
+    return true
+  }
+}
+
 export function reflector(g, root, label) {
   const { renderer: r, world: W } = g
   const half = r.extensions.has('EXT_color_buffer_float')
@@ -29,15 +66,10 @@ export function reflector(g, root, label) {
     bounceGrid: { value: new T.Vector2(0.001, 0.002) },
     bounceReady: { value: 0 },
   }
-  const a = V(),
-    dir = V(),
-    plane = new T.Plane(),
-    clip = new T.Vector4(),
-    q = new T.Vector4(),
+  const place = planeCamera(),
     size = new T.Vector2()
   function draw(c, point, normal = up, res = 0.39) {
-    const h = normal.dot(a.subVectors(c.position, point))
-    if (h < 0.045) {
+    if (!place(c, point, normal, mirror, uniforms.bounceTransform.value)) {
       uniforms.bounceReady.value = 0
       return
     }
@@ -49,32 +81,7 @@ export function reflector(g, root, label) {
       rt.setSize(w, hgt)
       uniforms.bounceGrid.value.set(1 / w, 1 / hgt)
     }
-    mirror.position.copy(c.position).addScaledVector(normal, -2 * h)
     rootSky.position.copy(mirror.position)
-    mirror.up.copy(up).applyQuaternion(c.quaternion).reflect(normal)
-    mirror.lookAt(c.getWorldDirection(dir).reflect(normal).add(mirror.position))
-    mirror.near = c.near
-    mirror.far = c.far
-    mirror.updateMatrixWorld()
-    mirror.projectionMatrix.copy(c.projectionMatrix)
-    uniforms.bounceTransform.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-    plane.setFromNormalAndCoplanarPoint(normal, point)
-    plane.constant -= 0.013
-    plane.applyMatrix4(mirror.matrixWorldInverse)
-    clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant)
-    const p = mirror.projectionMatrix.elements
-    q.set((Math.sign(clip.x) + p[8]) / p[0], (Math.sign(clip.y) + p[9]) / p[5], -1, (1 + p[10]) / p[14])
-    const f = clip.dot(q)
-    if (f <= 0.001) {
-      uniforms.bounceReady.value = 0
-      return
-    }
-    clip.multiplyScalar(2 / f)
-    p[2] = clip.x
-    p[6] = clip.y
-    p[10] = clip.z + 1 - 0.000056
-    p[14] = clip.w
-    mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert()
     const old = r.getRenderTarget(),
       shadows = r.shadowMap.enabled
     try {
