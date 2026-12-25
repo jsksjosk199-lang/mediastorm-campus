@@ -1,3 +1,4 @@
+import { panorama } from './panorama.js'
 import { skyshow } from './skyshow.js'
 import { shipping } from './shipping.js'
 import { waterThrow } from './waterthrow.js'
@@ -42,6 +43,7 @@ export function district(g) {
   const sparks = flashes.mount(reflectSet, U, '灯晕 · 公路')
   const trees = boulevard(reflectSet, W, route)
   ground(plots, trees.sites)
+  const wheel = panorama(reflectSet, U)
   shade.sync(reflectSet, trees, scene.children)
   const show = skyshow(reflectSet, U, beams)
   const ships = shipping(parent, reflectSet, U, waves)
@@ -58,6 +60,7 @@ export function district(g) {
     waves,
     traffic,
     ships,
+    wheel,
     show,
     rain,
     spray,
@@ -68,6 +71,7 @@ export function district(g) {
     shade,
     update(g, indoor = false) {
       const outside = !indoor || g.mode === 'drive'
+      wheel.update(g)
       shade.update(
         g,
         outside && (g.camera.position.z > 46 || g.mode === 'drive' || g.camera.position.y > 12),

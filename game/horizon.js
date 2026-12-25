@@ -122,7 +122,8 @@ export function landscape(W, b) {
         row(x + 11, z + 5, -5.19, 0.422, 5, 8)
         continue
       }
-      depot(x, z, 21 + r() * 8.334, 14 + r() * 6.285, Math.floor(5 * r()))
+      const landing = x === 132 && z === 99
+      depot(landing ? 94 : x, landing ? 165 : z, 21 + r() * 8.334, 14 + r() * 6.285, Math.floor(5 * r()))
       row(x - 14, z + 12.052, 6.173, 0, 5)
     }
   }

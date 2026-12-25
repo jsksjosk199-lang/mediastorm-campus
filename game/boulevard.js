@@ -1,4 +1,4 @@
-import { random, clamp } from './kit.js'
+import { random } from './kit.js'
 import { BANK_A, BANK_B, offset } from './traceway.js'
 import { arboretum } from './botany.js'
 
@@ -73,5 +73,7 @@ export function boulevard(parent, world, route) {
     for (let k = 0; k < n; k++)
       mast(x + (r() - 0.5) * 93, z + (r() - 0.5) * 57, 7 + r() * 16.35, broad(), 1 + r() * 0.391)
   }
-  return arboretum(parent, world.air.uniforms, world.green, trees)
+  // Keep the landing clear after seeding the full deterministic grove.
+  const clear = trees.filter(({ x, z }) => !(x > 110 && x < 206 && z > 85.64 && z < 224.01))
+  return arboretum(parent, world.air.uniforms, world.green, clear)
 }
