@@ -94,14 +94,25 @@ function geometry(g, c, mat, irr) {
     bl = rgb.b
   const attr = geo.attributes.position,
     index = geo.index
-  const count = index ? index.count : attr.count
-  for (let j = 0; j < count; j += 3) {
+  const start = geo.drawRange.start
+  const stop = Math.min(start + geo.drawRange.count, index ? index.count : attr.count)
+  const pigment = mat.vertexColors && geo.attributes.color
+  for (let j = start; j < stop; j += 3) {
+    let pr = 0,
+      pg = 0,
+      pb = 0
     for (let i = 0; i < 3; i++) {
       const k = index ? index.getX(j + i) : j + i
+      if (pigment) {
+        pr += pigment.getX(k)
+        pg += pigment.getY(k)
+        pb += pigment.getZ(k)
+      }
       p.fromBufferAttribute(attr, k).applyMatrix4(m)
       output.push(p.x, p.y, p.z)
     }
-    output.push(r, gc, bl, irr)
+    if (pigment) output.push((r * pr) / 3, (gc * pg) / 3, (bl * pb) / 3, irr)
+    else output.push(r, gc, bl, irr)
   }
 }
 for (const group of scene.children) {

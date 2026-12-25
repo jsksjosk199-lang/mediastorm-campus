@@ -2,6 +2,7 @@
 // vehicle (+Z is the front). Each piece carries its own paint response.
 import { T, V, clamp, TAU } from './kit.js'
 import { Faces, ink } from './stagecraft.js'
+import { ranges } from './display-level.js'
 import { projectRoom } from './room-light.js'
 
 export const coat = (color, metal = 0.04, rough = 0.65, style = 0, glow = 0) =>
@@ -17,6 +18,10 @@ const unit = [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)]
 const asVec = (p) => (p.isVector3 ? p : V(...p))
 
 export class Sheet extends Faces {
+  piece(kind, begin, start, n = 0, m = 0, r = 0) {
+    this.chunks ??= []
+    this.chunks.push({ kind, begin, start, n, m, r, end: this.index.length })
+  }
   polygon(points, material, n) {
     const p = points.map(asVec)
     for (let i = 1; i < p.length - 1; i++) this.tri(p[0], p[i], p[i + 1], material, n)
@@ -50,6 +55,7 @@ export class Sheet extends Faces {
     const shoulder = p.map((a, i) => edge(a, i, 0.92))
     const corners = p.map((a, i) => edge(a, i, 0.189).addScaledVector(n, -lip * 0.251))
     this.polygon(shoulder, material, n)
+    const base = this.index.length
     for (let i = 0; i < len; i++) {
       const j = (i + 1) % len
       const a = p[i].clone().addScaledVector(n, -lip * 1.045)
@@ -66,10 +72,13 @@ export class Sheet extends Faces {
       end(a, flat, b, 1)
       for (let k = start; k < start + 4; k += 2) this.index.push(k, k + 2, k + 1, k + 1, k + 2, k + 3)
     }
+    this.piece('edge', base, 0, 0, 0, lip)
   }
 
   // Normal-continuous surface for formed steel, bent glass and lamp lenses.
   loft(n, m, surface, material) {
+    const begin = this.index.length,
+      start = this.size
     const at = (x, y) => asVec(surface(Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))))
     const h = 0.0001
     for (let j = 0; j <= m; j++)
@@ -82,18 +91,26 @@ export class Sheet extends Faces {
         const k = this.vertex(at(x, y), norm, x, y, material)
         if (j && i) this.index.push(k - n - 2, k - n - 1, k, k - n - 2, k, k - 1)
       }
+    this.piece('loft', begin, start, n, m)
   }
   strip(a, b, material) {
+    const begin = this.index.length,
+      start = this.size
     for (let i = 1; i < a.length; i++)
       this.face(asVec(a[i - 1]), asVec(a[i]), asVec(b[i]), asVec(b[i - 1]), material)
+    if (a.length >= 14) this.piece('rail', begin, start, a.length - 1)
   }
   line(points, r, material, width = 0, axis) {
+    const begin = this.index.length,
+      start = this.size
     const list = points.map(asVec)
     for (let i = 1; i < list.length; i++)
       if (width > 0) this.beam(list[i - 1], list[i], width, 2 * r, material, axis)
       else this.rod(list[i - 1], list[i], r, material, 8)
+    this.piece('wire', begin, start, list.length - 1, width, r)
   }
   button(start, end, r, material, n = 14, r2 = r) {
+    const begin = this.index.length
     const a = asVec(start),
       b = asVec(end)
     const f = V().subVectors(b, a).normalize()
@@ -114,6 +131,7 @@ export class Sheet extends Faces {
     }
     this.rod(a, b, r, material, n, r2)
     this.polygon(face, material, f)
+    this.piece('dial', begin, 0, n, 0, r)
   }
   // Horizontal cross-sections, [y, x half-size, z half-size, x, z, radius].
   bolster(rows, mat, segments = 3) {
@@ -139,6 +157,7 @@ export class Sheet extends Faces {
   build(b, mat, cast = true) {
     if (!this.size) return
     const g = this.geometry()
+    ranges(this, g)
     g.setAttribute('color', g.attributes.ink)
     g.deleteAttribute('ink')
     const o = b.mesh(g, mat, cast)
@@ -188,6 +207,28 @@ if(modeOfPanel>.5&&modeOfPanel<1.5){
    normal=normalize(normal+span*(brushMark*.022+mark));
 }
 `
+const carPaint = `
+ if(modeOfPanel>2.5&&modeOfPanel<3.5){
+   vec3 jet=autoLocal*726.;
+   float footprint=length(fwidth(jet));
+   float sparkle=fract(sin(dot(floor(jet),vec3(31.97,21.433,183.15)))*420.71);
+   diffuseColor.rgb*=1.+.149*(sparkle-.5)*(1.-smoothstep(.716,2.81,footprint));
+ }else if(modeOfPanel>5.5){
+   vec2 twill=vec2(autoLocal.x+.743*autoLocal.y,autoLocal.z+.522*autoLocal.y)*382.;
+   float angle=sin((twill.x+twill.y)*3.142)*sin((twill.x-twill.y)*2.36);
+   diffuseColor.rgb*=1.+.258*angle*(1.-smoothstep(.791,1.74,length(fwidth(twill))));
+ }
+`
+const varnish = `
+ #ifdef USE_CLEARCOAT
+   if(modeOfPanel>5.5){
+     material.clearcoat=.847;
+     material.clearcoatRoughness=.177+geometryRoughness;
+   }else if(abs(modeOfPanel-3.)>.5){
+     material.clearcoat=0.;
+   }
+ #endif
+`
 const steelResponse = `
  if(modeOfPanel>.5&&modeOfPanel<1.5){
     vec3 specularReturn=reflectedLight.indirectSpecular;
@@ -204,14 +245,16 @@ const glassFinish = `
  #endif
 `
 const tintGlass = `
- float nv=abs(dot(normalize(vViewPosition),normal));
+ float nv=clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);
  float windowReturn=pow(1.-nv,3.);
  float glassGrade=finishData.w;
  float strength=(glassGrade>4.6?.62:.435);
  diffuseColor.a=clamp(strength+.42*windowReturn,.267,.901);
 `
 export function showroomMaterial(center, truck, glass = false) {
-  const material = new T.MeshStandardMaterial({
+  const lacquer = !truck && !glass
+  const Base = lacquer ? T.MeshPhysicalMaterial : T.MeshStandardMaterial
+  const material = new Base({
     name: glass ? 'Showroom windows' : 'Display coachwork',
     vertexColors: true,
     metalness: glass ? 0.534 : 0.537,
@@ -220,6 +263,10 @@ export function showroomMaterial(center, truck, glass = false) {
     side: T.DoubleSide,
     depthWrite: !glass,
   })
+  if (lacquer) {
+    material.clearcoat = 0.779
+    material.clearcoatRoughness = 0.107
+  }
   material.forceSinglePass = true
   const yaw = truck ? 2.233 : 1.327
   const rotation = new T.Matrix3().setFromMatrix4(new T.Matrix4().makeRotationY(yaw))
@@ -235,7 +282,14 @@ export function showroomMaterial(center, truck, glass = false) {
       'uniform mat3 autoBasis;\n' +
       parameters +
       s.fragmentShader
-        .replace('#include <color_fragment>', '#include <color_fragment>\n' + mapTint)
+        .replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\n' + mapTint + (lacquer ? carPaint : ''),
+        )
+        .replace(
+          '#include <lights_physical_fragment>',
+          '#include <lights_physical_fragment>\n' + (lacquer ? varnish : ''),
+        )
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=finishData.x;')
         .replace(
           '#include <roughnessmap_fragment>',
@@ -251,7 +305,7 @@ export function showroomMaterial(center, truck, glass = false) {
         )
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*finishData.z;')
   }
-  material.customProgramCacheKey = () => (glass ? 'standGlass4' : 'standPaint4')
+  material.customProgramCacheKey = () => (glass ? 'standGlass4' : lacquer ? 'standRuby2' : 'standPaint4')
   return projectRoom(
     material,
     center,

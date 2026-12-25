@@ -17,7 +17,7 @@ await t.execute(async () => {
       if (e === 31 || h & 32768) return 0
       return e ? Math.pow(2, e - 15) * (1 + m) : m / 16384
     }
-    function record(target) {
+    function record(target, key) {
       const { width: w, height: h } = target
       const pixels = new Uint16Array(w * h * 4)
       R.readRenderTargetPixels(target, 0, 0, w, h, pixels)
@@ -30,7 +30,12 @@ await t.execute(async () => {
       let peak = 0
       const values = new Float32Array(65536)
       for (let i = 0; i < 65536; i++) values[i] = unpack(i)
-      for (let i = 0; i < pixels.length; i++) if ((i & 3) !== 3) peak = Math.max(peak, values[pixels[i]])
+      for (let i = 0; i < pixels.length; i++)
+        if ((i & 3) !== 3) {
+          if ((pixels[i] & 0x7c00) === 0x7c00)
+            throw Error(`Non-finite HDR reflection in ${key} at pixel ${i >> 2}`)
+          peak = Math.max(peak, values[pixels[i]])
+        }
       if (!(peak > 0.001)) throw Error('Empty environment map')
       const range = Math.log2(1 + 29 * Math.min(96, peak))
       const lut = new Uint8ClampedArray(65536)
@@ -48,7 +53,7 @@ await t.execute(async () => {
       }
       W.captureRooms(G, k)
     }
-    return Object.fromEntries(Object.entries(W.env).map(([key, target]) => [key, record(target)]))
+    return Object.fromEntries(Object.entries(W.env).map(([key, target]) => [key, record(target, key)]))
   })
   const output = process.argv[2] || 'game/art/env.json'
   assert.deepEqual(Object.keys(env).sort(), [

@@ -413,11 +413,11 @@ function atrium(W) {
 function lobby(W) {
   const b = new Batch(W.scene, '6号楼 · 发布展厅'),
     S = W.space
-  floor(b, -20.53, 12.856, 22.633, 18.38, 'tile', 0.009, 5.038)
+  floor(b, -20.53, 12.856, 22.633, 18.38, 'tile', 0.009, 5.038, 0, 0xe0ddd8)
   floor(b, -8.081, 12.57, 2.135, 5.843, 'tile', 0.009, 5.038)
   platform(b, S)
   displayVehicle(W, false, -16.943, 5.932, 1.327)
-  for (let i = -2; i <= 2; i++) S.add(-16.943 + 0.765 * i, 5.932 + 0.19 * i, 1.473, 2.022, 1.265)
+  for (let i = -2; i <= 2; i++) S.add(-16.943 + 0.648 * i, 5.932 + 0.161 * i, 1.403, 1.728, 1.128)
   // Double portrait wall behind the display car.
   b.box(-12.808, 2.139, 3.527, 7.528, 4.278, 0.167, 0xd4d4d0)
   S.wall(-12.808, 3.527, 7.533, 0.168, 4.267)

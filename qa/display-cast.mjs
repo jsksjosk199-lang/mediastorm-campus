@@ -25,8 +25,14 @@ await t.execute(async () => {
         hot = 0,
         all = 0,
         touched = 0
-      for (let i = 1; i < a.length; i += 4) {
-        const d = a[i] - b[i]
+      // Use the channel with the largest change per pixel so a strong
+      // red reflection and a neutral reflection are both counted.
+      for (let i = 0; i < a.length; i += 4) {
+        let d = a[i] - b[i]
+        for (let j = 1; j < 3; j++) {
+          const q = a[i + j] - b[i + j]
+          if (Math.abs(q) > Math.abs(d)) d = q
+        }
         if (d > 18) dark++
         if (d < -18) hot++
         if (Math.abs(d) > 2) touched++
@@ -44,12 +50,45 @@ await t.execute(async () => {
       const x = center.x + px * Math.cos(yaw) + pz * Math.sin(yaw)
       const z = center.z - px * Math.sin(yaw) + pz * Math.cos(yaw)
       g.setQuality(2)
-      const days = truck ? [0, 2] : [0]
+      const days = [0, 1, 2]
       const geom = group.children.find((o) => o.material.name === 'Display coachwork')
       geom.geometry.computeBoundingBox()
       const { min, max } = geom.geometry.boundingBox
       const size = [max.x - min.x, max.y - min.y, max.z - min.z]
-      const row = { truck, size, days: [] }
+      const row = { truck, size, days: [], tail: [] }
+      // A change in vertical FOV alone should restore the high-detail
+      // geometry. Exercise the real projection and per-frame updater.
+      const b = geom.geometry,
+        index = b.index.array
+      const vertices = b.attributes.position.count
+      const tiers = b.userData.carLevels
+      let indices = 0
+      for (const [start, count] of tiers) {
+        if (start !== indices || count % 3) throw Error('Misaligned display vehicle LOD')
+        for (let i = start; i < start + count; i++)
+          if (index[i] >= vertices) throw Error('Stray display vehicle index')
+        indices += count
+      }
+      if (indices !== index.length) throw Error('Incomplete index ranges')
+      const eye = g.camera.position.clone(),
+        fov = g.camera.fov
+      row.ranges = []
+      for (const [d, angle] of [
+        [3.25, 62],
+        [8.62, 62],
+        [15.64, 62],
+        [15.64, 15],
+      ]) {
+        g.camera.position.copy(center)
+        g.camera.position.z += d
+        g.camera.fov = angle
+        g.camera.updateProjectionMatrix()
+        for (const update of g.world.autos) update(g)
+        row.ranges.push(b.drawRange.count / 3)
+      }
+      g.camera.position.copy(eye)
+      g.camera.fov = fov
+      g.camera.updateProjectionMatrix()
       for (const phase of days) {
         g.changeDay(phase)
         g.state.role = phase === 0 ? 0 : 3
@@ -75,6 +114,22 @@ await t.execute(async () => {
           grew: pass.views > count,
           show: g.population.player[g.state.role].group.visible,
         })
+        // On a low red car the door mostly reflects the floor. Use the
+        // upright rear panel as a second, high-contrast test surface.
+        if (!truck) {
+          const px = -0.31,
+            pz = -2.682
+          const x = center.x + px * Math.cos(yaw) + pz * Math.sin(yaw)
+          const z = center.z - px * Math.sin(yaw) + pz * Math.cos(yaw)
+          if (!g.warp({ x, z, yaw: yaw + 3.021, pitch: 0.651 })) throw Error('No access to rear')
+          g.cameraPose(0, true)
+          frame()
+          const a = frame()
+          pass.draw = () => pass.strength.set(0, 0)
+          const disabled = frame()
+          pass.draw = draw
+          row.tail.push(diff(disabled, a))
+        }
       }
       const counts = []
       for (const q of [1, 0]) {
@@ -97,7 +152,7 @@ await t.execute(async () => {
     return acc
   })
   console.log(JSON.stringify(stats))
-  assert.ok(stats.length > 0)
+  assert.equal(stats.length, 2)
   for (const row of stats) {
     assert.deepEqual(row.economy, [
       [1, 0, 0],
@@ -106,8 +161,18 @@ await t.execute(async () => {
     assert.equal(row.off, 0)
     for (const d of row.days) {
       assert.ok(d.grew && !d.show && d.fading > 0.99)
-      assert.ok(d.delta.dark + d.delta.hot > 360)
+      assert.ok(d.delta.touched > 880 && d.delta.all > 8500)
+      if (row.truck) assert.ok(d.delta.dark + d.delta.hot > 3600)
       assert.ok(d.restored.touched < 5)
+    }
+    const [near, mid, far, zoom] = row.ranges
+    assert.ok(near > mid && mid > far && near === zoom)
+    if (!row.truck) {
+      assert.equal(row.tail.length, 3)
+      for (const d of row.tail) assert.ok(d.dark + d.hot > 1200 && d.all > 72000)
+      assert.ok(Math.abs(row.size[2] - 3.946) < 0.034)
+      assert.ok(Math.abs(row.size[0] - 1.851) < 0.045)
+      assert.ok(Math.abs(row.size[1] - 1.127) < 0.033)
     }
     if (row.truck) {
       assert.ok(Math.abs(row.size[0] - 2.413) < 0.083)
