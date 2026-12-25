@@ -1,4 +1,4 @@
-import { btn, tool, pad, badge } from './hud.js'
+import { $, btn, tool, pad, badge } from './hud.js'
 import { icon } from './icons.js'
 import { roles, people } from './data.js'
 import { V } from './kit.js'

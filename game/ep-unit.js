@@ -1,5 +1,5 @@
 // Field monitor, reusable camera paths, and a three-take bin per setup.
-import { pad, btn, tool, badge } from './hud.js'
+import { $, pad, btn, tool, badge } from './hud.js'
 import { icon } from './icons.js'
 import { people, roles } from './data.js'
 import { times } from './story.js'

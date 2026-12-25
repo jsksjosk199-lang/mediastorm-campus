@@ -1,6 +1,6 @@
 import { V, clamp, PI } from './kit.js'
 import { cardStatus, decodeEpisode, reel, ship, shots } from './episode-spec.js'
-import { btn, tool } from './hud.js'
+import { $, btn, tool } from './hud.js'
 import { icon } from './icons.js'
 
 const approach = (t, a, b) => {
