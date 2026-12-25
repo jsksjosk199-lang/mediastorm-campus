@@ -32,7 +32,9 @@ await session.execute(async (t) => {
     await t.tick()
     const lost = await t.eval(() => {
       const clipped = []
-      const all = document.querySelectorAll('.prArea button,.prArea output,.prArea input,.pinNote,.prPhoto')
+      const all = document.querySelectorAll(
+        '.prArea button,.prArea output,.prArea input,.pinNote,.prPhoto,.filmHeader button,.filmHeader > b',
+      )
       for (const el of all) {
         const r = el.getBoundingClientRect()
         if (!r.width || !r.height) continue
@@ -66,7 +68,26 @@ await session.execute(async (t) => {
     assert.ok(Math.abs(r.x + r.width / 2 - pos[0]) < 1.7 && Math.abs(r.y + r.height / 2 - pos[1]) < 1.7)
   }
   assert.deepEqual(await state(), [seam, true, false])
+  const plate = () => t.eval(() => game.unit.ep.plate)
+  const image = () =>
+    t.eval(() => {
+      const c = game.unit.negative.cv
+      const rgb = c.getContext('2d').getImageData(c.width / 2 - 96, c.height / 2 - 96, 192, 192).data
+      let h = 0
+      for (let p = 0; p < rgb.length; p += 4) h = Math.imul(h ^ rgb[p], 16777619)
+      return h
+    })
   await t.shot('initial')
+  const vintage = await image()
+  assert.equal(await plate(), 1)
+  await t.hit('h')
+  const revised = await image()
+  assert.notEqual(revised, vintage)
+  assert.equal(await plate(), 2)
+  await t.shot('second')
+  await t.tap('cam:plate')
+  assert.equal(await image(), vintage)
+  assert.deepEqual(await state(), [seam, true, false])
   await t.hit('ArrowLeft')
   assert.deepEqual(await state(), [seam - 1, true, false])
   await mark(0.69, 0.294)
@@ -109,11 +130,23 @@ await session.execute(async (t) => {
     }),
   )
   await t.shot('received')
+  await p.locator('.plateFlip').tap()
+  await t.tick()
+  assert.equal(await plate(), 2)
+  assert.deepEqual(await t.eval(() => game.unit.marker.point), m.point)
+  await t.tap('cam:pinCopy')
+  const newer = await t.eval(() => window.noteCopy)
+  assert.notEqual(newer, url)
+  assert.equal(readMark(new URL(newer).hash).ep.plate, 2)
+  assert.deepEqual(readMark(new URL(newer).hash).point, m.point)
+  await t.shot('touch-flip')
   await t.tap('cam:right')
+  assert.deepEqual(await state(), [seam + 1, true, false])
   await mark(0.63, 0.78, true)
   await t.shot('moved')
   await t.tap('cam:original')
   assert.deepEqual(await t.eval(() => game.unit.marker.point), m.point)
+  assert.equal(await plate(), 1)
   await t.eval(() => (window.denied = true))
   await t.tap('cam:pinCopy')
   const link = p.locator('.pinBar input')
@@ -122,6 +155,10 @@ await session.execute(async (t) => {
   await t.shot('select')
   const sizes = [
     [320, 568],
+    [443, 695],
+    [467, 718],
+    [721, 548],
+    [701, 415],
     [360, 740],
     [430, 932],
     [568, 320],
@@ -154,6 +191,13 @@ await session.execute(async (t) => {
         }),
       v,
     )
+  assert.equal(await change('#iris'), 'epShow')
+  await t.tick()
+  assert.equal(await plate(), 2)
+  assert.deepEqual(await state(), [seam, true, false])
+  await t.hit('Escape')
+  assert.deepEqual(await state(), [seam, false, false])
+  await t.hit('Escape')
   assert.equal(await change('#match'), 'epEdit')
   await t.hit('b')
   assert.equal(await change(new URL(url).hash), 'epEdit')

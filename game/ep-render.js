@@ -85,7 +85,7 @@ export class Negative {
   constructor(g, ep, width) {
     this.ep = ep
     this.g = g
-    this.stage = new Soundstage(g)
+    this.stage = new Soundstage(g, ep)
     this.cache = []
     this.resize(width || this.stage.width)
   }
@@ -103,7 +103,7 @@ export class Negative {
   }
   expose(d, i, f) {
     const m = shotIn(this.ep, d, i)
-    const id = m.id + '-' + f
+    const id = m.id + '-' + f + '-' + (i < 2 ? 0 : this.ep.plate)
     const found = this.cache.findIndex((a) => a.id === id)
     if (found >= 0) {
       const old = this.cache.splice(found, 1)[0]

@@ -34,6 +34,16 @@ export class Marker {
     this.link = this.bar.querySelector('input')
     this.restore = this.bar.querySelector('[data-act="cam:original"]')
     this.hit = show.im
+    this.plate = document.createElement('button')
+    this.plate.type = 'button'
+    this.plate.className = 'plateFlip'
+    this.plate.hidden = true
+    this.plate.dataset.act = 'cam:plate'
+    this.plate.setAttribute('aria-keyshortcuts', 'H')
+    this.plate.title = '对照同一帧里的新旧轮毂，按 H 切换'
+    this.plate.innerHTML = '<span>旧轮毂</span><span>新轮毂</span><kbd>H</kbd>'
+    this.el.querySelector('.filmHeader > div').before(this.plate)
+    this.sourcePlate = show.ep.plate
     this.overlay = document.createElement('span')
     this.overlay.className = 'pinRing'
     this.overlay.setAttribute('aria-hidden', 'true')
@@ -91,7 +101,8 @@ export class Marker {
       this.neighbour.width = this.neighbour.height = 1
       this.neighbour = null
     }
-    this.el.classList.remove('marking')
+    this.el.classList.remove('marking', 'showPlate')
+    this.plate.hidden = true
     this.bar.hidden = this.overlay.hidden = this.lens.hidden = true
     this.hit.setAttribute('data-act', 'cam:play')
     this.seek.removeAttribute('aria-valuetext')
@@ -114,9 +125,14 @@ export class Marker {
     this.overlay.style.left = (100 * this.x) / 1023 + '%'
     this.overlay.style.top = (100 * this.y) / 1023 + '%'
     this.lens.classList.toggle('onRight', this.x < 512)
-    const same = o && this.x === o.x && this.y === o.y && s.k === o.frame
+    const same = o && this.sourcePlate === s.ep.plate && this.x === o.x && this.y === o.y && s.k === o.frame
     this.restore.disabled = !!same
-    const shot = shots[atFrame(s.draft, s.k).i]
+    const idx = atFrame(s.draft, s.k).i
+    const shot = shots[idx]
+    this.plate.hidden = !s.guest || idx !== 2
+    this.el.classList.toggle('showPlate', !this.plate.hidden)
+    this.plate.setAttribute('aria-pressed', s.ep.plate === 2)
+    this.plate.setAttribute('aria-label', s.ep.plate === 2 ? '新轮毂，切回旧版' : '旧轮毂，切换新版')
     this.head.textContent = this.placed
       ? (same ? '对方圈在这里' : '已圈出') + ' · ' + shot.tag + ' ' + shot.title
       : '点一下画面，圈出你看到的细节'
@@ -208,6 +224,7 @@ export class Marker {
   }
   keydown(e) {
     if (e.target === this.link && e.code !== 'Escape') return false
+    if (e.target === this.plate && /^(Enter|Space)$/.test(e.code)) return false
     const move = { KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] }[e.code]
     if (move) {
       const step = e.shiftKey ? 1 : 12
@@ -223,6 +240,7 @@ export class Marker {
         KeyM: 'leaveMark',
         KeyC: 'pinCopy',
         KeyT: 'original',
+        KeyH: 'plate',
         KeyR: 'edit',
         KeyE: 'unmark',
         Space: 'unmark',
@@ -240,8 +258,20 @@ export class Marker {
     const s = this.show
     if (key === 'pinCopy') this.copy()
     else if (key === 'leaveMark') this.close()
-    else if (key === 'original' && this.original) this.open(this.original)
-    else if (key === 'unmark') {
+    else if (key === 'original' && this.original) {
+      if (s.guest) s.ep.plate = this.sourcePlate
+      this.side = -1
+      this.open(this.original)
+    } else if (key === 'plate' && s.guest && !this.plate.hidden) {
+      // The link and any later guest remix keep the inspected version.
+      // Neither a borrowed cut nor a borrowed mark can change a player's save.
+      s.ep.plate = 3 - s.ep.plate
+      this.side = -1
+      this.refresh()
+      s.redraw = true
+      this.note.textContent =
+        s.ep.plate === 2 ? '新轮毂 · 顺着光圈的弧度重做' : '旧轮毂 · 留意叶片接缝的方向'
+    } else if (key === 'unmark') {
       this.close()
       if (s.k === s.total - 1) s.seek(0)
       s.running = true

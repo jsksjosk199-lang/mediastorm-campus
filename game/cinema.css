@@ -458,7 +458,7 @@
 }
 @media (max-height: 470px) and (orientation: landscape) {
   #overlay.epPremiere {
-    --top: 35px;
+    --top: 41px;
   }
   .prTools,
   .prActions {
@@ -631,6 +631,60 @@
 .marking .prTools,
 .marking .prArea .prList {
   display: none;
+}
+.showPlate .filmHeader > span {
+  display: none;
+}
+.filmHeader .plateFlip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding: 3px;
+  margin-left: clamp(0px, 1vw, 24px);
+  background: #0b1014;
+  color: #bac6ce;
+  border: 1px solid #fff3;
+  border-radius: 9px;
+  min-height: 34px;
+}
+.plateFlip > span {
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 620;
+  line-height: 1.2;
+  padding: 6px 12px;
+}
+.plateFlip[aria-pressed='false'] > :first-child,
+.plateFlip[aria-pressed='true'] > :nth-child(2) {
+  background: #ffd07a;
+  color: #151b20;
+}
+.plateFlip kbd {
+  margin: 0 5px 0 8px;
+}
+@media (max-width: 720px), (max-height: 499px) {
+  .plateFlip > span {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .filmHeader .plateFlip {
+    margin-left: 0;
+    padding: 2px;
+    min-height: 30px;
+  }
+  .plateFlip kbd {
+    display: none;
+  }
+}
+@media (max-width: 354px) {
+  .epFilm.showPlate .filmHeader > strong {
+    display: none;
+  }
+}
+@media (max-width: 466px) {
+  .epFilm.showPlate .filmHeader > b {
+    display: none;
+  }
 }
 .marking .prPhoto {
   overflow: hidden;

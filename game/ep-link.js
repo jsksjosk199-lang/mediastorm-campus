@@ -14,7 +14,6 @@ import {
 import { negative } from './ep-move.js'
 
 const prefix = '#reel-'
-const version = 1
 const fields = ['rig', 'day', 'lens', 'stop', 'rate', 'bias', 'seed']
 const channelBytes = Math.ceil((points * Math.log2(2049)) / 8)
 // A lane has 61 signed control samples, each with 2049 possible values.
@@ -40,8 +39,10 @@ function unpack(read, keys, c) {
   return n === 0n
 }
 
-export function sampleCut() {
+// Keep the original #frame, #seat and #match references on their release cut.
+export function sampleCut(plate = 1) {
   const ep = assignment(0)
+  ep.plate = plate
   ep.card = 1
   for (let i = 0; i < 4; i++) {
     const m = negative(i)
@@ -56,8 +57,10 @@ export function sampleCut() {
 export function encodeCut(ep) {
   const d = decodeEdit(ep, ep?.print)
   if (!d) return null
+  const plate = ep.plate ?? 1
+  if (plate !== 1 && plate !== 2) return null
   const bytes = [
-    version,
+    plate, // v1 and v2 differ only in the axle fitted on the waterfront.
     ep.style,
     d.join,
     d.grade,
@@ -106,7 +109,8 @@ export function decodeCut(hash) {
       return input.charCodeAt(pos++)
     }
     const short = () => ((byte() + (byte() << 8)) << 16) >> 16
-    if (byte() !== version) return null
+    const plate = byte()
+    if (plate !== 1 && plate !== 2) return null
     const style = byte(),
       join = byte(),
       grade = byte(),
@@ -116,6 +120,7 @@ export function decodeCut(hash) {
     const cuts = Array.from({ length: 4 }, () => [byte(), byte()])
     const adjust = Array.from({ length: 2 }, () => [short(), short(), short()])
     const ep = assignment(style)
+    ep.plate = plate
     ep.card = 1
     for (let i = 0; i < 4; i++) {
       const m = negative(i, style)

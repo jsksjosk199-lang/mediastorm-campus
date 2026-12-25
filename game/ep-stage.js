@@ -63,7 +63,8 @@ export function wheelClock(m, v) {
 
 export const previewWidth = (g) => [832, 1088, 1440][g.quality]
 export class Soundstage {
-  constructor(g) {
+  constructor(g, episode) {
+    this.episode = episode
     this.g = g
     this.walk = g.state
     this.time = g.t
@@ -115,8 +116,10 @@ export class Soundstage {
           const cleared = g.clearSet
           g.clearSet = false
           try {
+            g.district.wheel.swapPlate(this.episode?.plate)
             renderExterior(g, this.pick(g.camera.position))
           } finally {
+            g.district.wheel.swapPlate(2)
             g.clearSet = cleared
           }
         }

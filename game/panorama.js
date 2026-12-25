@@ -35,6 +35,23 @@ function lip(f, r, z, to, d, m, n = 48) {
     f.face(dial(a, r, z), dial(b, r, z), dial(b, to, d), dial(a, to, d), m)
   }
 }
+// A v1.3 note may call out precisely the join that was rebuilt. Keep the
+// original drawing as a real second piece of hardware for those screenings.
+function firstPlate(f, h) {
+  const p = (a, r, z = 0) => dial(a, r, h * (4.12 + z))
+  disc(f, 2.314, h * 4.094, cap)
+  disc(f, 1.029, h * 4.127, pupil)
+  lip(f, 2.147, h * 3.86, 2.364, h * 4.185, copper)
+  lip(f, 2.364, h * 4.185, 2.238, h * 4.221, gold)
+  for (let i = 0; i < 11; i++) {
+    const a = i * per
+    const d = p(a + 1.019, 1, 0.018),
+      e = p(a + per + 1.019, 1, 0.018)
+    f.face(p(a, 2.242), p(a + per, 2.242), e, d, i % 2 ? steel : brass)
+    f.beam(p(a, 2.231, 0.052), p(a + 1.019, 1, 0.085), 0.058, 0.028, shell, cross)
+  }
+  lip(f, 0.963, h * 4.249, 1.042, h * 4.19, arc)
+}
 function aperture(f, h) {
   disc(f, 2.314, h * 4.094, cap)
   disc(f, 1.047, h * 4.127, pupil, 72)
@@ -165,7 +182,6 @@ function rim(b, lights) {
     }
   }
   for (const s of [-1, 1]) {
-    aperture(b, s)
     lip(b, 2.347, s * 2.735, 2.496, s * 1.753, white)
     lip(b, 2.496, s * 1.753, 2.178, s * 1.751, gold)
     lip(b, 2.355, s * 2.689, 2.356, s * 2.571, crest)
@@ -194,6 +210,18 @@ export function panorama(group, U) {
   rim(reel, glow)
   const ring = reel.mount(rotating, metal, '摩天轮 · 胶片辐条', 50)
   glow.mount(rotating, U, '灯晕 · 轴端')
+  function fit(build, name) {
+    const cover = new Faces()
+    for (const side of [-1, 1]) build(cover, side)
+    return cover.mount(rotating, metal, name, 50)
+  }
+  const second = fit(aperture, '轴盖 · 光圈')
+  let first
+  const swapPlate = (plate) => {
+    if (plate === 1 && !first) first = fit(firstPlate, '轴盖 · 初版')
+    second.visible = plate !== 1
+    if (first) first.visible = !second.visible
+  }
   const set = cabinSet(root, metal, glass)
   group.add(root)
   root.updateMatrixWorld(true)
@@ -205,6 +233,7 @@ export function panorama(group, U) {
     ring,
     set,
     motion,
+    swapPlate,
     update(g) {
       const active = g.mode === 'drive' || (!g.clearSet && g.frustum.intersectsSphere(plate))
       const dist = center.distanceTo(g.camera.position)

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { sampleCut, encodeCut, decodeCut, screeningAddress, markCut, readMark } from '../game/ep-link.js'
 import { negative } from '../game/ep-move.js'
-import { finishEdit, totalFrames, assignment, record, ship } from '../game/episode-spec.js'
+import { finishEdit, totalFrames, assignment, record, ship, decodeEpisode } from '../game/episode-spec.js'
 import { muxAVC } from '../game/mp4.js'
 import { waveFile } from '../game/ep-emit.js'
 import { notes } from '../game/ep-notes.js'
@@ -121,6 +121,30 @@ test('the four selected moves including all 976 samples round-trip bit for bit',
     assert.equal(encodeCut(ep), token)
     assert.equal(encodeCut(cut), token)
   }
+})
+test('an old reel keeps the wheel it was shot with, including marked frames and saves', () => {
+  const first = '#reel-AQAAAAEBAW0GaQlrDHHoAwAAAADoAwAAAAAAAQIBZA9dBQAAAQUBZA9dBQAAAgMBZA9dBQAAAgEBZA9dBQA'
+  const ep = decodeCut(first)
+  assert.equal(ep.plate, 1)
+  assert.equal(encodeCut(sampleCut()), first)
+  assert.equal(assignment().plate, 2)
+  const archive = structuredClone(ep)
+  delete archive.plate
+  assert.deepEqual(decodeEpisode(archive, true), ep)
+  const mark = { frame: 207, x: 328, y: 624 }
+  const v2 = sampleCut(2)
+  const next = encodeCut(v2)
+  assert.equal(next.length, first.length)
+  assert.notEqual(next, first)
+  for (const cut of [ep, v2]) {
+    assert.deepEqual(decodeCut(encodeCut(cut)), cut)
+    assert.deepEqual(readMark(markCut(cut, mark)), { ep: cut, point: mark })
+    assert.deepEqual(decodeEpisode(cut, true), cut)
+  }
+  for (const invalid of [null, '1', 0, 3, 1.5]) {
+    assert.equal(decodeEpisode({ ...v2, plate: invalid }), null)
+  }
+  assert.equal(decodeCut(first.replace('AQAA', 'AwAA')), null)
 })
 test('discard truncated, noncanonical and unsupported fragments', () => {
   const token = encodeCut(sampleCut())

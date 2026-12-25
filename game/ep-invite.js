@@ -1,6 +1,7 @@
 import { sampleCut, decodeCut, readMark } from './ep-link.js'
 
 const entry = (hash) => {
+  if (hash === '#iris') return { ep: sampleCut(2), action: '#frame' }
   if (hash === '#seat' || hash === '#match' || hash === '#frame') return { ep: sampleCut(), action: hash }
   if (hash.startsWith('#pin-')) return { action: '#pin', ...readMark(hash) }
   if (hash.startsWith('#reel-')) return { action: '#reel', ep: decodeCut(hash) }

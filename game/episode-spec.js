@@ -126,6 +126,7 @@ export function slate(ep, spots) {
 export function assignment(style = 0) {
   return {
     version: 1,
+    plate: 2,
     style,
     card: 0,
     active: true,
@@ -293,6 +294,7 @@ export function decodeEpisode(m, strict = false) {
   }
   if (
     m.version !== 1 ||
+    (m.plate !== undefined && m.plate !== 1 && m.plate !== 2) ||
     !bounded(m.style, 0, 2) ||
     !bounded(m.card, 0, 2) ||
     !bounded(m.serial, 0, 1000000) ||
@@ -304,6 +306,8 @@ export function decodeEpisode(m, strict = false) {
     return invalid()
   const ep = assignment(m.style),
     ids = new Set()
+  // Projects without an axle choice were shot with the original set.
+  ep.plate = m.plate ?? 1
   ep.card = m.card
   ep.serial = m.serial
   ep.active = m.active === true

@@ -104,7 +104,7 @@ export class Unit {
     this.redraw = true
     this.confirm = null
     this.pointer = new Map()
-    this.stage = new Soundstage(g)
+    this.stage = new Soundstage(g, this.ep)
     const s = this.shot
     const el = (this.el = mountFilm(
       g,
