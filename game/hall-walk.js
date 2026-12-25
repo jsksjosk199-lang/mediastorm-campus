@@ -203,7 +203,15 @@ export function trackingShot(g) {
         eye.x = lerp(eye.x, -35.823, intoGym)
         eye.z = lerp(eye.z, 38.819, intoGym)
       }
-      const heightInFrame = 0.931 * clamp(2.34 / dist(aim, eye), 0.847, 1.528)
+      // A short two-shot while the speakers face each other, a wider
+      // turn to show the equipment, then another two-shot at the window.
+      // Measure along the rail so pauses and slower walkers stay in frame.
+      const d = this.metres
+      const intro = smooth(d, 0.055, 1.131) * (1 - smooth(d, 2.001, 3.941))
+      const window = smooth(d, 9.612, 11.616) * (1 - smooth(d, 13.733, 15.873))
+      const tighten = (1 - narrow) * (0.227 * intro + 0.295 * window)
+      aim.y -= 0.299 * tighten
+      const heightInFrame = (1 - tighten) * 0.931 * clamp(2.34 / dist(aim, eye), 0.847, 1.528)
       const fov =
         (360 / PI) * Math.atan(Math.max(0.427, (0.804 - 0.285 * narrow) / g.camera.aspect) * heightInFrame)
       const frame = g.lookBetween(eye, aim, fov)

@@ -130,8 +130,8 @@ for (const [id, role] of crew.entries()) {
   const working = ['arm', 'elbow', 'hand'].flatMap((n) => [b[n + '-1'], b[n + '1']])
   for (const reverse of [false, true]) {
     let previous
-    for (let j = 0; j <= 110; j++) {
-      const t = bar * 2 + (reverse ? 2.64 : 0) + j / 60
+    for (let j = 0; j <= 148; j++) {
+      const t = bar * 2 + (reverse ? 2.04 : 0) + j / 60
       const pose = beatAt(t)
       stretchPose(actor, 14.7 + t, pose)
       group.updateMatrixWorld(true)
@@ -149,7 +149,7 @@ for (const [id, role] of crew.entries()) {
         gap = Math.min(gap, 1000 * (p.y - top(p)))
       }
       if (Number.isFinite(gap)) contacts.push(gap)
-      if (pose.up === 1) palms.push(gap)
+      if (pose.up === 1 && (look.id !== 'li' || pose.early === 1)) palms.push(gap)
     }
   }
   removeTraining()

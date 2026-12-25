@@ -12,7 +12,10 @@ export function beatAt(t) {
   if (phase >= 2 * bar) {
     const u = phase - 2 * bar
     const up = smooth(u, 0.091, 1.802) * (1 - smooth(u, 2.665, 4.488))
-    return { side: 1, lift: 0, lean: 0, up }
+    // The trainer frees the lower hand first. Keep the upper palm
+    // stable while the other arm drops away from the face.
+    const early = Math.min(up, 1 - smooth(u, 2.141, 3.881))
+    return { side: 1, lift: 0, lean: 0, up, early }
   }
   const beat = Math.floor(phase / bar),
     u = phase - beat * bar
@@ -151,33 +154,35 @@ function brace(b, amount) {
 }
 // Lift in the sagittal plane first, then roll the palms up. The lower
 // hand arrives just before the upper one and takes the weight of the fingers.
-function overhead(b, look, u) {
+function overhead(b, look, u, early) {
   const arc = Math.sin(PI * u)
   const height = 0.392
-  const seat = smooth(u, 0.962, 1)
   const slim = look.f
   const across = slim ? 0.108184 : 0.114821
   const atop = slim ? 0.032216 : 0.03391
   for (const s of [-1, 1]) {
+    const lift = s < 0 && look.id === 'li' ? Math.min(early ?? u, u) : u
+    const curve = Math.sin(PI * lift)
+    const seat = smooth(lift, 0.962, 1)
     const shoulder = b['arm' + s].position
-    const join = smooth(u, 0.737, 1)
-    const palm = smooth(u, 0.615, 0.968)
+    const join = smooth(lift, 0.737, 1)
+    const palm = smooth(lift, 0.615, 0.968)
     const top = s > 0
-    const y = top ? 0.932 : 0.887 + (0.045 - atop) * seat - 0.011 * smooth(u, 0.815, 0.918) * (1 - seat)
-    const side = lerp(Math.abs(shoulder.x), across, join) + 0.121 * arc
-    const z = 0.067 + 0.477 * arc - (top ? (slim ? 0.002623 : 0.0036165) * join : 0)
-    wrist.set(s * side, height - Math.cos(PI * u) * lerp(0.505, y - height, u), z)
+    const y = top ? 0.932 : 0.887 + (0.045 - atop) * seat - 0.011 * smooth(lift, 0.815, 0.918) * (1 - seat)
+    const side = lerp(Math.abs(shoulder.x), across, join) + 0.121 * curve
+    const z = 0.067 + 0.477 * curve - (top ? (slim ? 0.002623 : 0.0036165) * join : 0)
+    wrist.set(s * side, height - Math.cos(PI * lift) * lerp(0.505, y - height, lift), z)
     guide.set(0.689 * s, -0.061, -0.394)
     handQ
-      .setFromEuler(angles.set(-PI * u, 0, -s * PI * 0.5 * palm, 'XYZ'))
-      .multiply(tmp.setFromEuler(angles.set(0, s * PI * smooth(u, 0.129, 0.851), 0, 'XYZ')))
+      .setFromEuler(angles.set(-PI * lift, 0, -s * PI * 0.5 * palm, 'XYZ'))
+      .multiply(tmp.setFromEuler(angles.set(0, s * PI * smooth(lift, 0.129, 0.851), 0, 'XYZ')))
     if (top) {
       const orient = slim
         ? angles.set(-0.079033, 0.032651, -PI / 2 + 0.089396, 'XYZ')
         : angles.set(-0.041237, -0.02593, -PI / 2 + 0.078194, 'XYZ')
-      handQ.slerp(tmp.setFromEuler(orient), smooth(u, 0.759, 0.989))
+      handQ.slerp(tmp.setFromEuler(orient), smooth(lift, 0.759, 0.989))
     }
-    reach(b, s, smooth(u, 0.003, 0.37), true)
+    reach(b, s, smooth(lift, 0.003, 0.37), true)
     fingers(b, s, 0.328 - 0.292 * palm, 0, null, 0.097 * palm)
     b['digit' + s + '_0_0'].rotation.z += s * 0.389 * palm
   }
@@ -195,7 +200,7 @@ export function stretchPose(actor, t, motion) {
     stance: look.id === 'yan' ? 0.221 : look.id === 'lin' ? 0.191 : look.id === 'li' ? 0.157 : undefined,
     portrait: { yaw: 0, tilt: 0 },
   })
-  if (motion.up > 0) return overhead(b, look, motion.up)
+  if (motion.up > 0) return overhead(b, look, motion.up, motion.early)
   if (lift === 0) return
   const glance = look.id === 'yan' ? (motion.glance ?? 0) * lift : 0
   const sway =

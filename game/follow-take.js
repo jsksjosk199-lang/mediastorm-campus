@@ -17,8 +17,11 @@ export function followAt(seconds) {
   let shot = 1
   for (const [start, lens] of cues) if (f >= start) shot = lens
   let time
-  if (f < 110) time = 2 * bar + 2.045 + seconds
-  else if (f < 696) time = cycle + 2.553 + 0.523 * ease((f - 110) / 586)
+  if (f < 110) {
+    // Hold the stretch for a beat before letting the hands part.
+    const release = Math.max(0, Math.min(1, (f - 78) / 36))
+    time = 2 * bar + 2.045 + 0.427 * seconds + 0.286 * ease(release)
+  } else if (f < 696) time = cycle + 2.553 + 0.523 * ease((f - 110) / 586)
   else if (f < 896) time = cycle + 3.076 + (bar + 2.945 - 3.076) * ease((f - 696) / 200)
   else time = cycle + bar + 2.945 + (f - 896) * 0.0061
   return { shot, time, finished: f >= last }
