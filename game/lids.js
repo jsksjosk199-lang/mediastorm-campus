@@ -106,21 +106,8 @@ function neighbours(m, first, begin) {
   for (let k = begin; k < m.i.length; k += 6) {
     const corners = [m.i[k] - first, m.i[k + 1] - first, m.i[k + 2] - first, m.i[k + 5] - first]
     for (let j = 0; j < 4; j++) {
-      const h = corners[j],
-        q = h + first
-      const x = Math.abs(m.v[3 * q] * 1e3),
-        z = m.v[3 * q + 2] * 1e3 - 77,
-        y = m.v[3 * q + 1] * 1e3 - 1642
-      if (y < -134) continue
-      const ear = clamp((x - 69) / 12, 0, 1) * clamp((-z - 17) / 33, 0, 1)
-      const jaw = clamp((-y - 73) / 28, 0, 1) * clamp((133 + y) / 12, 0, 1) * clamp((39 - z) / 30, 0, 1)
-      const flank = clamp((x - 52) / 15, 0, 1) * clamp((y + 109) / 19, 0, 1)
-      if (Math.max(ear, jaw, flank) < 0.001) continue
-      const v = links.get(h) ?? {
-        point: h,
-        weight: Math.max(0.879 * ear, 0.644 * jaw, 0.527 * flank),
-        faces: [],
-      }
+      const h = corners[j]
+      const v = links.get(h) ?? { point: h, faces: [] }
       v.faces.push([corners[(j + 1) % 4], corners[(j + 2) % 4], corners[(j + 3) % 4]])
       links.set(h, v)
     }
@@ -133,7 +120,18 @@ export function finishContours(m, a, first, begin) {
   const rows = neighbours(m, first, begin)
   const start = first * 3
   const from = m.v.slice(start, m.headEnd * 3)
-  for (const { point, weight, faces } of rows) {
+  // Connectivity is shared by all heads of this topology. Weights depend
+  // on the individual's dimensions, never on who was constructed first.
+  for (const { point, faces } of rows) {
+    const x = Math.abs(from[3 * point]) * 1e3,
+      y = from[3 * point + 1] * 1e3 - 1642,
+      z = from[3 * point + 2] * 1e3 - 77
+    if (y < -134) continue
+    const ear = clamp((x - 69) / 12, 0, 1) * clamp((-z - 17) / 33, 0, 1)
+    const jaw = clamp((-y - 73) / 28, 0, 1) * clamp((133 + y) / 12, 0, 1) * clamp((39 - z) / 30, 0, 1)
+    const flank = clamp((x - 52) / 15, 0, 1) * clamp((y + 109) / 19, 0, 1)
+    if (Math.max(ear, jaw, flank) < 0.001) continue
+    const weight = Math.max(0.879 * ear, 0.644 * jaw, 0.527 * flank)
     const degree = faces.length
     for (let d = 0; d < 3; d++) {
       const c = 3 * point + d,
@@ -145,9 +143,6 @@ export function finishContours(m, a, first, begin) {
     }
     const i = start + 3 * point
     // Round off the attachment of the ear lobe, keeping the concha recessed.
-    const x = Math.abs(from[3 * point]) * 1e3,
-      y = from[3 * point + 1] * 1e3 - 1642
-    const z = from[3 * point + 2] * 1e3 - 77
     const shadow = clamp((x - 68) / 9, 0, 1) * clamp((-z - 33) / 25, 0, 1)
     if (shadow > 0) {
       const round = shadow * clamp((-y - 22) / 24, 0, 1)
