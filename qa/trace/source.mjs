@@ -52,6 +52,8 @@ export async function castSource(folder, includeScene = false) {
         "export {marks,soles} from './game/stretch-set.js'",
         "export {gymFrame,shots} from './game/stretch-frame.js'",
         "export {passAt} from './game/passers.js'",
+        "export {explain} from './game/explain.js'",
+        "export {followAt} from './game/follow-take.js'",
       ].join(';'),
       resolveDir: process.cwd(),
     },

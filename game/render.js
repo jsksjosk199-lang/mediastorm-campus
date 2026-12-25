@@ -787,6 +787,7 @@ export class Stage {
           wave: cue?.wave || this.poseWave || 0,
           portrait: this.portraitAim,
         })
+        this.stroll?.gesture(o)
       }
       if (this.trip && !special?.seated) o.shadow.position.y = 0.017 - this.jump
     }

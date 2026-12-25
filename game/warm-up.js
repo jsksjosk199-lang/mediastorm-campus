@@ -1,5 +1,6 @@
 import { T, lerp } from './kit.js'
 import { Rig, color } from './rig.js'
+import { windbreaker, relaxSleeve } from './windbreaker.js'
 
 const swatches = [
   [0xe7ccd8, 0xe5e0e3],
@@ -7,7 +8,7 @@ const swatches = [
   [0x969b95, 0x24252a],
   [0x2b2b2d, 0x232429],
   [0x229bc5, 0x29384b],
-  [0xc6c6c2, 0x353a45],
+  [0xc6c6c2, 0x344664],
 ]
 const smooth = T.MathUtils.smoothstep
 const sq = (x) => x * x
@@ -130,7 +131,7 @@ function shirt(m, look, tee, c) {
 }
 // Round the cap as part of the sleeve. Raising the humerus now reveals
 // the underside of the same fabric rather than the open bottom of a shell.
-function sleeve(m, a, s, tee, c) {
+function sleeve(m, a, s, tee, c, jacket, rolled) {
   const x = s * 197 * a.broad
   const w = a.f ? 0.885 : 1
   const rows = tee
@@ -193,11 +194,61 @@ function sleeve(m, a, s, tee, c) {
     [1492, 10 * cap, 11 * cap],
     [1493, 1, 1],
   )
-  const pattern = rows.map(([y, r, d]) => [
+  if (rolled) {
+    const h = s > 0 ? 1037 : 1017
+    rows.splice(
+      0,
+      rows.findIndex(([y]) => y >= 1195),
+      [h + 6, 45, 47],
+      [h, 52, 57],
+      [h - 2, 57, 60],
+      [h + 4, 60, 61],
+      [h + 13, 60, 63],
+      [h + 25, 59, 62],
+      [h + 32, 58, 62],
+      [h + 34, 62, 64],
+      [h + 39, 66, 68],
+      [h + 54, 65, 70],
+      [h + 66, 61, 62],
+      [h + 72, 62, 64],
+      [h + 83, 68, 69],
+      [h + 109, 66, 70],
+      [h + 138, 59, 65],
+      [h + 149, 61, 68],
+    )
+  }
+  if (jacket) {
+    rows.splice(rows.findIndex(([y]) => y >= 1202))
+    for (const row of rows) {
+      const extra = smooth(row[0], 897, 935) * (1 - smooth(row[0], 965, 1185))
+      row[1] += 10 * extra
+      row[2] += 11 * extra
+    }
+    // Carry the raglan line from the neck to the outer arm. The high rings
+    // are centred on the trapezius, not over the humerus.
+    rows.push(
+      [1202, 60, 65, 198],
+      [1248, 64, 67, 197],
+      [1285, 65, 72, 196],
+      [1320, 68, 75, 195],
+      [1353, 71, 78, 194],
+      [1375, 73, 79, 191],
+      [1398, 75, 83, 185],
+      [1422, 78, 87, 176],
+      [1442, 85, 89, 160],
+      [1459, 87, 84, 144],
+      [1475, 77, 79, 120],
+      [1486, 64, 73, 99],
+      [1492, 48, 69, 80],
+      [1504, 28, 54, 69],
+      [1511, 4, 19, 44],
+    )
+  }
+  const pattern = rows.map(([y, r, d, axis]) => [
     y,
     w * r,
     w * d,
-    x - smooth(y, 1391, 1477) * s * 6,
+    axis === undefined ? x - smooth(y, 1391, 1477) * s * 6 : axis * s * a.broad,
     -2,
     1 - smooth(y, 1070, 1161),
   ])
@@ -210,7 +261,7 @@ function sleeve(m, a, s, tee, c) {
       const wave = Math.sin(5 * t - 0.013 * Y) * 1.31 + Math.cos(3 * t + 0.04 * Y) * 1.15
       const k = smooth(j, 2, 9) * (1 - smooth(Y, 1385, 1492))
       const fold = (wave + 0.89 * Math.sin(7 * t - 0.091 * Y) + 0.942 * Math.sin(0.139 * Y + 1.97 * t)) * k
-      const cap = smooth(Y, 1350, 1444) * (1 - smooth(Y, 1455, 1492))
+      const cap = jacket ? 0 : smooth(Y, 1350, 1444) * (1 - smooth(Y, 1455, 1492))
       return [
         X + fold * Math.sin(t),
         Y + (tee ? 8 : 2.5) * s * Math.sin(t) * (1 - smooth(j, 2, 18)) - 7 * cap * s * Math.sin(t),
@@ -299,28 +350,12 @@ export function trainingClothes(actor, slot) {
   m.b = actor.b
   shirt(m, a, tee, shirtColor)
   const body = m.n
-  for (const s of [-1, 1]) sleeve(m, a, s, tee, shirtColor)
-  if (slot === 4) {
-    const navy = new T.Color(0x275495),
-      red = new T.Color(0xb53848)
-    const teal = new T.Color(shirtColor)
-    const out = new T.Color()
-    for (let j = 0; j < m.n; j++) {
-      const i = j * 3,
-        x = m.v[i],
-        y = m.v[i + 1]
-      const shade = m.c[i + 1] / teal.g
-      const side = x > 0.155 && j >= body ? 0.26 : x
-      const q = side - 0.338 * (y - 1.24)
-      out
-        .copy(teal)
-        .lerp(navy, smooth(q, 0.01, 0.043))
-        .lerp(red, smooth(q, 0.245, 0.267))
-      m.c[i] = out.r * shade
-      m.c[i + 1] = out.g * shade
-      m.c[i + 2] = out.b * shade
-    }
+  for (const s of [-1, 1]) {
+    const start = m.n
+    sleeve(m, a, s, tee, shirtColor, slot >= 4, slot === 5)
+    if (slot >= 4) relaxSleeve(m, start, s, a.broad)
   }
+  if (slot >= 4) windbreaker(m, a, body, shirtColor, slot === 4)
   const arms = m.n
   if (tee) for (const s of [-1, 1]) shorts(m, a, s, pants)
   return { m, body, arms, tee, pants }

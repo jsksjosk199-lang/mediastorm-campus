@@ -39,7 +39,8 @@ function tailor(actor, slot, base) {
   const { cut, neck, collar, hands, watch, from, to } = look.uniform
   const { m, body, arms, tee, pants } = trainingClothes(actor, slot)
   const clothEnd = m.n
-  if (tee && cut !== 3) bareArms(m, look)
+  const bare = tee || slot === 5
+  if (bare && cut !== 3) bareArms(m, look)
   const offset = base.attributes.position.count
   const extra = new T.BufferGeometry()
   extra.setAttribute('position', new T.Float32BufferAttribute(m.v, 3))
@@ -82,8 +83,8 @@ function tailor(actor, slot, base) {
   const first = new Int16Array(bytes(cuts.mesh[cut][0]))
   const keep = new Uint8Array(offset)
   keep.fill(1, first.length / 8, neck)
-  if (tee && cut === 3) keep.fill(1, collar, hands)
-  keep.fill(1, hands, tee ? from : Math.min(from, watch))
+  if (bare && cut === 3) keep.fill(1, collar, hands)
+  keep.fill(1, hands, bare ? from : Math.min(from, watch))
   keep.fill(1, to)
   const c = new T.Color(pants)
   for (let k = 0; k < first.length / 8; k++) {

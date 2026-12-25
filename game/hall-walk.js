@@ -1,5 +1,6 @@
 import { T, V, PI, lerp, clamp, dist, wrap } from './kit.js'
 import { FLOOR } from './data.js'
+import { explain } from './explain.js'
 import { tracksuit } from './gym-kit.js'
 import { radiansPerMetre } from './stride.js'
 
@@ -158,8 +159,11 @@ export function trackingShot(g) {
       return {
         turn: (companion ? 0.813 : -0.833) * turn,
         chat: talk * 0.84,
-        wave: companion ? 0.18 * pulse(0.87, 1.964) : 0.166 * pulse(3.252, 4.623),
+        wave: 0,
       }
+    },
+    gesture(actor) {
+      explain(actor, g.t - start, false)
     },
     drawGuest() {
       const actor = guest.actor
@@ -173,6 +177,7 @@ export function trackingShot(g) {
         ground: g.world.footing,
         wave,
       })
+      explain(actor, g.t - start, true)
     },
     camera() {
       if (this.manual || g.path !== path) return
