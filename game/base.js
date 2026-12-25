@@ -88,20 +88,20 @@ function envelope(W) {
   S.wall(-20.493, -25.968, 23.037, 0.399, 10.941)
   monitorRoof(roof, -20.5, -2, 23.481, 48.136, 8.194, 2.653, 6.925, 33.414, 1.161)
   // Light strip fitted below the ridge.
-  roof.box(-20.709, 9.389, -4.947, 1.674, 0.19, 27.019, white)
-  roof.lit(-20.709, 9.279, -4.947, 1.635, 0.031, 26.979, 0xfffffe)
+  roof.box(-20.519, 9.389, -4.947, 1.586, 0.19, 27.019, white)
+  roof.lit(-20.519, 9.279, -4.947, 1.549, 0.031, 26.979, 0xfffffe)
   for (let i of [-1, 1]) {
-    roof.box(-20.709 + i * 0.826, 9.268, -4.947, 0.018, 0.038, 26.98, steel)
+    roof.box(-20.519 + i * 0.779, 9.268, -4.947, 0.018, 0.038, 26.98, steel)
     for (let j = 0; j < 7; j++)
-      roof.pole(-20.709 + i * 0.623, 10.574, -17 + j * 4, 0.016, 2.291, 0.016, steel)
+      roof.pole(-20.519 + i * 0.623, 10.574, -17 + j * 4, 0.016, 2.291, 0.016, steel)
   }
   // Triangular roof ties connect the two banks of clerestory glazing.
   for (const z of [-13.2, -7.42, -1.694, 4.164]) {
     for (const s of [-1, 1]) {
-      roof.rod(-20.709 + s * 4.611, 8.766, z, -20.709 + s * 0.593, 9.847, z, 0.083, white, 'pole')
-      roof.rod(-20.709 + s * 3.54, 8.54, z, -20.709 + s * 3.54, 9.576, z, 0.048, plaster)
-      roof.rod(-20.709 + s * 3.54, 8.79, z, -20.709 + s * 2.496, 9.137, z, 0.018, steel)
-      roof.box(-20.709 + s * 3.545, 8.708, z, 0.277, 0.163, 0.242, plaster)
+      roof.rod(-20.519 + s * 4.611, 8.766, z, -20.519 + s * 0.593, 9.847, z, 0.083, white, 'pole')
+      roof.rod(-20.519 + s * 3.54, 8.54, z, -20.519 + s * 3.54, 9.576, z, 0.048, plaster)
+      roof.rod(-20.519 + s * 3.54, 8.79, z, -20.519 + s * 2.496, 9.137, z, 0.018, steel)
+      roof.box(-20.519 + s * 3.545, 8.708, z, 0.277, 0.163, 0.242, plaster)
     }
   }
   upperDeck(
@@ -118,7 +118,7 @@ function envelope(W) {
   )
   blockFloor(b, S, -20.745, -4.823, 7.996, 1.882)
   for (let z of [-14.209, -8.351, -2.072, 4.011, 9.824, 16.485]) {
-    for (const x of [z === -2.072 ? -25.258 : -24.968, -16.517]) {
+    for (const x of [z === -2.072 ? -25.218 : -24.968, -16.517]) {
       if (x === -16.517 && (z === 9.824 || z === 4.011)) continue
       b.box(x, 2.131, z, 0.414, 4.262, 0.436, white)
       S.wall(x, z, 0.413, 0.433, 4.265)
@@ -224,14 +224,40 @@ function atrium(W) {
     b.box(-0.736, 1.23, -1.151, 0.025, 2.475, 0.028, steel)
     b.box(0.435, 1.23, -1.151, 0.025, 2.475, 0.028, steel)
   })
+  // Cantilevered return beside the short ride. Keep the centre open
+  // between the lip at the top and the track below.
+  const sill = -17.205
+  b.box(sill, 4.235, 2.438, 1.026, 0.286, 2.206, 0xcfd1cd)
+  b.box(sill, 4.369, 2.439, 1.037, 0.053, 2.215, 0x2f3332)
+  b.box(sill, 4.119, 2.431, 1.061, 0.057, 2.197, 0xc5c7c5)
+  for (const x of [-17.707, -16.729]) {
+    b.box(x, 3.965, 2.442, 0.064, 0.255, 2.212, 0xc3c6c8)
+    b.box(x, 3.841, 2.446, 0.082, 0.044, 2.193, 0xf1f3f4)
+  }
+  for (let j = 0; j < 3; j++) {
+    const z = 1.395 + j * 1.027
+    b.box(sill, 3.933, z, 1.026, 0.209, 0.078, 0xced1d0)
+    b.box(sill, 3.839, z, 1.035, 0.035, 0.106, 0xf5f7f5)
+  }
+  for (let i = 0; i < 6; i++) b.box(-17.574 + i * 0.151, 4.069, 2.447, 0.023, 0.047, 2.129, 0xe4e7e2)
+  b.box(-17.209, 3.763, 3.521, 1.071, 0.121, 0.117, 0x2c312e)
+  // Pale return under the office. A cased vent replaces the exposed duct.
+  b.at(-24.599, 4.196, -0.891, 0, () => {
+    b.box(0, -0.14, 0, 0.303, 0.328, 3.787, 0xdfe1db)
+    b.box(0.154, -0.086, 0, 0.014, 0.051, 3.791, 0x353d3b)
+    b.box(0.002, -0.339, 0, 0.337, 0.071, 3.784, 0xd3d5d4)
+    b.box(-0.804, -0.329, -0.011, 1.39, 0.083, 3.731, 0xd9dad8)
+    for (let j = 0; j < 5; j++) b.box(-0.844 - j * 0.051, -0.373, -0.169, 0.029, 0.016, 2.611, 0x858c8c)
+    for (let j = -1; j <= 1; j++) b.cyl(-0.393, -0.374, j * 1.364, 0.135, 0.031, 0.135, 0xc2c7c7)
+  })
   for (let y of [4.267, 4.376]) {
     b.box(-18.179, y, 3.522, 2.866, 0.083, 0.115, y > 4.3 ? graphite : aluminium)
     b.box(-19.596, y, 4.67, 0.113, 0.083, 2.336, y > 4.3 ? dark : aluminium)
   }
   for (let z of [-5.743, -3.907]) {
-    guardrail(b, S, -20.742, FLOOR, z, 7.934)
-    b.box(-20.742, 4.371, z, 7.991, 0.025, 0.133, black)
-    b.box(-20.742, 4.173, z, 7.974, 0.182, 0.155, white)
+    guardrail(b, S, -20.742, FLOOR, z, 7.934, 0, 0.911)
+    b.box(-20.742, 4.371, z, 7.991, 0.025, 0.133, 0xb6b9b9)
+    b.box(-20.742, 4.173, z, 7.974, 0.182, 0.155, 0xa3a9a7)
   }
   for (let x of [-24.751, -16.744]) {
     const side = x < -20
@@ -255,34 +281,41 @@ function atrium(W) {
   b.box(-21.695, 4.281, -13.638, 0.097, 0.184, 3.096, aluminium)
   b.box(-23.228, 4.394, -12.144, 3.079, 0.034, 0.144, graphite)
   b.box(-21.689, 4.394, -13.638, 0.098, 0.034, 3.068, graphite)
-  for (let z of [-4.21, -5.461]) {
-    b.box(-20.751, 4.187, z, 7.99, 0.157, 0.145, white)
-    wallLights(b, -20.692, 4.092, z, 7.98, 6)
-  }
-  // Shadow line, recessed linear lights and inspection hatches along the
-  // underside of the suspended walkway.
+  // A folded fascia surrounds the suspended bridge. The midspan skin
+  // stays above both riders, with a flush access hatch at either end.
+  const cover = glazing(0xd1dedc, 0.225, 0.589)
   for (const end of [-1, 1]) {
     const z = -4.825 + end * 0.944
-    b.box(-20.75, 4.051, z, 7.971, 0.065, 0.069, 0x434546)
-    b.box(-20.75, 3.963, z - end * 0.098, 7.991, 0.112, 0.288, 0xd4d3cf)
-    b.box(-20.75, 4.165, z + end * 0.043, 7.993, 0.022, 0.037, 0x494947)
-    b.box(-20.75, 4.221, z + end * 0.043, 7.987, 0.069, 0.049, 0xc0c5c3)
+    b.box(-20.75, 4.023, z, 7.988, 0.885, 0.239, 0xb9bcb9)
+    b.box(-20.75, 4.148, z + end * 0.124, 7.991, 0.639, 0.03, 0xc9ccc9)
+    withGlass(b, -20.75, 4.22, z + end * 0.153, 7.986, 0.754, 0, cover)
+    b.metal(() => {
+      b.box(-20.75, 3.752, z + end * 0.138, 7.991, 0.227, 0.052, 0xd4d4d0)
+      b.box(-20.75, 3.599, z + end * 0.151, 7.991, 0.052, 0.053, 0x272a2a)
+    })
+    b.box(-20.75, 3.481, z + end * 0.029, 7.989, 0.154, 0.227, 0xd7d5d2)
+    b.box(-20.75, 3.388, z + end * 0.098, 7.982, 0.024, 0.047, 0x5a5956)
     for (let j = 0; j <= 5; j++) {
-      b.box(-24.72 + 1.588 * j, 4.174, z + end * 0.088, 0.008, 0.262, 0.012, 0x8f9392)
-      b.pole(-24.29 + 1.417 * j, 3.897, z - end * 0.061, 0.065, 0.019, 0.065, white)
+      b.box(-24.72 + 1.588 * j, 4.107, z + end * 0.177, 0.007, 0.974, 0.007, 0x848985)
+      b.pole(-24.29 + 1.417 * j, 3.406, z - end * 0.061, 0.065, 0.019, 0.065, white)
     }
   }
   for (let j = 0; j < 4; j++) {
     const x = -23.698 + 1.97 * j
-    b.box(x, 4.031, -4.815, 1.96, 0.076, 1.419, 0xcdcfcc)
-    for (const d of [-1, 1]) b.box(x, 3.982, -4.82 + 0.463 * d, 1.227, 0.038, 0.115, 0xb2b4b2)
+    b.box(x, 3.493, -4.825, 1.965, 0.187, 1.841, 0xcdcfcc)
+    for (const d of [-1, 1]) {
+      b.box(x, 3.382, -4.82 + 0.556 * d, 1.228, 0.038, 0.115, 0xabafaf)
+      for (const k of [-1, 0, 1])
+        b.box(x, 3.358, -4.82 + 0.556 * d + k * 0.031, 1.186, 0.014, 0.015, 0xc6cacb)
+    }
   }
-  b.cyl(-20.771, 3.914, -3.864, 0.189, 0.089, 0.189, white)
-  b.put('ball', -20.771, 3.881, -3.864, 0.115, 0.125, 0.115, 0x35383b)
-  b.box(-20.771, 4.311, -3.741, 0.144, 0.081, 0.031, plaster)
-  b.lit(-20.771, 4.311, -3.724, 0.125, 0.047, 0.009, glowWhite)
+  for (const z of [-4.229, -5.426]) wallLights(b, -20.692, 3.375, z, 7.98, 6)
+  b.cyl(-20.964, 3.365, -3.813, 0.187, 0.108, 0.189, white)
+  b.put('ball', -20.964, 3.309, -3.813, 0.115, 0.125, 0.115, 0x252a2b)
+  b.box(-20.964, 3.826, -3.674, 0.217, 0.097, 0.031, plaster)
+  b.lit(-20.964, 3.826, -3.649, 0.155, 0.056, 0.009, glowWhite)
   for (const [x, z] of [
-    [-25.27, -2.071],
+    [-25.218, -2.071],
     [-24.98, -8.351],
     [-16.529, -8.351],
   ]) {
@@ -290,12 +323,15 @@ function atrium(W) {
       b.box(x + s * 0.202, 2.133, z, 0.047, 4.134, 0.466, 0xeaeae7)
       b.box(x + s * 0.226, 2.084, z + 0.106, 0.008, 4.093, 0.007, 0xb7babb)
     }
-    b.box(x, 1.573, z + 0.226, 0.088, 0.119, 0.013, 0x858e90)
-    b.box(x, 1.579, z + 0.235, 0.084, 0.109, 0.008, white)
+    b.box(x, 1.686, z + 0.226, 0.088, 0.119, 0.013, 0x858e90)
+    b.box(x, 1.693, z + 0.235, 0.084, 0.109, 0.008, white)
   }
   // Roller shades break the daylight above the north desk run. The last
   // pane in each bay stays open, preserving a view down the side passage.
-  const scrim = glazing(0xe3e8e9, 0.488, 0.277)
+  const scrim = glazing(0xf3f5f5, 0.561, 0.313)
+  W.glass.push((hour) => {
+    scrim.emissive.setHex([0xe5f0f7, 0xffba7a, 0x5d75a4][hour]).multiplyScalar([1.661, 0.832, 0.139][hour])
+  })
   for (let j = 2; j <= 4; j++) {
     const mid = -2 + (j - 3.5) * (47.971 / 8)
     b.at(-31.596, 0, mid, -HALF, () => {
@@ -331,7 +367,35 @@ function atrium(W) {
   slide(b, W, 1)
   for (let i = 0; i < 3; i++) deskIsland(b, S, -28.675, 0, -10.48 + i * 5.37, 0, 3, 1.62, true, i * 6)
   extinguisher(b, -24.971, 4.178, 2.806)
-  extinguisher(b, -16.838, -2.187, -1.038)
+  extinguisher(b, -16.053, -6.887, 1.038)
+  // Flat packs and the folded returns of two corrugated cartons by
+  // the stage entrance, leaving the path between the doors untouched.
+  for (let i = 0; i < 3; i++) {
+    const x = -16.985 + [-0.04, 0.034, -0.055][i],
+      z = -10.384 + [0.038, -0.038, 0.028][i]
+    const h = [0.302, 0.187, 0.13][i],
+      y = [0.019, 0.323, 0.513][i]
+    const w = [0.48, 0.526, 0.37][i],
+      d = [0.59, 0.62, 0.458][i]
+    b.at(x, y, z, [0.042, -0.048, 0.113][i], () => {
+      b.box(0, h * 0.5, 0, w, h, d, [0xb89772, 0xe3ded1, 0xc2a381][i])
+      b.box(0.024, h + 0.002, 0, 0.057, 0.005, d, 0xdfcfb2)
+      b.box(0.024, h * 0.838, d * 0.5 + 0.003, 0.057, h * 0.327, 0.007, 0xd8c6a7)
+      b.box(-0.078, h * 0.5, d * 0.5 + 0.004, 0.119, 0.071, 0.009, 0xecece8)
+      for (let k = 0; k < 3; k++)
+        b.box(
+          -0.082,
+          h * 0.51 + 0.013 * (k - 1),
+          d * 0.5 + 0.009,
+          0.078 - k * 0.014,
+          0.004,
+          0.004,
+          0x777570,
+        )
+    })
+  }
+  S.add(-17.004, -10.377, 0.635, 0.729, 0.698)
+  b.shade(-17.021, -10.362, 1.023, 1.129, 0.031)
   // Kitchenette at the north end of the open room.
   cabinet(b, -27.826, -14.121, 5.767, 0.857, 0, 0xa4a399, 0.733, 10)
   b.box(-27.806, 1.822, -14.491, 5.824, 2.316, 0.098, 0x898d8c)
@@ -570,8 +634,8 @@ function meetingPod(b, S, x, z, rot = 0) {
 function galleryPod(b, S, east = false) {
   // Compact meeting rooms face the strip of natural light.
   const side = east ? -1 : 1,
-    X = east ? -16.661 : -25.594,
-    Z = east ? -7.456 : -0.729,
+    X = east ? -16.661 : -25.637,
+    Z = east ? -7.456 : -0.794,
     Y = FLOOR,
     w = east ? 2.181 : 2.079,
     d = east ? 3.357 : 3.667

@@ -524,7 +524,8 @@ export function gear(W) {
   partition(b, S, -16.27, 0, -10.51, 7.655, 4.256, HALF, 5)
   partition(b, S, -16.27, 0, -4.286, 1.498, 4.256, HALF, 1)
   strip(b, S, -16.27, 0, 0.876, 0.131, 5.454, 4.256, plaster)
-  signage(b, -16.408, 1.684, -1.203, -HALF, '06', '器材管理', 'EQUIPMENT', 1.022)
+  b.box(-16.33, 3.926, -2.68, 0.105, 0.605, 1.831, 0xd5d6d4)
+  signage(b, -16.391, 3.911, -2.685, -HALF, '06', '器材管理', 'EQUIPMENT', 1.121)
   signage(b, -16.204, 1.705, -1.103, HALF, '06', '器材管理', 'EQUIPMENT', 1.15)
   for (let i = 0; i < 4; i++) lensCabinet(W, b, -9.942, -9.735 + i * 1.78, -HALF, i)
   S.add(-9.943, -7.065, 0.685, 7.148, 2.712)
@@ -607,9 +608,9 @@ function acousticDoors(W, screen) {
     attached.shadow = false
     hangHalf(attached, sign, screen)
     W.screeningFurniture.push(attached.finish())
-    b.box(0, 1.489, 0, 3.016, 2.948, 0.104, 0xb7b9b9)
+    b.box(0, 1.716, 0, 3.016, 3.402, 0.104, 0xbebeb9)
     b.box(0, 0.042, 0.003, 3.014, 0.047, 0.116, 0xc5c7c6)
-    b.box(-sign * 1.496, 1.497, 0.002, 0.017, 2.932, 0.119, 0xc8cac9)
+    b.box(-sign * 1.496, 1.716, 0.002, 0.017, 3.387, 0.119, 0xc8cac9)
     const g = b.finish()
     g.userData.noBake = true
     return g
@@ -619,7 +620,7 @@ function acousticDoors(W, screen) {
     x,
     z,
     w,
-    h: 2.958,
+    h: 3.412,
     rot: 0,
     children,
     sync(px, pz, y, dt = 0.016, cut = false) {
@@ -641,25 +642,25 @@ export function soundStage(W) {
     const x = i < 0 ? -27.713 : -13.295
     strip(b, S, x, 0, -14.69, 8.534, 0.225, 4.269, white)
   }
-  strip(b, S, -20.501, 2.963, -14.69, 6, 0.234, 1.301, white)
+  strip(b, S, -20.501, 3.417, -14.69, 6, 0.234, 0.847, white)
   strip(b, S, -20.503, 0, -25.426, 14.88, 0.348, 4.268, 0xc6cac9)
   // Sound locks flank the real working slider. The sliding halves can still
   // pass behind the casing as the visitor moves into the studio.
   for (const sign of [-1, 1]) {
     const x = -20.504 + sign * 3.548
-    b.box(x, 1.519, -14.561, 0.977, 3.047, 0.027, 0x3a3938)
-    b.box(x, 1.409, -14.541, 0.859, 2.802, 0.027, 0x242629)
-    for (const a of [-1, 1]) b.box(x + 0.457 * a, 1.526, -14.518, 0.038, 3.053, 0.066, 0x777574)
-    b.box(x, 2.881, -14.511, 0.929, 0.057, 0.068, 0x615f5b)
+    b.box(x, 1.746, -14.561, 0.977, 3.501, 0.027, 0x3a3938)
+    b.box(x, 1.636, -14.541, 0.859, 3.256, 0.027, 0x242629)
+    for (const a of [-1, 1]) b.box(x + 0.457 * a, 1.753, -14.518, 0.038, 3.507, 0.066, 0x777574)
+    b.box(x, 3.335, -14.511, 0.929, 0.057, 0.068, 0x615f5b)
     b.box(x - sign * 0.344, 1.182, -14.514, 0.021, 0.43, 0.027, steel)
     b.box(x - sign * 0.347, 1.194, -14.471, 0.026, 0.319, 0.053, aluminium)
-    b.box(x + sign * 0.544, 1.58, -14.438, 0.133, 3.15, 0.323, plaster)
-    b.box(x, 2.873, -14.459, 0.317, 0.133, 0.067, 0x325e50)
-    b.text(x, 2.874, -14.423, 0.269, 0.084, 0, 'EXIT', '#ecffec', '#277453', { res: 96 })
+    b.box(x + sign * 0.544, 1.807, -14.438, 0.133, 3.604, 0.323, plaster)
+    b.box(x, 3.327, -14.459, 0.317, 0.133, 0.067, 0x325e50)
+    b.text(x, 3.328, -14.423, 0.269, 0.084, 0, 'EXIT', '#ecffec', '#277453', { res: 96 })
     b.shade(x, -14.447, 1.203, 0.64, 0.033)
   }
-  b.box(-20.505, 3.111, -14.412, 8.392, 0.118, 0.432, 0xc6c4c0)
-  b.box(-20.505, 3.032, -14.489, 6.034, 0.04, 0.104, 0x646360)
+  b.box(-20.505, 3.565, -14.412, 8.392, 0.118, 0.432, 0xc6c4c0)
+  b.box(-20.505, 3.486, -14.489, 6.034, 0.04, 0.104, 0x646360)
   // Shallow acoustic canopy meets the underside of the projection booth.
   b.box(-20.736, 4.108, -13.734, 8.081, 0.136, 3.031, 0xcbd0cd)
   b.box(-20.74, 3.913, -12.214, 8.135, 0.443, 0.159, plaster)

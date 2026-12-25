@@ -8,12 +8,12 @@ const lines = [
     [-18.326, 4.581, 3.829],
     [-18.326, 4.548, 3.53],
     [-18.326, 4.38, 3.23],
-    [-18.326, 3.964, 2.785],
-    [-18.326, 0.626, -0.182],
-    [-18.326, 0.343, -0.444],
-    [-18.326, 0.212, -0.719],
-    [-18.326, 0.178, -0.965],
-    [-18.326, 0.173, -1.171],
+    [-18.317, 3.945, 2.785],
+    [-18.269, 0.617, 0.271],
+    [-18.264, 0.341, 0.053],
+    [-18.262, 0.211, -0.192],
+    [-18.262, 0.178, -0.426],
+    [-18.262, 0.173, -0.654],
   ],
   [
     [-25.015, 4.536, -11.415],
@@ -23,13 +23,13 @@ const lines = [
     [-23.512, 4.349, -10.876],
     [-23.269, 4.237, -10.511],
     [-23.139, 4.091, -10.029],
-    [-23.081, 3.902, -9.417],
-    [-23.081, 3.677, -8.694],
-    [-23.081, 0.792, -3.255],
-    [-23.081, 0.402, -2.538],
-    [-23.081, 0.266, -2.063],
-    [-23.081, 0.189, -1.531],
-    [-23.081, 0.183, -0.971],
+    [-23.089, 3.907, -9.399],
+    [-23.094, 3.685, -8.746],
+    [-23.278, 0.764, -3.469],
+    [-23.308, 0.402, -2.739],
+    [-23.332, 0.266, -2.244],
+    [-23.352, 0.194, -1.713],
+    [-23.364, 0.186, -1.174],
   ],
 ]
 const up = V(0, 1, 0)
@@ -42,9 +42,9 @@ export function slide(b, W, k) {
   curve.arcLengthDivisions = 480
   const len = curve.getLength()
   const metal = solid(k ? 0xe0dfdc : 0xd1d1cf, {
-    roughness: k ? 0.129 : 0.197,
+    roughness: k ? 0.176 : 0.197,
     metalness: k ? 0.878 : 0.832,
-    envMapIntensity: k ? 1.698 : 1.309,
+    envMapIntensity: k ? 1.29 : 1.309,
     side: T.DoubleSide,
   })
   const S = W.space,
@@ -66,7 +66,7 @@ export function slide(b, W, k) {
       forward = curve.getTangentAt(t),
       right = forward.clone().cross(up).normalize()
     const normal = right.clone().cross(forward)
-    const r = k ? 0.562 - 0.059 * round(0.159, 0.403, t) : 0.474
+    const r = k ? 0.562 - 0.117 * round(0.201, 0.526, t) : 0.474
     const fall = round(0.837, 1, t)
     const edge = 1.555 - (k ? 0.27 : 0.303) * fall
     const angle = k ? lerp(PI, edge, round(bendAt, 0.262, t)) : edge
@@ -171,8 +171,10 @@ export function slide(b, W, k) {
     b.shade(q.x, q.z, 0.65, 0.66, 0.029)
   }
   b.at(last.x, 0, last.z, orientation, () => {
-    b.shade(0, -0.34, 1.712, 2.162, 0.029)
-    b.shade(0, -0.06, 1.19, 0.827, 0.031)
+    b.shade(0, -0.36, 1.473, 1.63, 0.027)
+    for (const sign of [-1, 1]) {
+      b.shade(sign * (k ? 0.336 : 0.423), k ? -0.21 : -0.133, k ? 0.299 : 0.351, k ? 0.367 : 0.494, 0.023)
+    }
   })
   if (!k) {
     // Fold a sheet around the bed. Four independent strips preserve hard
@@ -219,10 +221,10 @@ export function slide(b, W, k) {
     lower.setAttribute('position', new T.Float32BufferAttribute(pts, 3))
     lower.setIndex(idx)
     lower.computeVertexNormals()
-    const brushed = solid(0xafa698, {
-      roughness: 0.24,
+    const brushed = solid(0xa39a91, {
+      roughness: 0.283,
       metalness: 0.832,
-      envMapIntensity: 1.186,
+      envMapIntensity: 0.981,
       side: T.DoubleSide,
     })
     b.mesh(lower, brushed)

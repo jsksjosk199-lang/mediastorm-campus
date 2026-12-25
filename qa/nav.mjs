@@ -41,6 +41,42 @@ const { T, campus, dist, data } = await import(pathToFileURL(out))
 const scene = new T.Scene(),
   world = campus(scene),
   S = world.space
+verifyRiderGap(world, scene, T)
+function verifyRiderGap(world, scene, T) {
+  const track = world.slides[1]
+  const room = scene.children.find((x) => x.name.includes('共享中庭'))
+  if (!room) throw Error('Missing atrium')
+  scene.updateMatrixWorld(true)
+  const cast = new T.Raycaster()
+  const up = new T.Vector3(0, 1, 0)
+  let count = 0,
+    shortest = Infinity,
+    place
+  for (let j = 0; j <= 768; j++) {
+    const p = track.curve.getPointAt(j / 768)
+    if (p.z < -5.924 || p.z > -3.66) continue
+    for (const x of [-0.149, 0, 0.149]) {
+      const base = p.clone()
+      base.x += x
+      cast.set(base, up)
+      cast.near = 0.485
+      cast.far = 4
+      const hit = cast.intersectObjects(room.children, false).find((o) => o.point.y >= 2.96)
+      if (!hit) continue
+      count++
+      if (hit.distance < shortest) {
+        shortest = hit.distance
+        place = [base.x, base.y, base.z, hit.point.y]
+      }
+    }
+  }
+  console.log('Bridge samples', count, 'minimum vertical clearance', shortest, place)
+  if (count < 48 || shortest < 1.144) throw Error('Insufficient clearance for slide')
+  for (const tr of world.slides)
+    if (!world.space.canStand(tr.exit.x, tr.exit.z, tr.exit.y))
+      throw Error('Slide exit no longer accessible')
+}
+
 const { places, spots, reels, people, briefs } = data
 const cases = places
   .map((p) => ({ ...p, kind: 'place' }))

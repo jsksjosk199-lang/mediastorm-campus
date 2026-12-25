@@ -184,8 +184,8 @@ export function installScreens(W) {
     W.space.add(x, z, 0.53, 0.53, 0.465)
   }
   // The soft landing mat sits beyond the curved slide.
-  b.round(-23.081, 0.015, 0.166, 1.284, 0.022, 1.057, 0x9baba8)
-  b.box(-23.081, 0.029, 0.166, 1.221, 0.003, 0.995, 0xc2d0cb)
+  b.round(-23.364, 0.015, -0.041, 1.284, 0.022, 1.057, 0x9baba8)
+  b.box(-23.364, 0.029, -0.041, 1.221, 0.003, 0.995, 0xc2d0cb)
   W.screeningFurniture = [b.finish()]
   // Movable seats keep their own contact shadow when present. Baking
   // them into the planks would leave a grid of marks in the empty atrium.

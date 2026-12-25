@@ -32,7 +32,7 @@ export const stops = [
     source: 1,
     time: 9,
     pl: 2,
-    view: { x: -21.075, z: 6.126, yaw: -0.0225, pitch: -0.142, eye: 0.887, fov: 58.17, rise: 0.417 },
+    view: { x: -21.233, z: 6.834, yaw: -0.0338, pitch: -0.048, eye: 0.89, fov: 55.39, rise: 0.563 },
   },
   {
     name: '镜头与机身',
