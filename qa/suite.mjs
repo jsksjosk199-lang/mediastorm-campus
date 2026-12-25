@@ -13,6 +13,7 @@ const tests = {
   comparison: {},
   'comparison:touch': mobile,
   unit: {},
+  rain: {},
   'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,

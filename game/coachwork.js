@@ -271,7 +271,7 @@ function windowBase(z, k) {
   const u = 0.842 + 0.019 * ease(z, 0.572, 1.574)
   return add(top(z, u, k), 0, 0.004)
 }
-function lid(z, u, k) {
+export function lid(z, u, k) {
   const tangent = windowBase(z, k)
   const blend = ease(z, -1.096, -0.539) * (1 - ease(z, 1.112, 1.658))
   const rise = 0.067 * blend
@@ -361,9 +361,7 @@ export function greenhouse(b, panes, detail = true) {
         b.hose(6, (s) => add(sidewall(z + 0.032 * s, s), k * 0.006), 0.011, black)
       for (let s of [0.821, 0.861])
         b.hose(15, (t) => add(form(lerp(-0.134, 0.631, t), s), 0, 0.002), 0.0031, alloy)
-      // Wipers and rear-window demister.
-      b.hose(12, (s) => add(form(-1.033 + 0.103 * s, 0.091 + 0.818 * s), 0, 0.024), 0.0082, rubber)
-      b.hose(7, (s) => add(form(-1.079 + 0.099 * s, 0.19 + 0.376 * s), 0, 0.017), 0.011, alloy)
+      // Rear-window demister. Live blades use this same lid surface.
       for (let j = 0; j < 9; j++)
         b.hose(12, (s) => add(form(0.856 + j * 0.071, 0.879 * s), 0, 0.003), 0.0012, metal(0x5c4a34))
     }

@@ -308,22 +308,39 @@ export function fleetGeometry(model) {
 
 function fleetTags() {
   const cv = document.createElement('canvas')
-  cv.width = 256
+  cv.width = 1024
   cv.height = 2048
   const ctx = cv.getContext('2d')
   ctx.fillStyle = '#182737'
-  ctx.fillRect(0, 0, 256, 2048)
-  for (let i = 0; i < 32; i++) {
-    const y = i * 64
-    ctx.fillStyle = i < 12 ? '#009baf' : '#ce851d'
-    ctx.fillRect(7, y + 6, 31, 52)
-    ctx.fillStyle = '#eff6fe'
-    ctx.font = 'bold 19px sans-serif'
-    ctx.fillText('F', 17, y + 39)
-    ctx.font = 'bold 43px monospace'
-    ctx.fillText('CAM·' + String(i + 1).padStart(2, '0'), 61, y + 47)
-    ctx.strokeStyle = '#9eabb8'
-    ctx.strokeRect(7, y + 6, 241, 52)
+  ctx.fillRect(0, 0, 1024, 2048)
+  // Fictional river district. Fixed tags are unique per vehicle, including
+  // parked cars, so the same vehicle is identifiable after an overtake.
+  const letters = 'UYNLDHKW'
+  for (let i = 0; i < 128; i++) {
+    ctx.save()
+    ctx.translate((i >> 5) * 256, (i % 32) * 64)
+    const ev = i % 5 === 2 || i % 13 === 1
+    ctx.fillStyle = ev ? '#91e6bc' : '#135ca8'
+    ctx.fillRect(0, 0, 256, 64)
+    if (ev) {
+      const fade = ctx.createLinearGradient(0, 0, 0, 58)
+      fade.addColorStop(0, '#f1fafb')
+      fade.addColorStop(1, '#67d992')
+      ctx.fillStyle = fade
+      ctx.fillRect(0, 0, 256, 64)
+    }
+    ctx.strokeStyle = ctx.fillStyle = ev ? '#122323' : '#eff6fe'
+    ctx.lineWidth = 2
+    ctx.strokeRect(5, 5, 246, 54)
+    ctx.font = 'bold 37px Microsoft YaHei,sans-serif'
+    ctx.fillText('江', 12, 45)
+    ctx.font = 'bold 42px monospace'
+    ctx.fillText(
+      letters[i % 8] + '·' + letters[(i * 7 + 5) % 8] + String((i * 1603 + 8321) % 10000).padStart(4, '0'),
+      54,
+      47,
+    )
+    ctx.restore()
   }
   const map = new T.CanvasTexture(cv)
   map.colorSpace = T.SRGBColorSpace
@@ -386,7 +403,7 @@ export function fleetPaint(uniforms) {
            c+=vInk*env*.531;
         }else if(kind>10.5){
            float id=floor(.5+fract(vDrive.w)*1000.);
-           c=texture2D(tags,vec2(vUv.x,(31.-id+vUv.y)/32.)).rgb*(ambient+.152);
+           c=texture2D(tags,vec2((floor(id/32.)+vUv.x)*.25,(31.-mod(id,32.)+vUv.y)/32.)).rgb*(ambient+.152);
         }else if(kind>9.5){
            float spokes=sin((vUv.x*6.283185+vDrive.y+vUv.y*.187)*9.);
            float ridge=max(smoothstep(.912,.98,vUv.y),smoothstep(.31,.56,spokes));

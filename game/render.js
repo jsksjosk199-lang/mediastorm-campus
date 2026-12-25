@@ -169,6 +169,7 @@ export class Stage {
       }
       this.fxPass = diffusion(renderer) || false
       this.fxPass?.warm?.()
+      this.vehicle.wetGlass.warm()
     }
     await report('准备剧组和器材', 0.56)
     await skin

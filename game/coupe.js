@@ -1,4 +1,5 @@
 import { T, V, clamp } from './kit.js'
+import { beadfield } from './beadfield.js'
 import { operator } from './operator.js'
 import {
   Coach,
@@ -152,6 +153,7 @@ export function trackingCar(g, parent, route, street, waves, geo = vehicleGeomet
     street.beams[0].set(0.71, 0.83, 1.05, 0.53 + brake * 1.421)
     group.updateMatrixWorld(true)
   }
+  const wetGlass = beadfield(suspension, paint.body, g)
   const probe = coachProbe(g, parent, street, group, paint.uniforms)
-  return { group, suspension, wheels, paint, body, glass, place, geo, probe, driverRig }
+  return { group, suspension, wheels, paint, body, glass, place, geo, probe, driverRig, wetGlass }
 }

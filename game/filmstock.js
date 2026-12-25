@@ -175,6 +175,7 @@ export function diffusion(renderer) {
     diffuse(narrow, scratch, (1.36 * s) / narrow.width, 0)
     diffuse(scratch, wide, 0, (1.36 * s) / narrow.height)
     fullscreen(last, null)
+    return hdr.depthTexture
   }
   function dispose() {
     for (const res of [hdr, narrow, scratch, wide, first, blur, last, shape, occlusion, local])

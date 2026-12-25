@@ -1,3 +1,5 @@
+import { waterThrow } from './waterthrow.js'
+import { rainfall } from './downpour.js'
 import { roadcars } from './roadcars.js'
 import { dayprint } from './dayprint.js'
 import { T } from './kit.js'
@@ -40,6 +42,8 @@ export function district(g) {
   ground(plots, trees.sites)
   shade.sync(reflectSet, trees, scene.children)
   const traffic = roadcars(reflectSet, U, route, street)
+  const rain = rainfall(parent, U, route, street)
+  const spray = waterThrow(parent, U, route, traffic)
   stats.trees = trees.count
   W.reflectOmit.push(parent)
   return {
@@ -49,6 +53,8 @@ export function district(g) {
     water,
     waves,
     traffic,
+    rain,
+    spray,
     sparks,
     reflectSet,
     street,
@@ -64,7 +70,10 @@ export function district(g) {
       traffic.update(g, !outside)
       g.vehicle?.probe.refresh(g)
       g.vehicle?.driverRig.reverse.render()
-      street.update(g)
+      const near = route.nearest(g.camera.position.x, g.camera.position.z)
+      rain.update(g, near)
+      spray.update(g)
+      street.update(g, near)
       water.update(g, outside && (g.camera.position.y > 13 || g.camera.position.z > 117))
     },
   }

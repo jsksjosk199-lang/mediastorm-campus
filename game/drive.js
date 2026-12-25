@@ -125,6 +125,7 @@ export class Drive {
     this.panel.dispose()
     g.vehicle.group.visible = false
     g.vehicle.driverRig.reverse.active = false
+    g.vehicle.wetGlass.release()
     g.district.street.cars[0].w = 0
     g.state = this.walkState
     g.changeDay(this.walkState.day)
@@ -299,6 +300,7 @@ export class Drive {
     g.t += dt
     h.driver = this.chase.driver
     g.vehicle.place(h)
+    g.vehicle.wetGlass.update(h, h.driver, g.state.day, g.t, g.quality, g.p.settings.reduce)
     this.chase.pose(dt)
     this.draw()
     this.panel.update()
@@ -322,7 +324,8 @@ export class Drive {
     const update = sun.needsUpdate
     if (sun.map && this.scene.userData.distant) sun.needsUpdate = false
     try {
-      g.composite()
+      const depth = g.composite()
+      g.vehicle.wetGlass.display(depth)
     } finally {
       if (this.scene.userData.distant && update) sun.needsUpdate = true
     }

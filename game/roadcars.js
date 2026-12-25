@@ -72,7 +72,7 @@ export function roadcars(parent, U, route, street) {
   const flow = trafficFlow(route)
   const positions = parkedCars.map(([x, i, yaw], k) => ({
     matrix: new T.Matrix4().makeRotationY(yaw - Math.PI * 0.5).setPosition(x, -0.046, -51.941 + i * 3.274),
-    id: k + 14,
+    id: k + 72,
     model: k === 8 ? 2 : k % 3 === 0 ? 1 : 0,
     colour: (k + 3) % 9,
   }))
@@ -134,7 +134,7 @@ export function roadcars(parent, U, route, street) {
         z.copy(a.f).multiplyScalar(-other.dir)
         mat.makeBasis(x, a.up, z).setPosition(p)
         const tunnel = route.tunnel(other.s)
-        draw(other.model, other.colour, mat, other.brake, other.travel, tunnel, (other.id % 32) * 0.001)
+        draw(other.model, other.colour, mat, other.brake, other.travel, tunnel, other.id * 0.001)
         glare.emit(c, mat, models[other.model].dim, other.brake, tunnel)
       }
     }
@@ -160,5 +160,5 @@ export function roadcars(parent, U, route, street) {
     }
     glare.finish()
   }
-  return { flow, update, models }
+  return { flow, update, models, visible }
 }
