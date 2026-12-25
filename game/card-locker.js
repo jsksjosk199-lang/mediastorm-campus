@@ -1,4 +1,4 @@
-// Clear doors and exposed shelves after the public 2026 workflow tour.
+// Clear doors and exposed shelves after the public 2024 workflow tour.
 // The identifiers, location, controls and checkout choreography are fictional.
 import { T, Batch, PI, canvas, texture, txt, en, cn, mark, flatMat, random } from './kit.js'
 import { glazing, aluminium, black, white, steel } from './materials.js'

@@ -178,6 +178,14 @@ export class Controls {
       if (e.metaKey || e.altKey || (e.ctrlKey && e.code !== 'ControlLeft')) return
       const code = e.code
       if (
+        G.unit &&
+        code !== 'Digit0' &&
+        code !== 'Numpad0' &&
+        !(e.target.matches('button,a') && ['Enter', 'Space'].includes(code)) &&
+        G.unit.keydown(e)
+      )
+        return
+      if (
         (e.target.matches('input,select,textarea') && code !== 'Escape') ||
         (e.target.matches('button,a') && ['Enter', 'Space'].includes(code))
       )
@@ -189,6 +197,7 @@ export class Controls {
       }
       if (G.mode === 'drive') return G.drive.keydown(e)
       let act = keyActions[code]
+      if (code === 'KeyI' && G.mode === 'play' && !G.flight) act = 'ep:book'
       if (code === 'KeyJ' && G.mode === 'play' && !G.flight) act = 'drive'
       if (G.mode === 'photo' && code === 'KeyV') act = 'aperture'
       if (G.mode === 'photo' && code === 'KeyQ' && G.iris?.f) act = 'af'

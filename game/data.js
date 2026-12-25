@@ -652,6 +652,7 @@ export const spots = [
   ['prints', '布置作品墙', -10.766, -11.951, 0, 'album'],
   ['meeting', '召集看片会', -20.708, -5.936, 0, 'film'],
   ['credits', '创作者手记', -12.166, 4.159, 0, 'notebook'],
+  ['media', '存储卡借还', -12.754, 2.136, 0, 'album'],
 ].map(([action, name, x, z, y, icon], i) => ({ action, name, x, z, y, icon, id: 's' + i }))
 export const elevators = [
   { index: 1, x: -28.86, z: 17.47, yaw: 2.83, id: 'base' },

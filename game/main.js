@@ -1,3 +1,6 @@
+import { icon } from './icons.js'
+import { Episode } from './episode.js'
+import { syncLibrary } from './issuer.js'
 import { LocationSound } from './location-sound.js'
 import { Drive } from './drive.js'
 import { setCrewTier } from './detail-level.js'
@@ -47,6 +50,7 @@ export class Game extends Stage {
     }
     if (Object.values(this.p.outfits).some(Boolean)) this.population.refreshBadges()
     this.restoreBuddy()
+    syncLibrary(this)
     this.hud = new HUD(this, this.p)
     this.input = new Controls(this, (a, e) => this.action(a, e))
     this.onStuck = () => this.hud.hint('前面有点窄，请挪动两步或从地图直接前往', 'walk')
@@ -66,6 +70,7 @@ export class Game extends Stage {
     })
     this.el.addEventListener('webglcontextrestored', () => location.reload())
     window.addEventListener('resize', () => {
+      if (this.unit) return this.unit.resize()
       this.resize()
       if (this.drive) (this.drive.air || this.drive.chase).pose(0, true)
       else this.cameraPose(0, true)
@@ -87,13 +92,14 @@ export class Game extends Stage {
     else this.hud.hint('浏览器存储受限，进度可能只在本次游玩中有效', 'album', 4600)
   }
   keep() {
-    if (!this.store.save(this.drive?.walkState ?? this.state) && !this.warned) {
+    if (!this.store.save(this.unit?.walk ?? this.drive?.walkState ?? this.state) && !this.warned) {
       this.warned = true
       this.hud?.hint('本地空间不足，请下载珍贵照片并清理相册', 'album', 5000)
     }
     this.lastSave = this.t
   }
   open(name) {
+    this.leaveEpisode()
     this.glass?.dispose()
     document.body.classList.remove('stillBare')
     if (this.mode === 'board') this.leaveFit()
@@ -102,6 +108,7 @@ export class Game extends Stage {
     this.study = null
     if (
       (['lens', 'photo'].includes(this.mode) ||
+        this.meet?.pitch ||
         (['chat', 'deskChat'].includes(this.mode) && name !== this.mode)) &&
       this.depthPass
     )
@@ -157,6 +164,11 @@ export class Game extends Stage {
   frame(dt, rawDt = dt) {
     if (this.lost) return
     this.measure(rawDt)
+    if (this.unit) {
+      this.unit.tick(dt)
+      this.sound.update(dt)
+      return
+    }
     if (this.mode === 'drive') {
       this.drive.tick(dt)
       this.sound.update(dt)
@@ -179,6 +191,7 @@ export class Game extends Stage {
       return
     }
     const moving =
+      this.mode === 'epMedia' ||
       this.free ||
       this.mode === 'board' ||
       this.mode === 'pool' ||
@@ -295,10 +308,13 @@ export class Game extends Stage {
   }
   use(o) {
     this.path = null
+    if (this.episodeSpot(o)) return
     if (o.desk) return this.deskChat(o)
     if (o.actor) return this.talk(o)
     const p = this.p
     switch (o.action) {
+      case 'media':
+        return this.episodeMedia()
       case 'photo':
         return this.photo()
       case 'mirror':
@@ -488,6 +504,7 @@ export class Game extends Stage {
           ? '当前浏览器不支持音效'
           : '已开启音效  ·  0 静音'
       this.keep()
+      if (this.unit?.soundButton) this.unit.soundButton.innerHTML = icon(on ? 'volume' : 'mute')
       if (this.drive) {
         this.drive.panel.controls()
         this.drive.panel.tip(tip)
@@ -507,6 +524,7 @@ export class Game extends Stage {
         return this.drive.action(key === 'unit' ? arg : key === 'close' ? 'leave' : null)
       if (key === 'drive' && (m === 'play' || m === 'help') && !this.flight) return new Drive(this).start()
       if (this.glass) return this.glass.command(key)
+      if (this.episodeCommand(key, arg, extra)) return
       if (
         m === 'stops' &&
         (key === 'quiet' || (key === 'close' && document.body.classList.contains('stillBare')))
@@ -653,6 +671,7 @@ export class Game extends Stage {
 }
 Object.assign(
   Game.prototype,
+  Episode,
   Credits,
   Scout,
   Menus,
@@ -709,6 +728,7 @@ export async function boot() {
         game.draw(0)
       }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
+      if (location.hash === '#episode') game.episodeBook()
       const motor = location.hash.match(/^#drive(?:-(day|sunset|rain|cabin))?$/)
       if (motor)
         new Drive(

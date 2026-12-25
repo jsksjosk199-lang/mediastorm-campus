@@ -100,10 +100,15 @@ vec3 shutter(vec2 uv,float stop,float aa){
   float streak=(pitch-seam)*x;
   float lid=(.48+.52*cos(theta+.67))*(.38+.62*frac);
   float satin=.84+.16*sin(398.*x+.821*theta)*(1.-smoothstep(.001,.008,aa));
-  vec3 c=vec3(.019,.026,.037)*(.46+1.42*lid)*satin;
+  // Thin annular kicker rakes across the overlaps. A soft blocker to
+   // camera right leaves a dark side, keeping the glints in the glass.
+   float graze=.5+.5*cos(theta-.74+stop*.84);
+   vec3 c=mix(vec3(.038,.061,.091),vec3(.196,.165,.119),graze*graze);
+   c*=(.65+.765*lid)*(.568+.598*frac)*satin;
+   c+=vec3(.053,.094,.158)*pow(1.-graze,6.)*pow(frac,3.);
   c*=.54+.46*smoothstep(.001,.032,edge);
-  c+=vec3(.042,.047,.051)*(1.-smoothstep(.0,.0027+aa,streak))*(.33+.71*lid);
-  c+=vec3(.046,.051,.053)*band(d,stop+.002,aa+.004);
+  c+=vec3(.255,.269,.282)*(1.-smoothstep(.0,.0051+aa,streak))*(.26+.76*lid);
+  c+=vec3(.263,.301,.363)*band(d,stop+.002,aa+.005);
   vec3 pupil=vec3(.00083,.00118,.00177)+vec3(.004,.006,.011)*pow(clamp(x/max(.04,stop),0.,1.),4.);
   vec3 col=mix(pupil,c,leaf);
   float socket=1.-smoothstep(.647,.673,x);
@@ -156,7 +161,7 @@ void main(){
   col+=m1*vec3(.06,.023,.031)*band(length(p2.xy),.908,.008+pix);
   vec3 exitPos,exitRay;
   // Fresnel and thin-film highlights traverse the actual moving front group.
-  col+=m1*glint(ray,n1,1270.+back*362.,blur)*.81;
+  col+=m1*glint(ray,n1,1270.+back*362.,blur)*.613;
   exitPos=p2;
   exitRay=reflect(t1,n2);
   float amount=m2*backThrough(exitPos,exitRay,a,ra,1.571,1.031);

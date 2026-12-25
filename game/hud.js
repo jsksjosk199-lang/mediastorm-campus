@@ -1,6 +1,6 @@
 import { icon } from './icons.js'
 import { mapDraw } from './map.js'
-import { times, zone, zones, pinOfGoal, projectGoal, progress } from './story.js'
+import { times, zone, zones, pinOfGoal, progress } from './story.js'
 import { dist, V } from './kit.js'
 import { roles, reels, spots, places } from './data.js'
 
@@ -17,7 +17,7 @@ export class HUD {
   constructor(game, p) {
     this.game = game
     this.p = p
-    this.goal = projectGoal(p)
+    this.goal = this.game.goal()
     this.labels = new Map()
     this.t = 0
     $('ui').innerHTML = `<div id="shade"></div>
@@ -28,6 +28,7 @@ export class HUD {
     <div id="buddy" class="frost" hidden></div>
     <button data-act="project" id="task" title="今日通告 [B]"></button>
     <div id="rightHud"><div id="utils">
+     <button data-act="ep:book" class="tool epEntry" aria-label="拍一期" title="拍一期 [I]">${icon('clap')}<span>拍一期</span><kbd>I</kbd></button>
      <button data-act="drive" class="tool motorEntry" aria-label="江岸运镜车" title="江岸运镜车 [J]">${icon('car')}<span>出外景</span><kbd>J</kbd></button>
      ${tool('scout', 'notebook', '勘景本 · 拍六张同机位照片', '', 'scoutBook')}
      ${tool('fullscreen', 'full', '全屏', '', 'expand')}
@@ -58,10 +59,10 @@ export class HUD {
     const a = this.game.state,
       p = this.p,
       r = roles[a.role]
-    this.goal = projectGoal(p)
+    this.goal = this.game.goal()
     document.querySelector('.motorEntry').hidden = !!this.game.flight
     const g = this.goal,
-      [n, m] = progress(p)
+      [n, m] = g.episode ? [Math.min(8, g.step), 8] : progress(p)
     $('idcard').innerHTML =
       `<i>${badge(this.game.portraits[a.role], 56)}</i><span><b>${r.name}</b><small><kbd>R</kbd> 切换身份 ${icon('swap', 13)}</small></span>`
     const o = this.game.buddy,
@@ -76,7 +77,7 @@ export class HUD {
     $('ability').title = r.skill + '  [Q]'
     $('ability').setAttribute('aria-label', r.skill)
     $('task').innerHTML =
-      `<div class="taskTop"><i>${icon(g.icon, 16)}</i> ${g.step === 7 ? (g.icon === 'spark' ? '今天收工' : '自由探索') : '今日通告'} <em>${g.step === 7 ? icon('check', 14) : pad(n) + ' / ' + pad(m)}</em>${icon('right', 12)}</div><strong>${g.title}</strong><div class="taskSub"><span>${g.sub}</span><i id="range"></i></div>`
+      `<div class="taskTop"><i>${icon(g.icon, 16)}</i> ${g.episode ? '拍一期' : g.step === 7 ? (g.icon === 'spark' ? '今天收工' : '自由探索') : '今日通告'} <em>${(g.episode ? g.step === 9 : g.step === 7) ? icon('check', 14) : pad(n) + ' / ' + pad(m)}</em>${icon('right', 12)}</div><strong>${g.title}</strong><div class="taskSub"><span>${g.sub}</span><i id="range"></i></div>`
     $('time').innerHTML = icon(times[a.day][0], 18) + '<span>' + times[a.day][1] + '</span>'
     $('centerDot').hidden = a.mode !== 1 || !!this.game.flight
     this.mapAt = -1
@@ -184,17 +185,17 @@ export class HUD {
         }
       }
     }
-    const nearId = near ? near.id + near.name : ''
+    const nearId = near ? near.id + near.name + (goal.episode ? goal.step : '') : ''
     if (nearId !== this.lastInter || (!$('interact').hidden && !near)) {
       const el = $('interact')
       el.hidden = !near
       if (near) {
-        el.innerHTML = `<kbd>E</kbd> <span>${near.actor ? '和' + near.name + '交谈' : near.name}</span>${icon('right', 16)}`
+        el.innerHTML = `<kbd>E</kbd> <span>${goal.episode && goal.point === near.id ? goal.verb : near.actor ? '和' + near.name + '交谈' : near.name}</span>${icon('right', 16)}`
         el.dataset.act = 'near:' + near.id
       }
       this.lastInter = nearId
     }
-    const newVisitor = p.brief < 0 && !p.met.length && t < 15
+    const newVisitor = !p.episode?.active && p.brief < 0 && !p.met.length && t < 15
     const showKeys = newVisitor && !path && !G.flight && a.mode === 1
     $('keys').hidden = !showKeys
     $('keys').classList.toggle('introKeys', !!near)
@@ -244,7 +245,7 @@ export class HUD {
       tag(
         o,
         hs,
-        `<i class="targetIcon">${icon(dest.icon || goal.icon, 17)}</i><span>${dest.name || goal.verb}</span>`,
+        `<i class="targetIcon">${icon(dest.icon || goal.icon, 17)}</i><span>${goal.episode && goal.point === id ? goal.verb : dest.name || goal.verb}</span>`,
         'npc waypoint',
         26,
         true,

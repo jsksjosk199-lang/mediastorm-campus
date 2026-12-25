@@ -1,6 +1,7 @@
 // Twelve fictional colleagues meet for a local rushes review. Their roaming
 // coordinates stay unchanged and every actor is returned to the same room.
 import { V, PI, clamp } from './kit.js'
+import { pitchFraming } from './ep-board.js'
 import { stools } from './rushes.js'
 import { plantSoles } from './seating.js'
 import { lapHands } from './hands.js'
@@ -176,6 +177,7 @@ export const Meeting = {
   },
   meetingFrame() {
     const m = this.meet
+    if (m.pitch) return pitchFraming(this)
     if (m.snap && this.t > m.end) {
       m.snap = false
       m.view = m.previous

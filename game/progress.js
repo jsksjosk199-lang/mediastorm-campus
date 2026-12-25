@@ -1,3 +1,4 @@
+import { decodeEpisode } from './episode-spec.js'
 // Local save cards. Only whitelisted, bounded progress reaches the UI.
 import { roles, places, people, reels, briefs } from './data.js'
 const base = 'open-film-campus-v2'
@@ -17,6 +18,7 @@ export const jpeg = (s, max = 4000000) =>
   /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(s)
 const init = () => ({
   version: 2,
+  episode: null,
   met: [],
   buddy: null,
   partners: [],
@@ -143,6 +145,7 @@ export function normalize(data, strict = false) {
   p.actors = safe(data.actors, (i) => index(i, roles.length))
   p.done = safe(data.done, (i) => index(i, briefs.length))
   p.brief = data.brief
+  p.episode = decodeEpisode(data.episode, strict)
   const images = new Set(),
     movies = new Set()
   for (const item of data.album) {

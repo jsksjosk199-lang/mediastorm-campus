@@ -590,6 +590,7 @@ export class Stage {
       roll = 0
     if (this.mode === 'prints' && this.printSize !== innerWidth + '-' + innerHeight) this.printCamera()
     if (this.mode === 'board') this.fitFrame(dt)
+    if (this.mode === 'epMedia') this.issuing?.update(dt)
     if (this.mode === 'meeting') this.meetingFrame()
     if (this.mode === 'lunch') this.lunchFrame()
     let rise = 0
@@ -675,6 +676,8 @@ export class Stage {
       if (this.fit.photo) {
         if (cam.view?.enabled) cam.clearViewOffset()
       } else cam.setViewOffset(...this.fit.shift)
+    } else if (special?.offset) {
+      cam.setViewOffset(cam.aspect, 1, special.offset * cam.aspect, 0, cam.aspect, 1)
     } else if (rise) {
       // A small vertical shift preserves the architectural perspective of
       // a low tripod. Keep the same offset when taking the marked photo.
@@ -828,10 +831,11 @@ export class Stage {
     )
     if (this.mode === 'stops' || this.mode === 'tourIndex')
       for (const token of this.population.tokens) token.visible = false
-    const cleared = !!(this.focus?.compare || this.presetEye?.compare)
+    const cleared = !!(this.focus?.compare || this.presetEye?.compare || this.scriptView?.cleanSet)
     if (cleared || this.clearSet) {
       this.population.root.visible = !cleared
-      for (const piece of W.screeningFurniture) piece.visible = !(cleared && this.stopNo === 2)
+      for (const piece of W.screeningFurniture)
+        piece.visible = !(cleared && !this.scriptView?.cleanSet && this.stopNo === 2)
       this.clearSet = cleared
     }
     if (this.mode === 'lunch') this.lunchPose(false)
@@ -854,16 +858,35 @@ export class Stage {
   }
   composite() {
     const r = this.renderer
-    const view = this.drive?.scene ?? this.scene
-    const subject = this.mode === 'chat' ? this.speaker : this.mode === 'deskChat' ? this.deskMate : null
-    if (subject?.actor && this.quality === 2 && !this.portraitFallback && this.camera.aspect > 0.802) {
+    const view = this.filmScene ?? this.drive?.scene ?? this.scene
+    const pitch = this.meet?.pitch
+    const subject = pitch
+      ? this.meet.team[this.meet.cursor]
+      : this.mode === 'chat'
+        ? this.speaker
+        : this.mode === 'deskChat'
+          ? this.deskMate
+          : null
+    if (
+      subject?.actor &&
+      (pitch ? this.quality > 0 : this.quality === 2 && this.camera.aspect > 0.802) &&
+      !this.portraitFallback
+    ) {
       try {
         const c = this.camera
         const face = subject.actor.focus().applyMatrix4(c.matrixWorldInverse)
         if (-face.z > 0.34) {
           if (!this.depthPass) this.depthPass = optics(r)
-          const lens = clamp(10.125 / Math.tan((c.fov * PI) / 360), 22, 51)
-          return this.depthPass.render(this, { focus: Math.max(0.25, -face.z - 0.025), f: 1.994, lens })
+          const lens = clamp(
+            10.125 / Math.tan((c.fov * PI) / 360),
+            pitch ? (c.aspect < 0.95 ? 38 : 32) : 22,
+            51,
+          )
+          return this.depthPass.render(this, {
+            focus: Math.max(0.25, -face.z - 0.025),
+            f: pitch ? 1.474 : 1.994,
+            lens,
+          })
         }
       } catch (err) {
         r.setRenderTarget(null)

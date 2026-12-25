@@ -1,0 +1,963 @@
+/* Shared on-set monitor and edit deck. Keep the actual render surface 16:9. */
+#overlay.epFilm {
+  --epGold: #ffca73;
+  --tally: #fb6042;
+  --padX: clamp(16px, 2.64vw, 62px);
+  --air: clamp(12px, 2.2dvh, 30px);
+  --rail: clamp(267px, 22.5vw, 358px);
+  --top: clamp(58px, 8.76dvh, 94px);
+  --deck: clamp(62px, 10.2dvh, 104px);
+  --gutter: clamp(17px, 2.3vw, 43px);
+  display: flex;
+  flex-direction: column;
+  justify-content: stretch;
+  align-items: stretch;
+  background: linear-gradient(139deg, #1a2125, #0d1114 70%);
+  color: #f3f4f0;
+  font: 500 14px var(--font);
+  touch-action: pan-y;
+}
+.epFilm #game {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+  cursor: inherit;
+  pointer-events: none;
+}
+.epFilm .filmHeader {
+  display: flex;
+  gap: clamp(9px, 1vw, 23px);
+  align-items: center;
+  height: var(--top);
+  padding: 0 var(--padX);
+  border-bottom: 1px solid #ffffff1c;
+  flex-shrink: 0;
+}
+.filmHeader > strong {
+  border-radius: 6px;
+  color: #20190f;
+  background: var(--epGold);
+  display: grid;
+  place-items: center;
+  font: 700 23px var(--num);
+  min-width: 34px;
+  height: 34px;
+  padding: 3px 8px 0;
+}
+.filmHeader > b {
+  font-size: clamp(18px, 1.4vw, 24px);
+  letter-spacing: 0.022em;
+}
+.filmHeader > span {
+  color: #adb7bc;
+  font-weight: 500;
+  padding-left: 17px;
+  border-left: 1px solid #fff3;
+}
+.filmHeader > div,
+.camAction,
+.camTakes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.filmHeader > div {
+  margin-left: auto;
+  gap: 10px;
+}
+.epFilm :is(.camGhost, .tool, .camTakes > button) {
+  color: #ccd3d8;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  padding: 0 11px;
+  min-height: 38px;
+  border-radius: 7px;
+  font-size: 14px;
+}
+.epFilm .tool {
+  width: 39px;
+  height: 39px;
+  position: relative;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+}
+.epFilm .tool kbd {
+  display: none;
+}
+.epFilm .tool[aria-pressed='true'] {
+  color: var(--epGold);
+}
+.epFilm :is(.camGhost, .tool, .camTakes > button):hover:not(:disabled) {
+  background: #fff1;
+  color: white;
+}
+.epFilm kbd {
+  background: #e4edf512;
+  box-shadow: none;
+  border: 1px solid #ccd9e041;
+  color: #f1efea;
+  font-size: 12px;
+}
+.epFilm .epOk kbd {
+  background: transparent;
+  color: inherit;
+  border-color: #41270061;
+}
+.camDesk {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  grid-template-rows: minmax(0, 1fr) var(--deck);
+  gap: var(--air) var(--gutter);
+  margin: var(--air) var(--padX) 0;
+}
+.camBody {
+  grid-column: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  position: relative;
+}
+.camSignal,
+.camScrub,
+.camBinHead {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  font: 500 14px var(--num);
+  height: 39px;
+  color: #abb5b9;
+  flex: none;
+}
+.camSignal strong {
+  margin-left: auto;
+  letter-spacing: 0.06em;
+  color: #fff;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.camStatus {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #88dfc3;
+  font: 600 13px var(--font);
+}
+.camStatus i,
+.camPulse i {
+  background: currentColor;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 8px currentColor;
+}
+.camStatus[data-live='preview'] {
+  color: var(--epGold);
+}
+.camStatus[data-live='rec'] {
+  color: #ff7659;
+  letter-spacing: 0.037em;
+  font: 700 15px var(--num);
+}
+.camWindow {
+  width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+  aspect-ratio: 16/9;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: #050708;
+  position: relative;
+  overflow: hidden;
+  outline: 1px solid #ffffff14;
+}
+.camGlass {
+  position: relative;
+  aspect-ratio: 16/9;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  color: #fff;
+  isolation: isolate;
+}
+.camGlass:active {
+  cursor: grabbing;
+}
+.camGlass :is(.camBracket, .camLines, .camRing, .camLiveCue) {
+  pointer-events: none;
+}
+.camBracket,
+.camLines {
+  position: absolute;
+  inset: 0;
+  color: #fffe;
+  filter: drop-shadow(0 1px 2px #0008);
+  mix-blend-mode: normal;
+}
+.camBracket {
+  inset: 4.2% 2.5%;
+}
+.camBracket i {
+  position: absolute;
+  width: 3.12%;
+  height: 5.55%;
+  border: 2px solid transparent;
+}
+.camBracket i:nth-child(-n + 2) {
+  top: 0;
+  border-top-color: currentColor;
+}
+.camBracket i:nth-child(n + 3) {
+  bottom: 0;
+  border-bottom-color: currentColor;
+}
+.camBracket i:nth-child(odd) {
+  left: 0;
+  border-left-color: currentColor;
+}
+.camBracket i:nth-child(even) {
+  right: 0;
+  border-right-color: currentColor;
+}
+.camLines i {
+  position: absolute;
+  opacity: 0.42;
+  background: white;
+}
+.camLines i:nth-child(-n + 2) {
+  width: 1px;
+  height: 100%;
+  left: 33.3333%;
+}
+.camLines i:nth-child(n + 3) {
+  width: 100%;
+  height: 1px;
+  top: 33.3333%;
+}
+.camLines i:nth-child(2) {
+  left: 66.6667%;
+}
+.camLines i:nth-child(4) {
+  top: 66.6667%;
+}
+.camLines em,
+.camLines em:after {
+  position: absolute;
+  display: block;
+  content: '';
+  background: currentColor;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 19px;
+  height: 1px;
+}
+.camLines em:after {
+  width: 1px;
+  height: 19px;
+}
+.camRing {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 85.5%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed #ffe1a1d9;
+  filter: drop-shadow(0 1px 2px #000b);
+}
+.camGlass:not([data-grid='2']) .camRing,
+.camGlass[data-grid='0'] :is(.camLines, .camBracket),
+.camGlass[data-grid='2'] .camLines i {
+  display: none;
+}
+.camGlass[data-locked='true'] {
+  outline: 3px solid var(--tally);
+  outline-offset: -3px;
+}
+.camGlass[data-locked='true'] .camBracket {
+  color: #fb643d;
+}
+.camLiveCue {
+  position: absolute;
+  bottom: 6%;
+  left: 4.58%;
+  padding: 5px 8px 4px;
+  font:
+    600 13px var(--num),
+    var(--font);
+  color: #fff;
+  word-spacing: 0.1em;
+  white-space: pre;
+  background: #121617ac;
+  border-radius: 4px;
+}
+.camGlass[data-grid='0'] .camLiveCue {
+  display: none;
+}
+.epFilm input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: none;
+  background: none;
+  cursor: pointer;
+  min-width: 0;
+  margin: 0;
+  height: 29px;
+  accent-color: var(--epGold);
+  flex: 1;
+}
+.epFilm input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  background: #485159;
+  border-radius: 5px;
+}
+.epFilm input[type='range']::-moz-range-track {
+  height: 4px;
+  background: #485159;
+}
+.epFilm input[type='range']::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  box-shadow: 0 1px 3px #15191a8f;
+  appearance: none;
+  margin-top: -5px;
+}
+.epFilm input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+}
+.epFilm input[type='range']:focus-visible {
+  outline: 2px solid var(--epGold);
+  outline-offset: 1px;
+}
+.camScrub {
+  gap: 12px;
+  margin-top: 7px;
+}
+.camScrub .tool {
+  border: 1px solid #fff2;
+}
+.epFilm .camJog::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, var(--epGold) var(--extent, 0%), #434c50 var(--extent, 0%)) !important;
+}
+.epFilm.camWriting .camJog {
+  --epGold: var(--tally);
+}
+.camPanel {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 0;
+  padding: 0 4px 0 var(--gutter);
+  border-left: 1px solid #dce3ed24;
+  gap: clamp(6px, 1.47dvh, 21px);
+}
+.camCoach {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: var(--air);
+  border-bottom: var(--line);
+}
+.camCoach img {
+  border-radius: 50%;
+  background: #323b42;
+  object-fit: cover;
+  flex: none;
+}
+.camCoach b {
+  font-size: 15px;
+}
+.camCoach span {
+  margin-left: 10px;
+  color: #96a6b1;
+  font-size: 12px;
+  font-weight: 400;
+}
+.camCoach p,
+.camTakeNote {
+  font-size: 13px;
+  color: #c7ccd1;
+  line-height: 1.68;
+  margin-top: 5px;
+  text-wrap: pretty;
+}
+.camRig,
+.camRocker,
+.camRange {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 34px;
+  font-size: 13px;
+  flex: none;
+}
+.camRig > span,
+.camRange > span {
+  width: 2.69em;
+}
+.camRig button {
+  flex: 1;
+  min-height: 37px;
+  background: #e5ecf40a;
+  gap: 5px;
+  color: #c9d3d9;
+  border: 1px solid #dce6f41f;
+  border-radius: 7px;
+}
+.camRig button[aria-pressed='true'] {
+  color: var(--epGold);
+  border-color: #efb867b0;
+  background: #ffcb7911;
+}
+.camRocker > div {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  justify-content: flex-end;
+  gap: 9px;
+}
+.camRocker button {
+  width: 35px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ffffff2e;
+  border-radius: 7px;
+}
+.camRocker button:hover,
+.camRig button:hover:not(:disabled) {
+  background: #d2dce521;
+}
+.camRange output,
+.camRocker output {
+  font: 600 14px var(--num);
+  color: #f9e1b5;
+  width: 4.29em;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.camRocker output {
+  font-size: 16px;
+  text-align: center;
+}
+.camHint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #95a3ab;
+  font-size: 12px;
+  line-height: 1.66;
+  margin-top: 6px;
+}
+.camHint svg {
+  flex: none;
+}
+.camDeck {
+  grid-column: 1/-1;
+  grid-row: 2;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: var(--line);
+}
+.epFilm .camRecord {
+  background: #ef573b;
+  color: white;
+  min-height: 48px;
+  border-radius: 8px;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.epFilm .camRecord:hover {
+  background: #ff6a4a;
+}
+.epFilm .camRecord i {
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #ffffff42;
+}
+.epFilm .camRecord kbd {
+  border-color: #fff6;
+}
+.camPulse {
+  display: flex;
+  align-items: center;
+  color: #ff785f;
+  gap: 9px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.camBinHead {
+  justify-content: space-between;
+  gap: 7px;
+  font: 600 17px var(--font);
+  color: #fbf5e8;
+}
+.camBinHead span {
+  font: 500 14px var(--num);
+  color: #97a5af;
+}
+.camBin {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.camStrip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 15px 12px;
+  gap: 13px;
+  background: #ffffff08;
+  border: 1px solid #fff2;
+  border-radius: 10px;
+  text-align: left;
+}
+.camStrip i {
+  padding: 9px;
+  border-radius: 5px;
+  font: 600 16px var(--num);
+  color: #e4eaec;
+  background: #2b343a;
+}
+.camStrip[aria-pressed='true'] {
+  background: #efb8670f;
+  border-color: #e3a852b0;
+}
+.camStrip[aria-pressed='true'] i {
+  color: #20190f;
+  background: var(--epGold);
+}
+.camStrip:hover {
+  background: #ffffff13;
+}
+.camStrip span b,
+.camStrip small {
+  display: block;
+}
+.camStrip small {
+  margin-top: 5px;
+  color: #b8c4ca;
+}
+.camStrip em {
+  color: var(--epGold);
+  margin-left: auto;
+  font-size: 12px;
+}
+.camStrip em svg {
+  margin-right: 3px;
+}
+.camMark {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  color: #ffd893;
+  font:
+    500 13px var(--num),
+    var(--font);
+  border-top: var(--line);
+  padding-top: 18px;
+  margin-top: 12px;
+}
+.camTakeNote {
+  font-size: 13px;
+  min-height: 3.36em;
+  color: #a3afb6;
+}
+@media (max-width: 1090px), (max-height: 685px) {
+  #overlay.epFilm {
+    --padX: 2.14vw;
+    --gutter: 15px;
+    --rail: 239px;
+    --air: 10px;
+    --top: 53px;
+    --deck: 64px;
+  }
+  .camPanel {
+    padding-left: 12px;
+    gap: 5px;
+  }
+  .camRig,
+  .camRange,
+  .camRocker {
+    font-size: 12px;
+  }
+  .camCoach img {
+    width: 32px;
+    height: 32px;
+  }
+  .camCoach {
+    gap: 10px;
+  }
+  .camCoach b {
+    font-size: 13px;
+  }
+  .camCoach p {
+    font-size: 12px;
+  }
+  .camRig button {
+    gap: 3px;
+    min-height: 33px;
+  }
+  .camHint {
+    font-size: 11px;
+  }
+  .camStrip {
+    padding: 11px 8px;
+    gap: 10px;
+  }
+  .camStrip em svg {
+    margin-right: 0;
+  }
+  .camStrip i {
+    font-size: 14px;
+  }
+  .camAction,
+  .camTakes {
+    gap: 6px;
+  }
+}
+@media (max-aspect-ratio: 10/9), (max-width: 675px) and (orientation: portrait) {
+  #overlay.epFilm {
+    --top: clamp(45px, 7.67dvh, 74px);
+    --air: 8px;
+    --padX: 4.07vw;
+    --deck: clamp(52px, 8dvh, 78px);
+  }
+  .epFilm .filmHeader {
+    gap: 8px;
+  }
+  .filmHeader > div {
+    gap: 3px;
+  }
+  .filmHeader > strong {
+    font-size: 18px;
+    min-width: 25px;
+    height: 25px;
+  }
+  .filmHeader > b {
+    font-size: 16px;
+  }
+  .filmHeader > span,
+  .filmHeader > div kbd,
+  .epFilm .camGhost kbd,
+  .camHint,
+  .camTakes > button span,
+  .camAction > [data-act='cam:home'] {
+    display: none;
+  }
+  .camDesk {
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr) var(--deck);
+    margin: 0 var(--padX) max(2px, env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .camBody {
+    max-width: 100%;
+    justify-self: center;
+    align-self: center;
+    width: min(100%, 72dvh);
+  }
+  .camSignal {
+    height: 35px;
+    font-size: 12px;
+    gap: 13px;
+  }
+  .camStatus,
+  .camScrub,
+  .camSignal strong {
+    font-size: 12px;
+  }
+  .camScrub {
+    gap: 9px;
+    height: 32px;
+    margin-top: 3px;
+  }
+  .camScrub .tool {
+    width: 32px;
+    height: 32px;
+    border: 0;
+  }
+  .camGlass {
+    width: 100%;
+    height: auto;
+  }
+  .camLiveCue {
+    font-size: 10px;
+    padding: 4px 5px;
+    bottom: 8%;
+    left: 5%;
+  }
+  .camPanel {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-left: 0;
+    border-top: var(--line);
+    padding: 9px 2px;
+    scrollbar-width: thin;
+  }
+  .camRange,
+  .camRocker,
+  .camRig {
+    min-height: 34px;
+    font-size: 13px;
+    gap: 9px;
+  }
+  .camRig button {
+    min-height: 35px;
+  }
+  .camRocker > div {
+    gap: 17px;
+  }
+  .camRocker button {
+    width: 48px;
+  }
+  .camRange output,
+  .camRocker output {
+    font-size: 14px;
+  }
+  .camDeck {
+    grid-column: 1;
+    grid-row: 3;
+    gap: 9px;
+  }
+  .epFilm :is(.camAction, .camTakes) button {
+    min-height: 39px;
+    font-size: 13px;
+    padding: 0 9px;
+    gap: 6px;
+  }
+  .epFilm .camTakes,
+  .epFilm .camAction {
+    gap: 3px;
+  }
+  .epFilm .camRecord {
+    padding: 0 18px !important;
+    min-height: 42px !important;
+    gap: 11px !important;
+  }
+  .camDeck kbd,
+  .epFilm .epSound {
+    display: none;
+  }
+  .camCoach {
+    flex: none;
+    align-items: center;
+    padding: 6px 0 10px;
+    gap: 10px;
+  }
+  .camCoach b {
+    font-size: 12px;
+  }
+  .camCoach p {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .camCoach img {
+    width: 33px;
+    height: 33px;
+  }
+  .camStrip {
+    padding: 10px 12px;
+  }
+  .camMark {
+    padding-top: 10px;
+    margin-top: 4px;
+  }
+  .camBinHead {
+    height: 29px;
+    flex: none;
+    font-size: 15px;
+  }
+  .camBinHead span {
+    font-size: 13px;
+  }
+  .camBin {
+    gap: 6px;
+  }
+  .camTakeNote {
+    font-size: 12px;
+  }
+  .camPulse {
+    font-size: 12px;
+  }
+}
+@media (max-height: 439px) and (orientation: landscape) {
+  #overlay.epFilm {
+    --top: 36px;
+    --deck: 44px;
+    --rail: 218px;
+    --gutter: 7px;
+    --air: 3px;
+  }
+  .filmHeader > strong {
+    min-width: 20px;
+    height: 21px;
+    font-size: 15px;
+  }
+  .epFilm .filmHeader > b {
+    font-size: 14px;
+  }
+  .epFilm .filmHeader > span,
+  .epFilm kbd,
+  .camHint,
+  .camDeck .camTakes span {
+    display: none;
+  }
+  .epFilm .camRecord {
+    min-height: 34px;
+    font-size: 13px;
+  }
+  .camSignal {
+    height: 23px;
+    font-size: 12px;
+  }
+  .camStatus,
+  .camSignal strong {
+    font-size: 12px;
+  }
+  .camScrub {
+    height: 28px;
+    margin-top: 0;
+  }
+  .epFilm .tool {
+    height: 31px;
+    width: 31px;
+    min-height: 31px;
+  }
+  .camDeck button {
+    font-size: 13px;
+    min-height: 32px;
+  }
+  .camPanel {
+    gap: 4px;
+    padding: 0 4px 0 8px;
+  }
+  .camCoach img {
+    display: none;
+  }
+  .camCoach p {
+    margin: 0;
+  }
+  .camStrip {
+    padding: 6px;
+    font-size: 12px;
+  }
+  .camStrip small {
+    margin-top: 1px;
+  }
+  .camBinHead {
+    flex: none;
+    height: 27px;
+    font-size: 13px;
+  }
+  .camBin {
+    gap: 4px;
+  }
+  .camMark {
+    margin-top: 3px;
+    padding-top: 5px;
+  }
+}
+@media (max-width: 376px) and (orientation: portrait) {
+  .epFilm :is(.camAction, .camTakes) button {
+    padding: 0 6px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .epFilm .camRecord {
+    padding: 0 11px !important;
+  }
+  .camPulse span {
+    display: none;
+  }
+  .camStrip {
+    padding: 6px;
+  }
+  .camRange,
+  .camRocker,
+  .camRig {
+    min-height: 32px;
+  }
+  .epSheets {
+    max-height: calc(100dvh - 78px);
+    top: 19px;
+  }
+  .epShot {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .epFrame {
+    aspect-ratio: 2.38;
+  }
+  .epStoryboard {
+    gap: 8px;
+  }
+  .epSheets > header {
+    margin-bottom: 10px;
+  }
+  .epMemo {
+    padding: 10px 0;
+  }
+  .epMemo p {
+    font-size: 12px;
+  }
+  .epRoute li {
+    line-height: 2.19;
+  }
+  .epRoute li svg {
+    width: 11px;
+  }
+  .epNext {
+    padding: 9px;
+    gap: 6px;
+  }
+  .epNext button {
+    min-height: 36px;
+  }
+  .epSheets > footer {
+    gap: 5px;
+  }
+  .epSheets > footer button {
+    font-size: 11px;
+  }
+}

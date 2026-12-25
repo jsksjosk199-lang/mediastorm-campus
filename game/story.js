@@ -20,7 +20,7 @@ export function zone(a) {
   if (b?.id === 'base') {
     if (a.y > 2.353) return 5
     if (a.z < -14.69) return 4
-    if (a.z < -0.812 && a.x > -16.701) return 3
+    if ((a.z < 3.494 && a.x > -16.264) || (a.z < -0.812 && a.x > -16.701)) return 3
     if (a.z < 6.724) return 2
     return 1
   }

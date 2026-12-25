@@ -62,7 +62,10 @@ export const Menus = {
     this.hud.modal(
       '今日通告',
       '开机日  /  摄制组',
-      top + html + status,
+      top +
+        `<button class="epEnter" data-act="ep:book">${icon('clap', 21)}<b>拍一期 · 把摩天轮装进镜头里</b> ${icon('right', 17)}</button>` +
+        html +
+        status,
       'mediumPanel projectPage',
       'clap',
       `${btn('shots', '视频机位', 'plain', 'focus')}<span class="spacer"></span>${b ? btn('brief', '换个主题', 'outline', 'swap') : btn('brief', '直接选题', 'outline', 'clap')}${btn('advance:warp', '直接前往', 'primary', 'forward')}`,
@@ -104,7 +107,7 @@ export const Menus = {
   },
   map(index = null, floor) {
     const a = this.state
-    const g = projectGoal(this.p)
+    const g = this.goal()
     if (this.mode !== 'map') this.open('map')
     const zn = zone(a)
     const l = floor ?? (index == null ? levelOf(a.y) : levelOf(places[index].y))
@@ -220,6 +223,7 @@ export const Menus = {
         s[name] ? 'outline selected' : 'outline',
       )
     const html = `<div class="settingsGrid"><div class="settingSection"><h3>自由探索</h3>
+   ${menuButton('ep:book', '立项、出外景、剪片与交付', '拍一期', 'clap', 'I')}
    ${menuButton('stations', '沿着实拍视角游览和对照', '视频机位', 'focus', 'T')}
    ${menuButton('map', '步行带路或直接前往', '园区地图', 'map', 'M')}
    ${menuButton('people', '到同事身边开始一段对话', '剧组通讯录', 'talk', 'K')}

@@ -57,11 +57,11 @@ export function slidingDoor(W, x, z, w, h, rot, frameCol = aluminium, plain = fa
     h,
     rot,
     children,
-    sync(px, pz, y, dt = 0.016, cut = false) {
+    sync(px, pz, y, dt = 0.016, cut = false, position = null) {
       const rx = (px - x) * c - (pz - z) * s,
         rz = (px - x) * s + (pz - z) * c
       const to = y < 2.8 && Math.abs(rx) < w * 0.71 && Math.abs(rz) < 3.4 ? 1 : 0
-      open = cut ? to : lerp(open, to, 1 - Math.exp(-dt * (to ? 7 : 4)))
+      open = position ?? (cut ? to : lerp(open, to, 1 - Math.exp(-dt * (to ? 7 : 4))))
       for (let i = 0; i < 2; i++) {
         const dx = (i ? 1 : -1) * (w * 0.25 + w * 0.224 * open)
         children[i].position.set(x + c * dx, 0, z - s * dx)
