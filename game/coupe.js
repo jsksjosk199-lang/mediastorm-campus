@@ -1,21 +1,8 @@
-import { T, V, clamp } from './kit.js'
+import { T, V } from './kit.js'
+import { cabinTrim } from './binnacle.js'
 import { beadfield } from './beadfield.js'
 import { operator } from './operator.js'
-import {
-  Coach,
-  sides,
-  black,
-  graphite,
-  steel,
-  metal,
-  carbon,
-  alloy,
-  chrome,
-  light,
-  stitch,
-  add,
-  ember,
-} from './coach.js'
+import { Coach, sides, black, graphite, steel, carbon, stitch, add, ember } from './coach.js'
 import { monocoque, greenhouse, axle, tire } from './coachwork.js'
 import { taillights, nose } from './fascia.js'
 import { runningGear } from './runninggear.js'
@@ -45,35 +32,12 @@ function seats(b) {
       b.rod(V(x + side * 0.098, 0.86, 0.296), V(x + side * 0.098, 0.976, 0.296), 0.0088, steel)
     }
   }
-  // Sculpted instrument cowl and wheel, visible through the windscreen.
-  b.squash(V(0, 0.681, -0.784), 0.801, 0.119, 0.253, black)
-  b.block(0, 0.591, -0.687, 1.44, 0.283, 0.22, graphite)
-  b.squash(V(-0.379, 0.794, -0.728), 0.237, 0.077, 0.196, black)
-  b.block(0, 0.779, -0.563, 0.353, 0.172, 0.038, graphite, 63)
-  b.block(0, 0.777, -0.54, 0.349, 0.163, 0.023, black, 63)
-  b.squash(V(-0.385, 0.838, -0.664), 0.226, 0.041, 0.133, carbon)
+  b.block(0, 0.591, -0.715, 1.44, 0.283, 0.22, graphite)
+  cabinTrim(b)
   for (let k of sides) {
-    // Padded door cap, speaker grille and the return under the glass.
-    const side = V(k, 0, 0)
-    b.squash(V(k * 0.713, 0.677, 0.011), 0.102, 0.116, 0.877, black)
-    b.block(k * 0.657, 0.59, 0.015, 0.065, 0.194, 1.677, graphite, 63)
-    b.hosePath(
-      [V(k * 0.628, 0.709, -0.839), V(k * 0.595, 0.706, -0.39), V(k * 0.617, 0.699, 0.493)],
-      0.007,
-      metal(0x969090),
-    )
-    b.hosePath(
-      [V(k * 0.623, 0.687, -0.821), V(k * 0.598, 0.682, -0.367), V(k * 0.614, 0.676, 0.476)],
-      0.003,
-      light(0x70a9fc, 0.531),
-    )
-    b.squash(V(k * 0.655, 0.762, -0.654), 0.085, 0.061, 0.161, graphite)
-    b.block(k * 0.603, 0.751, -0.546, 0.106, 0.059, 0.047, black, 63)
-    for (let j = -2; j <= 2; j++)
-      b.block(k * 0.603, 0.75 + 0.009 * j, -0.519, 0.083, 0.002, 0.013, alloy, 63)
+    b.squash(V(k * 0.714, 0.637, 0.011), 0.116, 0.119, 0.877, black)
+    b.block(k * 0.657, 0.528, 0.018, 0.065, 0.196, 1.677, graphite, 63)
   }
-  for (let n = 0; n < 12; n++) b.block(0.169 + 0.032 * n, 0.713, -0.563, 0.008, 0.063, 0.02, alloy, 63)
-  for (let side of sides) b.hose(8, (s) => V(side * 0.706, 0.619, -0.543 + s * 1.384), 0.017, alloy)
 }
 export function vehicleGeometry(detail = true) {
   const b = new Coach(),

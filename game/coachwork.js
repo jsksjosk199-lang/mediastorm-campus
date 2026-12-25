@@ -1,4 +1,4 @@
-import { V, lerp, TAU, clamp } from './kit.js'
+import { V, lerp, clamp } from './kit.js'
 import { up } from './stagecraft.js'
 import {
   sides,
@@ -7,7 +7,6 @@ import {
   seam,
   metal,
   chrome,
-  steel,
   alloy,
   lacquer,
   carbon,
@@ -15,8 +14,6 @@ import {
   glass,
   tint,
   light,
-  stitch,
-  ember,
   ease,
   mid,
   add,
@@ -267,7 +264,7 @@ const roof = spline([
   [1.353, 1.076, 0.761],
   [1.658, 0.899, 0.843],
 ])
-function windowBase(z, k) {
+export function windowBase(z, k) {
   const u = 0.842 + 0.019 * ease(z, 0.572, 1.574)
   return add(top(z, u, k), 0, 0.004)
 }

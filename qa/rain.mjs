@@ -78,7 +78,54 @@ await s.execute(async (t) => {
     assert.ok(rest.high < rain.high + 0.02 && rest.n > swept.n)
     console.log('Quality', q, 'water at driver', rain.n, swept.n, rest.n)
   }
+  // Independent port, rear and starboard camera positions follow the body
+  // through a turn. Glass reverses the horizontal axis, no extra flip.
+  const optics = await t.eval(() => {
+    const g = game,
+      car = g.vehicle,
+      m = car.group
+    const seen = new Map()
+    for (let angle of [-0.83, 0, 0.93]) {
+      g.drive.chase.hold = 1
+      g.drive.chase.pan = angle
+      for (let k = 0; k < 4; k++) {
+        g.drive.tick(0.044)
+        for (const u of car.driverRig.reverse.units) {
+          if (u.last !== g.t) continue
+          const origin = u.lens.position.clone().applyMatrix4(m.matrixWorld.clone().invert())
+          const look = u.lens
+            .getWorldDirection(origin.clone())
+            .applyQuaternion(m.quaternion.clone().invert())
+          const uv = u.screen.geometry.attributes.uv
+          const pos = u.screen.geometry.attributes.position
+          let sideReversed = true
+          for (let j = 0; j < uv.count; j++)
+            if (pos.getX(j) * (uv.getX(j) - 0.5) > 0.0001) sideReversed = false
+          seen.set(u.side, {
+            frames: u.frames,
+            side: u.side,
+            x: origin.x,
+            z: origin.z,
+            sideReversed,
+            look: [look.x, look.z],
+          })
+        }
+      }
+    }
+    return [...seen.values()]
+  })
+  assert.equal(optics.length, 3)
+  for (const u of optics) {
+    assert.ok(u.frames > 0 && u.sideReversed && u.look[1] > 0.86)
+    if (u.side) assert.ok(u.look[0] * u.side > 0.19 && u.x * u.side > 1 && u.z < 0)
+    else assert.ok(u.z > 2.2 && Math.abs(u.x) < 0.02)
+  }
+  console.log(
+    'Mirror axes',
+    optics.map((u) => u.look[0].toFixed(3)),
+  )
   await location(1510)
+  assert.ok(await t.eval(() => game.vehicle.driverRig.reverse.units[0].last === game.t))
   const tunnel = await inspect()
   assert.deepEqual(tunnel.weather, [false, false])
   assert.ok(!tunnel.active && !tunnel.foam && tunnel.restored && tunnel.gl === 0)

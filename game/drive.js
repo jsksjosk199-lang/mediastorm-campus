@@ -114,6 +114,7 @@ export class Drive {
     const g = this.g
     const h = (g.chassis = new Chassis(this.road, this.flow, { s, speed, cruise: true }))
     h.day = g.state.day
+    g.vehicle.driverRig.reverse.cut()
     this.chase.set(mode)
     this.lastLaps = 0
     this.dirty = true
@@ -239,6 +240,7 @@ export class Drive {
     }
     if (act === 'day') {
       g.changeDay((g.state.day + 1) % 3)
+      g.vehicle.driverRig.reverse.cut()
       this.panel.controls()
       return
     }

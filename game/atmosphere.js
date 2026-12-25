@@ -1,17 +1,19 @@
 import { T, V } from './kit.js'
 import enc from './art/weather.json'
+import trim from './art/trims.json'
 
 // CC0 sky probes. RGB is log radiance, not display colour. A uniform
 // rotation keeps sun, window reflections and direct light in the same azimuth.
 export async function atmosphere() {
   const loader = new T.TextureLoader()
-  const [clear, evening, rain, asphalt] = await Promise.all(
-    ['clear', 'evening', 'rain', 'asphalt'].map(async (key) => {
-      const tex = await loader.loadAsync(enc[key])
+  const [clear, evening, rain, asphalt, calf, nap] = await Promise.all(
+    ['clear', 'evening', 'rain', 'asphalt', 'calf', 'nap'].map(async (key) => {
+      const tex = await loader.loadAsync(enc[key] || trim[key])
       tex.name = '外景 · ' + key
       tex.wrapS = T.RepeatWrapping
-      tex.wrapT = key === 'asphalt' ? T.RepeatWrapping : T.ClampToEdgeWrapping
-      tex.anisotropy = key === 'asphalt' ? 6 : 2
+      const detail = key === 'asphalt' || key === 'calf' || key === 'nap'
+      tex.wrapT = detail ? T.RepeatWrapping : T.ClampToEdgeWrapping
+      tex.anisotropy = detail ? 6 : 2
       tex.flipY = false
       return tex
     }),
@@ -29,6 +31,8 @@ export async function atmosphere() {
     storm: { value: 0 },
     flash: { value: 0 },
     tarMap: { value: asphalt },
+    calf: { value: calf },
+    nap: { value: nap },
   }
   const skyMaterial = new T.ShaderMaterial({
     uniforms,

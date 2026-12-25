@@ -4,6 +4,9 @@ import { T, V, clamp, lerp, TAU } from './kit.js'
 import { Faces, ink, up, right, ahead } from './stagecraft.js'
 
 export const sides = [-1, 1]
+export const leather = (rgb = 0x272830, gain = 0.83) => ink(rgb, 12, 0.52, gain, 1)
+export const suede = (rgb = 0x393c40, gain = 1.32) => ink(rgb, 12, 0.745, gain, 2)
+export const weave = ink(0x272b32, 12, 0.318, 0.41, 3)
 export const black = ink(0x17181c, 0, 0.56)
 export const rubber = ink(0x17191b, 1, 0.824)
 export const seam = ink(0x0a0b0e, 1, 0.742)

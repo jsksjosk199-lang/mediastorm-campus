@@ -1,6 +1,6 @@
 // Pigmented base, short-lobe dielectric varnish, metal and glass. The
 // environment is evaluated in linear light; exposure is shared with the set.
-import { T, canvas, texture, txt, en, cn, clamp } from './kit.js'
+import { T, canvas, texture, txt, en, clamp } from './kit.js'
 import { surface, litVertex, sundown } from './stagecraft.js'
 import { skyShader } from './atmosphere.js'
 import { offset } from './traceway.js'
@@ -42,6 +42,57 @@ const finish =
  uniform float carWet;
  uniform sampler2D waves;
  uniform float driverView;
+ uniform sampler2D calf, nap;
+ varying vec3 rest;
+ vec3 spec(vec3 v,vec3 n,vec3 l,float rough,vec3 f0);
+ // The upholstery lives in a shaded cabin. Its irradiance comes from
+ // the windows, road lights and displays. Bare paint reflects the sky.
+ vec3 upholstered(vec3 n, vec3 v, vec3 base, float kind) {
+   vec2 q=vec2(rest.x+.364*rest.z,rest.y+.87*rest.z);
+   bool suede=kind>1.5&&kind<2.5;
+   bool fibre=kind>2.5&&kind<3.5;
+   vec2 uv=q*(suede?4.28:3.917);
+   vec3 skin=(suede?texture2D(nap,uv):texture2D(calf,uv)).rgb-.5;
+   vec3 e1=dFdx(vWorld),e2=dFdy(vWorld);
+   vec3 perp1=cross(e2,n);
+   vec3 perp2=cross(n,e1);
+   vec2 dx=dFdx(uv),dy=dFdy(uv);
+   vec3 tanU=perp1*dx.x+perp2*dy.x;
+   vec3 tanV=perp1*dx.y+perp2*dy.y;
+   float scale=inversesqrt(max(.000000000000001,max(dot(tanU,tanU),dot(tanV,tanV))));
+   n=normalize(n+(tanU*skin.x-tanV*skin.y)*scale*vPart.z);
+   float nv=clamp(dot(n,v),.0,1.);
+   float rim=pow(1.-nv,3.);
+   float facing=clamp(n.y*.48+.52,.0,1.);
+   float sky=1.-coatTunnel;
+   vec3 diffuse=vec3(.117,.186,.278)*(.78+.34*facing)+vec3(.134,.062,.029)*lampPower;
+   diffuse+=skylight()*sky*(.254+.233*facing);
+   diffuse+=.203*coatLamp*(coatTunnel+.66*lampPower);
+   diffuse+=sunLight()*.174*max(.0,dot(n,weatherSun))*sky;
+   vec3 specular=vec3(.0);
+   vec3 fill=vec3(.961,.925,.873)+vec3(-.19,.028,.18)*lampPower;
+   for(int i=0;i<8;i++){
+      vec3 delta=coatFixtures[i].xyz-vWorld;
+      float dist=dot(delta,delta)+.1;
+      vec3 dir=delta*inversesqrt(dist);
+      float strength=coatFixtures[i].w*19.7/(dist+2.);
+      diffuse+=strength*coatLamp*max(.0,dot(dir,n));
+      specular+=spec(v,n,dir,vPart.y,vec3(.044))*strength*coatLamp;
+   }
+   float shadow=mix(.39,1.,smoothstep(-.36,.41,n.y));
+   vec3 c=base*(diffuse+vec3(.073,.096,.121))*(1.+skin.z*.83)*shadow;
+   float napRim=suede?.089:.038;
+   c+=fill*(.006+.007*skin.z+napRim*rim)*(.51+.49*facing);
+   if(fibre){
+      vec2 weave=q*397.;
+      float size=max(.0,1.-max(fwidth(weave.x),fwidth(weave.y)));
+      float slash=sin(6.283*weave.x)*sin(3.141*(weave.y+weave.x));
+      c*=1.+slash*.36*size;
+   }
+   c+=specular*(suede?.43:1.);
+   c+=.006*fill*(facing+.774*rim);
+   return c;
+ }
 
  // GGX distribution and height-correlated visibility approximation.
  vec3 spec(vec3 v,vec3 n,vec3 l,float rough,vec3 f0){
@@ -83,6 +134,13 @@ const finish =
     float coat=0.;
     float ambientOcclusion=.76+.24*max(0.,n.y);
     vec3 self=vec3(.0);
+    if(style==12.){
+       vec3 outRGB=upholstered(n,v,base,vPart.w);
+       gl_FragColor=vec4(max(vec3(.0),airTo(outRGB,ro)),1.);
+       #include <tonemapping_fragment>
+       #include <colorspace_fragment>
+       return;
+    }
     if(style==1.||style==8.){
        vec2 tread=fract(vUv*vec2(68.,11.));
        float knit=fract(vUv.x*65.61-.48*abs(vUv.y-.5));
@@ -191,7 +249,7 @@ export function finishcoat(U, waves, tone = 0xff6206) {
   const build = (transparent = false) =>
     new T.ShaderMaterial({
       uniforms,
-      vertexShader: litVertex,
+      vertexShader: 'varying vec3 rest;\n' + litVertex.replace('vUv=uv;', 'vUv=uv; rest=position;'),
       fragmentShader: finish,
       transparent,
       depthWrite: !transparent,

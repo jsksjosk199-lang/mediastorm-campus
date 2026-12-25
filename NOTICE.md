@@ -20,6 +20,7 @@
 
 - 天空光照采用 [Kloofendal](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) 的 Greg Zaal 与 Jarod Guest、[Wasteland Clouds](https://polyhaven.com/a/wasteland_clouds_puresky) 的 Sergej Majboroda 与 Jarod Guest、[Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) 的 Dimitrios Savva、Greg Zaal 与 Jarod Guest 的环境贴图。程序再根据时段和太阳方位计算光照。
 - 道路表层使用 Rob Tuytel 的 [Asphalt 02](https://polyhaven.com/a/asphalt_02)。
+- 驾驶舱的表面纹理来自 Rob Tuytel 的 [Brown Leather](https://polyhaven.com/a/brown_leather)，以及 colormass 摄影、Rico Cilliers 处理的 [Scuba Suede](https://polyhaven.com/a/scuba_suede)。`qa/trace/trims.mjs` 将 1K 漫反射与 OpenGL 法线贴图的细节打包到 `game/art/trims.json`，颜色和光照由游戏计算。
 - 树木来自 Rob Tuytel 与 Rico Cilliers 的 [Island Tree 01](https://polyhaven.com/a/island_tree_01)、[02](https://polyhaven.com/a/island_tree_02)、[03](https://polyhaven.com/a/island_tree_03)，以及 Rico Cilliers 的 [Tree Small 02](https://polyhaven.com/a/tree_small_02)。
 - 低矮植被来自 James Ray Cock 与 Jenelle van Heerden 的 [Wild Rooibos Bush](https://polyhaven.com/a/wild_rooibos_bush)，以及 Rico Cilliers 的 [Grass Bermuda 01](https://polyhaven.com/a/grass_bermuda_01)。
 
