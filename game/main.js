@@ -101,7 +101,8 @@ export class Game extends Stage {
     this.scoutAngle = null
     this.study = null
     if (
-      (this.mode === 'photo' || (['chat', 'deskChat'].includes(this.mode) && name !== this.mode)) &&
+      (['lens', 'photo'].includes(this.mode) ||
+        (['chat', 'deskChat'].includes(this.mode) && name !== this.mode)) &&
       this.depthPass
     )
       this.closeOptics()

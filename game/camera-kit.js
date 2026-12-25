@@ -1,3 +1,4 @@
+import { frontGroup } from './objective.js'
 import { T, V, PI, TAU, canvas, texture, txt, en, mark, random, clamp, lerp } from './kit.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -435,24 +436,7 @@ function engraved(scale) {
             '0.55',
             '0.5',
           ]
-        : [
-            'T 2.1',
-            '2.8',
-            '4',
-            '5.6',
-            '8',
-            '11',
-            '16',
-            '22',
-            'T 2.1',
-            '2.8',
-            '4',
-            '5.6',
-            '8',
-            '11',
-            '16',
-            '22',
-          ]
+        : [...Array(2).fill(['ƒ 1.4', '2', '2.8', '4', '5.6', '8', '11', '16'])].flat()
     const u = w / labels.length
     for (let i = 0; i < labels.length; i++) {
       const x = u * i + u * 0.5
@@ -468,50 +452,6 @@ function engraved(scale) {
   scales.set(scale, mat)
   return mat
 }
-const glassShader = new T.ShaderMaterial({
-  uniforms: { turn: { value: 0 } },
-  vertexShader: `
- varying vec2 st;
- varying vec3 ray;
- void main(){
-  vec4 mv=modelViewMatrix*vec4(position,1.0);
-  ray=mat3(modelMatrix[0].xyz,modelMatrix[1].xyz,modelMatrix[2].xyz)*vec3(uv-.5,0.);
-  st=uv*2.-1.;gl_Position=projectionMatrix*mv;
- }`,
-  fragmentShader: `
- varying vec2 st;
- varying vec3 ray;
- uniform float turn;
- float band(float r,float n,float w){return 1.-smoothstep(0.,w,abs(r-n));}
- float circle(vec2 p,vec2 o,float d){return 1.-smoothstep(d-.04,d+.04,length(p-o));}
- void main(){
-  float r=length(st);
-  vec2 p=st+vec2(.12*sin(turn),.04);
-  float d=length(p);
-  float a=atan(p.y,p.x);
-  float iris=d*cos(mod(a,6.28318/11.)-3.14159/11.);
-  vec3 c=mix(vec3(.0007,.002,.004),vec3(.014,.022,.026),smoothstep(.34,.357,iris));
-  c+=smoothstep(.32,.53,iris)*vec3(.029,.031,.035)*(.225+.178*cos(a*11.+d*18.));
-  c*=1.-smoothstep(.53,.72,d)*.891;
-  c+=vec3(.004,.06,.064)*band(d,.634,.033)+vec3(.019,.013,.075)*band(d,.787,.061);
-  c+=vec3(.118,.052,.021)*band(r,.958,.018);
-  c+=vec3(.036,.004,.081)*band(d,.481,.31)*(.5-p.y*.441);
-  vec2 lens=st*(1.+r*r*.55);
-  lens.x+=.604*sin(turn)+.133*ray.x;
-  vec2 f=lens+vec2(lens.y*.289,0.);
-  vec2 t=abs(f-vec2(.01,.841));
-  float b=(1.-smoothstep(.06,.211,t.y))*(1.-smoothstep(.313,.516,t.x));
-  c+=vec3(.16,.51,.613)*b;
-  c+=vec3(.194,.133,.317)*circle(lens,vec2(.314,-.536),.153);
-  c+=vec3(.084,.231,.141)*circle(lens,vec2(.58,-.121),.071);
-  c+=vec3(.28,.203,.294)*circle(lens,vec2(-.317,.31),.042);
-  c+=vec3(.437,.201,.139)*circle(lens,vec2(-.747,.014),.069);
-  c+=vec3(.63,.753,.977)*band(r,.906,.009)*max(0.,dot(st,vec2(-.681,.698)));
-  gl_FragColor=vec4(c,1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
- }`,
-})
 function prime(mm) {
   const p = new Parts()
   const tele = mm >= 70,
@@ -522,20 +462,28 @@ function prime(mm) {
   p.rod(0, 0, 7.11, 55.169, 12.61, iron, 0, 0, 72)
   p.rod(0, 0, 1.32, 56.731, 3.3, steel, 0, 0, 72)
   p.rod(0, 0, 0.564, 42.318, 2.7, carbon)
-  p.rod(0, 0, 0.229, 36.002, 3.171, glassShader, 0, 0, 64)
+  const frontGlass = frontGroup(mm),
+    rearGlass = frontGroup(mm, true)
+  p.rod(0, 0, 0.229, 36.002, 3.171, socket, 0, 0, 64)
+  p.add(new T.CircleGeometry(17.752, 80), rearGlass, 0, 0, -1.441, 1, 1, 1, 0, PI)
   p.rod(0, 0, 13.13, 73.214, 10.911, carbon, 0, 0, 80)
   p.rod(0, 0, 15.574, 75.519, 3.12, orange, 0, 0, 80)
   p.rod(0, 0, 37, 82.24, 38, casing, 0, 0, 80)
-  dial(p, 0, 0, 26.4, 86.179, 12.76, grip, 104, iron, 1.284)
-  const stripe = (z, d, h, mat) => {
+  const apertureRing = new Parts()
+  dial(apertureRing, 0, 0, 26.4, 86.179, 12.76, grip, 104, iron, 1.284)
+  const stripe = (z, d, h, mat, carrier = p) => {
     const g = new T.CylinderGeometry(d / 2, d / 2, h, 128, 1, true)
     g.rotateX(-HALF)
-    p.add(g, mat, 0, 0, z, 1, 1, 1, 0, 0, -HALF)
+    carrier.add(g, mat, 0, 0, z, 1, 1, 1, 0, 0, -HALF)
   }
-  stripe(39.157, 82.728, 11.875, engraved(0))
+  stripe(39.157, 82.728, 11.875, engraved(0), apertureRing)
+  for (const dir of [-1, 1]) {
+    p.box(dir * 42.26, 0, 47.58, 0.58, 0.76, 3.52, orange)
+    p.rod(dir * 42.71, 0, 46.42, 1.61, 0.6, orange, 0, HALF, 24)
+  }
   p.rod(0, 0, 46, 82.8, 1.241, iron, 0, 0, 80)
   p.rod(0, 0, 48.279, 84.515, 3.668, grip, 0, 0, 80)
-  if (t > 65) p.rod(0, 0, (t + 42) / 2, 83.8, t - 42, carbon, 0, 0, 96)
+  if (t > 65) p.rod(0, 0, (t + 46.9) / 2, 83.8, t - 46.9, carbon, 0, 0, 96)
   const span = t - 55
   const nose = Math.min(96.119, front - 1.319)
   const focus = t - Math.max(21, span * 0.439)
@@ -565,19 +513,21 @@ function prime(mm) {
       p.box(0, 43.789, 52 - t - 8.067, 1.124, 0.979, 4.786, orange)
     })
   }
-  const name = print(768, 768, (g, w, h) => {
+  const name = print(1024, 1024, (g, w, h) => {
     g.save()
     g.translate(0.5 * w, 0.5 * h)
+    g.scale(4 / 3, 4 / 3)
     const letters = (word, a, step, r, style) => {
       for (let j = 0; j < word.length; j++) {
         g.save()
         g.rotate(a + (j - (word.length - 1) * 0.5) * step)
-        txt(g, word[j], 0, -r, 27.858, style, 'center', en, 600)
+        if (a === PI) g.rotate(PI)
+        txt(g, word[j], 0, a === PI ? r : -r, 27.858, style, 'center', en, 600)
         g.restore()
       }
     }
     letters('FRAME   •   CINEMA PRIME', 0, 0.0833, 333, '#c2c5c3')
-    letters('FF   ' + mm + ' mm   /   ' + front + ' Ø', PI, 0.102, 333, '#f4c276')
+    letters(mm + ' mm  •  FF  /  Ø' + front, PI, -0.093, 333, '#f4c276')
     for (let a of [HALF, -HALF]) {
       g.rotate(a)
       g.fillStyle = '#adaeaf'
@@ -587,9 +537,19 @@ function prime(mm) {
     g.restore()
   })
   p.sign(0, 0, l + 1.595, front, front, name)
-  p.add(new T.CircleGeometry(clear * 0.5, 96), glassShader, 0, 0, l + 1.511)
+  p.add(new T.CircleGeometry(clear * 0.5, 128), frontGlass, 0, 0, l + 1.511)
+  for (const s of [-1, 1])
+    p.at(0, 0, l + 1.638, 0, 0, s * 1.238, () => {
+      p.rod(0, outside * 0.442, 0, 2.35, 0.34, iron, 0, 0, 24)
+      p.rod(0, outside * 0.442, 0.18, 1.166, 0.04, socket, 0, 0, 6)
+    })
   const root = p.make(String(mm) + ' mm')
+  const wheel = apertureRing.make('光圈环')
+  root.add(wheel)
+  root.userData.wheel = wheel
   root.userData.length = l
+  root.userData.optics = [frontGlass, rearGlass]
+  root.userData.front = front
   return root
 }
 
@@ -613,7 +573,7 @@ function studio(G) {
   )
   scene.environment = G.scene.environment
   scene.environmentIntensity = 1.029
-  const cam = new T.PerspectiveCamera(28, 1, 3, 3600)
+  const cam = new T.PerspectiveCamera(28, 1, 169, 2252)
   const screen = texture(canvas(640, 360))
   const live = new T.MeshBasicMaterial({ map: screen, toneMapped: false })
   const chassis = body(live)
@@ -674,7 +634,7 @@ function studio(G) {
   return { cam, scene, sun, screen, base }
 }
 
-const initial = { heading: 0.757, angle: 0.207, zoom: 1 }
+const initial = { heading: 0.757, angle: 0.207, zoom: 1, macro: 0 }
 const damp = (a, b, dt) => lerp(a, b, 1 - Math.exp(-dt * 14.9))
 export class Bench {
   constructor(G) {
@@ -692,6 +652,8 @@ export class Bench {
     this.draggers.clear()
     this.removed = false
     this.phase = this.gap = 0
+    this.aperture = 0
+    this.opening = 0.5
   }
   choose(mm, animate) {
     if (!Number.isFinite(mm)) return
@@ -709,7 +671,13 @@ export class Bench {
   }
   view(id) {
     const { ideal: q } = this
-    if (id === 'detach') {
+    if (id === 'macro') {
+      q.heading = 0.063 + Math.round((this.heading - 0.063) / TAU) * TAU
+      q.angle = 0.029
+      q.zoom = 1
+      q.macro = 1
+    } else if (id === 'detach') {
+      q.macro = 0
       this.removed = !this.removed
       if (this.removed) {
         q.heading = 1.157
@@ -717,6 +685,7 @@ export class Bench {
         q.zoom = 0.934
       }
     } else {
+      q.macro = 0
       const heading = { front: 0.071, side: HALF, rear: PI - 0.405, top: 1.409 }[id] ?? initial.heading
       q.heading = heading + Math.round((this.heading - heading) / TAU) * TAU
       q.angle = { front: 0.017, side: 0.062, rear: 0.22, top: 1.29 }[id] ?? initial.angle
@@ -725,7 +694,11 @@ export class Bench {
     this.game.redraw = true
   }
   zoomBy(delta) {
-    this.ideal.zoom = clamp(this.ideal.zoom * delta, 0.642, 2.4)
+    this.ideal.zoom = clamp(
+      this.ideal.zoom * delta,
+      this.ideal.macro ? 0.5 : 0.642,
+      this.ideal.macro ? 1.64 : 2.4,
+    )
     this.game.redraw = true
   }
   mount(el) {
@@ -762,7 +735,7 @@ export class Bench {
       },
       { passive: false },
     )
-    el.ondblclick = () => this.view('home')
+    el.ondblclick = () => this.game.benchView('home')
     this.field = el
   }
   // Re-render from the player's position with a full-width 36 mm virtual sensor.
@@ -771,10 +744,12 @@ export class Bench {
       cam = G.camera
     const ar = cam.aspect,
       old = G.mode,
-      focal = G.photoLens
+      focal = G.photoLens,
+      iris = G.iris
     try {
       G.mode = 'photo'
       G.photoLens = mm
+      G.iris = { f: this.aperture, focus: 0 }
       cam.aspect = 16 / 9
       G.cameraPose(0, true)
       cam.updateProjectionMatrix()
@@ -804,17 +779,22 @@ export class Bench {
     } finally {
       G.mode = old
       G.photoLens = focal
+      G.iris = iris
       cam.aspect = ar
       G.cameraPose(0, true)
       cam.updateProjectionMatrix()
       G.redraw = true
     }
   }
+  bladeTarget() {
+    return 1.4 / (this.aperture || 2.8)
+  }
   active() {
     return (
       this.phase > 0 ||
+      Math.abs(this.opening - this.bladeTarget()) > 0.0002 ||
       Math.abs(this.gap - (this.removed ? 1 : 0)) > 0.00012 ||
-      ['heading', 'angle', 'zoom'].some((k) => Math.abs(this[k] - this.ideal[k]) > 0.00011)
+      ['heading', 'angle', 'zoom', 'macro'].some((k) => Math.abs(this[k] - this.ideal[k]) > 0.00011)
     )
   }
   render(dt) {
@@ -824,7 +804,8 @@ export class Bench {
     if (r.width < 1 || r.height < 1) return
     const reduce = G.p.settings.reduce
     const period = reduce ? 1 : clamp(dt, 0.004, 0.127)
-    for (const k of ['heading', 'angle', 'zoom']) this[k] = reduce ? q[k] : damp(this[k], q[k], period)
+    for (const k of ['heading', 'angle', 'zoom', 'macro'])
+      this[k] = reduce ? q[k] : damp(this[k], q[k], period)
     this.phase = Math.max(0, this.phase - period)
     const prev = this.gap,
       open = this.removed ? 1 : 0
@@ -833,13 +814,23 @@ export class Bench {
     lens.position.set(0, 0, 7.92 + gap * 107)
     lens.rotation.z = clamp(gap * 3.18, 0, 1) * 1.147
     if (Math.abs(prev - this.gap) > 0.0003 || this.phase > 0) sun.shadow.needsUpdate = true
-    glassShader.uniforms.turn.value = this.heading
+    this.opening = reduce ? this.bladeTarget() : damp(this.opening, this.bladeTarget(), period)
+    lens.userData.wheel.rotation.z = ((0.5 + 2 * Math.log2(1 / this.opening)) * PI) / 8
+    for (const m of lens.userData.optics) m.uniforms.opening.value = this.opening
     const { heading: a, angle: e } = this
     const distance = 1217,
       hd = distance * Math.cos(e)
-    const h = Math.max(404, (591 * r.height) / r.width) / this.zoom
+    const sceneH = Math.max(404, (591 * r.height) / r.width)
+    const axis = Math.cos(e) * Math.cos(a)
+    const detailH = Math.max(
+      lens.userData.front * 1.24,
+      ((lens.userData.length * Math.sqrt(1 - axis * axis) * r.height) / r.width) * 1.29,
+      (lens.userData.front * 1.24 * r.height) / r.width,
+    )
+    const h = lerp(sceneH, detailH, this.macro) / this.zoom
     cam.fov = (2 * Math.atan((h * innerHeight) / (2 * distance * r.height)) * 180) / PI
     const center = V(0, 39 + (this.zoom - 1) * -43, (lens.userData.length + gap * 107 - 198) * 0.497)
+    center.lerp(V(0, 0, lens.userData.length * (0.5 + 0.5 * axis) + 7.92 + gap * 107), this.macro)
     cam.position.set(hd * Math.sin(a), Math.sin(e) * distance, hd * Math.cos(a)).add(center)
     cam.lookAt(center)
     cam.setViewOffset(
@@ -853,7 +844,10 @@ export class Bench {
     base.material.opacity = clamp(e * 4.47 + 0.124, 0, 0.87)
     const prevExp = G.renderer.toneMappingExposure
     G.renderer.toneMappingExposure = 1.042
-    G.renderer.render(scene, cam)
-    G.renderer.toneMappingExposure = prevExp
+    try {
+      G.renderer.render(scene, cam)
+    } finally {
+      G.renderer.toneMappingExposure = prevExp
+    }
   }
 }

@@ -205,6 +205,9 @@ export class Controls {
         if (['ArrowLeft', 'KeyA', 'BracketLeft'].includes(code)) act = 'cycleLens:-1'
         if (['Space', 'Enter', 'KeyE', 'KeyF'].includes(code)) act = 'lensEquip'
         if (code === 'KeyV') act = 'rigView:detach'
+        if (code === 'ArrowUp' || code === 'KeyW') act = 'ringTurn:-1'
+        if (code === 'ArrowDown' || code === 'KeyS') act = 'ringTurn:1'
+        if (code === 'KeyI') act = 'rigView:macro'
       }
       if (G.mode === 'board') {
         if (['Enter', 'NumpadEnter', 'KeyE'].includes(code)) act = 'wear'

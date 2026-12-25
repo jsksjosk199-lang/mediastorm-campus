@@ -30,6 +30,7 @@ const tests = {
   scout: {},
   'scout:touch': mobile,
   bench: {},
+  objective: {},
   tour: {},
   presets: {},
   aperture: {},

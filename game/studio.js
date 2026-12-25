@@ -19,6 +19,7 @@ const lensInfo = [
   ['长焦', '从水院另一头，把远处的门框收进画面。'],
   ['长焦', '截取玻璃山墙或木阶灯带的一小段。'],
 ]
+const inspectionStops = [1.4, 2.8, 5.6, 11, 0]
 const filmGrade = (i) => `filter:${filters[i] || 'none'}`
 export const Studio = {
   screenshot() {
@@ -30,6 +31,7 @@ export const Studio = {
   },
   lensPage() {
     const focal = this.mode === 'photo' ? Math.round(this.photoLens) : this.p.lens
+    const inherited = this.mode === 'photo' ? this.iris?.f || 0 : 0
     this.open('lens')
     const el = $('overlay')
     el.hidden = false
@@ -37,16 +39,19 @@ export const Studio = {
     el.innerHTML = `<section class="rigWrap" role="dialog" aria-label="镜头工作台" aria-modal="true">
    <header class="rigTitle"><div>${icon('camera', 22)}<h1>镜头工作台</h1><em>器材区　/　摄影组</em></div>${tool('close', 'x', '关闭工作台')}</header>
    <div class="rigStage">
+    <div class="rigStops" id="rigStops" role="group" aria-label="光圈" hidden>
+     ${inspectionStops.map((n) => `<button data-act="rigF:${n}" data-aperture="${n}" aria-pressed="false">${n ? 'ƒ/' + n : '景深关'}</button>`).join('')}
+    </div>
     <div class="rigField" id="rigField" data-touch role="img" aria-label="可以旋转和缩放的三维电影摄影机"></div>
     <div class="rigViews">
-     <div class="rigSet">${['正面', '侧面', '监看', '复位'].map((name, i) => `<button data-act="rigView:${['front', 'side', 'rear', 'home'][i]}">${name}</button>`).join('')}</div>
+     <div class="rigSet">${['正面', '光圈', '侧面', '监看', '复位'].map((name, i) => `<button data-act="rigView:${['front', 'macro', 'side', 'rear', 'home'][i]}">${name}</button>`).join('')}</div>
      <button id="detacher" aria-pressed="false" data-act="rigView:detach">拆下镜头</button>
     </div>
     <div class="rigHelp"><span>拖动旋转</span><b>·</b><span>滚轮或双指缩放</span></div>
    </div>
    <aside class="opticsPanel">
     <div class="opticScale"><div><strong id="mm">28</strong><span>mm</span><h2 id="opticKind">广角</h2></div><div class="fovNumber"><span>水平视角</span><b id="opticAngle"></b></div></div>
-    <figure class="opticsPreview"><canvas id="glassPreview" width="704" height="396" aria-label="当前位置取景效果"></canvas><span>同机位预览</span></figure>
+    <figure class="opticsPreview"><canvas id="glassPreview" width="704" height="396" aria-label="当前位置取景效果"></canvas><span id="probePreview">同机位预览</span></figure>
     <div class="primes"><div class="primeGrid">${LENSES.map((n) => `<button aria-label="试装 ${n} 毫米镜头" data-act="tryLens:${n}" data-mm="${n}">${n}</button>`).join('')}</div>
      <p id="opticUse"></p>
     </div>
@@ -55,6 +60,7 @@ export const Studio = {
   </section>`
     if (!this.bench) this.bench = new Bench(this)
     this.bench.reset()
+    this.bench.aperture = inherited
     this.bench.mount($('rigField'))
     const closest = LENSES.reduce((a, b) => (Math.abs(a - focal) <= Math.abs(b - focal) ? a : b))
     this.tryLens(closest, true)
@@ -72,13 +78,28 @@ export const Studio = {
     })
     $('useLens').querySelector('span').textContent = '装上 ' + n + ' mm，开始取景'
     this.bench.choose(n, !first)
-    this.bench.preview(n, $('glassPreview'))
+    this.benchStop(this.bench.aperture)
     $('detacher').setAttribute('aria-pressed', 'false')
     $('detacher').textContent = '拆下镜头'
+  },
+  benchStop(n) {
+    if (this.mode !== 'lens' || !inspectionStops.includes(n)) return
+    const b = this.bench
+    b.aperture = n
+    document
+      .querySelectorAll('#rigStops button')
+      .forEach((el) => el.setAttribute('aria-pressed', String(+el.dataset.aperture === n)))
+    $('probePreview').textContent = n ? 'ƒ/' + n + '  ·  同机位' : '同机位预览'
+    b.preview(this.probeMM, $('glassPreview'))
+    if (!n && this.depthPass) this.closeOptics()
   },
   benchView(arg) {
     if (this.mode !== 'lens') return
     this.bench.view(arg)
+    const on = arg === 'macro'
+    $('rigStops').hidden = !on
+    document.querySelector('[data-act="rigView:macro"]').setAttribute('aria-pressed', String(on))
+    if (on && !this.bench.aperture) this.benchStop(2.8)
     if (arg === 'detach') {
       const off = this.bench.removed
       $('detacher').setAttribute('aria-pressed', String(off))
@@ -144,12 +165,12 @@ export const Studio = {
     this.depthPass?.dispose()
     this.depthPass = null
   },
-  photo(lens) {
+  photo(lens, aperture = 0) {
     this.open('photo')
     const p = this.p
     this.photoLens = lens || p.lens || 28
     this.photoStatus = ''
-    this.iris = { f: 0, focus: 0 }
+    this.iris = { f: aperture, focus: 0 }
     const el = $('cameraUI')
     el.hidden = false
     el.innerHTML = `<div class="viewfinder"><div class="sensor"><div class="gridlines"></div><div class="frameMarks"></div><div class="focusSpot" id="aim"></div><div id="focusMark" hidden></div>
@@ -163,6 +184,7 @@ export const Studio = {
     <div class="finderFoot">${btn('grid', '构图线', 'tiny', 'focus')}${btn('lens', '换镜头', 'tiny', 'camera')}</div>
     <div id="previewSnap" hidden></div>`
     this.cameraPose(0, true)
+    this.showIris()
     this.photoFrame()
   },
   photoFrame() {
@@ -417,6 +439,21 @@ export const Studio = {
       case 'tryLens':
         this.tryLens(n)
         break
+      case 'rigF':
+        this.benchStop(+arg)
+        break
+      case 'ringTurn':
+        if (this.mode === 'lens') {
+          if (!this.bench.ideal.macro) this.benchView('macro')
+          else
+            this.benchStop(
+              inspectionStops[
+                (inspectionStops.indexOf(this.bench.aperture) + n + inspectionStops.length) %
+                  inspectionStops.length
+              ],
+            )
+        }
+        break
       case 'rigView':
         this.benchView(arg)
         break
@@ -429,7 +466,7 @@ export const Studio = {
       case 'lensPick':
         this.sound?.play('lock', 0.427)
         this.p.lens = n
-        this.photo(n)
+        this.photo(n, this.mode === 'lens' ? this.bench.aperture : 0)
         this.hud.hint('已装上 ' + n + ' mm 镜头', 'camera')
         break
       case 'photo':
