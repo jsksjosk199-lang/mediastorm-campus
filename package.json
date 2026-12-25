@@ -17,6 +17,7 @@
     "test:film": "npm run build:dev && node qa/suite.mjs field-monitor premiere remix markers",
     "test:drive": "npm run build:dev && node qa/unit.mjs && node qa/unit-touch.mjs && node qa/rain.mjs && node qa/aerial.mjs && node qa/show.mjs && node qa/sound.mjs",
     "test:browser": "npm run build:dev && node qa/journey.mjs && node qa/presets.mjs",
+    "test:online": "npm run build && node qa/online.mjs",
     "test:production": "npm run build && node qa/live.mjs && node qa/fieldtrip.mjs && node qa/theatre.mjs",
     "test:extended": "npm run build && npm run build:dev && node site/iris.mjs && node qa/suite.mjs",
     "test:iris": "npm run build && node site/iris.mjs && node qa/iris.mjs",

@@ -86,5 +86,7 @@ if (!dev) {
   fs.mkdirSync('docs', { recursive: true })
   fs.writeFileSync('docs/index.html', html)
   fs.writeFileSync('docs/.nojekyll', '')
+  const { packageOnline } = await import('./site/online.mjs')
+  await packageOnline()
 }
 console.log('Built', output, fs.statSync(output).size, 'bytes')
