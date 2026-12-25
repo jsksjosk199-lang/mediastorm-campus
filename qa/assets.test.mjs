@@ -11,9 +11,10 @@ function webp(bytes) {
   assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
   assert.equal(bytes.readUInt32LE(4) + 8, bytes.length)
 }
-test('The ambient and diffuse volumes decompress to aligned world-space grids', () => {
-  const { ao, light } = asset('light')
-  for (const v of [ao, light]) {
+test('The ambient, diffuse and light direction volumes decompress to aligned world-space grids', () => {
+  const { ao, light, incoming } = asset('light')
+  for (const v of [ao, light, incoming]) {
+    assert.equal(v.layout, 'cyzx')
     const expected = v.size.reduce((total, x) => total * x, v.channels)
     assert.equal(v.raw, expected)
     const bins = gunzipSync(Buffer.from(v.source, 'base64'))
@@ -21,7 +22,11 @@ test('The ambient and diffuse volumes decompress to aligned world-space grids', 
     assert.ok(bins.some((x) => x > 5) && bins.some((x) => x < 240))
   }
   assert.equal(ao.channels, 1)
-  assert.equal(light.channels, 3)
+  assert.equal(light.channels, 4)
+  assert.equal(incoming.channels, 3)
+  assert.deepEqual(incoming.origin, light.origin)
+  assert.deepEqual(incoming.size, light.size)
+  assert.equal(incoming.cell, light.cell)
   assert.ok(Math.abs(light.cell / ao.cell - 2) < 0.001)
   assert.deepEqual(
     light.size,
