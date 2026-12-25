@@ -1,3 +1,4 @@
+import { railSet } from './sample-room.js'
 import { registerSurface } from './footing.js'
 import { Batch, PI, V } from './kit.js'
 import { FLOOR } from './data.js'
@@ -13,6 +14,7 @@ import {
   oak,
   graphite,
   glass,
+  glazing,
   glowWhite,
   surface,
   strip,
@@ -48,8 +50,9 @@ function treeIsland(b, S, W) {
   const x = 19.445,
     z = -1.405,
     Y = FLOOR
-  rug(b, x, z - 0.231, 3.998, 7.716, 0xc8b15e)
+  rug(b, x, z - 0.231, 3.998, 7.716, 0xd2b862)
   b.at(x, Y, z, 0, () => {
+    b.mx.scale(V(0.933, 1, 1))
     b.shade(0, 0, 4.259, 6.989, 0.023)
     b.shade(0, 0, 3.386, 4.232, 0.024)
     b.box(0, 0.528, 0, 1.726, 1.039, 1.849, 0x9ea09c)
@@ -98,7 +101,7 @@ function treeIsland(b, S, W) {
   b.box(x + 1.164, Y + 0.031, z + 2.19, 0.054, 0.008, 0.013, steel)
   // Hinged project table between the two mobile cabinets.
   const leaf = new Batch(W.scene, '5号楼 · 设计与样衣 · 打样板')
-  leaf.box(0, 0, 0.244, 1.807, 0.034, 0.521, 0xeff0e9)
+  leaf.box(0, 0, 0.244, 1.728, 0.034, 0.521, 0xeff0e9)
   leaf.box(0, -0.012, 0.505, 1.79, 0.035, 0.007, 0xbdbdb0)
   leaf.box(0, 0.023, 0.235, 1.781, 0.003, 0.449, 0xd9dcd6)
   for (const x0 of [-0.729, 0.729]) {
@@ -118,12 +121,13 @@ function treeIsland(b, S, W) {
     b.box(x, Y + 0.583, z + j * 1.681, 0.124, 0.014, 0.019, 0x858583)
     b.box(x, Y + 0.115, z + j * 1.618, 1.712, 0.043, 0.119, 0xb5b2a7)
     b.box(x, Y + 0.319, z + j * 0.944, 1.464, 0.177, 0.017, 0xadb2b1)
-    b.box(x, Y + 1.083, z + j * 0.906, 1.791, 0.044, 0.16, 0xb2b6b0)
+    b.box(x, Y + 1.083, z + j * 0.906, 1.791, 0.044, 0.16, 0xb8bdb7)
     b.box(x, Y + 1.119, z + j * 0.882, 1.774, 0.026, 0.128, 0xdde2dc)
     b.box(x + j * 0.829, Y + 0.345, z + 1.611, 0.042, 0.632, 0.097, 0x73726c)
   }
   W.patternTable = leaf.finish()
   W.patternTable.position.set(x, Y + 0.828, z + 1.661)
+  W.patternTable.scale.x = 0.941
   W.patternTable.userData.noBake = true
   W.patternTable.traverse((mesh) => (mesh.castShadow = false))
   indoorTree(b, x, Y + 1.054, z)
@@ -131,44 +135,22 @@ function treeIsland(b, S, W) {
   S.add(x, z, 1.846, 1.819, 4.834, Y)
   S.add(x, z + 1.936, 1.91, 0.416, 0.861, Y)
 }
-function hangerRack(b, x, z, rot, n = 11, variant = 0) {
-  b.at(x, FLOOR, z, rot, () => {
-    const w = n * 0.182 + 0.243
-    b.metal(() => {
-      b.rod(-w * 0.5, 1.896, 0, w * 0.5, 1.896, 0, 0.018, steel)
-      for (let i of [-1, 1]) {
-        b.rod(w * 0.49 * i, 0.059, 0, w * 0.49 * i, 1.914, 0, 0.018, steel)
-        b.rod(w * 0.49 * i, 0.05, -0.396, w * 0.49 * i, 0.05, 0.396, 0.024, aluminium)
-        for (let j of [-1, 1]) b.pole(w * 0.49 * i, 0.029, 0.327 * j, 0.079, 0.04, 0.079, dark)
-      }
-    })
-    b.shade(0, 0, w * 1.372, 1.66, 0.02)
-    for (let i = 0; i < n; i++) {
-      const X = (i - (n - 1) * 0.5) * 0.182
-      const col = [
-        0x33383d, 0xc4bba4, 0x55534c, 0xbda37a, 0x77868e, 0x23272c, 0xf58537, 0x294453, 0x8c8472, 0x485754,
-        0xebe7d6,
-      ][(i + variant) % 11]
-      const length = 0.71 + Math.sin(i * 2.78) * 0.087
-      b.at(X, 1.742, 0.032 * Math.sin(i), 1.721 + 0.119 * Math.sin(i * 1.93), () => {
-        b.put('hoop', 0, 0.125, 0, 0.132, 0.129, 0.211, steel)
-        for (let j of [-1, 1]) {
-          b.rod(0, 0.042, 0, j * 0.241, -0.057, 0, 0.016, oak)
-          b.round(j * 0.239, -length * 0.491 - 0.044, 0, 0.114, length * 0.934, 0.13, col, 0, 0, j * 0.111)
-        }
-        b.round(0, -length * 0.547, 0, 0.449, length, 0.137, col)
-        b.round(0, -0.061, 0, 0.387, 0.132, 0.139, col)
-        b.box(0, -length * 0.47, 0.074, 0.007, length * 0.881, 0.008, 0x494b4f)
-        b.box(0.109, -0.177, 0.074, 0.062, 0.025, 0.006, i % 2 ? black : white)
-        b.box(0.113, -0.506, 0.073, 0.153, 0.026, 0.012, col, 0, 0, 0.381)
-      })
-    }
-  })
-}
 function fitting(b, S) {
   const y = FLOOR
   rug(b, 15.247, -20.471, 11.78, 10.327, 0x5787a8)
-  partition(b, S, 13.637, y, -15.253, 8.511, 3.548, 0, 5, glass, steel)
+  // Nearly frameless partitions leave a clear view of the hanging samples.
+  const pane = glazing(0xc8d7d4, 0.134, 0.786)
+  const a = 13.637,
+    split = -15.253
+  b.plane(a, y + 1.767, split, 8.492, 3.528, 0, 0, pane)
+  for (let i = 0; i <= 5; i++) {
+    const x = a + (i - 2.5) * 1.7022
+    b.box(x, y + 1.769, split, 0.012, 3.538, 0.022, 0xb2b8b9)
+    for (const h of [0.073, 3.432]) b.box(x, y + h, split, 0.131, 0.08, 0.075, aluminium)
+  }
+  b.box(a, y + 0.044, split, 8.509, 0.081, 0.067, steel)
+  b.box(a, y + 3.508, split, 8.509, 0.095, 0.081, aluminium)
+  S.wall(a, split, 8.563, 0.052, 3.548, y, { glass: true })
   partition(b, S, 21.357, y, -20.565, 10.679, 3.546, HALF, 6, glass, steel)
   strip(b, S, 15.096, y, -25.571, 11.985, 0.181, 3.639, 0xd1cbc0)
   for (let j = 0; j < 3; j++) {
@@ -202,12 +184,38 @@ function fitting(b, S) {
       )
   }
   b.box(15.197, y + 3.706, -20.446, 12.146, 0.388, 10.522, white)
+  // Veneered corner behind the standing rail and pleated curtain header.
+  b.box(10.694, y + 1.731, -23.297, 0.509, 3.433, 0.317, 0xddd4bb)
+  for (let j = 0; j < 14; j++) {
+    b.box(10.498 + 0.106 * j, y + 2.957, -23.129, 0.042, 0.947, 0.072, j % 4 === 1 ? 0xc7b9a2 : 0xd9cbaa)
+  }
+  b.box(10.486, y + 1.718, -24.26, 0.072, 3.437, 2.421, 0xd5cebb)
+  for (let j = 0; j < 3; j++) {
+    const x = 12.247 + j * 3.156
+    b.rod(x - 0.792, y + 2.521, -23.5, x + 0.779, y + 2.521, -23.5, 0.017, aluminium)
+    for (let k = 0; k < 8; k++) {
+      const dx = x - 0.663 + 0.032 * k
+      b.pole(
+        dx,
+        y + 1.309,
+        -23.496 + 0.061 * Math.sin(k * 3.31),
+        0.065,
+        2.436,
+        0.086,
+        k % 3 === 0 ? 0xc5b9a8 : 0xd7ccbc,
+      )
+      b.box(dx, y + 2.513, -23.498, 0.018, 0.078, 0.016, steel)
+    }
+    b.box(x, y + 0.312, -25.14, 1.601, 0.071, 0.41, 0xb3997b)
+    b.box(x, y + 0.154, -25.2, 1.594, 0.293, 0.251, 0xaaa18d)
+    S.add(x, -25.137, 1.599, 0.412, 0.366, y)
+  }
   b.lit(15.185, y + 3.502, -19.347, 9.115, 0.032, 6.156, glowWhite)
-  hangerRack(b, 12.179, -19.007, HALF, 16)
-  hangerRack(b, 13.881, -22.018, 0, 7, 4)
+  railSet(b, 12.179, -19.007, FLOOR, HALF, 16)
+  railSet(b, 13.881, -22.018, FLOOR, 0, 7, true)
   S.add(12.179, -19.007, 0.788, 3.214, 1.992, y)
   S.add(13.881, -22.018, 1.638, 0.788, 1.992, y)
-  signage(b, 16.073, y + 1.55, -15.198, 0, '5', '样衣间', 'FITTING ROOM', 1.278)
+  signage(b, 21.416, y + 1.431, -15.972, HALF, '5', '样衣间', 'FITTING ROOM', 0.863, '#596164')
   strip(b, S, 25.81, y, -20.919, 7.472, 9.725, 3.18, plaster)
   b.at(25.819, y, -16.006, 0, () => {
     cabinet(b, 0, 0, 6.889, 0.939, 0, bone, 0.686, 12)
@@ -234,22 +242,33 @@ function deskLight(b, x, z, side) {
         }
         for (let j of [-1, 1]) {
           b.box(0, -0.204, j * 2.247, 4.953, 0.053, 0.203, white)
-          for (let f of [-1, 0, 1]) b.box(0, -0.241, j * 2.247 + f * 0.058, 4.803, 0.024, 0.026, 0x272b2c)
-          b.box(0, -0.258, j * 2.247, 2.041, 0.043, 0.015, graphite)
+          for (let f of [-1, 0, 1]) b.box(0, -0.241, j * 2.247 + f * 0.058, 3.31, 0.021, 0.024, 0x333632)
+          b.box(0, -0.258, j * 2.247, 1.797, 0.033, 0.012, 0x4a4a49)
         }
       },
       1,
       0,
       side * 0.399,
     )
-    b.rod(side * 0.504, 9.286, 0, side * 0.905, 8.707, 0, 0.019, graphite)
-    b.rod(side * 0.905, 8.707, 0, side * 2.683, 8.742, 0, 0.018, graphite)
-    b.rod(side * 2.683, 8.742, 0, side * 2.683, 9.979, 0, 0.006, 0x989b95)
-    b.rod(-side * 0.308, 7.84, 0, -side * 0.308, 8.941, 0, 0.006, 0x989b95)
+    // Black service conduits follow the pitched lining before turning
+    // down to the hanging rail. Fine steel wires carry the other end.
+    const first = side * 1.051,
+      elbow = side * 1.623,
+      end = side * 3.028
+    const rise = 8.196
+    b.rod(first, 9.526, -0.22, first, 8.708, -0.22, 0.025, graphite)
+    b.rod(first, 8.708, -0.22, elbow, rise, -0.22, 0.023, graphite)
+    b.rod(elbow, rise, -0.22, end, rise, -0.22, 0.021, graphite)
+    for (const k of [first, elbow, end]) {
+      const at = k === first ? 8.708 : rise
+      b.put('ball', k, at, -0.22, 0.055, 0.055, 0.055, 0x272724)
+    }
+    b.rod(end, rise, -0.22, end, 10.18, -0.22, 0.005, 0x8a8c86)
+    b.rod(-side * 0.308, 7.838, 0, -side * 0.308, 8.934, 0, 0.006, 0x989b95)
     b.rod(side * 4.789, 11.441, 0, side * 4.789, 12.011, 0, 0.007, 0xa6aaa5)
     b.at(
-      side * 2.241,
-      9.652,
+      side * 2.318,
+      9.725,
       0,
       0,
       () => {
@@ -263,7 +282,7 @@ function deskLight(b, x, z, side) {
       },
       1,
       0,
-      side * 0.617,
+      side * 0.655,
     )
   })
 }
@@ -271,7 +290,7 @@ function teaIsland(b, S) {
   const x = 19.464,
     z = -6.411
   b.at(x, FLOOR, z, 0, () => {
-    b.mx.scale(V(1.201, 1.054, 1))
+    b.mx.scale(V(1.246, 1.073, 1))
     b.shade(0, 0, 5.044, 4.682, 0.037)
     b.box(0, 3.561, 0, 4.353, 0.081, 4.195, 0x878983)
     b.box(0, 3.511, 0, 4.283, 0.035, 4.131, steel)
@@ -282,10 +301,10 @@ function teaIsland(b, S) {
     b.lit(0, 3.374, 0, 3.555, 0.028, 3.755, glowWhite)
     for (const i of [-1, 1]) {
       b.box(i * 1.69, 2.967, 0, 0.161, 0.802, 3.438, porcelain)
-      b.box(0, 2.994, i * 1.689, 3.536, 0.865, 0.16, 0xb7bbb8)
+      b.box(0, 2.994, i * 1.689, 3.536, 0.754, 0.16, 0xc9ceca)
       b.lit(0, 3.429, i * 1.917, 3.145, 0.038, 0.017, glowWhite)
       b.box(0, 2.59, i * 1.694, 3.567, 0.082, 0.275, 0xbac2bf)
-      b.box(0, 2.657, i * 1.788, 3.451, 0.617, 0.039, 0xb2bcb5)
+      b.box(0, 2.657, i * 1.788, 3.451, 0.588, 0.039, 0xc6cfc9)
       for (let j of [-1, 1]) {
         b.box(1.603 * i, 1.33, 1.585 * j, 0.183, 2.681, 0.188, 0xdadfdd)
         b.box(1.461 * i, 1.332, 1.591 * j, 0.051, 2.677, 0.167, aluminium)
@@ -341,12 +360,31 @@ export function productFloor(W) {
   }
   b.box(19.477, 8.256, 5.006, 3.944, 0.623, 0.239, 0xd8dad5)
   b.box(19.477, 7.946, 5.005, 3.963, 0.021, 0.251, aluminium)
+  // Ribbed gable linings at the two ends of the sample room. The narrow
+  // daylight slot runs between them, just above the black supply ducts.
+  for (const z of [4.931, -15.201]) {
+    const height = 4.231
+    for (let j = -34; j <= 34; j++) {
+      const dx = j * 0.263,
+        h = height - 0.422 * Math.abs(dx)
+      const y = 8.296 + h * 0.5
+      b.box(19.498 + dx, y, z, 0.261, h, 0.106, j % 5 === 2 ? 0xedece6 : 0xf2f2ee)
+      b.box(19.622 + dx, y, z, 0.018, h, 0.143, white)
+    }
+    b.box(19.497, 8.313, z, 18.241, 0.196, 0.363, 0xcecfc9)
+    b.box(19.497, 8.211, z, 18.216, 0.044, 0.355, white)
+    for (const side of [-1, 1]) {
+      const a = Math.atan(0.422)
+      b.box(19.498 + side * 4.472, 10.646, z, 9.74, 0.172, 0.252, 0xf4f4ef, 0, 0, -side * a)
+      b.box(19.498 + side * 4.472, 10.697, z, 9.753, 0.104, 0.314, white, 0, 0, -side * a)
+    }
+  }
   // Yellow strips continue under the separate rows. The west strip stops
   // short of the stair opening and the turn behind the guardrail.
-  rug(b, 26.057, -6.179, 6.591, 17.746, 0xc8ae56)
-  rug(b, 26.062, 6.199, 6.589, 5.064, 0xc8ae56)
-  rug(b, 13.007, -8.892, 6.588, 12.349, 0xc8ae56)
-  rug(b, 14.952, -0.01, 2.698, 5.414, 0xc8ae56)
+  rug(b, 26.057, -6.031, 6.591, 18.042, 0xd6bd5a)
+  rug(b, 26.062, 6.199, 6.589, 5.064, 0xd6bd5a)
+  rug(b, 13.007, -8.892, 6.588, 12.349, 0xd6bd5a)
+  rug(b, 14.952, 0.138, 2.698, 5.709, 0xd6bd5a)
   productDesk(b, S, 26.62, -12.49, 3, 2)
   productDesk(b, S, 26.611, -7.954, 3, 6)
   productDesk(b, S, 26.612, -3.294, 3, 1)

@@ -60,7 +60,65 @@ function exterior(W) {
   floor(b, 8.118, 12.593, 2.174, 4.737, 'tile', 0.009, 5.038)
   const eaves = 8.536,
     rise = 4.491
-  pitchedRoof(r, 19.498, -2, 21.333, 48.098, eaves, rise, 0x767e83, 4.186, 6.822)
+  const veil = glazing(0xe9f4f8, 0.576, 0.429)
+  veil.metalness = 0.092
+  veil.roughness = 0.33
+  W.glass.push((hour) => {
+    veil.opacity = [0.562, 0.46, 0.202][hour]
+    veil.emissive.setHex([0xe9f4fa, 0xffc989, 0x89aad5][hour]).multiplyScalar([0.97, 0.71, 0.037][hour])
+  })
+  const span = 4.913
+  pitchedRoof(r, 19.498, -2, 21.333, 48.098, eaves, rise, 0x767e83, span, 6.822, veil)
+  // The inner frames and aluminium pressure caps sit below the roof panels.
+  const slope = rise / (21.333 / 2),
+    length = 48.098 - 6.822 * 2
+  for (const side of [-1, 1]) {
+    const half = span / 2
+    for (const u of [0.076, half * 0.53, half - 0.091]) {
+      const y = eaves + rise - slope * u
+      r.box(19.498 + u * side, y - 0.086, -2, 0.061, 0.127, length, 0xe8e9e7)
+      r.box(19.498 + u * side, y - 0.131, -2, 0.081, 0.047, length, white)
+    }
+    for (let j = 0; j < 21; j++) {
+      const z = -2 - length / 2 + 1.71 * j
+      const angle = -Math.atan(slope) * side
+      const x = 19.498 + side * span * 0.25
+      r.box(
+        x,
+        eaves + rise - slope * half * 0.5 - 0.055,
+        z,
+        half * Math.hypot(1, slope),
+        0.101,
+        0.129,
+        0xf0efed,
+        0,
+        0,
+        angle,
+      )
+      r.box(
+        x,
+        eaves + rise - slope * half * 0.5 - 0.113,
+        z,
+        half * Math.hypot(1, slope),
+        0.032,
+        0.153,
+        white,
+        0,
+        0,
+        angle,
+      )
+    }
+    r.box(
+      19.498 + side * (half + 0.024),
+      eaves + rise - slope * half - 0.13,
+      -2,
+      0.22,
+      0.243,
+      length,
+      0xeaeae5,
+    )
+  }
+  r.box(19.498, eaves + rise - 0.149, -2, 0.155, 0.155, length, 0xebebe9)
   gridded(b, 19.511, 21.935, 20.938, 16, 0)
   S.wall(19.511, 21.919, 21.008, 0.309, 8.542, 0, { glass: true })
   gable(r, 19.498, 21.932, eaves, 21.098, rise, 0, dark, windowGlass)
@@ -82,20 +140,23 @@ function exterior(W) {
     if ((z > -5.67 && z < -1.85) || (z > 2.45 && z < 5.74)) continue
     // From above the yellow workstations, the east blinds read as light
     // frames. Leave more daylight between those full-height fins.
-    if (z > -14.92 && z < 9.14 && j % 6 !== 0) {
+    if (z > -16.37 && z < 9.14) {
       b.box(30.317, 2.218, z, 0.694, 4.289, 0.084, j % 4 === 1 ? 0x925444 : 0x873d2c, -0.113)
       continue
     }
     b.box(30.317, 4.311, z, 0.694, 8.476, 0.084, j % 4 === 1 ? 0x925444 : 0x873d2c, -0.113)
     b.box(30.631, 4.323, z + 0.037, 0.078, 8.509, 0.088, 0xb96746)
   }
+  for (const z of [-13.134, -8.782, -4.421, -0.074, 4.271, 8.634]) {
+    b.box(30.248, 6.412, z, 0.414, 3.964, 0.091, 0xd2cec3, -0.191)
+  }
   for (let j of [0.188, 4.446, 8.443]) b.box(30.312, j, -5.322, 0.699, 0.106, 40.977, 0x6d5445)
   S.wall(30.345, -5.341, 0.777, 41.025, 8.824)
   // Filtered daylight behind the west wall of the second-floor sample room.
   for (let i = 0; i < 55; i++) {
     const z = -15.12 + i * 0.362
-    if (z > -3.02 && z < -0.19) continue
-    b.box(8.808, 6.413, z, 0.276, 3.812, 0.074, i % 5 === 1 ? 0xa04448 : 0x963537, 0.098)
+    if ((z > -3.02 && z < -0.19) || i % 5 === 0) continue
+    b.box(8.808, 6.413, z, 0.204, 3.812, 0.066, i % 5 === 1 ? 0xa04448 : 0x963537, 0.098)
     b.box(8.932, 6.412, z - 0.01, 0.022, 3.82, 0.04, 0xba635d, 0.098)
   }
   // An open, double-height display hall with a projecting lift bridge.

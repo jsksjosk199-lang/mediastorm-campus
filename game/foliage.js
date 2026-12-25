@@ -9,7 +9,7 @@ function sprig(kind) {
     ['#5d702e', '#69844a', '#8da059', '#627b3e', '#4e6334', '#829944'],
     ['#465733', '#426246', '#657648', '#789053', '#819e5c', '#7d9751'],
     ['#547537', '#536f34', '#91ab57', '#a6b966', '#748e3c', '#9ba840'],
-    ['#566151', '#68715e', '#677460', '#4c5946', '#74806a', '#556049'],
+    ['#626759', '#737b68', '#6f7d66', '#535d4a', '#7f896c', '#5b6955'],
     ['#527742', '#7e9151', '#5f7b36', '#737839', '#9d8439', '#779051'],
   ][kind % 5]
   const near = kind === 3
@@ -19,7 +19,7 @@ function sprig(kind) {
         g.save()
         g.translate(x, y)
         g.rotate(a)
-        const d = size * (near ? 0.163 : 0.298)
+        const d = size * (near ? 0.199 : 0.298)
         g.beginPath()
         g.moveTo(0, 0)
         g.bezierCurveTo(-d, -size * 0.29, -d, -size * 0.66, 0, -size)
@@ -288,7 +288,7 @@ export function indoorTree(b, x, y, z) {
           .clone()
           .multiplyScalar(Math.cos(phi))
           .addScaledVector(frames.binormals[i], Math.sin(phi))
-        const u = p.clone().addScaledVector(normal, rad * (0.96 + rng() * 0.078))
+        const u = p.clone().addScaledVector(normal, rad * (0.882 + rng() * 0.147))
         const value = 0.8 + 0.19 * rng() + 0.077 * Math.cos(phi * 3)
         positions.push(u.x, u.y, u.z)
         normals.push(normal.x, normal.y, normal.z)
@@ -308,11 +308,11 @@ export function indoorTree(b, x, y, z) {
       const t = 0.219 + 0.106 * j + 0.028 * rng(),
         p = main.getPointAt(t)
       const phi = k * 2.29 + j * 2.382 + 0.276 * rng(),
-        reach = (0.866 + 0.862 * rng()) * (1.397 - t * 0.449)
-      const high = Math.max(3.44 + rng() * 0.367, p.y + 0.752 + rng() * 0.619)
+        reach = (0.855 + 0.754 * rng()) * (1.397 - t * 0.449)
+      const high = Math.max(3.38 + rng() * 0.421, p.y + 0.688 + rng() * 0.583)
       const tip = V(
         p.x * 0.82 + Math.sin(phi) * reach,
-        Math.min(4.879, high),
+        Math.min(4.652, high),
         p.z * 0.888 + Math.cos(phi) * reach,
       )
       const middle = p
@@ -354,16 +354,16 @@ export function indoorTree(b, x, y, z) {
           let s = 0.431 + rng() * 0.374
           // A trained olive has air between the two lowest forks. Thin it
           // toward the centre without changing the branch seed downstream.
-          if (o.y < 2.814 && Math.abs(o.x) < 1.034) s *= 0.385
+          if (o.y < 2.532 && Math.abs(o.x) < 0.802) s *= 0.581
           if (o.y < 2.354) s *= 0.56
-          if (o.y > 4.54) s *= 0.812
+          if (o.y > 4.54) s *= 0.761
           twigs.push([
             o,
             ang + 0.791 * l,
             0.445 + 0.671 * rng(),
-            s * 0.935,
-            s * 0.946,
-            0.516 + rng() * 0.267,
+            s * 1.087,
+            s * 1.076,
+            0.587 + rng() * 0.318,
           ])
         }
       }
@@ -384,6 +384,19 @@ export function indoorTree(b, x, y, z) {
         geo,
         new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.886, envMapIntensity: 0.176 }),
       )
+      // Sparse sprays coming back off the lateral shoots catch the roof light.
+      const spray = random(618226)
+      for (const [o, a, e, w, h, c] of twigs.slice()) {
+        if (o.y < 2.136 || spray() < 0.45) continue
+        twigs.push([
+          o,
+          a + 0.929 + spray() * 0.728,
+          e - 0.225,
+          w * 0.676,
+          h * 0.658,
+          c * (0.911 + spray() * 0.36),
+        ])
+      }
       leafCloud(b, twigs, 3)
     },
     0.883,

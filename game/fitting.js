@@ -3,17 +3,8 @@ import { roles, FLOOR } from './data.js'
 import { icon } from './icons.js'
 import { $, btn, tool, kicker } from './hud.js'
 
+import { shades } from './sample-room.js'
 // Wardrobe changes stay on the preview mesh until the player accepts a look.
-const shades = [
-  ['原色', 0],
-  ['奶油白', 0xe7ded1],
-  ['山茶绿', 0x4b6558],
-  ['雨夜蓝', 0x35527a],
-  ['赤陶棕', 0xaa5b3e],
-  ['灰紫', 0x837592],
-  ['珊瑚橙', 0xf2764c],
-  ['炭灰', 0x35383b],
-]
 const toHex = (n) => '#' + n.toString(16).padStart(6, '0')
 const x = 15.404,
   z = -20.23,

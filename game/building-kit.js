@@ -296,7 +296,19 @@ export function portal(W, b, wid, side) {
   W.space.wall(x + 0.95 * side, z, 2.14, wid, h - top, top)
   slidingDoor(W, x + 0.718 * side, z, doorWidth - 0.061, top - 0.058, rot, aluminium, true)
 }
-export function pitchedRoof(b, x, z, w, d, eaves, rise, c = 0x727c81, slot = 3.46, skyClear = 6.78) {
+export function pitchedRoof(
+  b,
+  x,
+  z,
+  w,
+  d,
+  eaves,
+  rise,
+  c = 0x727c81,
+  slot = 3.46,
+  skyClear = 6.78,
+  roofGlass = glass,
+) {
   const half = w / 2,
     a = Math.atan2(rise, half),
     length = Math.sqrt(half * half + rise * rise)
@@ -356,7 +368,7 @@ export function pitchedRoof(b, x, z, w, d, eaves, rise, c = 0x727c81, slot = 3.4
       z,
       0,
       () => {
-        b.plane(0, 0, 0, (slot * 0.5) / Math.cos(a), d - skyClear * 2, 0, -PI / 2, glass)
+        b.plane(0, 0, 0, (slot * 0.5) / Math.cos(a), d - skyClear * 2, 0, -PI / 2, roofGlass)
       },
       1,
       0,

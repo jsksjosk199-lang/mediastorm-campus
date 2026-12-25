@@ -285,7 +285,7 @@ export const stops = [
     source: 1,
     time: 682,
     pl: 8,
-    view: { x: 16.943, z: -5.139, y: 4.5, yaw: 0.493, pitch: 0.056, eye: 1.605, fov: 64.148 },
+    view: { x: 16.337, z: -2.139, y: 4.5, yaw: 0.4215, pitch: 0.106, eye: 1.224, fov: 55.486 },
   },
   {
     name: '天窗下的茶水台',
@@ -293,7 +293,16 @@ export const stops = [
     source: 1,
     time: 688,
     pl: 8,
-    view: { x: 19.478, z: -16.11, y: 4.5, yaw: 3.14159, pitch: -0.223, fov: 64.54, eye: 1.65 },
+    view: {
+      x: 19.535,
+      z: -16.051,
+      y: 4.5,
+      yaw: 3.149,
+      pitch: -0.183,
+      fov: 68.571,
+      eye: 1.394,
+      rise: 0.011,
+    },
   },
   {
     name: '定焦镜头的刻度',
@@ -315,7 +324,7 @@ export const stops = [
     source: 1,
     time: 686,
     pl: 8,
-    view: { x: 14.416, z: -16.626, yaw: -0.364, pitch: -0.054, y: 4.5, eye: 1.174, fov: 55.646 },
+    view: { x: 19.211, z: -14.409, yaw: 0.581, pitch: -0.056, y: 4.5, eye: 1.113, fov: 46.57 },
   },
   {
     name: '快速滑梯起点',
