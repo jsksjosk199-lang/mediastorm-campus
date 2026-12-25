@@ -56,7 +56,7 @@ function simplifyActor(actor) {
   for (let j = 0; j < input.length; j += 3) {
     const a = input[j],
       type = Math.round(t.getW(a) * 8)
-    if (type === 2 || (type === 6 && t.getZ(a) > 0.53)) continue
+    if (type === 2) continue
     const group =
       type === 1 || type === 8
         ? p.getY(a) > 1.297 && Math.abs(p.getX(a)) < 0.127

@@ -78,6 +78,7 @@ export function neckline(m, a, first, top) {
     m.weights[index * 4 + 2] = 0
     m.weights[index * 4 + 3] = 0
   }
+  support(m, a, first, top)
   let prev = loop.map((i) => i + first)
   m.use('spine', 'head')
   const rings = [
@@ -130,4 +131,55 @@ export function neckline(m, a, first, top) {
   }
   m.neck = { first, end: m.headEnd, start, last: m.n }
   m.surfaces.push([start, m.n, 1])
+}
+
+// Continue the cervical cylinder into the cropped skull. The raw bottom
+// two rings pinch inwards by several mm just above the seam, which also
+// causes nearby verts to lean back towards the spine as we move upwards.
+function support(m, a, first, top) {
+  const head = m.b.head.userData.index,
+    spine = m.b.spine.userData.index
+  const bell = (x) => Math.exp(-x * x)
+  for (let i = first; i < m.headEnd; i++) {
+    const j = i * 3,
+      k = 4 * i
+    const h = 1000 * m.v[j + 1] - (top - 1642)
+    if (h < 1491 || h > 1551) continue
+    const x = m.v[j] * 1000,
+      z = m.v[j + 2] * 1000 - 4.8
+    const angle = Math.atan2(x, z),
+      front = Math.cos(angle),
+      side = Math.sin(angle)
+    const radius = Math.hypot(x, z)
+    const target =
+      (a.f ? 46.34 : 52.82) +
+      0.026 * (1511 - h) +
+      1.12 * front * front +
+      1.23 * bell((Math.abs(angle) - 1.18) / 0.314)
+    const weight =
+      unit((radius - target + 17) / 7.5) * unit((target + 11 - radius) / 9) * unit((1549 - h) / 23.8)
+    if (weight <= 0) continue
+    const dr = weight * (target - radius) * (target > radius ? 0.964 : 0.178)
+    m.v[j] += side * dr * 0.001
+    m.v[j + 2] += front * dr * 0.001
+    const f = unit((h - 1440) / 147)
+    const w = f * f * (3 - 2 * f)
+    // Never replace jaw weights near the chin or ear.
+    const pull = weight * (1 - unit((h - 1530) / 17))
+    let topSlot = -1,
+      baseSlot = -1
+    for (let n = 0; n < 4; n++) {
+      if (m.skin[k + n] === head) topSlot = k + n
+      if (m.skin[k + n] === spine) baseSlot = k + n
+    }
+    if (topSlot >= 0 && baseSlot >= 0) {
+      for (let n = 0; n < 4; n++) m.weights[k + n] *= 1 - pull
+      m.weights[topSlot] += w * pull
+      m.weights[baseSlot] += (1 - w) * pull
+    }
+    const base = color(a.skin, 0.811 + 0.027 * front - 0.065 * unit((h - 1500) / 31))
+    m.c[j] = lerp(m.c[j], base.r, 0.62 * pull)
+    m.c[j + 1] = lerp(m.c[j + 1], base.g, 0.62 * pull)
+    m.c[j + 2] = lerp(m.c[j + 2], base.b, 0.62 * pull)
+  }
 }

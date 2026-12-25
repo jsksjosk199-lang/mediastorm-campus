@@ -25,6 +25,22 @@ const gradient = (x, low, high) => {
   const t = mix01((x - low) / (high - low))
   return t * t * (3 - 2 * t)
 }
+// Resting commissure, Cupid's bow, upper/lower fullness, asymmetric lift,
+// response of the smile. These controls are independent of skin colour.
+const lipsByFace = {
+  he: [-0.71, 0.49, 0.32, 0.54, 0.19, 0.91],
+  lin: [-0.14, 0.68, -0.16, 0.41, -0.38, 0.86],
+  miao: [0.44, 0.82, 0.33, 0.79, -0.13, 0.97],
+  yan: [-1.03, 0.44, -0.32, 0.23, 0.28, 0.91],
+  qiu: [-0.59, 0.51, 0.43, 0.27, 0.31, 1.17],
+  bo: [-0.85, 0.81, 0.19, -0.12, -0.18, 0.74],
+  li: [0.16, 0.67, 0.51, 0.89, -0.16, 0.84],
+  gao: [-1.38, 0.25, -0.28, -0.08, -0.25, 0.86],
+  su: [-0.31, 0.39, -0.41, 0.78, 0.28, 1.11],
+  ran: [-0.35, 0.66, 0.54, 0.31, 0.23, 1.2],
+  ke: [0.24, 0.49, -0.31, 0.44, 0.33, 1.05],
+  zhi: [-0.15, 0.91, 0.48, 0.66, -0.46, 0.76],
+}
 export function identity(a) {
   const seed = a.s * 197 + a.style * 3991 + (a.id ? 200967 : 782)
   const r = random(seed)
@@ -41,7 +57,22 @@ export function identity(a) {
     a.skin,
   ]
   const [jaw, length, cheekbone, nose, distance, lift, lips, chin, brow, skin] = val
+  const lipSeed = random(seed + 65537)
+  const [corner, tubercle, upper, pad, skew, liftScale] = lipsByFace[a.id] || [
+    1.6 * lipSeed() - 1.27,
+    0.32 + lipSeed() * 0.57,
+    lipSeed() - 0.38,
+    lipSeed() - 0.09,
+    lipSeed() * 0.87 - 0.44,
+    0.74 + lipSeed() * 0.4,
+  ]
   return {
+    corner,
+    tubercle,
+    upper,
+    pad,
+    skew,
+    liftScale,
     jaw,
     length,
     cheekbone,
@@ -82,13 +113,13 @@ export function shapeFace(m, a, first, top) {
     const lips = bell((y - lip) / 21) * bell(u / 32) * gradient(z, 0, 18)
     const tip = bell(u / 14.5) * bell((y + 42) / 24) * gradient(z, 10, 27)
     const behind = gradient(z, -163, -38)
-    x += s * f.distance * eye + x * (f.jaw * jaw + f.cheekbone * cheek + f.lips * lips)
+    x += s * f.distance * eye + x * (f.jaw * jaw + f.cheekbone * cheek + (f.lips * 0.76 + 0.038) * lips)
     x += (x - s * 33) * (optics ? 0.028 : f.width) * eye
     y += (y + 1.1) * (optics ? 0.036 : f.eyelid) * eye + ((f.tilt * (u - 32)) / 14 + f.asym * s) * eye
     y += (optics ? 0.246 : 0.569) * f.lift * bell((u - 31) / 20) * bell((y - 1.6) / 7) * gradient(z, 9, 16)
     y += f.length * y * behind * gradient(-y, 3, 61) + f.chin * (y + 88) * gradient(-y, 88, 116) * depth
-    y -= (y - lip) * lips * (a.f ? 0.19 : 0.24)
-    y += f.mouth * lips + 0.7 * s * bell((u - 22) / 12) * lips
+    y -= (y - lip) * lips * (a.f ? 0.163 : 0.214)
+    y += f.mouth * lips + 0.28 * s * bell((u - 22) / 12) * lips
     z += f.nose * tip + f.nose * 0.36 * bell(u / 15) * bell((y + 7) / 38) * depth
     z += f.chin * 35 * bell((y + 108) / 18) * bell(u / 25) * depth
     z -= 2.35 * lips

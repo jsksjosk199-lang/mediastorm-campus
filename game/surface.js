@@ -99,6 +99,7 @@ varying float scalp;
 attribute vec4 follicle;
 varying vec4 vPlate;
 varying vec4 vSurface;
+varying vec2 vEyeKey;
 varying vec3 vDress;
 `
 const frag = `
@@ -112,6 +113,7 @@ uniform sampler2D portraitsTwo;
 uniform vec3 skinTone[31];
 uniform float skinLayer;
 varying vec4 vSurface;
+varying vec2 vEyeKey;
 varying vec3 vDress;
 uniform sampler2D filmDermis;
 uniform sampler2D filmHair;
@@ -185,11 +187,10 @@ if(part==8.){
 } else if(part==6.){
   vec4 lock=texture2D(filmHair, vSurface.xy);
   float alpha=lock.a;
-  float brow = step(.51,vSurface.z);
-  float edge=mix(.306,.212,brow)+.323*step(.785,vSurface.z);
+  float edge=.306;
   float hairDye=0.;
   float tendril=0.;
-  if(brow<.5&&scalp<.88){
+  if(scalp<.88){
     float pulled=1.-step(.03,vSurface.z)+step(.22,vSurface.z)*(1.-step(.30,vSurface.z))+step(.485,vSurface.z);
     float motion=mix(.353,-.078,pulled);
     float p=mm.x+motion*mm.y+.72*sin(mm.x*.187+mm.y*.056)+.24*sin(mm.x*.28-mm.y*.228);
@@ -209,16 +210,6 @@ if(part==8.){
   diffuseColor.rgb*=streak*streak*(.68+.39*alpha);
   diffuseColor.rgb*=1.+tendril;
   diffuseColor.rgb+=hairDye*vec3(.61,.339,.234);
-  if(brow>.5){
-    float weight=mix(.56,.28,step(.785,vSurface.z));
-    float strandCoord=mm.y*2.43-abs(mm.x)*.58+.019*mm.x*mm.x+mm.z*.08;
-    float endFade=1.-smoothstep(10.,24.,abs(abs(mm.x)-33.));
-    float browFade=.15+.76*(1.-smoothstep(.37,.95,alpha));
-    float stroke=sin(strandCoord)*sin(.722*strandCoord+mm.y)*micro;
-    diffuseColor.rgb*=1.+stroke*.139;
-    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.644,.353,.227),.28*(1.-endFade)+.39*browFade);
-    diffuseColor.rgb+=vec3(.49,.25,.18)*weight*(1.-smoothstep(.188,.841,alpha));
-  }
 } else if(part==1.){
   vec2 uvSkin = vSurface.xy;
   int doc=int(step(.5,uvSkin.x)+2.*step(.5,uvSkin.y));
@@ -238,7 +229,12 @@ if(part==8.){
     pigment=mix(pigment,vec3(dot(pigment,vec3(.37,.49,.14))),.124);
     float eyeArc=1.-smoothstep(7.,18.,abs(mm.y-1642.));
     pigment=mix(pigment,sqrt(pigment),eyeArc*.336);
+    // Keep painted cast shadows from doubling the shadow of a shaped corner.
+    float lipY=(vSurface.w*65535.-8192.)/78.;
+    float ends=smoothstep(12.,21.,abs(mm.x))*(1.-smoothstep(21.,30.,abs(mm.x)))*(1.-smoothstep(1.25,7.6,abs(lipY)));
+    pigment=mix(pigment,sqrt(pigment),ends*.78);
     tone=mix(tone,pigment,weight);
+    tone=mix(tone,vec3(1.),.211*ends);
   }
   diffuseColor.rgb*=tone;
   float noiseLine=grain*.88+.7*sin(mm.x*.673+mm.y*.067+sin(mm.x*.21+mm.y*.12))+micro*.64*sin(mm.x*4.13+mm.y*.562+1.6*sin(mm.x*.23-mm.z*.12+mm.y*.075));
@@ -250,6 +246,7 @@ if(part==8.){
   float mottled=mottling(floor(mm*.2))*(1.-smoothstep(2.,8.,spread));
   diffuseColor.rgb*=1.+micro*thread*.068+grain*.18+.052*mottled;
 } else if(part==2.){
+  if(vSurface.w>.265&&spread>2.4)discard;
   if(vSurface.z>.01){
     float u=vSurface.x,v=vSurface.y,k=vSurface.z;
     float center=(u-.5)*2.;
@@ -292,7 +289,7 @@ mat.onBeforeCompile = (s) => {
     s.vertexShader
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\n vSurface=textile; vDress=position; vPlate=follicle;',
+        '#include <begin_vertex>\n vSurface=textile; vDress=position; vPlate=follicle; vEyeKey=vec2(0.);',
       )
       .replace(
         '#include <color_vertex>',
@@ -325,8 +322,10 @@ mat.onBeforeCompile = (s) => {
       if(part==1.) {
         float fresnel=1.-max(dot(normal,normalize(vViewPosition)),0.);
         outgoingLight+=diffuseColor.rgb*vec3(.056,.022,.014)*fresnel;
-        float recess=(1.-step(1596.,mm.y))*smoothstep(.068,.82,scalp);
-        outgoingLight=mix(outgoingLight,vec3(.033,.0057,.0039)+diffuseColor.rgb*.071,.994*recess);
+        float inner=(vSurface.w*65535.-8192.)/78.;
+        float crease=1.-smoothstep(.99,3.25,abs(inner));
+        float recess=(1.-step(1596.,mm.y))*smoothstep(.339,.928,scalp)*(.29+.71*crease);
+        outgoingLight=mix(outgoingLight,vec3(.027,.0047,.0042)+diffuseColor.rgb*.055,.997*recess);
       }
       #include <opaque_fragment>
     `,
@@ -362,6 +361,7 @@ export function finishSkin(m, a, mesh) {
       surface[j + 3] = 65535
     }
   }
+  if (m.brow) for (let i = m.brow[0]; i < m.brow[1]; i++) surface[i * 4 + 3] = 17960
   if (m.knit)
     for (let i = m.knit[0]; i < m.knit[1]; i++) {
       surface[i * 4 + 3] = 0
@@ -399,7 +399,9 @@ export function finishSkin(m, a, mesh) {
     const k = (j >> 2) * 3
     const neck = T.MathUtils.smoothstep(m.v[k + 1], 1.509, 1.544)
     surface[j + 2] = Math.round(uv[i + 2] * neck)
-    surface[j + 3] = 8192
+    // One material code spans 8192 steps. Keep the signed, sub-millimetre
+    // lip coordinate inside that band, without another vertex fetch.
+    surface[j + 3] = 8192 + Math.round(78 * (m.lipTrack?.[i / 3] ?? 0))
   }
   mesh.geometry.setAttribute('textile', new T.Uint16BufferAttribute(surface, 4, true))
   const contact = new Uint8Array(m.n * 2)
@@ -442,8 +444,24 @@ export function finishSkin(m, a, mesh) {
       z = position.getZ(k)
     if (y > 1.534 || y < 1.412) continue
     const w =
-      T.MathUtils.smoothstep(y, 1.412, 1.486) * (1 - T.MathUtils.smoothstep(y, 1.501, 1.534)) * 0.884
-    local.set(x, 0.004, z - 0.005).normalize()
+      T.MathUtils.smoothstep(y, 1.412, 1.486) * (1 - T.MathUtils.smoothstep(y, 1.514, 1.539)) * 0.876
+    const h = 1000 * y
+    const front = T.MathUtils.smoothstep(z, 0.0, 0.051)
+    const muscle = Math.exp(
+      -Math.pow(
+        (Math.abs(Math.atan2(x, z - 0.005)) - 1.07 + 0.62 * T.MathUtils.smoothstep(1495 - h, 0, 72)) / 0.24,
+        2,
+      ),
+    )
+    local.set(x, 0.0042 + 0.0036 * muscle - 0.0019 * front, z - 0.005).normalize()
+    const seam = T.MathUtils.smoothstep(h, 1465, 1492) * (1 - T.MathUtils.smoothstep(h, 1520, 1536))
+    contact[k * 2] = Math.round(
+      T.MathUtils.lerp(
+        contact[k * 2],
+        Math.min(87, contact[k * 2] * 0.493 + 5),
+        seam * (0.65 + 0.34 * front),
+      ),
+    )
     vertexNormal.fromBufferAttribute(normal, k).lerp(local, w).normalize()
     normal.setXYZ(k, vertexNormal.x, vertexNormal.y, vertexNormal.z)
   }

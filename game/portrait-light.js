@@ -23,15 +23,29 @@ if (detail>.001) {
     float ear=smoothstep(66.,89.,loc.x)*(1.-smoothstep(27.,65.,abs(loc.y+19.)))*(1.-front);
     float tips=1.-smoothstep(765.,870.,mm.y);
     skinBloom=(.027+.32*ear+.10*nostril+.105*tips)*detail;
+    // Signed coordinate along the lip, before jaw, seal and smile skinning.
+    // The outer mouth is lit like skin. Only the wet inner edge occludes.
     float female=step(.5,vSurface.x);
-    float mouth = (loc.y+mix(79.,72.,female))-.0044*loc.x*loc.x;
-    lips=(1.-smoothstep(16.,27.,loc.x))*(1.-smoothstep(4.,11.,abs(mouth)))*front;
-    float corner=smoothstep(14.,20.,loc.x)*(1.-smoothstep(21.,25.,loc.x))*(1.-smoothstep(2.,5.8,abs(mouth)));
-    float seal=corner*(1.-smoothstep(120.,124.5,mm.z));
-    diffuseColor.rgb*=1.-seal*.178;
+    float mouth=(vSurface.w*65535.-8192.)/78.;
+    float xLip=loc.x*mix(.934,1.055,female);
+    float lipRidge=exp(-.057*(xLip-7.)*(xLip-7.));
+    float upperLip=smoothstep(-1.,.7,mouth);
+    float depth=mix(8.43,6.93+.76*lipRidge,upperLip);
+    float profile=depth*pow(max(0.,1.-.00193*xLip*xLip),.687);
+    float rim=(abs(mouth)-profile);
+    float corner=smoothstep(13.8,23.,xLip)*(1.-smoothstep(21.,27.,xLip))*(1.-smoothstep(.43,6.,abs(mouth)));
+    lips=(1.-smoothstep(16.5,24.,xLip))*(1.-smoothstep(-1.07,1.19,rim))*front;
+    float foldTrack=mm.x*.916+.089*mouth*sin(mm.x*.51)+.06*mm.x*mouth;
+    float crevice=fract(foldTrack*.65+.185*sin(foldTrack*2.21));
+    float lipLine=exp(-47.*(crevice-.5)*(crevice-.5))*micro;
+    float strokes=lipLine*smoothstep(.61,4.,abs(mouth));
+    float bowLight=(1.-smoothstep(.0,1.12,abs(rim+.16)))*lipRidge*upperLip;
+    diffuseColor.rgb*=1.+detail*front*vec3(.151,.13,.105)*bowLight;
+    diffuseColor.rgb*=1.+lips*detail*(vec3(.032,-.045,-.062)+.051*(.5-upperLip)-.065*strokes);
     float Tzone=(1.-smoothstep(4.,19.,loc.x))*(1.-smoothstep(31.,54.,abs(loc.y)))*front;
     float sheen=smoothstep(-15.,-8.,loc.y+15.)*(1.-smoothstep(49.,71.,loc.y))*front;
-    glaze=detail*(1.-.97*corner)*min(.165,lips*.082+Tzone*.12+sheen*.04+cheek*front*.051);
+    float wetStrip=smoothstep(-8.,-4.,mouth)*(1.-smoothstep(-4.5,-.4,mouth));
+    glaze=detail*(1.-.97*corner)*min(.247,lips*(.066+.132*wetStrip-.032*strokes)*(1.-scalp)+Tzone*.12+sheen*.04+cheek*front*.051);
     float box = smoothstep(14.,25.,loc.x)*(1.-smoothstep(41.,52.,loc.x))*front;
     float groove = exp(-.71*abs(loc.y-7.5+.016*(loc.x-34.)*(loc.x-34.)));
     diffuseColor.rgb*=1.-.098*box*groove*detail;

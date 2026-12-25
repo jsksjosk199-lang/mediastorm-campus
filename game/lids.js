@@ -1,5 +1,5 @@
-import { clamp, TAU } from './kit.js'
-import { color, mix } from './rig.js'
+import { clamp } from './kit.js'
+import { tearline } from './tearline.js'
 
 // Matching edge loops of the eye openings in the two cropped head meshes.
 // Each tear line follows the *deformed* face and copies its exact skin weights.
@@ -93,80 +93,7 @@ export function eyelidEdges(m, a, first) {
     for (const j of lower) apply(off + j, false)
     for (const j of upper) apply(off + j, true)
   }
-  const start = m.n
-  for (const s of [-1, 1])
-    for (const top of [true, false]) {
-      const loop = top ? upper : lower
-      const offset = s > 0 ? m.headEnd - 28 : first + (a.f ? 2167 : 2134)
-      const n = 6,
-        base = m.n
-      for (let j = 0; j < loop.length; j++) {
-        const v = offset + loop[j],
-          q = v * 3
-        const x = m.v[q] * 1000,
-          y = m.v[q + 1] * 1000,
-          z = m.v[q + 2] * 1000
-        const t = j / (loop.length - 1)
-        const thickness = Math.min(1, Math.sin(t * Math.PI) * 2.15)
-        const width = 0.015 + (top ? (a.f ? 0.507 : 0.453) : 0.307) * thickness
-        const tint = top ? mix(0x59332e, a.hair, 0.55) : mix(a.skin, 0x8d433c, 0.4)
-        const wet = mix(tint, 0xf9dfc6, 0.334)
-        for (let k = 0; k < n; k++) {
-          const radius = (k * TAU) / n,
-            dy = Math.sin(radius),
-            dz = Math.cos(radius)
-          const c = top ? color(tint, 0.67 + 0.3 * dy) : k === 1 ? wet : color(tint, 0.88 + 0.105 * dz)
-          const u = m.n
-          m.vert(x, y + (top ? 0.04 : -0.22) + dy * width, z + 0.49 + dz * width, c)
-          for (let l = 0; l < 4; l++) {
-            m.skin[4 * u + l] = m.skin[4 * v + l]
-            m.weights[4 * u + l] = m.weights[4 * v + l]
-          }
-          if (j) {
-            const p = base + (j - 1) * n + k,
-              r = base + (j - 1) * n + ((k + 1) % n)
-            if (s > 0) m.i.push(p, p + n, r, p + n, r + n, r)
-            else m.i.push(p, r, p + n, p + n, r, r + n)
-          }
-        }
-      }
-    }
-  m.surfaces.push([start, m.n, 4])
-  // Tiny lash fans are rooted in the upper rim. The base, tip and two
-  // intermediate sections use the same eyelid weights, even in a full blink.
-  const lashes = m.n
-  for (const s of [-1, 1]) {
-    const offset = s > 0 ? m.headEnd - 28 : first + (a.f ? 2167 : 2134)
-    for (let i = 2; i < upper.length - 2; i++) {
-      const v = offset + upper[i]
-      const x = 1e3 * m.v[v * 3],
-        y = 1e3 * m.v[v * 3 + 1],
-        z = 1e3 * m.v[v * 3 + 2]
-      for (let j = 0; j < 3; j++) {
-        const length = (a.f ? 4.05 : 2.98) * (0.76 + 0.22 * Math.sin(i * 5.61 + j))
-        const p = m.n,
-          c = mix(a.hair, 0x533429, 0.29)
-        const u = length * (j - 1) * 0.304 + (i - 4) * 0.307
-        for (const t of [0, 0.54, 1]) {
-          for (const side of [-1, 1]) {
-            const k = m.n
-            m.vert(
-              x + s * (u * t + (j - 1) * 0.536) + side * (0.208 - 0.19 * t),
-              y + 0.036 + length * t * t * 0.545,
-              z + 0.76 + length * t,
-              c,
-            )
-            for (let d = 0; d < 4; d++) {
-              m.skin[k * 4 + d] = m.skin[v * 4 + d]
-              m.weights[k * 4 + d] = m.weights[v * 4 + d]
-            }
-          }
-        }
-        m.i.push(p, p + 1, p + 2, p + 2, p + 1, p + 3, p + 2, p + 3, p + 4, p + 4, p + 3, p + 5)
-      }
-    }
-  }
-  m.surfaces.push([lashes, m.n, 2])
+  tearline(m, a, first, upper, lower)
 }
 
 // A light Catmull-Clark smoothing step on original quads. Only affect the

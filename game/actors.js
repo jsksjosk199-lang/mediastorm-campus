@@ -99,7 +99,7 @@ export function createActor(desc) {
       b.spine.rotation.x += 0.214 * plant * sit + 0.342 * lean
       b.head.rotation.x -= 0.218 * lean
     }
-    const speaking = expression(b, t, phase, chat, wave, turn, opts)
+    const speaking = expression(b, t, phase, chat, wave, turn, opts, look.features)
     for (let i = 0; i < 2; i++) {
       const s = i ? 1 : -1,
         angle = gait + PI * i

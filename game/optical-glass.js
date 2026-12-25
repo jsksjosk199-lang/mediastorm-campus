@@ -6,10 +6,10 @@ import { T, TAU } from './kit.js'
 const coating = new T.MeshStandardMaterial({
   color: 0x889dab,
   metalness: 0.91,
-  roughness: 0.161,
+  roughness: 0.111,
   envMapIntensity: 1.27,
   transparent: true,
-  opacity: 0.071,
+  opacity: 0.042,
   depthWrite: false,
   side: T.FrontSide,
 })
@@ -20,8 +20,10 @@ coating.onBeforeCompile = (s) => {
      float cosine=clamp(dot(normal,normalize(vViewPosition)),0.,1.);
      float fresnel=pow(1.-cosine,3.);
      float luma=dot(outgoingLight,vec3(.213,.715,.072));
-     diffuseColor.a=(opacity+.21*fresnel+.059*smoothstep(.74,3.,luma));
-     outgoingLight=outgoingLight*vec3(.74,.94,1.035)+vec3(.052,.075,.112);
+     diffuseColor.a=(opacity+.175*fresnel+.023*smoothstep(.74,3.,luma));
+     // A thin antireflection layer with a restrained green-violet shift.
+     vec3 ar=mix(vec3(.694,1.12,1.04),vec3(.931,.859,1.2),smoothstep(.02,.55,1.-cosine));
+     outgoingLight=ar*outgoingLight/(1.+.28*luma)+vec3(.037,.062,.094);
      #include <opaque_fragment>
    `,
   )

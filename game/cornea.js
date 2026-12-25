@@ -86,9 +86,13 @@ if(abs(textile.w-.375)<.015){
   vec4 localEye=follicle*48.-24.;
   float height=max(.01,localEye.z+localEye.w);
   vec3 toward=isOrthographic?vec3(0.,0.,1.):-(modelViewMatrix*vec4(transformed,1.)).xyz;
-  vec3 viewInSkull=normalize(toward*mat3(modelViewMatrix)*head);
+  // boneMatX already includes the actor's world rotation. Undo the
+  // attached skin's inverse bind before transforming the view direction.
+  mat3 skull=mat3(bindMatrixInverse)*head;
+  vec3 viewInSkull=normalize(toward*mat3(modelViewMatrix)*skull);
   vDress=vec3(localEye.xy-gaze.xy,textile.x*8.58905)*.001;
   vPlate=vec4(localEye.xy,localEye.z+top.y*min(1.,(height+.48)/12.4),localEye.w-bottom.y*min(1.,height/5.));
+  vEyeKey=normalize(vec3(-.62,.656,.431)*mat3(modelMatrix)*skull).xy;
   vSurface.xy=viewInSkull.xy;
   vSurface.z=textile.y;
   scalp=textile.z*2.-1.;
@@ -100,50 +104,80 @@ export const eyeColor = `
 float ocularSheen=0.;
 vec3 cornealLight=vec3(0.);
 if(part==3.){
-  // The pupil is slightly recessed. Refracted rays displace its apparent
-  // position across a curved cornea. Use a finite pupil even in bright sun.
   float radius=mm.z;
   vec2 p=mm.xy;
   vec2 ray=vSurface.xy;
-  vec2 irisUV=(p-.97*ray)/radius;
+  vec3 toEye=normalize(vec3(ray,sqrt(max(.001,1.-dot(ray,ray)))));
+  // Fit a spherical tear film over a recessed iris. Intersect the ray
+  // *after* refraction with the iris plane in millimetres. At the limbus
+  // the cap falls back into the sclera instead of folding at grazing views.
+  float rho=8.394;
+  float crown=sqrt(max(2.49,rho*rho-dot(p,p)));
+  vec3 capNormal=normalize(vec3(p,crown));
+  vec3 transmitted=refract(-toEye,capNormal,.741);
+  float distanceToIris=max(.47,3.49-rho+crown);
+  vec2 offsetUV=distanceToIris*transmitted.xy/max(.443,-transmitted.z);
+  float bounds=1.-smoothstep(.922,1.39,length(p)/radius);
+  vec2 irisUV=(p+mix(-ray*.692,offsetUV,bounds))/(radius*.951);
   float r=length(irisUV);
-  float feather=clamp(.47*spread/radius,.017,.49);
-  float iris=1.-smoothstep(.98-feather,1.02+feather,r);
-  float pupil=.397+.075*vSurface.z;
-  float pupilMask=1.-smoothstep(pupil-feather,pupil+feather,r);
+  float feather=clamp(.47*spread/radius,.018,.49);
+  float day=.65;
+  #if NUM_HEMI_LIGHTS > 0
+   day=clamp((hemisphereLights[0].skyColor.g-.38)*.866,0.,1.);
+  #endif
+  // A translucent limbal ring, a collarette with short radial crypts and a
+  // warmer lower crescent seen through the bevel. Keep the pupil round.
+  float pigment=vSurface.z;
   float azimuth=atan(irisUV.y,irisUV.x+.000001);
-  float spoke=azimuth*39.+.6*sin(azimuth*13.)+sin(azimuth*9.+r*7.);
-  float threads=sin(spoke)*sin(spoke*.64)+.4*sin(spoke*2.+r*3.);
-  float ring=smoothstep(.487,.562,r)*(1.-smoothstep(.62,.718,r));
-  float crypt=(.206*threads+.25*ring)*micro;
-  float border=smoothstep(.747,1.,r);
-  vec3 irisColour=mix(vec3(.023,.011,.012),vec3(.065,.030,.017),vSurface.z);
-  irisColour*=max(.22,1.+crypt-.36*irisUV.y-.43*border);
-  irisColour=mix(irisColour,vec3(.0034,.0029,.0043),pupilMask);
+  float spokes=azimuth*76.+1.61*sin(azimuth*17.+2.*r)+.656*sin(azimuth*31.-r*5.);
+  float tissue=sin(spokes)*sin(azimuth*39.+r)+.34*sin(spokes*2.+r*3.);
+  float radiusAtEdge=r+.006*micro*tissue;
+  float iris=1.-smoothstep(.966-feather,1.061+feather,radiusAtEdge);
+  float pupil=.49+.05*pigment-.147*day;
+  float pupilMask=1.-smoothstep(pupil-.013-feather,pupil+.009+feather,r);
+  float lace=exp(-pow(abs(r-pupil-.129-.031*sin(spokes*.5))*17.,2.));
+  float border=smoothstep(.758,1.028,radiusAtEdge);
+  vec3 irisColour=mix(vec3(.035,.017,.012),vec3(.082,.038,.023),pigment);
+  irisColour*=max(.25,1.+micro*(.43*tissue+.211*lace)-.61*irisUV.y);
+  irisColour+=vec3(.037,.014,.003)*lace*micro;
+  irisColour=mix(irisColour,vec3(.0125,.0092,.011),border*.978);
+  irisColour=mix(irisColour,vec3(.0031,.0025,.0037),pupilMask);
   vec2 socket=vPlate.xy;
-  float upper=1.-smoothstep(-1.1,4.47,vPlate.z);
-  float lower=1.-smoothstep(-.41,1.47,vPlate.w);
-  float edge=smoothstep(7.3,14.,abs(socket.x));
-  float canal=smoothstep(9.84,13.331,-socket.x*scalp);
-  float red=max(upper*.55,lower*.63)+edge*.63;
-  vec3 sclera=diffuseColor.rgb*vec3(.80,.865,.95);
-  sclera=mix(sclera,vec3(.417,.213,.162),min(1.,red*.39+canal*.85));
-  float perfusion=sin(atan(socket.y+1.,abs(socket.x)-12.)*6.+.54*sin(socket.x*2.4)+socket.y);
-  sclera*=1.-vec3(.017,.077,.083)*smoothstep(.92,1.,perfusion)*edge*micro;
-  float attenuation=1.-min(.9,.616*upper+.303*lower+.315*edge);
+  float upper=1.-smoothstep(-.487,5.16,vPlate.z);
+  float lower=1.-smoothstep(-.371,1.59,vPlate.w);
+  float edge=smoothstep(5.42,13.44,abs(socket.x));
+  float canal=smoothstep(8.63,12.4,-socket.x*scalp);
+  float tissueDepth=max(upper*.54,lower*.41)+edge*.51;
+  vec3 sclera=diffuseColor.rgb*vec3(.837,.858,.894);
+  float caruncle=smoothstep(.42,.99,canal+lower*canal*.33);
+  sclera=mix(sclera,vec3(.497,.212,.175),min(.944,tissueDepth*.327+caruncle*.828));
+  // Tiny branching vessels at the corners and a soft blue scleral edge.
+  float path=socket.y*.67+.245*sin(socket.x*1.47)+.136*sin(socket.x*3.1+socket.y);
+  float veins=sin(path*6.22+socket.x*socket.y*.16);
+  sclera*=1.-vec3(.018,.15,.128)*smoothstep(.824,.99,veins)*edge*micro;
+  sclera=mix(sclera,vec3(.167,.156,.193),.489*(1.-smoothstep(.96,1.234,r)));
+  float attenuation=1.-min(.86,.591*upper+.196*lower+.289*edge);
   diffuseColor.rgb=mix(sclera,irisColour,iris)*attenuation;
   retina=iris*detail;
   ocularSheen=detail*attenuation;
-  // Two differently sized reflections of the sky and a warm edge light,
-  // positioned on the outer cornea, not painted onto the iris.
-  vec2 reflected=p/radius-ray*.76;
-  vec2 offset=reflected-vec2(-.324,.353);
-  float highlight=length(offset*vec2(.81,1.25));
-  float delta=clamp(spread/radius,.012,.43);
-  vec2 spot=reflected-vec2(.342,-.37);
-  float glow=(1.-smoothstep(.045-delta*.32,.107+delta*.71,highlight));
-  float glint=1.-smoothstep(.023-delta*.21,.06+delta*.57,length(spot));
-  float sky=smoothstep(.20,.53,reflected.y)*(1.-smoothstep(.55,.94,length(reflected)));
-  cornealLight=(vec3(.673,.774,.82)*(glow+.126*sky)+vec3(.47,.349,.226)*glint)*ocularSheen;
+  // The overhead diffuser and the darker window mullions are reflected
+  // in the moving corneal normal. The window direction is fixed in world space.
+  vec3 bounce=reflect(-toEye,capNormal);
+  float delta=clamp(spread/rho,.009,.362);
+  vec2 windowUV=bounce.xy-vec2(-.387,.462)-vEyeKey*vec2(.179,.188);
+  vec2 panels=abs(windowUV+vec2(.077*windowUV.y,0.));
+  float borderDistance=max(panels.x*.72,panels.y);
+  float windowShape=(1.-smoothstep(.109-.42*delta,.133+1.23*delta,borderDistance));
+  float louvre=.347+.61*smoothstep(.005,.037+delta,abs(panels.x-.029));
+  float glow=windowShape*mix(louvre,.81,1.-micro)+.24*exp(-37.*dot(windowUV,windowUV));
+  float strip=length((bounce.xy-vec2(.321,-.336))*vec2(.617,1.5));
+  float sparkle=1.-smoothstep(.047-delta*.32,.066+delta*.67,strip);
+  float sky=smoothstep(.05,.74,bounce.y)*(1.-smoothstep(.57,1.045,length(bounce.xy)));
+  float coverage=smoothstep(-.1,.68,bounce.z)*(1.-smoothstep(.89,1.21,r));
+  vec3 skyColor=mix(vec3(.44,.602,.93),vec3(.836,.947,1.),day);
+  cornealLight=coverage*ocularSheen*(skyColor*(glow+.133*sky)+vec3(.384,.281,.167)*sparkle);
+  float tear=(1.-smoothstep(.08,.463+.213*spread,abs(vPlate.w-.11)));
+  float sparkleLine=.423+.565*sin(socket.x*.78+3.7*lower);
+  cornealLight+=tear*detail*skyColor*(.074+.182*sparkleLine)*(.7+.297*edge);
 }
 `

@@ -8,6 +8,7 @@ const mobile = { MOBILE: '1', W: '390', H: '844', RATIO: '1.3' }
 const tests = {
   loading: {},
   startup: {},
+  'eye-line': {},
   'crew-levels': {},
   'crew-levels:touch': mobile,
   comparison: {},

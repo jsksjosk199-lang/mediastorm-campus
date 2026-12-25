@@ -1,7 +1,8 @@
 import { clamp, T, random } from './kit.js'
 import { eyelidEdges, finishContours } from './lids.js'
 import { neckline } from './neck.js'
-import { hairstyle, lash } from './groom.js'
+import { hairstyle } from './groom.js'
+import { brows } from './brows.js'
 import { eyes } from './cornea.js'
 import { identity, spectacles, shapeFace } from './identity.js'
 import { bytes, color } from './rig.js'
@@ -72,7 +73,11 @@ export function face(m, a, top = 1642) {
   const lip = f ? -73 : -81
   const faceIndex = a.s * 3.42 + a.style * 4.53
   const ridge = (f ? -0.86 : 0.41) + 1.774 * Math.cos(faceIndex)
-  const smile = 2.81 + 1.71 * Math.sin(faceIndex * 0.719)
+  const form = a.features
+  const smile = form.corner
+  // Distance above or below the lip seal in the neutral topology. Preserve
+  // it through jaw and corner poses so the lip material follows the muscle.
+  m.lipTrack = []
   const cheekFull = 1.34 * Math.sin(faceIndex * 1.307)
   const warm = new T.Color(f ? 0xd27763 : 0xb66550),
     lipC = new T.Color(f ? 0xbd635f : 0xa56155)
@@ -111,7 +116,7 @@ export function face(m, a, top = 1642) {
       )
       if (lips < 1.25) {
         col.lerp(lipC, (f ? 0.173 : 0.103) * clamp01((1.195 - lips) * 2.85))
-        col.multiplyScalar(1 - 0.54 * Math.exp(-sq(seam / 1.59)) + 0.09 * Math.exp(-sq((seam + 6) / 2.21)))
+        col.multiplyScalar(1 - 0.31 * Math.exp(-sq(seam / 1.03)) + 0.09 * Math.exp(-sq((seam + 6) / 2.21)))
       }
       if (!f && y < -53 && u < 50) col.multiplyScalar(1 - 0.093 * clamp01((-y - 58) / 33))
       if (a.beard && lips > 1.22) {
@@ -150,13 +155,14 @@ export function face(m, a, top = 1642) {
           0.099 * lidShade +
           0.075 * glow -
           underCap -
-          0.13 * shadeM,
+          0.064 * shadeM,
       )
     }
     let w = clamp01((lip - y + 0.5) / 8) * clamp01((z + 47) / 65)
     const local = m.n - first
     const edge = lowerLip[+f].has(local)
     const lipY = y - lip
+    m.lipTrack.push(Math.max(-16, Math.min(16, lipY - 1.23 * sq(u / 25))))
     if (z > 3 && u < 29 && Math.abs(lipY) < 17) {
       const fade = clamp01((23.8 - u) / 8.07) * clamp01((z - 6) / 11)
       const tune = edge ? 1 : clamp01((-lipY - 0.45) * 1.65)
@@ -170,8 +176,8 @@ export function face(m, a, top = 1642) {
       // bright trim lights reflect into the oral cavity along the lower rim.
       const recess = clamp01((inner + 0.226 - z + 0.582 * outer) / 1.137)
       const ridge = clamp01((3.24 - Math.abs(lipY)) / 1.93) * clamp01((25.44 - u) / 2.42)
-      m.oral.push([m.n, Math.round(255 * ridge * Math.max(recess, 0.925 * outer))])
-      col.multiplyScalar(1 - 0.384 * Math.max(seal, outer))
+      m.oral.push([m.n, Math.round(255 * ridge * Math.max(recess, 0.34 * outer))])
+      col.multiplyScalar(1 - 0.161 * Math.max(seal, outer))
     }
     m.d = m.b.jaw.userData.index
     if (y >= -3 && y < 17 && u > 13 && u < 53 && z > 8) {
@@ -188,7 +194,30 @@ export function face(m, a, top = 1642) {
         (ridge * Math.exp(-sq(u / 14) - sq((y + 38) / 23)) +
           cheekFull * Math.exp(-sq((u - 44) / 23) - sq((y + 31) / 21)))
     }
-    y += clamp01((z - 4) / 19) * Math.exp(-sq((u - 23) / 14) - sq((y - lip) / 24)) * smile
+    // Sculpt upper tubercle, two peaks, lower pads and the vertical groove
+    // below the nose. Fade before the inner mouth and the chin hinge.
+    if (z > 0 && u < 50 && Math.abs(lipY) < 35) {
+      const front = clamp01((z - 3) / 13)
+      const around = Math.exp(-sq(lipY / 18)) * front
+      const arch = Math.exp(-sq((u - 7) / 5.7))
+      const cleft = Math.exp(-sq(u / 4.47))
+      const edgeX = Math.exp(-sq((u - 22) / 11))
+      const volume = Math.exp(-sq((u - 10) / 14))
+      const upper = Math.exp(-sq((lipY - 5.2) / 4.63))
+      const lower = Math.exp(-sq((lipY + 5.14) / 4.1))
+      const column = Math.exp(-sq((lipY - 13.1) / 7.4))
+      const near = Math.exp(-sq(u / 21))
+      const up = form.tubercle * arch - 0.61 * cleft
+      y += around * ((smile + form.skew * Math.sign(x)) * edgeX + up - 0.183 * Math.exp(-sq((u - 16) / 4)))
+      y += front * volume * (form.upper * upper - form.pad * lower)
+      z +=
+        front *
+        ((0.61 * arch - 0.62 * cleft) * column +
+          upper * (0.54 * arch + 0.48 * cleft + form.upper * 0.45 * volume) +
+          lower * (form.pad * 0.52 + 0.465) * volume -
+          0.85 * near * Math.exp(-sq((lipY + 13.7) / 5.65)) -
+          edgeX * 0.416 * Math.exp(-sq(lipY / 3.36)))
+    }
     if (y < lip) y = lip + (y - lip) * chin
     m.vert(...H(x, y, z), col, w)
     const s = x < 0 ? -1 : 1
@@ -262,7 +291,6 @@ export function face(m, a, top = 1642) {
     }
   m.enamel = [firstTooth, m.n]
   eyes(m, a, H)
-  lash(m, a, H)
   shapeFace(m, a, first, top)
   eyelidEdges(m, a, first)
   const frames = m.n
@@ -270,4 +298,5 @@ export function face(m, a, top = 1642) {
   m.surfaces.push([frames, m.n, 4])
   hairstyle(m, a, top)
   neckline(m, a, first, top)
+  brows(m, a, first, begin, top)
 }

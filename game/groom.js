@@ -1,13 +1,13 @@
 import { flyaways } from './flyaways.js'
 import { knit, baseball, monitor } from './headwear.js'
 import { clamp } from './kit.js'
-import { bytes, color, mix } from './rig.js'
+import { bytes, color } from './rig.js'
 import records from './art/fibres.json'
 
-// Head-relative coordinates, in mm, with an independently moving upper lash.
+// Head-relative coordinates, in millimetres.
 // UV discontinuities are intentional. The meshes share an opacity atlas.
-function fibres(m, number, a, tint, H, adjust) {
-  const variant = records.order[number] + (number < 9 ? '' : a.f ? 'f' : 'm')
+function fibres(m, number, tint, H, adjust) {
+  const variant = records.order[number]
   const [positions, indices] = records.mesh[variant]
   const src = new Int16Array(bytes(positions)),
     tri = new Uint16Array(bytes(indices))
@@ -17,29 +17,12 @@ function fibres(m, number, a, tint, H, adjust) {
     const x = src[i] / 32,
       y = src[i + 1] / 32,
       z = src[i + 2] / 32
-    m.use(src[i + 3] < 0 ? 'lid' : number > 8 ? 'brow' + (x < 0 ? -1 : 1) : 'head')
-    const [u, v, w, shade] = adjust(x, y, z, src[i + 3] < 0)
+    const [u, v, w, shade] = adjust(x, y, z)
     m.vert(...H(u, v, w), color(tint, shade))
   }
   m.use('head')
   for (const j of tri) m.i.push(start + j)
   m.patches.push({ start, src, box: records.regions[number], type: 6, slot: number })
-}
-
-export function lash(m, a, H) {
-  const { features, hair, f, s } = a
-  if (!f || !['qiu', 'he', 'ran'].includes(a.id)) return
-  const brow = s % 2 ? 9 : 12
-  const tint = mix(hair, a.skin, 0.343)
-  fibres(m, brow, a, tint, H, (x, y, z) => {
-    const arch = features.brow + features.asym * Math.sign(x)
-    return [
-      x * 1.017,
-      17 + (y - 17) * 0.845 + 0.31 * arch + 0.37 + 1.73 * clamp((26 - Math.abs(x)) / 17, 0, 1),
-      z + 1.17,
-      1.04 + clamp((Math.abs(x) - 12) / 38, 0, 1) * 0.21,
-    ]
-  })
 }
 
 export function hairstyle(m, a, top) {
@@ -64,7 +47,7 @@ export function hairstyle(m, a, top) {
   const fitted = cap || a.beanie
   const colorBias = a.id === 'gao' ? 1.03 : a.id === 'he' ? 0.87 : 0.98
   const roots = m.n
-  fibres(m, cut, a, hair, H, (x, y, z) => {
+  fibres(m, cut, hair, H, (x, y, z) => {
     const low = clamp((-y - 72) / 160, 0, 1)
     let w = 1.027
     let h = 1.018
