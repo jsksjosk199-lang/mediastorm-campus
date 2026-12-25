@@ -158,10 +158,11 @@ def trace(args, engine, kind, identity):
 
 def encode(data,meta):
     raw = np.ascontiguousarray(data,dtype='u1')
-    buf = gzip.compress(raw.tobytes(),compresslevel=6,mtime=0)
+    planar = np.ascontiguousarray(raw.transpose(3,1,0,2))
+    buf = gzip.compress(planar.tobytes(),compresslevel=6,mtime=0)
     print(meta['kind'],raw.shape,'packed',len(buf),flush=True)
     return dict(cell=meta['cell'],origin=meta['origin'],size=meta['size'],
-                channels=raw.shape[-1],raw=raw.size,source=base64.b64encode(buf).decode('ascii'))
+                layout='cyzx',channels=raw.shape[-1],raw=raw.size,source=base64.b64encode(buf).decode('ascii'))
 
 
 def grid_data(directory,kind,n,dtype):

@@ -34,6 +34,7 @@ Linux 下可以将编译一步换为 `cc -O3 -std=c11 -fPIC -shared qa/trace/tra
 - `incoming` 存的是光照按方向加权的平均向量。方向从空间采样点朝向光源。离线时先滤波再量化，着色器用法线点积区分向阳和背光面。若改太阳位置，请同步修改 `game/lighting.js`、`transfer.c` 与 `bake.py`。
 - 计算分块按固定次序写盘，换线程数可续算。每块数据的输入散列、程序版本和采样参数需要匹配。改几何或内核后请用新目录导出。调试时可指定 `--bounds x0 y0 z0 x1 y1 z1` 缩小空间范围，保持输出文件与正式场分离。
 - `--only ao`、`--only light`、`--only pack` 分别执行遮蔽、间接光和压缩步骤。临时原始数据保留在 `bake` 下。
+- 缓存按通道、高度、纵深、水平逐层压缩。这样相邻楼面落在同一段压缩字典内。`game/field-bytes.js` 在解码时恢复三维纹理的顺序。`node --test qa/field-bytes.test.mjs` 检查各通道、尺寸和兼容格式。
 - 最高画质的五处地面还使用实时平面反射，按反射像与地面的距离调节模糊半径。普通画质复用静态环境贴图。镜头进入厂房时，最高画质也会沿主相机视线在太阳阴影图上积分空气散射。
 
 可参照 [Ramamoorthi 与 Hanrahan 的环境辐照度表示](https://graphics.stanford.edu/papers/envmap/)、[Filament 的多次反射遮蔽说明](https://google.github.io/filament/main/materials.html)、[Wronski 关于体积雾的讲义](https://www.advances.realtimerendering.com/s2014/wronski/bwronski_volumetric_fog_siggraph2014.pdf)。本项目按浏览器内存和采样预算采用简化模型。
