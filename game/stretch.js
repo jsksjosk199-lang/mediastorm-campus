@@ -3,9 +3,8 @@ import { FLOOR, spots } from './data.js'
 import { marks, soles } from './stretch-set.js'
 import { beatAt, bar, stretchPose, delay } from './stretch-pose.js'
 import { radiansPerMetre } from './stride.js'
-import { gymKit } from './gym-kit.js'
+import { tracksuit } from './gym-kit.js'
 import { watchPractice } from './passers.js'
-import { stowKit } from './detail-level.js'
 import { gymFrame, shots } from './stretch-frame.js'
 import { $, kicker, tool, btn } from './hud.js'
 
@@ -53,17 +52,12 @@ export const Stretch = {
     const visitor =
       this.buddy && !members.includes(this.buddy) ? this.buddy : this.staff.find((o) => o.id === 'zhi')
     const guests = [visitor, this.staff.find((o) => o.id === (visitor.id === 'ke' ? 'zhi' : 'ke'))]
-    const kit = [player, ...members.map((o) => o.actor), ...guests.map((o) => o.actor)].map((actor) => ({
-      actor,
-      stowed: !!actor.mesh.userData.stowed,
-    }))
-    for (const { actor } of kit) stowKit(actor, true)
-    const hangers = kit.map(({ actor }, i) => gymKit(actor, [1, 0, 2, 3, 4, 5][i]))
+    const actors = [player, ...members.map((o) => o.actor), ...guests.map((o) => o.actor)]
+    const hangers = actors.map((actor, i) => tracksuit(actor, [1, 0, 2, 3, 4, 5][i]))
     this.stretch = {
       player,
       guests,
       members,
-      kit,
       hangers,
       shot: 0,
       start: this.t - 2.42,
@@ -159,7 +153,6 @@ export const Stretch = {
     const l = this.stretch
     if (!l) return
     for (const restore of l.hangers) restore()
-    for (const { actor, stowed } of l.kit) stowKit(actor, stowed)
     for (const o of [...l.members, ...l.guests]) {
       o.actor.group.position.set(o.x, o.y + 0.016, o.z)
       o.actor.group.rotation.y = o.angle

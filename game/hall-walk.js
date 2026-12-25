@@ -1,5 +1,6 @@
 import { T, V, PI, lerp, clamp, dist, wrap } from './kit.js'
 import { FLOOR } from './data.js'
+import { tracksuit } from './gym-kit.js'
 import { radiansPerMetre } from './stride.js'
 
 // Two separate lanes. The inside walker crosses less ground around the
@@ -81,6 +82,8 @@ export function trackingShot(g) {
   reset(guest, rail[0].other)
   guest.angle = -PI / 2
   g.angle = -PI / 2
+  const restoreGuest = tracksuit(guest.actor, 4)
+  const restorePlayer = tracksuit(g.population.player[g.state.role], 5)
   const shot = {
     guest,
     path,
@@ -110,6 +113,9 @@ export function trackingShot(g) {
       return true
     },
     release() {
+      if (g.stroll !== this) return
+      restoreGuest()
+      restorePlayer()
       if (guest === g.buddy) {
         reset(guest, { x: guest.x, y: guest.y, z: guest.z })
       } else {
@@ -163,6 +169,7 @@ export function trackingShot(g) {
       const { turn, chat, wave } = this.acting(true)
       actor.pose(g.t, guest.gait, guest.speed, turn, chat, {
         clearance: 0.012,
+        handsFree: true,
         ground: g.world.footing,
         wave,
       })

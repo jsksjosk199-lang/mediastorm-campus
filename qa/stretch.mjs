@@ -29,6 +29,13 @@ await s.execute(async (t) => {
       game.p.buddy ?? null,
     ])
     assert.deepEqual(row, ['play', 'stretch', false, 0, 'zhi', null])
+    assert(
+      await t.eval(() =>
+        [game.stroll.guest.actor, game.population.player[game.state.role]].every((o) =>
+          o.mesh.userData.court?.includes(o.mesh.geometry.drawRange.count),
+        ),
+      ),
+    )
   }
   if (!device.hasTouch) {
     await begin()
@@ -37,6 +44,14 @@ await s.execute(async (t) => {
     assert(
       await t.eval(
         () => !game.path && !game.stroll && !game.stretch && !game.rest && !game.world.gymScreen.visible,
+      ),
+    )
+    assert(
+      await t.eval(() =>
+        game.staff
+          .map((o) => o.actor)
+          .concat(game.population.player)
+          .every((o) => !o.mesh.userData.court && !o.mesh.userData.stowed),
       ),
     )
     await t.eval(() => game.stop(27))

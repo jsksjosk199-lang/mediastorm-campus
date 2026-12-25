@@ -783,6 +783,7 @@ export class Stage {
           ground: this.trip ? null : this.world.footing,
           lift: this.jump,
           air: clamp(this.jump * 2.32, 0, 1),
+          handsFree: !!cue,
           wave: cue?.wave || this.poseWave || 0,
           portrait: this.portraitAim,
         })

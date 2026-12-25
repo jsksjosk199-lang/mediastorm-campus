@@ -132,7 +132,7 @@ export const Rest = {
     this.hud.hint(
       ok
         ? this.stroll
-          ? `和${this.stroll.guest.name}一起去健身区`
+          ? `换上运动服，和${this.stroll.guest.name}去健身区`
           : '去找正在做工间操的同事'
         : '沿长廊走到尽头，再从移门进去',
       'walk',

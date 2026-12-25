@@ -1,4 +1,5 @@
 import { T } from './kit.js'
+import { stowKit } from './detail-level.js'
 import { bytes } from './rig.js'
 import cuts from './art/textiles.json'
 import { trainingClothes, waistband } from './warm-up.js'
@@ -147,6 +148,17 @@ function choose(g, counts, tier) {
 }
 // Keep the complete original buffer, including contact shadows and face
 // offsets. Only the active four performers allocate a second skin.
+// A detour, a role change, and the transition from the hall to the mats
+// all need to hand back the original uniform, including any hidden gear.
+export function tracksuit(actor, slot) {
+  const stowed = !!actor.mesh.userData.stowed
+  stowKit(actor, true)
+  const putBack = gymKit(actor, slot)
+  return () => {
+    putBack()
+    stowKit(actor, stowed)
+  }
+}
 export function gymKit(actor, slot) {
   const mesh = actor.mesh
   const base = mesh.geometry,
