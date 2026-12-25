@@ -1,5 +1,6 @@
 // The two built-up embankments straighten through the city and open into
 // meanders beyond the bridges. The water mesh and town lots use one survey.
+import { bend } from './riverway.js'
 import { T, V, random, clamp } from './kit.js'
 import { Faces, up, ink, litVertex, surface, finish, sundown } from './stagecraft.js'
 import { BANK_A as a, BANK_B as b } from './traceway.js'
@@ -7,11 +8,6 @@ import { airShader } from './atmosphere.js'
 
 const knots = Array.from({ length: 34 }, (_, i) => 832 + i * 34.81)
 const ticks = [...knots.map((x) => -x).reverse(), ...knots]
-export function bend(x) {
-  const u = clamp((Math.abs(x) - 832) / 728, 0, 1)
-  const v = u * u * (3 - 2 * u)
-  return v * (x < 0 ? -464 : 362)
-}
 export function strip(b, z0, y0, z1, y1, skin) {
   for (let i = 1; i < ticks.length; i++) {
     const a = ticks[i - 1],

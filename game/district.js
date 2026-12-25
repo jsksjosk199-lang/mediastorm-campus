@@ -1,3 +1,4 @@
+import { shipping } from './shipping.js'
 import { waterThrow } from './waterthrow.js'
 import { rainfall } from './downpour.js'
 import { roadcars } from './roadcars.js'
@@ -41,6 +42,7 @@ export function district(g) {
   const trees = boulevard(reflectSet, W, route)
   ground(plots, trees.sites)
   shade.sync(reflectSet, trees, scene.children)
+  const ships = shipping(parent, reflectSet, U, waves)
   const traffic = roadcars(reflectSet, U, route, street)
   const rain = rainfall(parent, U, route, street)
   const spray = waterThrow(parent, U, route, traffic)
@@ -53,6 +55,7 @@ export function district(g) {
     water,
     waves,
     traffic,
+    ships,
     rain,
     spray,
     sparks,
@@ -68,6 +71,7 @@ export function district(g) {
       )
       trees.update(g)
       traffic.update(g, !outside)
+      ships.update(g, outside && (g.camera.position.z > 105 || g.camera.position.y > 10))
       g.vehicle?.probe.refresh(g)
       g.vehicle?.driverRig.reverse.render()
       const near = route.nearest(g.camera.position.x, g.camera.position.z)
