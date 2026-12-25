@@ -1,3 +1,59 @@
+.cutChoice.pairJoin {
+  gap: 11px;
+}
+.cutChoice.pairJoin button {
+  min-height: 51px;
+  font-size: 16px;
+}
+.prDialog section > .cutCopy {
+  margin: 20px 0 0;
+  border-top: 1px solid #ffffff22;
+  padding: 16px 0 0;
+  background: none;
+  border-radius: 0;
+}
+.prDialog .cutCopy > label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  color: #f4efe7;
+  font-weight: 700;
+}
+.prDialog .cutCopy small {
+  font-weight: 500;
+  color: #acbbc1;
+  font-size: 12px;
+}
+.prDialog .cutCopy > div {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 6px 0;
+}
+#ui .cutCopy input {
+  min-width: 0;
+  flex: 1;
+  height: 38px;
+  background: #0c1116;
+  border: 1px solid #88919880;
+  border-radius: 7px;
+  text-overflow: ellipsis;
+  user-select: text;
+  color: #c3d6e1;
+  padding: 0 9px;
+  font-size: 14px;
+}
+.prDialog .cutCopy .camGhost {
+  color: #ffd18c;
+  background: #ffcb7713;
+}
+@media (max-width: 600px) {
+  #ui .cutCopy input {
+    font-size: 16px;
+  }
+}
 #overlay.epPremiere {
   --top: clamp(48px, 8.1dvh, 86px);
   background: #0b1014;
@@ -317,6 +373,62 @@
   }
 }
 @media (max-height: 470px) and (orientation: landscape) {
+  .cutChoice.pairJoin {
+    gap: 11px;
+  }
+  .cutChoice.pairJoin button {
+    min-height: 51px;
+    font-size: 16px;
+  }
+  .prDialog section > .cutCopy {
+    margin: 20px 0 0;
+    border-top: 1px solid #ffffff22;
+    padding: 16px 0 0;
+    background: none;
+    border-radius: 0;
+  }
+  .prDialog .cutCopy > label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    color: #f4efe7;
+    font-weight: 700;
+  }
+  .prDialog .cutCopy small {
+    font-weight: 500;
+    color: #acbbc1;
+    font-size: 12px;
+  }
+  .prDialog .cutCopy > div {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    margin: 6px 0;
+  }
+  #ui .cutCopy input {
+    min-width: 0;
+    flex: 1;
+    height: 38px;
+    background: #0c1116;
+    border: 1px solid #88919880;
+    border-radius: 7px;
+    text-overflow: ellipsis;
+    user-select: text;
+    color: #c3d6e1;
+    padding: 0 9px;
+    font-size: 14px;
+  }
+  .prDialog .cutCopy .camGhost {
+    color: #ffd18c;
+    background: #ffcb7713;
+  }
+  @media (max-width: 600px) {
+    #ui .cutCopy input {
+      font-size: 16px;
+    }
+  }
   #overlay.epPremiere {
     --top: 35px;
   }

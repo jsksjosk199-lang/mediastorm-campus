@@ -14,9 +14,10 @@ import { startOf } from './ep-splice.js'
 const press = (id, label, ic, k = '') => btn('cam:' + id, label, 'camGhost', ic, k)
 const modes = ['自动推近', '看全片', '在座位上']
 export class Premiere {
-  constructor(g) {
+  constructor(g, guest = null) {
+    this.guest = guest
     this.g = g
-    this.ep = g.p.episode
+    this.ep = guest || g.p.episode
     this.draft = this.ep.print
     this.total = totalFrames(this.draft)
     this.notes = notes(this.ep, this.draft)
@@ -37,7 +38,7 @@ export class Premiere {
       'epPremiere',
       filmHeader(
         '03',
-        '下沉客厅',
+        guest ? '客座放映' : '下沉客厅',
         epTitle,
         tool('sound', g.sound.enabled ? 'volume' : 'mute', '放映声音', '0', 'epSound'),
       ) +
@@ -134,11 +135,12 @@ export class Premiere {
     this.review = true
     this.pause()
     this.ep.shown = true
-    this.g.keep()
+    if (!this.guest) this.g.keep()
     this.ask(0)
   }
   keydown(e) {
     const k = e.code
+    if (this.delivery.open && e.target.matches('input') && k !== 'Escape') return false
     if (k === 'Tab' || (e.target === this.rail && /Arrow|Home|End/.test(k))) return false
     const fn = {
       Escape: 'escape',
@@ -167,6 +169,7 @@ export class Premiere {
     if (key === 'escape' || key === 'walk') return g.close()
     if (key === 'book') return g.episodeBook()
     if (key === 'fullscreen') return g.action('fullscreen')
+    if (key === 'edit' && this.guest) return g.sampleEdit(this.ep)
     if (key === 'edit') return this.ep.card === 2 ? g.episodeGo('warp', 7) : g.episodeBook()
     if (key === 'deliver') return this.delivery.show()
     if (key === 'ask' && this.review) return this.ask(this.house.speaker + 1)

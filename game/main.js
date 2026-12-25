@@ -1,4 +1,5 @@
 import { icon } from './icons.js'
+import { sampleCut, decodeCut } from './ep-link.js'
 import { Episode } from './episode.js'
 import { syncLibrary } from './issuer.js'
 import { LocationSound } from './location-sound.js'
@@ -729,6 +730,12 @@ export async function boot() {
       }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       if (location.hash === '#episode') game.episodeBook()
+      if (location.hash === '#match') game.sampleEdit(sampleCut())
+      if (location.hash.startsWith('#reel-')) {
+        const ep = decodeCut(location.hash)
+        if (ep) game.sampleEdit(ep, true)
+        else game.hud.hint('短片链接不完整，已返回自己的园区', 'film', 5200)
+      }
       const motor = location.hash.match(/^#drive(?:-(day|sunset|rain|cabin))?$/)
       if (motor)
         new Drive(

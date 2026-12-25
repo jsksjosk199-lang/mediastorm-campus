@@ -1,4 +1,5 @@
 import { btn, tool } from './hud.js'
+import { screeningAddress } from './ep-link.js'
 import { epTitle, frameRate, totalFrames } from './episode-spec.js'
 import { looks, joins, soundNames } from './ep-render.js'
 import { printMovie, waveFile } from './ep-emit.js'
@@ -14,6 +15,15 @@ export class Delivery {
     this.open = true
     this.node.hidden = false
     this.paint()
+    const { audio } = this.owner
+    if (!audio.buffer && this.owner.draft.sound) {
+      audio.pending?.then((buffer) => {
+        if (!this.open || this.job || !buffer) return
+        const footer = this.node.querySelector('footer')
+        if (footer && !footer.querySelector('[data-act="cam:wave"]'))
+          footer.insertAdjacentHTML('beforeend', press('wave', '另存混音 WAV', 'camGhost'))
+      })
+    }
   }
   close() {
     this.stop()
@@ -65,7 +75,34 @@ export class Delivery {
    <small>${info}</small>
    <div role="status">${tip}</div>
    <footer>${actions}</footer>
+   ${
+     job
+       ? ''
+       : `<div class="cutCopy">
+     <label>发给朋友试剪 <small>链接里只有四个镜头和剪辑参数</small></label>
+     <div><input readonly aria-label="试剪链接" dir="ltr">${press('copy', '复制链接', 'camGhost', 'film')}</div>
+     <small role="status" id="copyHint">对方能看、能改，也可以发回自己的版本。</small>
+   </div>`
+   }
    </section>`
+    if (!job) {
+      const input = node.querySelector('.cutCopy input')
+      input.value = screeningAddress(owner.ep, location)
+      input.onfocus = () => input.select()
+    }
+  }
+  async copy() {
+    const el = this.node.querySelector('.cutCopy input')
+    const hint = this.node.querySelector('#copyHint')
+    if (!el || !hint) return
+    try {
+      await navigator.clipboard.writeText(el.value)
+      hint.textContent = '已复制。粘贴给朋友就可以一起看。'
+    } catch {
+      el.focus()
+      el.select()
+      hint.textContent = '已选中链接，按 Ctrl+C 或长按复制。'
+    }
   }
   async start(width) {
     const { owner } = this
@@ -95,7 +132,7 @@ export class Delivery {
             : '当前浏览器不支持 H.264 导出，仍可在这里看片。可尝试在桌面 Chrome 或 Edge 的安全页面上制作。'
       this.result = result
     } catch {
-      if (current()) this.issue = '导出中断，剪辑已经保存在这台设备上。可关闭其他页面后重试 720p。'
+      if (current()) this.issue = '导出中断。可以复制试剪链接留个备份，或关闭其他页面后重试 720p。'
     } finally {
       if (current()) {
         this.job = null
@@ -119,6 +156,7 @@ export class Delivery {
     if (key === 'escape' || key === 'back') return this.close()
     if (key === 'cancel') return this.close()
     if (this.job) return
+    if (key === 'copy') return this.copy()
     if (key === 'other') {
       this.result = null
       this.paint()

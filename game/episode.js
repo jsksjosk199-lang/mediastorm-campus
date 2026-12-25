@@ -45,6 +45,11 @@ export const Episode = {
     this.open('epShoot')
     this.unit = new Unit(this, i, true)
   },
+  sampleEdit(ep, screen = false) {
+    if (!ep) return
+    this.open(screen ? 'epShow' : 'epEdit')
+    this.unit = screen ? new Premiere(this, ep) : new Cut(this, ep)
+  },
   episodeEdit() {
     if (this.p.episode?.card !== 2) return this.episodeBook()
     this.open('epEdit')

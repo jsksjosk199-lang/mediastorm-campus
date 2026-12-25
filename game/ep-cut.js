@@ -38,10 +38,11 @@ const words = ['对圆', '截取', '风格']
 const ids = ['scale', 'pan', 'tilt']
 const stamp = (d, i) => tag(i) + pad(d.ids[i])
 export class Cut {
-  constructor(g) {
+  constructor(g, guest = null) {
+    this.guest = guest
     this.g = g
     this.audio = new Audition(g)
-    const ep = (this.ep = g.p.episode)
+    const ep = (this.ep = guest || g.p.episode)
     const d = (this.draft = decodeEdit(ep, ep.draft) || freshEdit(ep))
     this.negative = new Negative(g, ep, [736, 1024, 1216][g.quality])
     this.i = 1
@@ -49,7 +50,7 @@ export class Cut {
     this.t = this.k / frameRate
     this.running = false
     this.redraw = true
-    this.tab = 0
+    this.tab = guest ? 2 : 0
     this.split = 50
     this.onion = false
     this.check = true
@@ -59,7 +60,12 @@ export class Cut {
     const el = (this.el = mountFilm(
       g,
       'cutSession',
-      filmHeader('05', '剪辑台', epTitle, press('undo', '撤销', 'back', 'U')) +
+      filmHeader(
+        '05',
+        guest ? '试剪台' : '剪辑台',
+        guest ? '副本　/　不改变自己的存档' : epTitle,
+        press('undo', '撤销', 'back', 'U'),
+      ) +
         `
     <main class="cutWorkspace">
       <div class="cutViewer">
@@ -120,6 +126,8 @@ export class Cut {
     this.inner.prepend(this.negative.cv)
     this.bind()
     this.panel()
+    if (guest && !g.p.settings.reduce)
+      this.preview(Math.max(0, startOf(d, 2) - 37), Math.min(totalFrames(d), startOf(d, 2) + 86))
   }
   get walk() {
     return this.negative.stage.walk
@@ -138,7 +146,7 @@ export class Cut {
     if (!d) return
     this.ep.draft = d
     this.ep.picks = d.ids.slice()
-    this.g.keep()
+    if (!this.guest) this.g.keep()
   }
   remember() {
     const snapshot = JSON.stringify(this.draft)
@@ -226,10 +234,15 @@ export class Cut {
      <div class="cutTweak">${press('full', '留全 5 秒') + press('preview', '看本镜', 'play', 'L')}</div>
      <div class="cutRead"><b>卡内素材</b>${choice}</div>
      <p>点时间线切换镜头，拖动入点和出点。每条至少保留 1 秒。</p>
-     ${this.ep.rushes[i].length < 3 ? press('reshoot', '回现场补拍', 'camera') : press('reshoot', '选条腾位', 'album')}`
+     ${this.guest ? press('book', '回自己的分镜', 'notebook') : this.ep.rushes[i].length < 3 ? press('reshoot', '回现场补拍', 'camera') : press('reshoot', '选条腾位', 'album')}`
     } else {
-      rail.innerHTML = `<div class="cutRead"><b>调色</b></div>${group('grade', looks, d.grade)}
-     <div class="cutRead"><b>光圈与轮轴之间</b></div>${group('join', joins, d.join)}
+      const match = this.guest
+        ? `<div class="cutRead"><b>同一刀，你会怎么剪？</b></div>
+       <div class="cutChoice pairJoin">${toggle('join:0', 'A　硬切', d.join === 0)}${toggle('join:2', 'B　叠化', d.join === 2)}</div>
+       <p>点 A 或 B 播一遍。切到「对圆」拖动中线，试试把两个圆拼起来。</p>`
+        : ''
+      rail.innerHTML = `${match}<div class="cutRead"><b>调色</b></div>${group('grade', looks, d.grade)}
+     ${this.guest ? `<div class="cutRead"><b>第三种剪法</b>${toggle('join:1', '闪白', d.join === 1)}</div>` : `<div class="cutRead"><b>光圈与轮轴之间</b></div>${group('join', joins, d.join)}`}
      <div class="cutRead"><b>声音</b></div>${group('sound', soundNames, d.sound)}
      <div class="cutChoice">${toggle('bars', '宽银幕', d.bars)}${toggle('caption', '首尾片名', d.caption)}</div>
      <p>片名保留同人作品标识。声音随成片保存，按 0 可以切换设备监听。</p>`
@@ -272,7 +285,11 @@ export class Cut {
       value('out', b - 1, timecode(b - 1), [a + 23, sourceFrames - 1])
       $('cutSpan').textContent = timecode(b - a)
     }
-    this.tip.textContent = precise ? '两个圆对上了。放一遍看转场。' : '试试把光圈最后一帧和轮轴第一帧对上。'
+    this.tip.textContent = this.guest
+      ? '只改这份副本。定稿后可导出或复制链接。'
+      : precise
+        ? '两个圆对上了。放一遍看转场。'
+        : '试试把光圈最后一帧和轮轴第一帧对上。'
     const total = totalFrames(d),
       lens = lengths(d)
     $('cutFull').textContent = timecode(total)
@@ -342,6 +359,13 @@ export class Cut {
       if (!e.repeat) this.command('select', Number(k.slice(-1)) - 1)
       return true
     }
+    if (this.guest && ['KeyA', 'KeyB'].includes(k)) {
+      if (!e.repeat) {
+        this.tab = 2
+        this.command('join', k === 'KeyA' ? 0 : 2)
+      }
+      return true
+    }
     const fn = {
       Space: 'play',
       KeyV: 'run',
@@ -380,7 +404,7 @@ export class Cut {
       }
       this.persist()
       g.sound.play('change', 0.22, 1.244)
-      return g.episodeGo('warp', 8)
+      return this.guest ? g.sampleEdit(ep, true) : g.episodeGo('warp', 8)
     }
     if (key === 'undo' && this.history.length) {
       this.draft = JSON.parse(this.history.pop())
@@ -400,6 +424,7 @@ export class Cut {
     if (key === 'junction') return this.preview(Math.max(0, joint - 37), Math.min(total, joint + 48))
     if (key === 'preview') return this.preview(startOf(d, i), startOf(d, i + 1))
     if (key === 'left' || key === 'right') return this.seek(k + (key === 'left' ? -1 : 1))
+    if (key === 'reshoot' && this.guest) return
     if (key === 'reshoot') {
       this.persist()
       return g.episodeRolls(i)
