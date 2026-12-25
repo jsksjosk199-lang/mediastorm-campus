@@ -1,6 +1,23 @@
 # 开机日 · 影视飓风园区漫游
 
-**[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
+**[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
+
+## 3 号楼的工间操，前排空位给你
+
+**[从窗边坐垫出发](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28)**　·　[去隔壁看一杆开球](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-27)　·　[看原片 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610)
+
+点「走进去」，按 **E** 坐下，再按 **G**。穿蓝外套的同事会陪你沿窗走到健身区。你也可以在路上转动镜头，或自己走开。
+
+| [看白球撞上乒乓球](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-27) | [跟同事走过长廊](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) | [站进空位，拍张合照](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) |
+| --- | --- | --- |
+| [![同人游戏实机，两人在白色隔断前打台球](docs/pics/first-break.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-27) | [![实机，蓝外套同事与玩家沿窗同行](docs/pics/long-hall.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) | [![实机，四人在垫子上做伸展](docs/pics/stretch.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) |
+| [原片 09:13](https://www.bilibili.com/video/BV115DDBkEvD/?t=553) | [原片 09:52](https://www.bilibili.com/video/BV115DDBkEvD/?t=592) | [原片 10:18](https://www.bilibili.com/video/BV115DDBkEvD/?t=618) |
+
+到了以后，按 **E** 站进空位，或留在镜头后按 **G** 看一遍跟拍。试试等四个人同时歪头，按 **F**。如果你拍准了，相册会收下这张照片。屏幕上会出现「四个人，刚好同一拍！已存到相册」的提示。
+
+手机直接点画面下方的按钮。
+
+这是参考公开参观视频制作的非官方单机游戏。游戏里的人物和对白为虚构，上面三张图均来自实机。[对照方法与键位](docs/manual.md)　·　[告诉我哪里还差一点](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)
 
 ## 在 5 号楼，拍到剪辑师回头的那一眼
 
@@ -121,10 +138,13 @@ npm run build
 
 直接打开 `dist/影视飓风·开机日.html`。相同内容还会写入 `docs/index.html`，用于静态部署。修改代码后重新构建即可。光照、反射和机位图已包含在仓库里，正常构建不需要 Python 或独立显卡计算工具。
 
+分段入口会同时写到 `docs/play/`。用 HTTP 服务提供完整的 `docs/` 目录，线上请启用 HTTPS。在支持流式解压和缓存的浏览器里，已通过校验的素材可以复用。离线分发只需上面的单文件。用 `npm run test:online` 检查首次载入、缓存、断网续传和回退。
+
 | 想了解的部分 | 从这里开始 |
 | --- | --- |
 | 园区和楼层 | [场景入口](game/campus.js)、[主楼](game/base.js)、[五号楼](game/crew.js)、[三号楼](game/club.js) |
 | 给每件东西建模 | [材质](game/materials.js)、[批量绘制](game/kit.js)、[镜头刻度](game/primes.js)、[衣架和打样桌](game/products.js) |
+| 3 号楼二层 | [两人同行](game/hall-walk.js)、[球台演示](game/opening-shot.js)、[伸展动作](game/stretch-pose.js)、[跟拍时间表](game/follow-take.js) |
 | 光照、反射和景深 | [间接光](game/indirect.js)、[反射探针](game/radiance.js)、[取景器景深](game/aperture.js)、[计算说明](qa/trace/README.md) |
 | 机位和自由行走 | [机位表](game/stops.js)、[碰撞与寻路](game/space.js)、[滑梯轨迹](game/slides.js) |
 | 故事和同事 | [角色与地点](game/data.js)、[同行](game/companion.js)、[看片会](game/meeting.js)、[工位](game/office.js) |
@@ -161,6 +181,8 @@ npm run test:extended
 欢迎提交 [场景对照和玩法问题](https://github.com/jsksjosk199-lang/mediastorm-campus/issues/new/choose)。一条公开链接、一个时间点、一个游戏机位号，就可以帮忙对齐一个细节。[贡献说明](CONTRIBUTING.md)
 
 ## Open Film Campus
+
+[Walk with the crew](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) in Building 3. Click **走进去** to leave the camera mark. Press **E** to sit, then **G** to walk to the gym. Step onto the mat with **E** or stay behind the camera. **G** follows the exercise with five shots, **V** switches to manual framing and **F** saves a photo. [Compare with the studio tour at 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610).
 
 An unofficial, single-player Three.js game inspired by public tours of MediaStorm’s film studio. Explore three connected buildings, slide down from the mezzanine, change jobs, invite a crewmate to lunch, or shoot a three-shot film and screen it in the lounge. The characters are fictional and the layout is an approximation.
 

@@ -21,9 +21,21 @@
 | 逛产品部 | [天窗下的树 08](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-8) 或 [试衣间 38](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-38) | **R → 试穿工作服**，拖动人物转身，**F** 留照，**E** 穿上 |
 | 到三号楼休息 | [下沉客厅 10](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-10) 或 [餐桌 24](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-24) | 去吧台开卷帘，或带同事吃顿午餐 |
 | 打一局 | [电竞房 20](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-20)、[乒乓球 26](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-26)、[台球 27](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-27) | 走到桌边按 **E**，按照下方操作提示开始 |
+| 跟同事去健身 | [二层休息长廊 28](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) | 靠窗坐下，按 **G** 去健身区 |
 | 挂作品 | [旧手机旁的相框 30](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-30) | 在相册里选照片，点「挂相框」。可更换、取下 |
 
 以上链接先打开游戏里的一张机位卡，按 **Esc** 就能回原处。离线玩家用 **T → I** 选同一编号。左右键在机位间切换，链条按钮只分享机位，不分享位置进度或相册。部分机位下方可以跳到对应的 B 站视频片段。
+
+## 3 号楼 · 从球台走到健身区
+
+- **[27 号机位](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-27)** 打开后先看白球碰上黄色乒乓球。按 **V** 或点「换一杆」，切到正常开球。点「走进去」，按 **E** 开自己的局，刚才的演示不计分。按 **F** 则从机位卡进入同角度拍照。
+- **[28 号机位](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28)** 点「走进去」，按 **E** 或点「靠窗坐一会儿」。坐下后，**V** 换角度，**F** 拍照，**E** 起身。选 **G**「去健身区」会带上已经约好的同事。还没约人时，芝麻会过来陪你走一段。
+- **健身区** 按 **E**「站进空位」。等人站稳，再按 **G**，先看前排两人抬手，接着看四人广角和后排特写。随时按 **V** 可以接管镜头，在五个机位之间切换。入镜后再按 **E** 可定格或继续，**F** 把照片存进相册。不想入镜也能按 **G** 看跟拍。
+- **减少动态效果** 打开后，窗边能直接坐下和起身，长廊沿用普通引路，健身区用 **E** 换方向、**V** 换机位，不自动切镜。手机上点对应的动作名即可。
+
+[对照球台 09:13](https://www.bilibili.com/video/BV115DDBkEvD/?t=553)　·　[紫色台阶 09:28](https://www.bilibili.com/video/BV115DDBkEvD/?t=568)　·　[长廊 09:52](https://www.bilibili.com/video/BV115DDBkEvD/?t=592)　·　[伸展 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610)
+
+网络不稳定时可以从[分段加载入口](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)进。浏览器能保存已核对的素材时，刷新会接着下，遇到断网可点「继续下载」。想完全离线玩，请下载[单文件游戏](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)。
 
 ## 5 号楼 · 把花絮拍进剪辑屏
 
