@@ -71,7 +71,11 @@ function photo(item) {
     !ident(id) ||
     !jpeg(thumb, 166000) ||
     !index(day, 3) ||
-    !bounded(lens, 14, 135) ||
+    !bounded(
+      lens,
+      14,
+      item.glass === true && index(item.editFrame, 144) && area === 7 && brief < 0 ? 780 : 135,
+    ) ||
     !index(area, 17, -1) ||
     !index(role, roles.length) ||
     !index(brief, briefs.length, -1) ||
@@ -99,7 +103,11 @@ function photo(item) {
         }
       : {}),
     ...(index(item.editFrame, 144) && area === 7 && brief < 0
-      ? { editFrame: item.editFrame, caught: item.caught === true }
+      ? {
+          editFrame: item.editFrame,
+          caught: item.caught === true,
+          ...(item.glass === true ? { glass: true } : {}),
+        }
       : {}),
     ...(index(item.scout, 40) ? { scout: item.scout } : {}),
     ...([1.4, 2.8, 5.6, 11].includes(item.iris) ? { iris: item.iris } : {}),

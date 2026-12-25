@@ -268,6 +268,7 @@ export class Stage {
     // and live badge baking both need the complete cast up front.
     this.dressing = fromBay && pictures && !saved ? [] : null
     this.population = populate(this.scene, this.renderer, pictures, W.footing, this.dressing)
+    W.lightGlasses?.(this.population.seated.find((o) => o.keys.editing)?.actor.mesh)
     const { staff, portraits, faces } = this.population
     this.staff = staff
     this.portraits = portraits

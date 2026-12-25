@@ -2,6 +2,7 @@ import { T, PI, V, matL, matGloss, blob } from './kit.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { cuttingScreens } from './edit-screens.js'
+import { displaySpace } from './screen-reflection.js'
 
 // Local origin sits under the chair, with X to the editor's right.
 // Paired 73.2 cm panels turn inwards around a shared vertical seam.
@@ -197,7 +198,9 @@ function displays(b, panels) {
       b.box(0, 0.356, -0.023, 0.731, 0.412, 0.035, 0xdfdfda)
       b.box(0, 0.356, -0.005, 0.729, 0.409, 0.009, 0x101013)
       b.box(0, 0.356, 0.0002, 0.725, 0.405, 0.0009, 0x17181b)
-      b.plane(0, 0.356, 0.0014, 0.7138, 0.4015, 0, 0, panels[i])
+      const area = [0, 0.356, 0.0014, 0.7138, 0.4015]
+      panels[i].userData.panelSpace = displaySpace(b.mx, ...area)
+      b.plane(...area, 0, 0, panels[i])
       b.lit(0.34, 0.153, 0.0016, 0.002, 0.001, 0.002, 0xa8cd9f)
       b.cyl(0, 0.5593, 0.001, 0.004, 0.0017, 0.004, 0x414345, 0, PI / 2)
       for (const j of [-1, 1]) b.box(j * 0.286, 0.16, -0.041, 0.123, 0.008, 0.004, 0x898b8a)

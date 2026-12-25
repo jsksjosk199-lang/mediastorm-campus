@@ -260,6 +260,7 @@ export class Gallery {
       brief: -1,
       target: -1,
       editFrame: stamp,
+      ...(shot.glass ? { glass: true } : {}),
       caught: !!hit,
     }
     p.stamp = id
@@ -267,6 +268,7 @@ export class Gallery {
     return photo
   }
   title(photo) {
+    if (photo.glass) return photo.caught ? '5 号楼 · 镜片里的三支镜头' : '5 号楼 · 屏幕倒影'
     if (Number.isInteger(photo.editFrame))
       return photo.caught ? '5 号楼 · 齐远的第一眼' : '5 号楼 · 剪辑室花絮'
     if (photo.rig === 5 && nightShots[photo.gala]) return '天鲸夜航 · ' + nightShots[photo.gala].name

@@ -593,3 +593,76 @@
     display: none;
   }
 }
+
+/* Keep the loupe and room light within reach even on a narrow phone. */
+#glassTools {
+  position: absolute;
+  left: max(var(--edge), env(safe-area-inset-left));
+  top: calc(max(var(--gap), env(safe-area-inset-top)) + 55px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+}
+#glassTools button,
+#glassRead {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 40px;
+  border: 1px solid #fffbf03d;
+  background: #101315d4;
+  border-radius: 12px;
+  padding: 0 12px;
+  color: var(--rice);
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.1;
+  box-shadow: 0 3px 12px #0409132b;
+}
+#glassTools button {
+  pointer-events: auto;
+}
+#glassTools button:is(:hover, :focus-visible) {
+  background: #35383bea;
+  border-color: var(--tape);
+}
+#glassRead {
+  font: 600 14px var(--num);
+  min-width: 59px;
+  letter-spacing: 0.03em;
+}
+#glassLamp[aria-pressed='true'] svg {
+  color: var(--tape);
+}
+#glassRead.acquired {
+  color: #1b1711;
+  background: var(--tape);
+}
+#glassTools[hidden],
+#glassTools [hidden] {
+  display: none;
+}
+.glassRail #jitView {
+  cursor: crosshair;
+}
+@media (max-height: 565px) {
+  #glassTools {
+    top: calc(max(9px, env(safe-area-inset-top)) + 45px);
+  }
+  #glassTools button,
+  #glassRead {
+    min-height: 34px;
+    gap: 5px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  #glassTools button {
+    padding: 0 8px;
+  }
+}

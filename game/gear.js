@@ -384,22 +384,25 @@ function lensCabinet(W, b, x, z, rot, index) {
         0,
         (g, W, H) => {
           const c = g.createLinearGradient(0, 0, 0, H)
-          c.addColorStop(0, '#9faaa9')
-          c.addColorStop(0.244, '#788282')
-          c.addColorStop(0.68, '#505656')
-          c.addColorStop(1, '#282f32')
+          // A diffusing sheet behind the primes lets a viewer read the
+          // silhouette even in a small finder. The feet still occlude it.
+          const backlit = index === 1
+          c.addColorStop(0, backlit ? '#fff9e8' : '#9faaa9')
+          c.addColorStop(0.244, backlit ? '#e7e8dc' : '#788282')
+          c.addColorStop(0.68, backlit ? '#bbc6c2' : '#505656')
+          c.addColorStop(1, backlit ? '#56636b' : '#282f32')
           g.fillStyle = c
           g.fillRect(0, 0, W, H)
           for (let l = 0; l < 6; l++) {
             const center = (W * (l + 0.5)) / 6
             const sh = g.createRadialGradient(center, H * 0.824, 2, center, H * 0.824, H * 0.57)
-            sh.addColorStop(0, '#101516ce')
+            sh.addColorStop(0, backlit ? '#121a2071' : '#101516ce')
             sh.addColorStop(1, '#10151600')
             g.fillStyle = sh
             g.fillRect(center - H * 0.64, H * 0.224, H * 1.28, H * 0.776)
           }
         },
-        { res: 256, key: 'cabinet-light', alpha: false },
+        { res: 256, key: index === 1 ? 'prime-diffuser' : 'cabinet-light', alpha: false },
       )
       const y = Y + 0.02
       if (index === 2) {

@@ -1,4 +1,5 @@
 import { T, canvas, texture, random, txt, cn } from './kit.js'
+import { reflectDisplays } from './screen-reflection.js'
 
 import { capTravel, mousePass } from './attention.js'
 const clipCount = 3,
@@ -205,17 +206,15 @@ const vertex = `
    pos=vec2(uv.x,1.-uv.y);
  }
 `
-const fragment = `
- varying vec2 pos;
- varying vec3 facing;
- varying vec3 ray;
+// The two LCDs and their reflections must use the same playback clock,
+// pointer, footage, chosen photo and preview functions.
+const monitor = `
  uniform sampler2D slate;
  uniform sampler2D panels;
  uniform sampler2D rush;
  uniform sampler2D clip;
  uniform float frame;
  uniform float sheetReady;
- uniform float rightPanel;
  uniform float stopped;
  uniform float insert;
  uniform vec4 pointer;
@@ -234,7 +233,7 @@ const fragment = `
     float width=max(fwidth(p),.4);
     return clamp((w*.5+width*.5-abs(p-d))/width,0.,1.);
  }
- void main(){
+ vec3 displayPixel(vec2 pos,float rightPanel){
    vec2 p=pos*vec2(1280.,720.);
    vec3 col;
    vec3 amber=vec3(1.,.253,.078);
@@ -269,6 +268,17 @@ const fragment = `
      col=mix(col,mix(vec3(.967),vec3(.019),smoothstep(-.83,.67,shape)),1.-smoothstep(.61,2.14,shape));
      if(p.x>1144.&&p.x<1154.&&p.y>371.&&p.y<383.)col=stopped>.5?amber:vec3(.07,.86,.47);
    }
+   return col;
+ }
+`
+const fragment = `
+ varying vec2 pos;
+ varying vec3 facing;
+ varying vec3 ray;
+ uniform float rightPanel;
+ ${monitor}
+ void main(){
+   vec3 col=displayPixel(pos,rightPanel);
    vec3 n=normalize(facing),v=normalize(ray);
    vec3 r=reflect(-v,n);
    float fres=pow(clamp(1.-dot(n,v),0.,1.),3.);
@@ -408,5 +418,12 @@ export function cuttingScreens(W) {
     }
     draw(frame, !!info?.hold)
   }
+  W.lightGlasses = (editor) =>
+    reflectDisplays(
+      editor,
+      monitor,
+      shared,
+      screens.map((s) => s.userData.panelSpace),
+    )
   return screens
 }

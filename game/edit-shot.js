@@ -3,6 +3,7 @@ import { $, pad } from './hud.js'
 import { icon } from './icons.js'
 import { clamp, lerp, V, PI } from './kit.js'
 import { saveBlob } from './gallery.js'
+import { GlassRail } from './glass-rail.js'
 import { afterDrag } from './after-drag.js'
 import { newTake, timeCode } from './attention.js'
 
@@ -16,6 +17,11 @@ const studio = `<div id="jitRig" role="dialog" aria-label="剪辑室抓拍" aria
     <div class="jitSlug"><i>05</i><span>剪辑室 04<small>影视飓风 · 开机日</small></span></div>
     <div class="jitMonitor" title="双屏时间码"><b id="jitLamp"></b><output id="jitStamp">01:00:00:00</output><small>24 FPS</small></div>
     <div class="jitExit"><button data-act="sound" id="jitAudio" aria-label="开关声音"></button><button data-act="walkIn" title="从这间剪辑室开始走" aria-label="走进剪辑室">${icon('walk', 19)}<span>走进房间</span></button><button data-act="close" aria-label="回到园区" title="回到原位  Esc">${icon('x', 20)}</button></div>
+  </div>
+  <div id="glassTools" hidden>
+    <button id="glassSwitch" data-act="glint" title="拍倒影  G" aria-pressed="false">${icon('focus', 17)}拍倒影</button>
+    <button id="glassLamp" data-act="deskLamp" title="剪辑室顶灯  L" hidden></button>
+    <output id="glassRead" aria-label="拍进倒影的镜头数量" hidden>0 / 3</output>
   </div>
   <div class="jitFocus" id="jitFocus" hidden><i></i><i></i><i></i><i></i></div>
   <section class="jitTail" id="jitTail">
@@ -55,7 +61,7 @@ const message = (s) => {
 }
 
 export class EditShot {
-  constructor(g) {
+  constructor(g, macro = false) {
     this.g = g
     this.person = g.population.seated.find((o) => o.keys.editing)
     g.open('desk')
@@ -74,9 +80,15 @@ export class EditShot {
     el.innerHTML = studio
     document.body.classList.add('atBay')
     this.track = $('jitView')
+    const glass = this.person.actor.mesh.getObjectByName('Monitor glints')
+    if (glass) {
+      this.glass = new GlassRail(this, glass)
+      $('glassTools').hidden = false
+    }
     this.bind()
     this.sound()
     this.aim(0)
+    if (macro) this.glass?.engage(true)
     this.compose()
     g.cameraPose(0, true)
     this.meter(this.take)
@@ -138,6 +150,7 @@ export class EditShot {
     $('jitZoom').oninput = (e) => this.setZoom(+e.target.value * 0.01)
   }
   point(x, y) {
+    if (this.glass?.active) return this.shoot()
     const points = [
       workspace(-0.75, 1.112, -0.836),
       workspace(-0.034, 1.112, -0.841),
@@ -172,6 +185,7 @@ export class EditShot {
     this.lensShift += (this.zoom - this.lensShift) * (1 - Math.exp(-14 * dt))
   }
   compose() {
+    if (this.glass?.active) return this.glass.compose()
     const g = this.g
     const r = g.camera.aspect
     const slim = ease(1.41 - r, 0, 0.826)
@@ -199,6 +213,7 @@ export class EditShot {
     g.focus = g.lookBetween(workspace(px, py, d + 0.067 * flat), workspace(ax, ay, az), fov)
   }
   focusModel() {
+    if (this.glass?.active) return { focus: this.glass.focus, lens: Math.min(this.lens, 105), f: 14 }
     const c = this.g.camera
     const at = this.person.actor.focus().applyMatrix4(c.matrixWorldInverse)
     const u = ease(this.progress, 0.01, 0.719)
@@ -227,7 +242,7 @@ export class EditShot {
       $('jitFocal').textContent = lensTag
       this.length = lensTag
     }
-    if (!live) return
+    if (!live || this.glass?.active) return
     const lock = !!(t.aimed && t.contact)
     const r = $('jitFocus')
     r.hidden = !t.aimed
@@ -242,6 +257,7 @@ export class EditShot {
     else message('点「齐远」，抓拍他回头的第一眼')
   }
   brackets() {
+    if (this.glass?.active) return this.glass.finish()
     if (this.stage !== 'live' || !this.take.aimed) return
     const g = this.g
     const r = $('jitFocus')
@@ -268,20 +284,30 @@ export class EditShot {
       g.hud.hint('没有拍下来，请再试一次。', 'camera')
       return
     }
-    const hit = !!(t.aimed && t.contact)
+    let hit = !!(t.aimed && t.contact)
     const stamp = t.frame
     const ms = Math.round(t.elapsed * 1000)
     this.serial++
     const early = t.aimed && ms < 454
-    const quality = hit ? '眼神对上了' : !t.aimed ? '没拍到回头' : early ? '再等一瞬' : '按晚了'
-    const guide = hit
+    let quality = hit ? '眼神对上了' : !t.aimed ? '没拍到回头' : early ? '再等一瞬' : '按晚了'
+    let guide = hit
       ? '他发现镜头后 ' + (ms / 1000).toFixed(2) + ' 秒，你按下了快门。'
       : !t.aimed
         ? '点「齐远」，等他看过来再拍。'
         : early
           ? '比他看过来早了 ' + ((454 - ms) / 1000).toFixed(2) + ' 秒。'
           : '错过了 ' + ((ms - 1231) / 1000).toFixed(2) + ' 秒，下次盯住他的眼睛。'
-    this.proof = { frame, lens, hit, stamp, ms }
+    const reflection = this.glass?.active ? this.glass.result(stamp) : null
+    if (reflection) ({ hit, quality, guide } = reflection)
+    this.proof = {
+      frame,
+      lens,
+      hit,
+      stamp,
+      ms,
+      ...(reflection ? { glass: true, mask: reflection.mask } : {}),
+    }
+    $('glassTools').hidden = true
     g.sound.play('expose', 0.484)
     this.stage = 'proof'
     this.drag = null
@@ -301,7 +327,13 @@ export class EditShot {
     if (!shot) return
     shot.frame.toBlob(
       (b) => {
-        if (b) saveBlob(b, '开机日-剪辑室-' + timeCode(shot.stamp).replaceAll(':', '-') + '.jpg')
+        if (b)
+          saveBlob(
+            b,
+            (shot.glass ? '开机日-镜片里的镜头-' : '开机日-剪辑室-') +
+              timeCode(shot.stamp).replaceAll(':', '-') +
+              '.jpg',
+          )
         else this.g.hud.hint('照片导出失败，请重试', 'camera')
       },
       'image/jpeg',
@@ -320,6 +352,8 @@ export class EditShot {
       $('jitGuide').textContent = '无法写入相册，可以先下载。'
       return
     }
+    this.wasGlass = !!proof.glass
+    this.glass?.engage(false)
     this.stage = 'screen'
     this.take.clip = proof.frame
     this.aim(-1)
@@ -341,8 +375,13 @@ export class EditShot {
     $('jitTail').hidden = false
     $('jitKeys').hidden = false
     $('jitPlay').hidden = true
-    this.setZoom(0)
-    this.aim(wide ? 0 : -0.86)
+    $('glassTools').hidden = !this.glass
+    if (this.wasGlass && !wide) this.glass?.engage(true)
+    this.wasGlass = false
+    if (!this.glass?.active) {
+      this.setZoom(0)
+      this.aim(wide ? 0 : -0.86)
+    }
     this.meter(this.take)
   }
   keydown(e) {
@@ -361,6 +400,8 @@ export class EditShot {
       KeyD: 'pan:1',
       ArrowRight: 'pan:1',
       KeyR: 'retry',
+      KeyG: 'glint',
+      KeyL: 'deskLamp',
       KeyE: 'shutter',
       Space: 'shutter',
       Enter: 'shutter',
@@ -406,11 +447,17 @@ export class EditShot {
       }
       return
     }
+    if (k === 'glint' && this.glass) return this.glass.engage(!this.glass.active)
+    if (k === 'deskLamp' && this.glass?.active) {
+      this.g.sound.play('button', 0.22, this.glass.dark ? 1 : 0.89)
+      return this.glass.power(!this.glass.dark)
+    }
     if (k === 'shoot') return this.shoot()
     if (k === 'pan') return this.aim(Number(arg))
     if (k === 'zoom') return this.setZoom(this.zoom + Number(arg) * 0.057)
   }
   dispose() {
+    this.glass?.engage(false)
     this.take.clip = null
     this.proof = null
     this.g.editShot = null

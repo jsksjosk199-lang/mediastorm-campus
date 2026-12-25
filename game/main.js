@@ -51,7 +51,7 @@ export class Game extends Stage {
     this.current = 0
   }
   async setup() {
-    const fromBay = location.hash === '#desk'
+    const fromBay = ['#desk', '#glint'].includes(location.hash)
     const progress = async (s, n) => {
       $('load').textContent = s + '…'
       $('boot').style.setProperty('--progress', n)
@@ -101,7 +101,7 @@ export class Game extends Stage {
       }
     })
     if (fromBay) {
-      new EditShot(this)
+      new EditShot(this, location.hash === '#glint')
       await progress('接通双屏', 0.87)
       await this.draw(0, true, true)
       await progress('绘制日光和阴影', 0.924)

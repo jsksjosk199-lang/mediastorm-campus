@@ -56,7 +56,8 @@ export function observe(g, dt) {
   const cam = g.mode === 'desk' || g.mode === 'photo'
   for (const [i, o] of g.population.seated.entries()) {
     const t = (o.take ??= newTake(i))
-    const isNear = cam && inShot(g, o, t.stage === 'turn' || t.stage === 'watch')
+    const isNear =
+      !g.editShot?.glass?.active && cam && inShot(g, o, t.stage === 'turn' || t.stage === 'watch')
     const changed = stepTake(t, dt, isNear, g.chatId === o.id)
     t.aimed = isNear
     if (o.keys.editing) {

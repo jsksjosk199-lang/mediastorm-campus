@@ -37,6 +37,7 @@ const fragment = `
  // as an enable for the room pass, the negative itself is never relit.
  uniform vec3 projectionLamps[4];
  uniform vec3 editLamp;
+ uniform float bayBlackout;
  uniform vec3 handPads[14];
  float contactUnderHands(vec3 p){
    // Project the two palms and fingertip pads onto the receiving surface.
@@ -179,6 +180,11 @@ const modulation = `
       vec3 area=mix(vec3(1.08,1.07,1.053),vec3(1.74,1.51,1.36),c*c);
       illumination*=mix(vec3(1.),area,room);
       illumination+=vec3(.177,.149,.122)*white;
+      float dimmer=1.-.825*bayBlackout*room;
+      illumination*=dimmer;
+      reflectedLight.directDiffuse*=dimmer;
+      reflectedLight.indirectSpecular*=dimmer;
+      reflectedLight.directSpecular*=dimmer;
       vec3 gap=probePosition-vec3(28.593,1.111,-12.722);
       float reach=max(0.,-gap.x);
       float outside=1.-smoothstep(1.13,1.404,length(gap));
@@ -227,6 +233,7 @@ export async function prepareLighting() {
       ambientScale: { value: V(1, 1, 1) },
       exposureField: { value: 1 },
       handPads: { value: Array.from({ length: 14 }, () => V()) },
+      bayBlackout: { value: 0 },
       editLamp: { value: V(0.194, 0.219, 0.264) },
       projectionLamps: { value: Array.from({ length: 4 }, () => V(-1, 0, 0)) },
     }
