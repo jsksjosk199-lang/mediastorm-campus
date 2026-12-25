@@ -316,10 +316,13 @@ export class Controls {
       v.x = e.clientX
       v.y = e.clientY
       v.moved += Math.abs(dx) + Math.abs(dy)
-      if (this.views.size > 1 && G.mode === 'photo') {
+      if (this.views.size > 1 && (G.mode === 'photo' || G.drive)) {
         const [a, b] = [...this.views.values()]
         const d = Math.hypot(a.x - b.x, a.y - b.y)
-        if (this.pinch && d > 8) action('magnify:' + d / this.pinch)
+        if (this.pinch && d > 8) {
+          if (G.drive) G.drive.magnify(820 * Math.log(this.pinch / d))
+          else action('magnify:' + d / this.pinch)
+        }
         this.pinch = d
         a.moved = b.moved = 100
       } else if (v.moved > 3) this.adjust(dx, dy, e.pointerType === 'touch')

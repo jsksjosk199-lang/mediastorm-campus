@@ -156,7 +156,7 @@ export function rainfall(parent, U, route, street) {
   })
   function update(g, near) {
     const night = U.weatherDay.value === 2
-    const moving = g.mode === 'drive' && g.vehicle?.group.visible
+    const moving = !g.drive?.air && g.mode === 'drive' && g.vehicle?.group.visible
     const h = moving && g.chassis
     const reduced = g.p?.settings?.reduce
     let s = h ? h.s : near.s
@@ -175,6 +175,7 @@ export function rainfall(parent, U, route, street) {
     else uniforms.lamp.value.set(1, 0.55, 0.281, 0)
     uniforms.rolling.value = +!!moving
     const speed = uniforms.travel.value.set(0, 0, 0)
+    if (g.drive?.air && !reduced) speed.copy(g.drive.air.velocity)
     if (moving) {
       const m = g.vehicle.group.matrixWorld
       uniforms.cab.value.setFromMatrixPosition(m)

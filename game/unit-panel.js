@@ -9,6 +9,7 @@ const hours = [
   ['sunset', '落日'],
   ['moon', '雨夜'],
 ]
+const clampMap = (x) => Math.max(-481, Math.min(411, x)).toFixed(1)
 const grades = ['轻量', '标准', '电影']
 function button(act, ic, title, key = '', cls = '', label = true) {
   return `<button class="${cls}" data-act="unit:${act}" title="${title}${key ? ' [' + key + ']' : ''}" aria-label="${title}">${ic ? icon(ic, 19) : ''}${label ? '<span>' + title + '</span>' : ''}${key ? '<kbd>' + key + '</kbd>' : ''}</button>`
@@ -40,7 +41,23 @@ function controls(owner) {
     button('pause', 'pause', '暂停', 'Enter', 'pauseUnit', false)
   )
 }
-const heldNames = ['left', 'right', 'brake', 'accelerate', 'park']
+function gamepad(fly) {
+  const steer = hold('left', icon('back', 25), '向左') + hold('right', icon('forward', 25), '向右')
+  const up = hold('ascend', icon('up', 21), '升高')
+  const down = hold('descend', icon('down', 21), '下降')
+  const run =
+    hold('brake', fly ? '后退' : '刹车', fly ? '后退' : '刹车或倒车') +
+    hold('accelerate', fly ? '前进' : '油门', fly ? '前进' : '油门')
+  return (
+    '<div>' +
+    steer +
+    (fly ? down : '') +
+    '</div><div>' +
+    (fly ? up : hold('park', '手刹', '手刹')) +
+    run +
+    '</div>'
+  )
+}
 export class UnitPanel {
   constructor(owner) {
     this.owner = owner
@@ -72,6 +89,7 @@ export class UnitPanel {
      <nav class="unitTools">
        ${button('auto', 'car', '巡航', 'P', 'autoUnit')}
        ${button('view', 'view', '跟车', 'V', 'viewUnit')}
+       ${button('air', 'drone', '航拍', 'G', 'airUnit')}
        ${button('shot', 'camera', '拍照', 'F', 'stillUnit')}
        ${button('map', 'clap', '通告', 'M', 'mapUnit')}
      </nav>
@@ -85,17 +103,16 @@ export class UnitPanel {
    <button id="nextTake" data-act="unit:map"></button>
    <div id="unitPrint" hidden></div>
    <div id="unitPads">
-     <div>${hold('left', icon('back', 25), '向左') + hold('right', icon('forward', 25), '向右')}</div>
-     <div>${hold('park', '手刹', '手刹') + hold('brake', '刹车', '刹车或倒车') + hold('accelerate', '油门', '油门')}</div>
+     ${gamepad(false)}
    </div>
    <div id="unitPaused" hidden><button data-act="unit:pause">${icon('play', 20)}<span>继续行驶</span><kbd>Enter</kbd></button></div>
    <div id="unitCall" hidden></div>`
     el.hidden = false
     this.panel = $('unitCall')
-    this.arrows = heldNames.map((name) => el.querySelector('[data-held="' + name + '"]'))
+    this.arrows = [...el.querySelectorAll('[data-held]')]
     this.ui = Object.fromEntries([...el.querySelectorAll('[id]')].map((v) => [v.id, v]))
     this.cmd = Object.fromEntries(
-      ['auto', 'view', 'shot'].map((k) => [k, el.querySelector('[data-act="unit:' + k + '"]')]),
+      ['auto', 'view', 'shot', 'air'].map((k) => [k, el.querySelector('[data-act="unit:' + k + '"]')]),
     )
     this.controls()
     this.tip(
@@ -104,6 +121,31 @@ export class UnitPanel {
         : '自动巡航中  ·  WASD 接管，按 M 查看外景通告',
       4100,
     )
+  }
+  aerial(fly) {
+    const el = this.el,
+      ui = this.ui
+    el.classList.toggle('isAir', fly)
+    el.classList.remove('useLCD')
+    ui.unitPads.innerHTML = gamepad(fly)
+    this.arrows = [...ui.unitPads.querySelectorAll('[data-held]')]
+    this.wasHeld = false
+    this.status = ''
+    this.zone = -1
+    this.lastRig = this.lastCruise = null
+    this.cmd.shot.classList.remove('ready')
+    const option = (key, ic, title, letter) => {
+      const control = this.cmd[key]
+      control.innerHTML = icon(ic, 19) + '<span>' + title + '</span><kbd>' + letter + '</kbd>'
+      control.setAttribute('title', title + ' [' + letter + ']')
+      control.setAttribute('aria-label', title)
+    }
+    option('auto', fly ? 'compass' : 'car', fly ? '跟拍' : '巡航', 'P')
+    option('view', 'view', fly ? '换景' : '跟车', 'V')
+    option('air', fly ? 'car' : 'drone', fly ? '回车上' : '航拍', 'G')
+    el.querySelector('.unitName em').innerHTML = fly ? 'CAM 02 <i></i> 江面航拍' : 'CAM 01 <i></i> 江岸追光'
+    el.querySelector('.unitDigits span').textContent = fly ? 'm' : 'km/h'
+    el.querySelector('#unitPaused span').textContent = fly ? '继续飞行' : '继续行驶'
   }
   controls() {
     this.el.querySelector('.unitOptions').innerHTML = controls(this.owner)
@@ -153,17 +195,23 @@ export class UnitPanel {
          <div class="takeList">${tasks}</div>
          <p>选一个镜头，抵达机位后按 F 拍照。三张拍齐就能送到 5 号楼剪辑。</p>
        </div><div>
-         <h3>自由驾驶</h3>
+         <h3>${d.air ? '江面航拍' : '自由驾驶'}<span>${button('air', d.air ? 'car' : 'drone', d.air ? '返回摄影车' : '江面航拍', 'G', 'flyMark')}</span></h3>
          <div class="unitMarks">${locations}</div>
          <div class="unitPilotGuide">
-           <p><b>W S</b>油门、刹车，停稳后长按 S 倒车</p>
+           ${
+             d.air
+               ? `<p><b>W S</b>推拉　<b>A D</b>横移或环绕</p>
+           <p><b>空格 / C</b>升降　<b>Shift</b>加速</p>
+           <p><b>P</b>跟拍或自由　<b>1 – 5</b>换景　<b>R</b>复位</p>`
+               : `<p><b>W S</b>油门、刹车，停稳后长按 S 倒车</p>
            <p><b>A D</b>转向　<b>Shift</b>加速　<b>空格</b>手刹</p>
-           <p><b>P</b>巡航　<b>R</b>回正　<b>1 – 5</b>切换机位</p>
+           <p><b>P</b>巡航　<b>R</b>回正　<b>1 – 5</b>切换机位</p>`
+           }
            <p><b>拖动</b>环顾　<b>滚轮</b>变焦　<b>H</b>隐藏界面</p>
          </div>
          <div class="unitBus">${controls(d)}</div>
        </div></section>
-       <footer>${button('quit', 'home', '回园区') + button('album', 'album', '相册')}<i></i>${d.have.every(Boolean) ? button('edit', 'film', '去剪辑', '', 'unitGo') : button('map', 'play', '继续行驶', '', 'unitGo')}</footer>
+       <footer>${button('quit', 'home', '回园区') + button('album', 'album', '相册')}<i></i>${d.have.every(Boolean) ? button('edit', 'film', '去剪辑', '', 'unitGo') : button('map', 'play', d.air ? '继续飞行' : '继续行驶', '', 'unitGo')}</footer>
     </article>`
   }
   map(show) {
@@ -183,8 +231,45 @@ export class UnitPanel {
       a = h.road
     if (d.bare || this.shown) return
     const paused = d.paused
+    ui.unitPaused.hidden = !paused
+    if (g.input.held.size || this.wasHeld) {
+      const keys = [...g.input.held.values()]
+      this.arrows.forEach((el) => el.classList.toggle('held', keys.includes(el.dataset.held)))
+      this.wasHeld = keys.length > 0
+    }
+    if (d.air) {
+      const air = d.air,
+        eye = air.eye
+      const set = (el, value) => {
+        if (el.textContent !== value) el.textContent = value
+      }
+      set(ui.unitLocation, air.label)
+      set(ui.unitKM, String(Math.round(air.altitude)))
+      set(ui.unitGear, 'ALT')
+      set(ui.laneState, air.space.adjusted ? '已避让' : air.locked ? '目标跟随' : '自由飞行')
+      set(ui.unitLap, Math.round(air.lens) + ' mm')
+      set(ui.takeCount, d.have.filter(Boolean).length + '/3')
+      ui.revStrip.firstElementChild.style.transform =
+        'scaleX(' + Math.min(1, air.altitude / 223).toFixed(3) + ')'
+      ui.unitCompass.setAttribute(
+        'transform',
+        'translate(' +
+          clampMap(eye.x) +
+          ' ' +
+          eye.z.toFixed(1) +
+          ') rotate(' +
+          (air.heading * 57.2958).toFixed(2) +
+          ')',
+      )
+      if (this.lastCruise !== air.locked) {
+        this.lastCruise = air.locked
+        this.cmd.auto.setAttribute('aria-pressed', String(air.locked))
+        this.cmd.auto.querySelector('span').textContent = air.locked ? '跟拍' : '自由'
+      }
+      return
+    }
     const lcd = this.lcd
-      .set(0, 0.78, -0.517)
+      .set(-0.391, 0.849, -0.505)
       .applyMatrix4(g.vehicle.suspension.matrixWorld)
       .project(g.camera)
     const clear =
@@ -196,7 +281,6 @@ export class UnitPanel {
       !(lcd.y < -0.71 && Math.abs(lcd.x) * innerWidth < 428) &&
       innerWidth >= 720
     this.el.classList.toggle('useLCD', clear)
-    ui.unitPaused.hidden = !paused
     const zone = locationOf(h.s),
       mode = d.chase.mode
     if (this.zone !== zone) {
@@ -255,11 +339,6 @@ export class UnitPanel {
             : icon('clap', 15) +
               ' ' +
               (here >= 0 ? task.direction + ' <kbd>' + (task.mode + 1) + '</kbd>' : '下一镜 · ' + task.name)
-    }
-    if (g.input.held.size || this.wasHeld) {
-      const keys = [...g.input.held.values()]
-      this.arrows.forEach((el, i) => el.classList.toggle('held', keys.includes(heldNames[i])))
-      this.wasHeld = keys.length > 0
     }
   }
   dispose() {

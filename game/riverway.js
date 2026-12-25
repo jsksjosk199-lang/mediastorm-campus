@@ -24,7 +24,7 @@ export const craft = [
     height: 10.7,
     lane: 368,
     speed: 7.41,
-    begins: [-182, 655, -1037],
+    begins: [-182, 906, -1276],
   },
   {
     type: 'freight',

@@ -1,5 +1,6 @@
 import { assignmentTitle } from './assignments.js'
 import { T, texture, canvas, clamp, cn, en, txt, mark } from './kit.js'
+import { airNames } from './aircam.js'
 import { sets as unitSets } from './roadbook.js'
 import { zones, zone, ratioNames, captures } from './story.js'
 import { briefs, people, roles } from './data.js'
@@ -137,7 +138,9 @@ export class Gallery {
       R.setPixelRatio(1)
       R.setSize(width, height, false)
       c.aspect = 16 / 9
-      c.fov = focal ? T.MathUtils.radToDeg(2 * Math.atan(20.25 / (2 * focal))) : old.fov
+      c.fov = focal
+        ? T.MathUtils.radToDeg(2 * Math.atan(20.25 / (2 * focal)))
+        : (G.drive?.air?.field ?? old.fov)
       c.updateProjectionMatrix()
       if (G.drive) G.drive.draw()
       else G.composite()
@@ -168,7 +171,7 @@ export class Gallery {
     if (!driving) G.cameraPose(0)
     const cap = partner ? null : captures(p, pt, G.camera, G).find((x) => x.ok)
     const focal = driving
-      ? Math.min(135, Math.max(14, 10.125 / Math.tan((G.camera.fov * Math.PI) / 360)))
+      ? Math.min(135, Math.max(14, G.drive.air?.lens ?? 10.125 / Math.tan((G.camera.fov * Math.PI) / 360)))
       : G.photoLens
     const frame = this.frame(driving ? 0 : focal)
     const thumb = canvas(304, 171, (g, w, h) => g.drawImage(frame, 0, 0, w, h)).toDataURL(
@@ -195,6 +198,7 @@ export class Gallery {
     if (driving) {
       photo.unit = partner.unit
       photo.rig = partner.rig
+      if (partner.rig === 5) photo.subject = partner.subject
       photo.take = partner.take
       photo.area = 15
     } else if (Number.isInteger(partner?.fitting)) {
@@ -220,6 +224,7 @@ export class Gallery {
     return { photo, cap }
   }
   title(photo) {
+    if (photo.rig === 5) return '江面航拍 · ' + (airNames[photo.subject] || '自由航拍')
     if (unitSets[photo.unit])
       return unitSets[photo.unit].name + ' · ' + ['跟车', '驾驶位', '引擎盖', '侧后方', '摇臂'][photo.rig]
     if (photo.fitting) return roles[photo.role].name + ' · 试穿照'

@@ -64,7 +64,7 @@ export class Game extends Stage {
     this.el.addEventListener('webglcontextrestored', () => location.reload())
     window.addEventListener('resize', () => {
       this.resize()
-      if (this.drive) this.drive.chase.pose(0, true)
+      if (this.drive) (this.drive.air || this.drive.chase).pose(0, true)
       else this.cameraPose(0, true)
       this.redraw = true
     })
@@ -690,6 +690,12 @@ export async function boot() {
           motor[1] === 'day' ? 0 : motor[1] === 'sunset' ? 1 : 2,
           motor[1] === 'cabin' ? 1 : 0,
         ).start()
+      if (/^#river(?:-rain|-day)?$/.test(location.hash))
+        new Drive(
+          game,
+          2,
+          location.hash === '#river-rain' ? 2 : location.hash === '#river-day' ? 0 : 1,
+        ).start(true)
       const route = location.hash.match(/^#scout(?:-([1-7]))?$/)
       if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }

@@ -86,24 +86,76 @@ await s.execute(async (t) => {
   await tap('unit:pause')
   assert.equal(await t.eval(() => game.drive.paused), true)
   await tap('unit:pause')
-  for (const size of [
+  const sizes = [
     [360, 740],
     [320, 568],
     [667, 375],
     [812, 375],
     [932, 430],
+    [568, 320],
+    [491, 736],
+    [744, 812],
     [1024, 768],
     [1280, 800],
-  ]) {
-    await resize(...size)
-    const miss = await controls()
-    assert.deepEqual(miss, [], 'Overlapping controls at ' + size.join('×') + ' ' + JSON.stringify(miss))
+  ]
+  for (const fly of [false, true]) {
+    if (fly) await tap('unit:air')
+    for (const size of sizes) {
+      await resize(...size)
+      const miss = await controls()
+      assert.deepEqual(miss, [], 'Overlapping controls at ' + size.join('×') + ' ' + JSON.stringify(miss))
+    }
   }
   await resize(390, 844)
+  const fly = () =>
+    t.eval(() => ({
+      y: game.drive.air.altitude,
+      lens: game.drive.air.lens,
+      x: game.drive.air.eye.x,
+      auto: game.chassis.cruise,
+    }))
+  await tap('unit:auto')
+  const open = await fly()
+  const high = await at('#unitPads [data-held="ascend"]', 3)
+  const strafe = await at('#unitPads [data-held="left"]', 4)
+  await touch('touchStart', [high])
+  await touch('touchStart', [high, strafe])
+  await t.tick(0.53)
+  await touch('touchEnd', [])
+  const b = await fly()
+  assert.ok(b.y > open.y + 2 && Math.abs(open.x - b.x) > 1.52 && b.auto)
+  await touch('touchStart', [
+    { x: 160, y: 337, id: 5 },
+    { x: 221, y: 337, id: 6 },
+  ])
+  await touch('touchMove', [
+    { x: 145, y: 337, id: 5 },
+    { x: 231, y: 337, id: 6 },
+  ])
+  await touch('touchMove', [
+    { x: 100, y: 337, id: 5 },
+    { x: 292, y: 337, id: 6 },
+  ])
+  await touch('touchEnd', [])
+  await t.tick(0.294)
+  assert.ok((await fly()).lens > open.lens + 1)
+  await tap('unit:shot')
+  const snap = await t.eval(() => [
+    game.p.album[0].rig,
+    game.p.album[0].subject,
+    game.p.album[0].lens,
+    game.drive.air.lens,
+  ])
+  assert.equal(snap[0], 5)
+  assert.equal(snap[1], 5)
+  assert.ok(Math.abs(snap[2] - snap[3]) < 0.01)
+  await tap('unit:air')
   await tap('unit:quit')
   assert.equal(await t.eval(() => game.mode), 'play')
   await tap('drive')
   assert.ok(await t.eval(() => game.drive.have[1]))
   await tap('unit:quit')
-  console.log('Camera car touch, two simultaneous fingers, cancellation, rotation, map and HUD passed')
+  console.log(
+    'Touch: two fingers, cancellation, rotation, map, river lift, pinch lens, free flight, HUD passed',
+  )
 })

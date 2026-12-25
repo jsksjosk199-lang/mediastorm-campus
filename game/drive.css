@@ -152,6 +152,26 @@
   box-shadow: 0 7px 33px #030c1933;
   padding: 3px;
 }
+#unitUI.isAir #nextTake {
+  display: none;
+}
+#unitUI.isAir #unitGear {
+  color: var(--tracking);
+  font: 600 12px var(--num);
+}
+#unitUI.isAir #revStrip i {
+  background: var(--tracking);
+}
+#unitUI .unitTools .airUnit {
+  color: #a6e4ff;
+}
+#unitUI #unitCall .flyMark {
+  display: inline-flex;
+  color: var(--tracking);
+  font-size: 12px;
+  padding: 4px 8px;
+  background: #50d7cb17;
+}
 #unitUI .unitOptions button {
   font-size: 12px;
   padding: 9px 11px;
@@ -1027,5 +1047,40 @@
 @media (min-width: 641px) and (max-width: 830px) {
   #unitUI .unitZone button span {
     display: none;
+  }
+}
+@media (max-width: 780px) and (min-width: 491px), (max-height: 470px) and (max-width: 820px) {
+  #unitUI .unitTools .airUnit span,
+  #unitUI .unitTools .viewUnit span,
+  #unitUI .unitTools .autoUnit span {
+    display: none;
+  }
+}
+@media (max-width: 490px) {
+  #unitUI .unitTools button {
+    padding: 8px 10px;
+  }
+  #unitUI .unitTools .viewUnit span {
+    display: none;
+  }
+}
+@media (max-width: 367px) {
+  #unitUI .unitTools button {
+    padding: 7px;
+  }
+  #unitUI .unitTools .autoUnit span {
+    display: none;
+  }
+  #unitUI #unitPads button {
+    width: 42px;
+    height: 42px;
+  }
+}
+@media (max-height: 470px) and (max-width: 692px) {
+  #unitUI .unitTools .stillUnit span {
+    display: none;
+  }
+  #unitUI .unitTools button {
+    padding: 6px;
   }
 }

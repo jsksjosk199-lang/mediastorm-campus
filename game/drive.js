@@ -1,6 +1,7 @@
 import { T } from './kit.js'
 import { Chassis } from './chassis.js'
 import { trackingCar } from './coupe.js'
+import { AirCam } from './aircam.js'
 import { Chase, rigs } from './chase.js'
 import { UnitPanel } from './unit-panel.js'
 import { sets, locationOf, assignments, opportunity, collected } from './roadbook.js'
@@ -33,6 +34,7 @@ function waterfront(g) {
 const actions = {
   Escape: 'leave',
   KeyJ: 'quit',
+  KeyG: 'air',
   KeyP: 'auto',
   KeyV: 'view',
   KeyC: 'view',
@@ -73,6 +75,7 @@ const held = new Set([
   'ArrowDown',
   'ArrowLeft',
   'ArrowRight',
+  'KeyC',
 ])
 export class Drive {
   constructor(g, zone = 2, day = 2, mode = 0) {
@@ -82,6 +85,7 @@ export class Drive {
     this.walkState = g.state
     this.oldNear = g.camera.near
     this.scenePick = waterfront(g)
+    this.air = null
     this.chase = new Chase(g, mode)
     this.paused = false
     this.bare = false
@@ -93,7 +97,7 @@ export class Drive {
     this.zone = zone
     this.hour = day
   }
-  start() {
+  start(fly = false) {
     const g = this.g,
       d = g.district
     if (!g.vehicle) g.vehicle = trackingCar(g, d.reflectSet, d.route, d.street, d.waves)
@@ -107,10 +111,34 @@ export class Drive {
     this.panel = new UnitPanel(this)
     this.place(sets[this.zone].entry, this.chase.mode)
     this.panel.open()
+    if (fly) this.fly(true)
     this.tick(0)
     g.prev = 0
   }
+  fly(value) {
+    const g = this.g
+    this.dirty = true
+    g.input.clear()
+    g.vehicle.driverRig.reverse.cut()
+    if (value) {
+      this.air = new AirCam(g)
+      g.chassis.setCruise(true)
+      this.panel.tip(
+        matchMedia('(pointer:coarse)').matches
+          ? '拖动环绕 · 轻触跟拍可自由飞行'
+          : 'WASD 推拉环绕　空格 / C 升降　P 自由飞行',
+        4760,
+      )
+    } else {
+      this.air = null
+      g.vehicle.group.visible = true
+      this.chase.instant = true
+      this.panel.tip('回到摄影车  ·  自动巡航中')
+    }
+    this.panel.aerial(value)
+  }
   place(s, mode = 0, speed = 24) {
+    if (this.air) this.fly(false)
     const g = this.g
     const h = (g.chassis = new Chassis(this.road, this.flow, { s, speed, cruise: true }))
     h.day = g.state.day
@@ -141,7 +169,7 @@ export class Drive {
   }
   keydown(e) {
     const code = e.code
-    const cmd = actions[code]
+    const cmd = code === 'KeyC' && this.air ? null : actions[code]
     if (!cmd && !held.has(code)) return
     e.preventDefault()
     if (e.repeat) return
@@ -156,6 +184,8 @@ export class Drive {
       turn: +down('KeyD', 'ArrowRight', 'right') - down('KeyA', 'ArrowLeft', 'left'),
       gas: +down('KeyW', 'ArrowUp', 'accelerate'),
       brake: +down('KeyS', 'ArrowDown', 'brake'),
+      vertical:
+        +(keys.has('Space') || pad.includes('ascend')) - +(keys.has('KeyC') || pad.includes('descend')),
       handbrake: keys.has('Space') || pad.includes('park'),
       push: down('ShiftLeft', 'ShiftRight', 'boost'),
     }
@@ -177,15 +207,24 @@ export class Drive {
     this.taking = true
     try {
       if (this.dirty) this.tick(0)
-      const unit = locationOf(h.s),
-        rig = this.chase.mode
-      const i = opportunity(h.s, rig)
-      const data = g.gallery.take({ unit, rig, take: i >= 0 })
+      const unit = this.air ? 4 : locationOf(h.s),
+        rig = this.air ? 5 : this.chase.mode
+      const i = this.air ? -1 : opportunity(h.s, rig)
+      const data = g.gallery.take({
+        unit,
+        rig,
+        take: i >= 0,
+        subject: this.air?.locked ? this.air.subject : 5,
+      })
       if (!data) return
       this.lastShot = h.clock
       this.have = collected(g.p.album)
       g.hud.flash()
-      const tag = i < 0 ? sets[unit].name + ' · ' + rigs[rig] : assignments[i].name + '  ✓'
+      const tag = this.air
+        ? '江面航拍 · ' + this.air.label
+        : i < 0
+          ? sets[unit].name + ' · ' + rigs[rig]
+          : assignments[i].name + '  ✓'
       this.panel.print(data.photo, tag, this.have.every(Boolean))
       this.dirty = true
     } finally {
@@ -203,6 +242,7 @@ export class Drive {
       if (this.panel.shown) return this.menu(false)
       if (this.bare) return this.hide(false)
       if (this.paused) return this.pause(false)
+      if (this.air) return this.fly(false)
       return this.close()
     }
     if (act === 'hide') return this.hide(!this.bare)
@@ -231,6 +271,10 @@ export class Drive {
       this.panel.tip(task.direction + '  ·  按 F 拍摄')
       return
     }
+    if (act === 'air') {
+      if (this.panel.shown) this.menu(false)
+      return this.fly(!this.air)
+    }
     if (act === 'quality') {
       g.setQuality((g.quality + 1) % 3)
       g.keep()
@@ -245,6 +289,25 @@ export class Drive {
       return
     }
     if (this.panel.shown) return
+    const air = this.air
+    if (air) {
+      if (act === 'auto') {
+        air.toggle()
+        this.panel.tip(air.locked ? '重新跟拍  ·  ' + air.label : '自由飞行  ·  拖动转向，P 恢复跟拍')
+        return
+      }
+      if (act === 'reset' || act === 'view' || act.startsWith('lens') || act === 'prev' || act === 'next') {
+        const j =
+          act === 'reset'
+            ? air.subject
+            : act.startsWith('lens')
+              ? n
+              : (air.subject + (act === 'prev' ? 4 : 1)) % 5
+        if (j >= 0 && j < 5) air.select(j)
+        this.panel.tip(air.label + '  ·  拖动环绕')
+        return
+      }
+    }
     if (act === 'auto') {
       h.setCruise(!h.cruise)
       this.panel.tip(h.cruise ? '自动巡航  ·  方向键可随时接管' : '手动驾驶  ·  W 加速，S 刹车')
@@ -278,11 +341,13 @@ export class Drive {
     if (this.panel.shown) return
     const g = this.g
     const s = g.p.settings
-    this.chase.turn(-dx * s.look, dy * s.look * (s.invert ? -1 : 1))
+    const rig = this.air || this.chase
+    rig.turn(-dx * s.look, dy * s.look * (s.invert ? -1 : 1))
     this.dirty = true
   }
   magnify(n) {
-    this.chase.magnify(n)
+    const rig = this.air || this.chase
+    rig.magnify(n)
     this.dirty = true
   }
   tick(dt) {
@@ -292,18 +357,25 @@ export class Drive {
     if (this.paused) dt = 0
     const cruise = h.cruise
     const hits = h.hits
-    h.advance(dt, this.paused ? {} : this.input(), g.state.day)
+    const input = this.paused ? {} : this.input()
+    h.advance(dt, this.air ? {} : input, g.state.day)
     if (cruise && !h.cruise) this.panel.tip('已接管  ·  P 恢复巡航')
-    if (h.hits > hits) this.panel.tip(h.impact === 'traffic' ? '注意车距' : '碰到护栏  ·  R 回正')
+    if (!this.air && h.hits > hits)
+      this.panel.tip(h.impact === 'traffic' ? '注意车距' : '碰到护栏  ·  R 回正')
     if (h.laps > this.lastLaps) {
       this.lastLaps = h.laps
-      this.panel.tip('第 ' + h.laps + ' 圈完成  ·  ' + (h.hits ? h.hits + ' 次碰撞' : '零碰撞'))
+      if (!this.air)
+        this.panel.tip('第 ' + h.laps + ' 圈完成  ·  ' + (h.hits ? h.hits + ' 次碰撞' : '零碰撞'))
     }
     g.t += dt
-    h.driver = this.chase.driver
+    h.driver = !this.air && this.chase.driver
     g.vehicle.place(h)
     g.vehicle.wetGlass.update(h, h.driver, g.state.day, g.t, g.quality, g.p.settings.reduce)
-    this.chase.pose(dt)
+    if (this.air) {
+      this.air.pose(dt, false, input)
+      g.vehicle.group.visible = g.camera.position.distanceToSquared(g.vehicle.group.position) < 156 * 156
+      if (!g.vehicle.group.visible) g.district.street.cars[0].w = 0
+    } else this.chase.pose(dt)
     this.draw()
     this.panel.update()
     this.dirty = false
