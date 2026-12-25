@@ -1,72 +1,8 @@
-import { T, V, random, TAU } from './kit.js'
+import { strip, outskirts } from './valley.js'
+import { T } from './kit.js'
 import { airShader } from './atmosphere.js'
 import { BANK_A as a, BANK_B as b } from './traceway.js'
 import { Faces, litVertex, surface, finish, sundown, ink } from './stagecraft.js'
-
-function mountains(parent, uniforms) {
-  const field = new Faces(),
-    rnd = random(38631)
-  const rings = 4,
-    n = 1350
-  for (let r = 0; r < rings; r++) {
-    let line
-    const offsets = Array.from({ length: 10 }, () => rnd() * TAU)
-    const elevation = (t) => {
-      let relief = 0
-      for (let j = 0; j < 10; j++)
-        relief += Math.sin(t * Math.round((3 + r) * 1.859 ** j) + offsets[j]) * 0.649 ** j
-      const west = Math.max(0, -Math.cos(t)) ** 7,
-        east = Math.max(0, Math.cos(t)) ** 5
-      const gap = 1 - 0.75 * west - 0.63 * east
-      return (69 + 30 * r + relief * 33.81 + 19 * Math.sin(6 * t - 4 * r)) * gap
-    }
-    for (let ring = 0; ring < 5; ring++) {
-      const row = []
-      for (let j = 0; j <= n; j++) {
-        const t = (TAU * j) / n,
-          t2 = t + 0.009 * (ring - 4) * Math.sin(15 * t + 3.4 * r)
-        const h = elevation(t2)
-        const d =
-          896 + 115 * r + ring * 39 + (34 + ring * 5) * Math.cos(9 * t + 4 * r) + 13 * Math.sin(16 * t + r)
-        const y = -13 + (ring / 4) ** 1.92 * h
-        const p = V(d * Math.cos(t), y, 327 + d * 0.91 * Math.sin(t))
-        const color = ink(0x35513b, 0, r, 0.27 + 0.63 * (ring / 4) + rnd() * 0.071)
-        const root = field.vertex(p, V(0, 1, 0), j, ring, color)
-        row.push(root)
-        if (j && ring) field.index.push(line[j - 1], line[j], root, line[j - 1], root, row[j - 1])
-      }
-      line = row
-    }
-  }
-  const mat = new T.ShaderMaterial({
-    uniforms,
-    side: T.DoubleSide,
-    vertexShader: litVertex,
-    fragmentShader:
-      surface +
-      airShader +
-      sundown +
-      `
-      void main(){
-        vec3 ray=vWorld-cameraPosition;
-        vec3 normal=normalize(cross(dFdx(vWorld),dFdy(vWorld)));
-        float vegetation=noise2d(vWorld.xz*.219)*.31+noise2d(vWorld.xz*.022)*.47+noise2d(vWorld.xz*.078)*.225;
-        vec3 c=vInk*vPart.z*irradiance(normal)*(.49+.83*vegetation);
-        float d=length(ray);
-        float edge=clamp(vWorld.y*.006,.0,1.);
-        vec3 v=ray/d;
-        float facing=pow(max(dot(weatherSun,v),0.),13.);
-        vec3 fog=airColor+airLight*facing*(weatherDay>1.5?.149:.362);
-        float haze=clamp(.181+vPart.y*.139+smoothstep(170.,1010.,d)*.334-.062*edge,.1,.99);
-        c=mix(c,fog,haze);
-        gl_FragColor=vec4(c,1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `,
-  })
-  field.mount(parent, mat, '四层远山', 121)
-}
 
 function streetAtlas(buildings, plants) {
   const n = 1536,
@@ -121,20 +57,27 @@ function streetAtlas(buildings, plants) {
   return tex
 }
 export function banks(parent, uniforms) {
-  mountains(parent, uniforms)
   const lots = new Faces()
-  lots.block(0, -3.7, (a - 946) / 2, 2275, 5.94, 946 + a, ink(0x425434), 16)
-  lots.block(0, -3.7, (b + 1554) / 2, 2275, 5.94, 1554 - b, ink(0x4c4a44), 16)
+  outskirts(parent, uniforms)
+  strip(lots, a, -0.731, -1850, -0.731, ink(0x425434))
+  strip(lots, 2196, -0.731, b, -0.731, ink(0x4c4a44))
   for (let [z, s] of [
     [a, 1],
     [b, -1],
   ]) {
-    lots.block(0, -2.55, z - s * 1.5, 2210, 5.1, 3, ink(0x817d77, 1))
-    lots.block(0, -0.116, z - s * 5.65, 2133, 0.206, 10.88, ink(0x969088, 1))
-    lots.block(0, -0.266, z - s * 19.2, 2133, 0.241, 16, ink(0x4f5052, 2))
-    lots.block(0, 0.14, z - s * 0.38, 2177, 0.366, 0.724, ink(0xacabaa, 1))
-    lots.block(0, 0.265, z - s * 0.41, 2177, 0.051, 0.779, ink(0xffbb75, 3))
-    lots.block(0, -1.045, z + s * 0.066, 2177, 0.314, 0.234, ink(0x4e4e49, 1))
+    const bank = (y, i, j, colour) => strip(lots, Math.max(i, j), y, Math.min(i, j), y, colour)
+    const wall = (d, low, high, colour) =>
+      strip(lots, z - s * d, s > 0 ? low : high, z - s * d, s > 0 ? high : low, colour)
+    wall(0, -5.56, 0.027, ink(0x817d77, 1))
+    bank(0.028, z, z - s * 11.18, ink(0x969088, 1))
+    wall(11.18, -1.48, 0.028, ink(0x626469, 1))
+    bank(-0.116, z - s * 11.18, z - s * 27.32, ink(0x4f5052, 2))
+    wall(27.32, -1.48, -0.116, ink(0x45474a, 1))
+    wall(0.026, 0.0, 0.323, ink(0xacabaa, 1))
+    bank(0.323, z - s * 0.026, z - s * 0.754, ink(0xacabaa, 1))
+    wall(0.754, 0.0, 0.323, ink(0x827f7b, 1))
+    wall(0.011, 0.189, 0.26, ink(0xffbb75, 3))
+    wall(-0.022, -1.123, -0.98, ink(0x4e4e49, 1))
     for (const x of [-653, -250, 0, 250, 614]) {
       lots.block(x, -0.174, z - 8.684 * s, 37, 0.216, 22.89, ink(0x997e62, 1))
       for (let i = -2; i <= 2; i++)
@@ -164,7 +107,7 @@ export function banks(parent, uniforms) {
         c*=1.-smoothstep(.67,.928,soil.b)*.571;
         c+=vec3(.253,.121,.038)*soil.a*lampPower*(.451+noise*.515);
         c*=1.-max(soil.r,soil.g*.783);
-      } else if(vPart.x>2.5)c+=vInk*lampPower*2.3;
+      } else if(vPart.x>2.5)c+=vInk*lampPower*2.3*(1.-smoothstep(527.,962.,abs(vWorld.x)));
       else if(vPart.x>1.5)c+=vec3(.3)*step(abs(fract(vUv.y/3.95)-.5),.021)*step(fract(vUv.x/7.),.4);
     ` +
       finish,

@@ -1,3 +1,4 @@
+import { slopes, hills } from './headlands.js'
 import { T, V } from './kit.js'
 import enc from './art/weather.json'
 import trim from './art/trims.json'
@@ -20,6 +21,7 @@ export async function atmosphere() {
   )
   const skies = [clear, evening, rain]
   const uniforms = {
+    ranges: { value: slopes() },
     weatherTime: { value: 0 },
     weatherDay: { value: 0 },
     weatherSun: { value: V() },
@@ -46,11 +48,12 @@ export async function atmosphere() {
   }`,
     fragmentShader:
       skyShader +
+      hills +
       `
    varying vec3 dir;
    void main(){
     vec3 n=normalize(dir);
-    gl_FragColor=vec4(skyRadiance(n,0.),1.);
+    gl_FragColor=vec4(headland(n,skyRadiance(n,0.)),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`,
@@ -86,8 +89,8 @@ uniform float storm;
 uniform float flash;
 
 float hazeWeight(float d,float y){
- float thickness=mix(.00129,.00129,step(.5,weatherDay))+ .00041*storm;
- float altitude=clamp(exp(-.0075*y),.19,1.);
+ float thickness=.000758+.00061*smoothstep(208.,912.,d)+.00031*step(.5,weatherDay)+.00048*storm;
+ float altitude=clamp(exp(-.0063*y),.226,1.);
  return 1.-exp(-min(14.,max(0.,d-9.)*thickness*altitude));
 }
 vec3 airTo(vec3 c,vec3 ray){
@@ -157,7 +160,14 @@ vec3 skyRadiance(vec3 rd,float bias){
    c+=vec3(.63,.75,1.1)*flash*(.27+rays*.84);
  }
  vec3 vanish=airColor+airLight*(pow(ct,6.)*.14+pow(ct,38.)*.48)*mix(1.,.29,step(1.5,weatherDay));
- c=mix(vanish,c,smoothstep(-.088,.062,rd.y));
+ float lowCloud=exp(-6.15*abs(rd.y));
+ if(weatherDay>1.5){
+   float shine=.52+.48*sin(atan(rd.z,rd.x)*5.+.7);
+   vec3 town=mix(vec3(.042,.075,.126),vec3(.127,.064,.052),shine);
+   c+=town*lowCloud*(.532+.74*line);
+   vanish=mix(vanish,town,.47);
+ }
+ c=mix(vanish,c,smoothstep(-.075,.176,rd.y));
  return max(vec3(.0001),min(c,vec3(48.)));
 }
 `

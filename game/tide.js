@@ -1,3 +1,4 @@
+import { strip } from './valley.js'
 import { T, V, TAU, random } from './kit.js'
 import { Faces, litVertex, surface, sundown, ink, up } from './stagecraft.js'
 import { skyShader } from './atmosphere.js'
@@ -53,7 +54,7 @@ export function river(g, parent, reflectSet, swells) {
   const water = new Faces(),
     mirror = reflector(g, reflectSet, '倒影 · 江岸')
   const uniforms = { ...g.world.air.uniforms, ...mirror.uniforms, waves: { value: swells } }
-  water.block(0, -4.25, 0.5 * (a + b), 2480, 0.1, b - a + 6, ink(0x283f47), 16)
+  strip(water, b + 3, -4.2, a - 3, -4.2, ink(0x283f47))
   const m = new T.ShaderMaterial({
     uniforms,
     vertexShader: litVertex,
@@ -69,10 +70,12 @@ export function river(g, parent, reflectSet, swells) {
       float t=weatherTime,d=length(ray);
       vec3 v=ray/d;
       vec2 p=vWorld.xz;
+      vec3 wind=texture2D(waves,p*.001731+vec2(t*.0017,.0)).rgb-.5;
+      p+=wind.xy*2.313;
       vec3 a=texture2D(waves,p*.069+vec2(t*.026,-t*.008)).rgb-.5;
-      vec3 b=texture2D(waves,p*vec2(.031,.025)+vec2(-t*.009,t*.006)).grb-.5;
+      vec3 b=texture2D(waves,mat2(.7441,-.667,.667,.7441)*(p*vec2(.031,.025))+vec2(-t*.009,t*.006)).grb-.5;
       vec3 micro=texture2D(waves,p*.156+vec2(t*.039,t*.013)).rgb-.5;
-      vec2 q=(a.xy*.61+b.xy+micro.xy*.265);
+      vec2 q=(a.xy*.61+b.xy+micro.xy*.265)*(.75+wind.z*.416)+.166*wind.xy;
       q+=.15*vec2(b.z*cos(p.y*1.5-t),a.z*sin(p.x*.8+t*1.2));
       vec3 n=normalize(vec3(q.x*.168,1.,q.y*.162));
       vec3 r=reflect(v,n);
@@ -95,7 +98,8 @@ export function river(g, parent, reflectSet, swells) {
       vec3 c=mix(waterline,reflection*vec3(.872,.937,.984),fresnel);
       c+=sunLight()*(min(1.,spark)*4.45+sun*.167);
       c+=skylight()*.038*(micro.b+a.b+.76);
-      c=mix(c,airTo(c,ray),.43);
+      c=mix(c,airTo(c,ray),.373+.58*smoothstep(620.,1670.,d));
+      c*=1.-.12*smoothstep(.75,.944,abs(wind.z));
       gl_FragColor=vec4(max(vec3(.0),c),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
