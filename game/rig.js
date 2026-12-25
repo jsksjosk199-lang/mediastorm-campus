@@ -20,7 +20,15 @@ function cached(id, fn) {
   return geom.get(id)
 }
 export function bytes(s) {
-  if (!cache.has(s)) cache.set(s, Uint8Array.from(atob(s), (c) => c.charCodeAt(0)).buffer)
+  if (!cache.has(s)) {
+    if (typeof Uint8Array.fromBase64 === 'function') cache.set(s, Uint8Array.fromBase64(s).buffer)
+    else {
+      const raw = atob(s)
+      const data = new Uint8Array(raw.length)
+      for (let i = 0; i < raw.length; i++) data[i] = raw.charCodeAt(i)
+      cache.set(s, data.buffer)
+    }
+  }
   return cache.get(s)
 }
 export class Rig {
