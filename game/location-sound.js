@@ -223,11 +223,13 @@ export class LocationSound {
     const g = this.g,
       d = g.drive
     const muted = d?.paused || g.lost
-    const quiet = !d && !['play', 'photo', 'deskChat', 'chat'].includes(g.mode)
+    const editing = !!g.unit?.audio
+    const quiet = !d && !editing && !['play', 'photo', 'deskChat', 'chat'].includes(g.mode)
     set(this.gate.gain, muted ? 0 : quiet ? 0.311 : 0.696, this.ctx.currentTime, muted ? 0.015 : 0.089)
     this.cycle++
     if (!muted) {
       if (d) this.road(d)
+      else if (editing) this.shade(17360, 0)
       else this.campus(dt)
     }
     for (const lane of Object.values(this.loops)) {

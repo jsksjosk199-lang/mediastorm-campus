@@ -1,0 +1,723 @@
+.epFilm.cutSession {
+  --rail: clamp(285px, 24.7vw, 398px);
+  --bottom: clamp(151px, 22.5dvh, 254px);
+  --top: clamp(52px, 7.73dvh, 93px);
+}
+.cutWorkspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  grid-template-rows: minmax(0, 1fr) var(--bottom);
+  gap: var(--air) var(--gutter);
+  padding: var(--air) var(--padX) 0;
+}
+.cutViewer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+}
+.cutFilm {
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  flex: 0 1 auto;
+  aspect-ratio: 16/9;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: #060809;
+  overflow: hidden;
+  position: relative;
+  outline: 1px solid #eee1;
+}
+.cutInner {
+  aspect-ratio: 16/9;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.cutInner canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cutCompare {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: ew-resize;
+}
+#cutWipe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #fff;
+  box-shadow: 0 0 2px #07121abf;
+}
+#cutWipe::after {
+  content: '‹  ›';
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 7%;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 19px Arial;
+  color: #182026;
+  white-space: pre;
+  width: 39px;
+  height: 27px;
+  border-radius: 19px;
+  background: #fffc;
+  box-shadow: 0 2px 7px #0d10195e;
+}
+.cutCompare > span {
+  position: absolute;
+  top: 5%;
+  left: 3%;
+  background: #131920d9;
+  color: white;
+  border-radius: 4px;
+  font:
+    600 13px var(--num),
+    var(--font);
+  padding: 6px 10px;
+}
+.cutCompare > span:last-child {
+  left: auto;
+  right: 3%;
+}
+.cutTransport {
+  height: 53px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  color: #b3bec5;
+  font: 500 15px var(--num);
+  margin-top: 4px;
+}
+.cutTransport b {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.cutTransport .tool {
+  color: #fff;
+  border: 1px solid #d0dce42b;
+}
+.cutTransport > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  font-family: var(--font);
+}
+.cutTransport [data-act='cam:play'] {
+  color: #182026;
+  background: white;
+}
+.cutTransport [data-act='cam:play']:hover {
+  background: var(--epGold) !important;
+  color: #172026 !important;
+}
+.cutRail {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+  min-height: 0;
+  padding-left: var(--gutter);
+  border-left: var(--line);
+}
+.cutTabs {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid #ffffff20;
+  flex: none;
+}
+.cutTabs button {
+  flex: 1;
+  font-size: 14px;
+  height: 45px;
+  position: relative;
+  color: #a9b7c2;
+}
+.cutTabs button[aria-pressed='true'] {
+  color: var(--epGold);
+  font-weight: 600;
+}
+.cutTabs button[aria-pressed='true']::after {
+  position: absolute;
+  bottom: -1px;
+  left: 21%;
+  right: 21%;
+  height: 3px;
+  background: var(--epGold);
+  content: '';
+  border-radius: 5px;
+}
+.cutDetails {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.31dvh, 22px);
+  overflow: auto;
+  min-height: 0;
+  padding: 6px 6px 7px 2px;
+  scrollbar-width: thin;
+}
+.cutDetails > * {
+  flex: none;
+}
+.cutRead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  min-height: 30px;
+}
+.cutRead b {
+  margin-right: auto;
+  letter-spacing: 0.01em;
+}
+.cutRead span {
+  font:
+    500 13px var(--num),
+    var(--font);
+  color: #ffbc70;
+}
+.cutRead span.hit {
+  color: #90dec2;
+}
+.cutChoice,
+.cutTweak {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.cutChoice button,
+.cutRead button {
+  flex: 1;
+  min-height: 35px;
+  border: 1px solid #ffffff21;
+  gap: 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  background: #ffffff07;
+  color: #cfdbdf;
+}
+.cutRead button {
+  min-height: 30px;
+  flex: 0 1 50px;
+  font: 600 15px var(--num);
+}
+.cutDetails button[aria-pressed='true'] {
+  color: var(--epGold);
+  border-color: #e9b367a6;
+  background: #f5b85613;
+}
+.cutDetails button:hover {
+  box-shadow: inset 0 0 0 1px #ffffff57;
+}
+.cutDetails p,
+.cutNotes {
+  font-size: 12px;
+  line-height: 1.75;
+  color: #aab6bd;
+}
+.cutNotes {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.cutTweak {
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 5px;
+}
+.cutTweak .epOutline {
+  min-height: 39px;
+  padding: 0 13px;
+  font-size: 13px;
+  gap: 6px;
+}
+.cutLine {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #d1dadf;
+  font-size: 13px;
+}
+.cutLine > output {
+  font: 600 14px var(--num);
+  min-width: 61px;
+  text-align: right;
+  color: white;
+}
+.cutLine input:disabled {
+  opacity: 0.41;
+}
+.cutLineup {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: column;
+  border-top: var(--line);
+}
+.cutTrack {
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 12px;
+}
+.cutRuler {
+  flex: none;
+  height: 30px;
+  position: relative;
+  background: repeating-linear-gradient(90deg, #a4acb054 0 1px, transparent 1px var(--unit, 1.5%)) 0
+    calc(100% - 3px) / 100% 6px no-repeat;
+  overflow: hidden;
+}
+.cutRuler i {
+  position: absolute;
+  top: 6px;
+  font: 500 11px var(--num);
+  color: #bac6cc;
+}
+.cutClips {
+  display: flex;
+  align-items: stretch;
+  min-height: 0;
+  flex: 1;
+}
+.cutClip {
+  position: relative;
+  border: 1px solid #14191d;
+  overflow: hidden;
+  display: block;
+  isolation: isolate;
+  color: #fff;
+  border-radius: 6px;
+  flex: none;
+}
+.cutClip canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  z-index: -1;
+  opacity: 0.72;
+  background: #2a333b;
+}
+.cutClip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #121921ba, #15242b14), linear-gradient(0deg, #151a21b3, transparent 91%);
+  z-index: 0;
+  pointer-events: none;
+}
+.cutClip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  border: 1px solid #fff4;
+  pointer-events: none;
+}
+.cutClip[aria-pressed='true']::after {
+  border: 2px solid var(--epGold);
+}
+.cutClip[aria-pressed='true'] b {
+  background: var(--epGold);
+  color: #23180d;
+}
+.cutClip:hover canvas,
+.cutClip.current canvas {
+  opacity: 0.978;
+}
+.cutClip b {
+  position: absolute;
+  top: 10px;
+  left: 13px;
+  font: 700 13px var(--num);
+  background: #d9e2ea;
+  color: #151a1e;
+  border-radius: 3px;
+  padding: 3px 6px 2px;
+}
+.cutClip small {
+  position: absolute;
+  bottom: 11px;
+  left: 13px;
+  font-size: 13px;
+}
+.cutClip span {
+  position: absolute;
+  bottom: 10px;
+  right: 13px;
+  font: 600 14px var(--num);
+}
+.cutCursor {
+  display: block;
+  position: absolute;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: #ff7862;
+  box-shadow: 0 1px 2px #300e094d;
+  pointer-events: none;
+}
+.cutCursor::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: -5.5px;
+  background: inherit;
+  width: 13px;
+  height: 17px;
+  clip-path: polygon(0% 0%, 100% 0%, 100% 64%, 50% 100%, 0% 64%);
+}
+#ui .cutTrack .cutSeek {
+  display: block;
+  top: 0;
+  left: -7px;
+  right: -7px;
+  width: calc(100% + 14px);
+  height: 33px;
+  position: absolute;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.cutTrack:has(.cutSeek:focus-visible) .cutRuler {
+  outline: 1px solid var(--epGold);
+}
+.cutDelivery {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: clamp(61px, 8.3dvh, 108px);
+  flex: none;
+}
+.cutDelivery img {
+  background: #283238;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cutDelivery b {
+  font-size: 14px;
+}
+.cutDelivery p {
+  color: #b6c3ca;
+  margin-top: 4px;
+  font-weight: 500;
+  font-size: 13px;
+}
+.cutDelivery .epOk {
+  margin-left: auto;
+}
+@media (max-height: 775px), (max-width: 1060px) {
+  #overlay.cutSession {
+    --rail: 263px;
+    --bottom: 162px;
+    --top: 50px;
+    --air: 8px;
+    --gutter: 15px;
+  }
+  .cutDetails {
+    gap: 5px;
+    padding: 0 5px 4px 1px;
+  }
+  .cutRead {
+    font-size: 13px;
+  }
+  .cutRead span {
+    font-size: 12px;
+  }
+  .cutLine {
+    gap: 8px;
+  }
+  .cutLine > output {
+    font-size: 13px;
+  }
+  .cutTabs button {
+    height: 36px;
+  }
+  .cutCompare > span {
+    font-size: 11px;
+  }
+  .cutDetails p {
+    font-size: 12px;
+  }
+  .cutTweak {
+    margin-top: 1px;
+  }
+  .cutTweak .epOutline {
+    min-height: 34px;
+  }
+  .cutTransport {
+    gap: 9px;
+    height: 42px;
+    font-size: 14px;
+  }
+  .cutTransport > div {
+    gap: 4px;
+  }
+  .cutTransport .tool {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  .cutDelivery .epOk {
+    height: 39px;
+  }
+  .cutTrack {
+    margin-bottom: 3px;
+  }
+  .cutClip b {
+    top: 7px;
+    left: 9px;
+    font-size: 12px;
+  }
+  .cutClip small {
+    bottom: 7px;
+    left: 9px;
+    font-size: 12px;
+  }
+  .cutClip span {
+    bottom: 7px;
+    right: 9px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 985px) {
+  .cutTransport > div kbd,
+  .cutDelivery kbd,
+  .cutClip span {
+    display: none;
+  }
+  .cutTransport .camGhost {
+    font-size: 13px;
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .cutTransport > div svg {
+    display: none;
+  }
+  .cutClip small {
+    font-size: 11px;
+  }
+}
+@media (max-aspect-ratio: 10/9), (max-width: 675px) and (orientation: portrait) {
+  #overlay.epFilm.cutSession {
+    --padX: 3.15vw;
+    --top: clamp(40px, 6.1dvh, 73px);
+    --bottom: clamp(99px, 15.8dvh, 165px);
+  }
+  .cutWorkspace {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr) var(--bottom);
+    gap: 8px;
+    padding: 8px var(--padX) max(3px, env(safe-area-inset-bottom));
+  }
+  .cutViewer {
+    justify-self: center;
+    width: min(100%, 71dvh);
+  }
+  .cutInner {
+    width: 100%;
+    height: auto;
+  }
+  .cutSession .filmHeader > div {
+    gap: 1px;
+  }
+  .cutSession .filmHeader .camGhost {
+    font-size: 12px;
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .cutCompare > span {
+    font-size: 10px;
+    padding: 4px 6px;
+  }
+  .cutTransport {
+    gap: 6px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .cutTransport .camGhost {
+    font-size: 12px;
+    min-height: 32px;
+  }
+  .cutRail {
+    padding: 0;
+    gap: 6px;
+    border: 0;
+  }
+  .cutTabs button {
+    height: 34px;
+  }
+  .cutDetails {
+    gap: 5px;
+    padding: 3px 4px;
+  }
+  .cutLine {
+    gap: 16px;
+  }
+  .cutRead b,
+  .cutDetails p {
+    font-size: 12px;
+  }
+  .cutTweak .camGhost,
+  .cutTweak .epOutline {
+    min-height: 35px;
+  }
+  .cutDelivery {
+    height: 51px;
+    gap: 7px;
+  }
+  .cutDelivery img {
+    display: none;
+  }
+  .cutDelivery b {
+    font-size: 12px;
+  }
+  .cutDelivery p {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  .cutDelivery .epOk {
+    font-size: 13px;
+    min-height: 37px;
+    height: 37px;
+    padding: 0 12px;
+  }
+  .cutRuler {
+    height: 22px;
+  }
+  .cutRuler i {
+    font-size: 10px;
+    top: 3px;
+  }
+  .cutClip b {
+    font-size: 11px;
+    top: 5px;
+    left: 6px;
+    padding: 2px 3px 1px;
+  }
+  .cutClip small {
+    font-size: 10px;
+    bottom: 5px;
+    left: 6px;
+  }
+  .cutCursor {
+    top: 15px;
+  }
+  #ui .cutTrack .cutSeek {
+    height: 25px;
+  }
+}
+@media (max-height: 497px) and (orientation: landscape) {
+  #overlay.epFilm.cutSession {
+    --top: 34px;
+    --bottom: 68px;
+    --air: 3px;
+    --rail: 220px;
+  }
+  .cutRail {
+    padding-left: 6px;
+    gap: 5px;
+  }
+  .cutLineup {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .cutDelivery > div,
+  .cutDelivery img,
+  .cutClip small,
+  .cutClip span,
+  .cutTweak kbd,
+  .cutTransport em,
+  .cutTransport span {
+    display: none;
+  }
+  .cutDelivery .epOk {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .cutTrack {
+    height: 100%;
+    margin-bottom: 3px;
+  }
+  .cutRuler {
+    height: 22px;
+  }
+  .cutRuler i {
+    font-size: 10px;
+    top: 2px;
+  }
+  .cutCursor {
+    top: 14px;
+  }
+  .cutTabs button {
+    height: 29px;
+  }
+  .cutRead {
+    min-height: 24px;
+  }
+  .cutRead button {
+    font-size: 13px;
+  }
+  .cutCompare > span {
+    padding: 4px 5px;
+    font-size: 10px;
+  }
+  .cutTransport {
+    height: 31px;
+    margin-top: 0;
+    font-size: 12px;
+  }
+  .cutLine {
+    gap: 6px;
+  }
+  .cutTransport > div .camGhost {
+    font-size: 12px;
+    min-height: 29px;
+  }
+}
+@media (max-width: 374px) and (orientation: portrait) {
+  .cutDelivery > div > b,
+  .cutClip small,
+  .cutTransport > em,
+  .cutTransport > span {
+    display: none;
+  }
+  .cutDelivery p {
+    font-size: 11px;
+  }
+  .cutDelivery .epOk {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .cutTabs button {
+    height: 28px;
+  }
+  .cutSession .filmHeader > div button:first-child svg {
+    display: none;
+  }
+}

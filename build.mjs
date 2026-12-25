@@ -36,6 +36,7 @@ const css = (
       'drive',
       'episode',
       'field',
+      'cut',
     ]
       .map((s) => read('game/' + s + '.css'))
       .join('\n'),

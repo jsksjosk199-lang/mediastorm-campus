@@ -1,3 +1,4 @@
+import { Cut } from './ep-cut.js'
 import { Unit } from './ep-unit.js'
 import { spots } from './data.js'
 import { unique, projectGoal } from './story.js'
@@ -42,6 +43,11 @@ export const Episode = {
     if (!reel(this.p.episode, i)) return this.episodeBook()
     this.open('epShoot')
     this.unit = new Unit(this, i, true)
+  },
+  episodeEdit() {
+    if (this.p.episode?.card !== 2) return this.episodeBook()
+    this.open('epEdit')
+    this.unit = new Cut(this)
   },
   episodeOnSite(i) {
     const ep = this.p.episode
