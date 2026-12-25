@@ -206,6 +206,7 @@ export const Pastimes = {
         this.lightPage()
         break
       case 'lightDone':
+        this.sound?.play('light', 0.35)
         this.confirmLight()
         break
       case 'lightAuto':

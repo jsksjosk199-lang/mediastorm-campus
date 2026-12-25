@@ -13,7 +13,7 @@
     "test:cast": "node qa/eyelids.mjs && node qa/articulation.mjs && node qa/stride.mjs && node qa/keyboard.mjs && node qa/follow-through.mjs && npm run test:contacts",
     "test:contacts": "node qa/grips.mjs && node qa/lap.mjs && node qa/tray.mjs && node qa/footing.mjs && node qa/stairs.mjs",
     "test:stairs": "node qa/stairs.mjs --all && node qa/footing.mjs --all",
-    "test:drive": "npm run build:dev && node qa/unit.mjs && node qa/unit-touch.mjs && node qa/rain.mjs && node qa/aerial.mjs && node qa/show.mjs",
+    "test:drive": "npm run build:dev && node qa/unit.mjs && node qa/unit-touch.mjs && node qa/rain.mjs && node qa/aerial.mjs && node qa/show.mjs && node qa/sound.mjs",
     "test:browser": "npm run build:dev && node qa/journey.mjs && node qa/presets.mjs",
     "test:production": "npm run build && node qa/live.mjs && node qa/fieldtrip.mjs",
     "test:extended": "npm run build && npm run build:dev && node qa/suite.mjs",

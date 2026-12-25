@@ -39,6 +39,14 @@ function controls(owner) {
     button('gala', 'spark', owner.onSet ? '收场' : owner.gala ? '观秀' : '灯光秀', 'L', 'showUnit') +
     button('day', ic, weather, 'N', 'hrUnit') +
     button('quality', 'focus', grades[g.quality], 'Q', 'gradeUnit') +
+    button(
+      'sound',
+      g.p.settings.sound ? 'volume' : 'mute',
+      g.p.settings.sound ? '静音' : '开启音效',
+      '0',
+      'soundUnit',
+      false,
+    ) +
     button('hide', 'view', '隐藏界面', 'H', 'hideUnit', false) +
     button('pause', 'pause', '暂停', 'Enter', 'pauseUnit', false)
   )

@@ -1,0 +1,110 @@
+// Verify the actual mix bus even when the automation browser mutes its speakers.
+import { strict as assert } from 'node:assert'
+import { Session, dims, base } from './session.mjs'
+
+const s = new Session({ prefix: 'sound', url: base + '?manual#drive-rain', device: dims(1016, 572) })
+await s.execute(async (t) => {
+  const { page } = t
+  const wait = () => page.waitForFunction(() => game.sound.onAir(), {}, { timeout: 10000 })
+  const meter = async (ms = 440) => {
+    await page.waitForTimeout(ms)
+    return t.eval(() => {
+      const a = game.sound
+      if (!a.meter) {
+        a.meter = a.ctx.createAnalyser()
+        a.meter.fftSize = 4096
+        a.gate.connect(a.meter)
+      }
+      const signal = new Float32Array(a.meter.fftSize)
+      a.meter.getFloatTimeDomainData(signal)
+      return {
+        on: a.enabled,
+        context: a.ctx.state,
+        rms: Math.sqrt(signal.reduce((p, v) => p + v * v, 0) / signal.length),
+        peak: signal.reduce((p, v) => Math.max(p, Math.abs(v)), 0),
+        gate: a.gate.gain.value,
+        space: a.space.gain.value,
+        pass: a.acoustics.frequency.value,
+        layers: Object.fromEntries(Object.entries(a.loops).map(([k, v]) => [k, v.level])),
+        events: a.played,
+        gear: game.chassis?.gear,
+        rpm: a.loops.rev?.rate,
+      }
+    })
+  }
+  assert.equal(await t.eval(() => !!game.sound.ctx), false)
+  await t.hit('2')
+  await wait()
+  const samples = await t.eval(() => {
+    const a = game.sound
+    return [
+      a.errors,
+      Object.keys(a.samples).length,
+      Object.values(a.samples).every((s) => s.end - s.head > 0.018),
+    ]
+  })
+  assert.deepEqual(samples, [[], 22, true])
+  await meter(0)
+  const wet = await meter()
+  assert.ok(
+    wet.rms > 0.001 && wet.peak < 1 && wet.layers.rain > 0.3 && wet.layers.road > 0.1 && wet.pass < 4800,
+    JSON.stringify(wet),
+  )
+  await t.eval(() => game.drive.place(1530, 1, 34))
+  await t.tick(0.25)
+  const inside = await meter(600)
+  assert.ok(inside.rms > 0.001 && inside.space > 0.471 && inside.layers.rain === 0, JSON.stringify(inside))
+  await t.hit('1')
+  const outside = await meter()
+  assert.ok(outside.pass > 10000)
+  await t.eval(() => {
+    game.drive.place(802, 0, 0)
+    game.chassis.setCruise(false)
+  })
+  await t.tick(0.27)
+  const stopped = await meter()
+  assert.ok(stopped.layers.idle > 0.2 && stopped.rpm !== inside.rpm, JSON.stringify(stopped))
+  await t.hit('f')
+  assert.ok((await meter(0)).events > stopped.events)
+  await t.hit('Enter')
+  const silent = await meter()
+  assert.ok(silent.gate < 0.00001 && silent.rms < 0.0001, JSON.stringify(silent))
+  await t.hit('Enter')
+  await t.hit('l')
+  const night = await meter()
+  assert.ok(
+    night.layers.water > 0 && !night.layers.rain && !night.layers.rev && night.rms > 0.0005,
+    JSON.stringify(night),
+  )
+  await t.hit('0')
+  await page.waitForFunction(() => game.sound.ctx.state === 'suspended')
+  assert.equal((await meter(0)).on, false)
+  await t.hit('j')
+  assert.equal(await t.eval(() => game.mode), 'play')
+  await t.fire('help')
+  await t.tap('setting:sound')
+  await wait()
+  await t.hit('Escape')
+  await t.tick(0.1)
+  const studio = await meter()
+  assert.ok(
+    studio.on && studio.layers.city > 0 && !studio.layers.water && studio.rms > 0.0005,
+    JSON.stringify(studio),
+  )
+  await t.eval(() => window.dispatchEvent(new Event('pagehide')))
+  await page.waitForFunction(() => game.sound.ctx.state === 'suspended')
+  await t.hit('j')
+  await wait()
+  await t.tap('unit:sound')
+  await page.waitForFunction(() => game.sound.ctx.state === 'suspended')
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await t.ready()
+  await t.hit('1')
+  assert.deepEqual(await t.eval(() => [game.sound.enabled, !!game.sound.ctx]), [false, false])
+  await t.tap('unit:sound')
+  await wait()
+  console.log(JSON.stringify({ wet, inside, outside, stopped, silent, night, studio }, null, 2))
+  console.log(
+    'Gesture, MP3 trims, cabin, tunnel, RPM, shutter, pause, night, campus, pagehide, mute restore passed',
+  )
+})

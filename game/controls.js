@@ -182,6 +182,11 @@ export class Controls {
         (e.target.matches('button,a') && ['Enter', 'Space'].includes(code))
       )
         return
+      if (code === 'Digit0' || code === 'Numpad0') {
+        e.preventDefault()
+        if (!e.repeat) action('sound')
+        return
+      }
       if (G.mode === 'drive') return G.drive.keydown(e)
       let act = keyActions[code]
       if (code === 'KeyJ' && G.mode === 'play' && !G.flight) act = 'drive'

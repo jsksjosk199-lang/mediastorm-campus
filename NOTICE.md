@@ -32,6 +32,10 @@
 
 夜景月面贴图采用 [NASA Scientific Visualization Studio 的 CGI Moon Kit](https://science.nasa.gov/svs/cgi-moon-kit/)（#4720，Ernie Wright / USRA，LRO / LROC），以原始 [lroc_color_poles_1k.jpg](https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_poles_1k.jpg) 的字节打包至 `game/art/moon.json`。来源说明见 [SVS 内容使用说明](https://science.nasa.gov/svs/svs-faq/) 和 [NASA 媒体使用指南](https://www.nasa.gov/nasa-brand-center/images-and-media/)。NASA 未参与或背书本项目。
 
+## 游戏内音效
+
+`game/art/foley.json` 中的 22 段环境音、车辆声和动作声使用 OpenAI 的 Sound 工具为本项目生成，经人工选段、均衡、循环接缝和电平处理，以 MP3 内嵌。音效为模拟创作，不是实地收音，不包括人物声音或歌曲。项目按本仓库许可分发这些音效。游戏通过 Web Audio 播放，无需授权麦克风，首次操作后可用 0 静音。
+
 ## 创作者手记
 
 姓名按 [《一个百大UP主的创业故事》公开署名](https://www.youtube.com/watch?v=sXDwR0r_4-I) 记录，另参考 [北京国际电影节对潘天鸿（Tim）的介绍](https://www.bjiff.com/ztlt/dsb_19490/202604/t20260409_192359_ext.html) 和 [Tim、李四维的探班访谈](https://www.bilibili.com/video/BV1HUckzCEwg/)。署名只对应相关作品。手记里的两组摄影练习由游戏作者设计。园区里能同行、合影、聊天的角色都是虚构人物。

@@ -231,7 +231,7 @@ export const Menus = {
    <div class="seg">${['流畅', '标准', '高清'].map((v, i) => btn('quality:' + i, v, s.quality === i ? 'selected' : '')).join('')}</div>
    <p class="note">流畅和标准会按帧率调节渲染分辨率。高清保留更多细节。</p>
    ${range('look', '转向灵敏度', s.look, 0.35, 2.2, 0.05)}
-   <div class="switchRow">${btn('scout', '六张照片，逛遍三栋楼', 'outline', 'notebook', 'U')}</div>
+   <div class="switchRow">${btn('scout', '取景册', 'outline', 'notebook', 'U')}${toggle('sound', '音效 0')}</div>
    <div class="switchRow">${toggle('invert', '反转纵轴')}${toggle('reduce', '减弱晃动')}</div>
    <div class="switchRow">${btn('lock', '锁定鼠标', 'outline', 'mouse', 'L')}${btn('fullscreen', '全屏', 'outline', 'full')}</div>
    <div class="settingsFoot">${btn('home', '回主楼入口', 'plain', 'home')}${btn('saves', '我的存档', 'outline', 'album')}</div></div></div>`

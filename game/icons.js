@@ -38,6 +38,8 @@ const icons = {
   up: '<path d="M12 22V3m-7 7 7-7 7 7"/>',
   down: '<path d="M12 2v19m-7-7 7 7 7-7"/>',
   play: '<path d="M6.5 3.5v17l14-8.5Z" fill="currentColor"/>',
+  volume: '<path d="M4 9h3l5-4v14l-5-4H4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
+  mute: '<path d="M4 9h3l5-4v14l-5-4H4zM16 10l5 5m0-5-5 5"/>',
   pause: '<path d="M7.5 5v14m9-14v14" stroke-width="5"/>',
   talk: '<path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 11h.1M12 11h.1M17 11h.1" stroke-width="2.5"/>',
   coffee:

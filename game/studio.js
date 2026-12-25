@@ -427,6 +427,7 @@ export const Studio = {
         if (this.mode === 'lens' && this.probeMM) return this.action('lensPick:' + this.probeMM)
         break
       case 'lensPick':
+        this.sound?.play('lock', 0.427)
         this.p.lens = n
         this.photo(n)
         this.hud.hint('已装上 ' + n + ' mm 镜头', 'camera')

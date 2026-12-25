@@ -1,3 +1,4 @@
+import { LocationSound } from './location-sound.js'
 import { Drive } from './drive.js'
 import { setCrewTier } from './detail-level.js'
 import { setPortraitDetail } from './portrait-light.js'
@@ -29,6 +30,7 @@ const waitDraw = () => new Promise((resolve) => requestAnimationFrame(() => setT
 export class Game extends Stage {
   constructor(el, store) {
     super(el, store)
+    this.sound = new LocationSound(this)
     this.gallery = new Gallery(this)
     this.lastSave = 0
     this.lastDraw = 0
@@ -59,6 +61,7 @@ export class Game extends Stage {
       e.preventDefault()
       this.keep()
       this.lost = true
+      this.sound.hush()
       this.hud.hint('显卡正在恢复，进度已尝试保存', 'clock', 15000)
     })
     this.el.addEventListener('webglcontextrestored', () => location.reload())
@@ -153,7 +156,11 @@ export class Game extends Stage {
   frame(dt, rawDt = dt) {
     if (this.lost) return
     this.measure(rawDt)
-    if (this.mode === 'drive') return this.drive.tick(dt)
+    if (this.mode === 'drive') {
+      this.drive.tick(dt)
+      this.sound.update(dt)
+      return
+    }
     // Short substeps keep the stair and collision solver stable on slow GPUs.
     const axes = this.input.read(dt)
     const count = Math.max(1, Math.ceil(dt / 0.024))
@@ -162,6 +169,7 @@ export class Game extends Stage {
       if (this.mode === 'arcade') this.pingFrame(dt / count)
       if (this.mode === 'pool') this.poolFrame(dt / count)
     }
+    this.sound.update(dt)
     if (this.mode === 'lens' && this.bench) {
       if (this.redraw || this.bench.active()) {
         this.redraw = false
@@ -313,6 +321,7 @@ export class Game extends Stage {
       case 'lift':
         this.close()
         this.input.release()
+        if (o.action === 'lift') this.sound.play('button', 0.34)
         this.ride(o)
         this.hud.ride(this)
         if (p.settings.reduce) this.travel(0, true)
@@ -470,6 +479,23 @@ export class Game extends Stage {
     const [key, arg, extra] = command.split(':'),
       n = Number(arg),
       m = this.mode
+    if (key === 'sound' || ((key === 'setting' || key === 'unit') && arg === 'sound')) {
+      const on = this.sound.toggle()
+      const tip = !on
+        ? '已静音  ·  0 开启音效'
+        : this.sound.disabled
+          ? '当前浏览器不支持音效'
+          : '已开启音效  ·  0 静音'
+      this.keep()
+      if (this.drive) {
+        this.drive.panel.controls()
+        this.drive.panel.tip(tip)
+      } else {
+        if (m === 'help') this.help()
+        this.hud.hint(tip, on ? 'volume' : 'mute')
+      }
+      return
+    }
     if (this.trip) {
       if (key === 'skip' || key === 'close') this.travel(0, true)
       else if (key === 'view' && this.trip.slide) this.trip.outside = !this.trip.outside

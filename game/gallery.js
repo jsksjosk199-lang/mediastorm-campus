@@ -210,6 +210,7 @@ export class Gallery {
     } else if (partner?.crew) photo.crew = true
     else if (partner) photo.pair = partner.id
     this.pending.set(id, full)
+    G.sound?.play('expose', 0.457)
     p.album.unshift(photo)
     if (cap) {
       p.shots[cap.i] = id

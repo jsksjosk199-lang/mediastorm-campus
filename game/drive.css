@@ -186,6 +186,7 @@
 #unitUI .unitOptions kbd {
   opacity: 0.76;
 }
+#unitUI .soundUnit kbd,
 #unitUI .unitOptions .pauseUnit kbd,
 #unitUI .unitOptions .hideUnit kbd {
   display: none;
@@ -562,6 +563,7 @@
   min-width: 39px;
 }
 .unitBus {
+  flex-wrap: wrap;
   background: none;
   border: 0;
   gap: 7px;
