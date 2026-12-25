@@ -161,6 +161,8 @@ function apron(m) {
       24,
       tie,
       0xae7855,
+      0.73,
+      true,
     )
     buckle(m, band(0.79), 22, 0x9c8664)
     m.rod([s * 98, 1343, 174], [s * 98, 1343, 180], 5, 0xb59871, 10)

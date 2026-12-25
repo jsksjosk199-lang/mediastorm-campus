@@ -51,6 +51,14 @@ try {
       const a = createActor({ ...people[seed], seed })
       const mat = a.mesh.material
       if (!instrumented) {
+        // Keep the real coverage and occlusion of foreground strands, but
+        // do not count ordinary blue highlights as exposed sclera.
+        const silk = a.b.head.getObjectByName('Silk').material
+        silk.onBeforeCompile = (s) => {
+          const end = s.fragmentShader.lastIndexOf('}')
+          s.fragmentShader =
+            s.fragmentShader.slice(0, end) + 'gl_FragColor.rgb=vec3(0.);\n' + s.fragmentShader.slice(end)
+        }
         const original = mat.onBeforeCompile
         mat.onBeforeCompile = function (s, ...args) {
           original.call(this, s, ...args)

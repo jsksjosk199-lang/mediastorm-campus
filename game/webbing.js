@@ -74,7 +74,7 @@ export function jacket(m) {
 }
 // The tension of the suspended load straightens the last part of a strap.
 // Preserve edge clearance and both front and back faces at oblique angles.
-export function belt(m, points, width, ink = 0x27282d, edge = 0x43454b, slim = 0.73) {
+export function belt(m, points, width, ink = 0x27282d, edge = 0x43454b, slim = 0.73, apron = false) {
   const x = points[0][0]
   // Sample the crown and back, not just the front silhouette. A short
   // lanyard can rest on a narrow shirt collar or on the shoulder itself.
@@ -84,7 +84,7 @@ export function belt(m, points, width, ink = 0x27282d, edge = 0x43454b, slim = 0
     const h = shoulder(x, z, width)
     if (h < 1360 || (z > 25 && h < crest - 46)) continue
     crest = Math.max(crest, h)
-    bridge.push([x, h + (z === -64 ? -15 : 3.8), z])
+    bridge.push([x, h + (z === -64 && !apron ? -15 : 3.8), z])
   }
   for (let i = 1; i < bridge.length - 1; i++)
     bridge[i][1] = Math.max(bridge[i][1], (bridge[i - 1][1] + bridge[i + 1][1]) * 0.5)
@@ -160,9 +160,28 @@ export function belt(m, points, width, ink = 0x27282d, edge = 0x43454b, slim = 0
   ]
   const n = strip.length,
     p = m.n
-  for (let j = 0; j <= count; j++) {
+  if (apron) {
+    // Continue down over the rear shoulder into the waist tie.
+    // Use the same outline sampler as on the chest to wrap the short edges.
+    const a = samples[0].clone()
+    const pts = [
+      V(x * 0.49, 1126, -165),
+      V(x * 0.57, 1208, -145),
+      V(x * 0.71, 1330, -141),
+      V(x * 0.91, 1407, -115),
+      V(x, 1455, -87),
+      a,
+      samples[1].clone(),
+    ]
+    const curve = new T.CatmullRomCurve3(pts)
+    const more = []
+    for (let i = 0; i < 38; i++) more.push(curve.getPoint(((i / 38) * 5) / 6))
+    samples.unshift(...more)
+  }
+  const last = samples.length - 1
+  for (let j = 0; j <= last; j++) {
     const o = samples[j],
-      path = samples[Math.min(count, j + 1)]
+      path = samples[Math.min(last, j + 1)]
         .clone()
         .sub(samples[Math.max(0, j - 1)])
         .normalize()
@@ -170,13 +189,18 @@ export function belt(m, points, width, ink = 0x27282d, edge = 0x43454b, slim = 0
     side.addScaledVector(path, path.x)
     side.normalize()
     const face = V().crossVectors(side, path).normalize()
-    const widthNow = (width / 2) * lerp(1, slim, clamp((j / count - 0.66) / 0.21, 0, 1))
+    const widthNow = (width / 2) * lerp(1, slim, clamp(((j - last + count) / count - 0.66) / 0.21, 0, 1))
     for (let i = 0; i < n; i++) {
       const [u, v, tone] = strip[i]
       const q = o
         .clone()
         .addScaledVector(side, u * widthNow)
         .addScaledVector(face, v * Math.min(widthNow * 0.286, 2.24))
+      if (apron && q.y > 1440 && q.z < 40 && q.z > -87) {
+        const roof = shoulder(q.x, q.z, 3)
+        const amt = clamp((q.z + 87) / 22, 0, 1) * clamp((40 - q.z) / 15, 0, 1)
+        if (roof > 1430) q.y = lerp(q.y, roof + 3.4 + v * 2.22, amt * 0.955)
+      }
       m.vert(q.x, q.y, q.z, color(i === 2 || i === 3 || i === 8 || i === 9 ? edge : ink, tone))
       if (j) {
         const a = p + n * (j - 1) + i,
@@ -186,7 +210,7 @@ export function belt(m, points, width, ink = 0x27282d, edge = 0x43454b, slim = 0
     }
   }
   return (t) => {
-    const j = clamp(Math.round(t * count), 1, count - 1)
+    const j = last - count + clamp(Math.round(t * count), 1, count - 1)
     const q = samples[j],
       d = samples[j + 1]
         .clone()

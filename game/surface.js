@@ -9,6 +9,7 @@ import nuancePlate from './art/nuances.json'
 import { atlasUV, baseColors } from './complexion.js'
 import pigmentPhoto from './art/pigment.json'
 import hair from './art/fibres.json'
+import { comb } from './comb.js'
 import atlas from './art/dermis.json'
 import contacts from './art/contacts.json'
 
@@ -39,6 +40,7 @@ const threads = new T.Texture()
 threads.flipY = false
 threads.anisotropy = 2
 const fibres = new T.Texture()
+const directions = new T.DataTexture()
 fibres.flipY = false
 fibres.anisotropy = 2
 const dermis = new T.Texture()
@@ -83,6 +85,7 @@ export function prepareSkin() {
         const image = new Image()
         image.src = source.source
         await image.decode()
+        if (target === fibres) comb(directions, image)
         target.image = image
         sheets.push([target, image])
         target.needsUpdate = true
@@ -117,6 +120,7 @@ varying vec2 vEyeKey;
 varying vec3 vDress;
 uniform sampler2D filmDermis;
 uniform sampler2D filmHair;
+uniform sampler2D hairAxis;
 uniform sampler2D filmDress;
 uniform vec3 filmNeutral[4];
 // Micro-fibres live on the rest mesh. Fade them before they alias at a distance.
@@ -134,6 +138,8 @@ float spread=max(footprint.x,max(footprint.y,footprint.z));
 float micro=1.-smoothstep(.38,2.6,spread);
 float grain=micro*mottling(floor(mm*1.81));
 float nail=0.;
+vec2 weft=vec2(0.);
+float combShift=0.;
 if(part==8.){
   // A rounded nail bed, translucent free edge and darker cuticle. Fade
   // from material detail to vertex colour before the lines turn subpixel.
@@ -206,10 +212,28 @@ if(part==8.){
   }
   if(alpha<edge*.79) discard;
 
-  float streak=max(.29,lock.g*2.08);
-  diffuseColor.rgb*=streak*streak*(.68+.39*alpha);
+  vec4 axis=texture2D(hairAxis,vSurface.xy);
+  weft=axis.rg*2.-vec2(256./255.);
+  float raw=lock.g-axis.b;
+  float contrast=clamp(raw/(.069+axis.a*.277),-1.38,1.36);
+  combShift=clamp(contrast*.628+(axis.b-.5)*1.08,-.99,.99);
+  float streak=max(.394,.984+1.256*(axis.b-.485)+.421*contrast);
+  diffuseColor.rgb*=streak*streak*(.667+.419*alpha);
+  diffuseColor.rgb+=vec3(.0024,.0016,.0012)*(.799+streak*.25);
   diffuseColor.rgb*=1.+tendril;
   diffuseColor.rgb+=hairDye*vec3(.61,.339,.234);
+  if(vPlate.w<.84){
+    float rooted=1.-step(.221,vSurface.z);
+    float az=atan(mm.x,mm.z-18.);
+    float u=az*79.-mm.y*(.118+.068*sin(az*16.));
+    float q=sin(u*1.161+.42*sin(u*2.38+mm.y*.142));
+    float strays=.059*(q+.52*sin(.694*u+.13*mm.y))+.071*micro*sin(5.981*u+1.48*grain)+grain*.037;
+    float coverage=vPlate.w+strays;
+    if(coverage<mix(.428,.492,rooted))discard;
+    float haze=1.-smoothstep(.426,.799,coverage);
+    float blend=mix(.056,.39,rooted)*haze*haze;
+    diffuseColor.rgb=mix(diffuseColor.rgb,vPlate.rgb*.737,blend);
+  }
 } else if(part==1.){
   vec2 uvSkin = vSurface.xy;
   int doc=int(step(.5,uvSkin.x)+2.*step(.5,uvSkin.y));
@@ -247,24 +271,6 @@ if(part==8.){
   diffuseColor.rgb*=1.+micro*thread*.068+grain*.18+.052*mottled;
 } else if(part==2.){
   if(vSurface.w>.265&&spread>2.4)discard;
-  if(vSurface.z>.01){
-    float u=vSurface.x,v=vSurface.y,k=vSurface.z;
-    float center=(u-.5)*2.;
-    float drift=sin(v*5.+k*52.)*.099+sin(v*12.+k*26.)*.039;
-    float phase=(u+drift)*mix(5.,10.,k)+k*63.;
-    float filterWidth=fwidth(phase);
-    float lobe=1.-smoothstep(.18,.393,abs(fract(phase)-.5));
-    float root=smoothstep(.002,.12,v);
-    float fade=(1.-smoothstep(.657,.995,v))*root;
-    float wing=1.-smoothstep(.294,.939,abs(center+drift)+.19*(1.-fade));
-    float fiber=mix(lobe,.58,smoothstep(.31,.938,filterWidth));
-    float coverage=wing*fade*(.196+fiber*1.07);
-    if(coverage<.195)discard;
-
-    float fts=vPlate.w;
-    float softness=fts*(.28+.216*(1.-fiber)+.347*(1.-smoothstep(.18,.991,coverage)));
-    diffuseColor.rgb=mix(diffuseColor.rgb*(.735+.48*fiber),vPlate.rgb,softness);
-  }
   diffuseColor.rgb*=1.+grain*.16;
 }
 `
@@ -281,6 +287,7 @@ mat.onBeforeCompile = (s) => {
   s.uniforms.filmPlate = { value: facePlate }
   s.uniforms.filmPass = { value: passes }
   s.uniforms.filmDress = { value: threads }
+  s.uniforms.hairAxis = { value: directions }
   s.uniforms.filmHair = { value: fibres }
   s.uniforms.filmDermis = { value: dermis }
   s.uniforms.filmNeutral = { value: atlas.neutral.map((c) => new T.Vector3(...c).multiplyScalar(1 / 255)) }
@@ -367,28 +374,20 @@ export function finishSkin(m, a, mesh) {
       surface[i * 4 + 3] = 0
       surface[i * 4 + 2] = 65535
     }
-  if (m.ribbons) {
-    const { start, params } = m.ribbons
-    for (let i = 0, j = start * 4; i < params.length; i += 3, j += 4) {
-      surface[j] = params[i]
-      surface[j + 1] = params[i + 1]
-      surface[j + 2] = params[i + 2]
-    }
-  }
   const mature = a.id === 'gao' || a.id === 'yan' || a.id === 'li' || (a.style === 3 && !a.id)
   atlasUV(m, mesh, a)
   eyeData(m, mesh.geometry, a, surface)
   printUV(m, mesh.geometry.attributes.follicle)
-  if (m.ribbons) {
-    const { start, tips } = m.ribbons
-    const data = mesh.geometry.attributes.follicle.array
-    const base = new T.Color(a.skin)
-    for (let i = 0; i < tips.length; i++) {
-      const j = (i + start) * 4
-      data[j] = Math.round(57800 * base.r)
-      data[j + 1] = Math.round(56600 * base.g)
-      data[j + 2] = Math.round(57700 * base.b)
-      data[j + 3] = tips[i]
+  if (m.fringe?.trim) {
+    const buf = mesh.geometry.attributes.follicle.array
+    const c = new T.Color(a.skin)
+    const { start, trim } = m.fringe
+    for (let j = 0; j < trim.length; j++) {
+      const q = (start + j) * 4
+      buf[q] = Math.round(65535 * c.r)
+      buf[q + 1] = Math.round(65535 * c.g)
+      buf[q + 2] = Math.round(65535 * c.b)
+      buf[q + 3] = trim[j]
     }
   }
   const u = a.f ? 32768 : 0,

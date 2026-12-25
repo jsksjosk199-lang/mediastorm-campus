@@ -65,12 +65,21 @@ if (detail>.001) {
     diffuseColor.rgb*=1.-neck*vec3(.01,.043,.036)*(.57+.27*sin(mm.y*.194+mm.x*.017));
     float stubble = smoothstep(56.,109.,-loc.y)*(1.-female)*front*(1.-lips);
     diffuseColor.rgb*=1.-stubble*detail*(.035+grain*.29);
-  } else if((part==6. && vSurface.z<.51) || (part==2. && vSurface.z>.01)){
-    // Map rest-space flow through the deformed surface in view space.
+  } else if(part==6.){
+    // Perpendicular to the strongest gradient in UV space, transported
+    // through the deformed triangle. Orient ambiguous axes by growth.
     float longitude=atan(mm.x,mm.z-14.);
-    float sweep=part==2.?vSurface.x:longitude+.094*sin(mm.y*.019+longitude*1.75);
-    vec3 flow=dFdy(vViewPosition)*dFdx(sweep)-dFdx(vViewPosition)*dFdy(sweep);
-    strand=flow*inversesqrt(max(1.e-16,dot(flow,flow)));
+    float sweep=longitude+.094*sin(mm.y*.019+longitude*1.75);
+    vec3 tx=dFdx(vViewPosition),ty=dFdy(vViewPosition);
+    vec3 flow=ty*dFdx(sweep)-tx*dFdy(sweep);
+    flow*=inversesqrt(max(1.e-23,dot(flow,flow)));
+    float theta=atan(weft.y,weft.x+.00001)*.5;
+    vec2 across=vec2(-sin(theta),cos(theta));
+    vec3 along=ty*dot(across,dFdx(vSurface.xy))-tx*dot(across,dFdy(vSurface.xy));
+    along*=inversesqrt(max(1.e-23,dot(along,along)));
+    along*=dot(along,flow)<0.?-1.:1.;
+    flow=mix(flow,along,smoothstep(.047,.486,length(weft)));
+    strand=flow*inversesqrt(max(1.e-14,dot(flow,flow)));
     hairFlow=detail*min(1.,dot(strand,strand));
   } else if(part==0.||part==7.) fuzz=detail;
 }
@@ -95,10 +104,15 @@ if(detail>0. && directLight.visible){
     reflectedLight.directSpecular+=e*glaze*shine*.044;
   }else if(hairFlow>0.){
     float alignment=dot(strand,Hh);
-    float primary=exp(-35.*(alignment-.135)*(alignment-.135));
-    float second=exp(-16.*(alignment+.23)*(alignment+.23));
-    vec3 shine=mix(vec3(.52),sqrt(diffuseColor.rgb),.42);
-    reflectedLight.directSpecular+=hairFlow*e*max(.0,nl)*shine*(primary*.022+second*.012);
+    float at=alignment+.061*combShift;
+    float primary=exp(-41.*(at-.091)*(at-.091));
+    float second=exp(-19.*(at+.194)*(at+.194));
+    float grazing=.64+.54*pow(1.-min(nv,1.),2.);
+    float cuticle=(.14+.86*max(.0,nl))*(.43+.57*clamp(nl+.77,0.,1.));
+    vec3 dye=sqrt(max(diffuseColor.rgb,vec3(.003)));
+    vec3 shine=mix(vec3(.552),dye,.33);
+    reflectedLight.directSpecular+=hairFlow*e*cuticle*grazing*(shine*(primary*.025)+dye*second*.042);
+    reflectedLight.directDiffuse+=hairFlow*e*dye*max(0.,-nl)*pow(1.-clamp(nv,0.,1.),3.)*vec3(.059,.031,.018);
   }else if(fuzz>0.){
     float grazing=pow(1.-min(nv,1.),3.)*(.20+.80*max(nl,0.));
     reflectedLight.directSpecular+=e*fuzz*sqrt(max(diffuseColor.rgb,vec3(.003)))*.064*grazing;
@@ -115,6 +129,21 @@ if(detail>.05 && (part==1. || part==7.)){
   float relief=part==1.?.058:.112;
   normal=normalize(normal + grad*micro*relief*detail);
 }
+`
+const optical = `
+  #ifdef USE_ENVMAP
+  if(hairFlow>.0){
+    vec3 eye=normalize(vViewPosition);
+    vec3 projected=eye-strand*dot(eye,strand);
+    vec3 lobed=normalize(normal*.618+projected*.44+strand*(.087+.094*combShift));
+    vec3 glint=getIBLRadiance(eye,lobed,.414+.057*combShift);
+    glint=glint/(1.+1.286*max(glint.r,max(glint.g,glint.b)));
+    float grazing=pow(1.-clamp(dot(normal,eye),0.,1.),3.);
+    outgoingLight+=hairFlow*glint*(.038+.071*grazing)*(.931+.29*combShift);
+  }
+  #endif
+  outgoingLight+=cornealLight;
+  #include <opaque_fragment>
 `
 const direct =
   'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );'
@@ -135,7 +164,7 @@ export function lightPortrait(s) {
       .replace('#include <alphatest_fragment>', features + '\n#include <alphatest_fragment>')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + localNormal)
       .replace('#include <lights_fragment_begin>', lights)
-      .replace('#include <opaque_fragment>', 'outgoingLight+=cornealLight;\n#include <opaque_fragment>')
+      .replace('#include <opaque_fragment>', optical)
       .replace('roughnessFactor=.606+.093*grain', 'roughnessFactor=.607-glaze+.052*grain')
       .replace('roughnessFactor=.28;', 'roughnessFactor=.255-.083*retina;')
 }

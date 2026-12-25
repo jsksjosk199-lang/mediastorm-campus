@@ -130,7 +130,7 @@ export function hairstyle(m, a, top) {
         0,
         1,
       )
-      const clearance = cut === 4 ? (a.id === 'he' ? 0.018 : 0.023) : cut === 7 ? 0.033 : 0
+      const clearance = cut === 4 ? (a.id === 'he' ? 0.018 : 0.023) : cut === 7 ? 0.033 : 0.043
       m.v[j * 3 + 2] -= clearance * w * back
       m.skin[j * 4 + 1] = tip.userData.index
       m.weights[j * 4] = 1 - w

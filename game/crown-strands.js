@@ -7,10 +7,10 @@ import field from './art/perimeter.json'
 
 const { cols, rows, minPitch } = field
 const decoded = {}
-function profile(key) {
+export function profile(key) {
   return (decoded[key] ??= new Uint8Array(bytes(field.profiles[key])))
 }
-function distance(data, az, el) {
+export function distance(data, az, el) {
   const x = ((az / TAU + 3) * cols) % cols
   const y = clamp(((el - minPitch) * (rows - 1)) / (Math.PI * 0.5 - minPitch), 0, rows - 1.001)
   const x0 = x | 0,
@@ -20,7 +20,7 @@ function distance(data, az, el) {
   const v = lerp(data[y0 + cols + x0], data[y0 + cols + x1], x - x0)
   return lerp(u, v, y - (y | 0)) / 1.92
 }
-export function wisps(m, a, top, key, cut, params, tips) {
+export function wisps(layer, a, key, cut, center) {
   const data = profile(key)
   const rand = random(a.features.seed + 6452)
   const short = cut === 3
@@ -38,7 +38,7 @@ export function wisps(m, a, top, key, cut, params, tips) {
       const angle = u + du * t + arch * arc + 0.017 * arc * Math.sin(4.6 * t + seed * 7)
       const pitch = v + dv * t + arc * (0.028 * Math.cos(t * 4.3 + u * 4.3) + 0.015 * Math.sin(seed * 7))
       let r = distance(data, angle, pitch)
-      if (r < 48) {
+      if (r < 72) {
         if (!edge || !j) return
         r = points[j - 1][2] - 0.8
       }
@@ -46,9 +46,7 @@ export function wisps(m, a, top, key, cut, params, tips) {
       points.push([angle, pitch, r])
     }
     const scale = color(a.hair, shade)
-    const across = Math.max(0.009, Math.hypot(du, dv))
-    // A small roll makes the fibre visible as it turns over the crown.
-    const roll = (rand() - 0.5) * 0.31
+    const line = []
     for (let j = 0; j <= intervals; j++) {
       const [az, el, r] = points[j]
       const t = j / intervals,
@@ -56,19 +54,17 @@ export function wisps(m, a, top, key, cut, params, tips) {
       const span = thickness * (0.08 + 0.92 * Math.pow(arc, 0.58)) * (1.1 - 0.51 * t)
       const smooth = j > 0 && j < intervals ? 0.53 * r + 0.235 * (points[j - 1][2] + points[j + 1][2]) : r
       const radius = smooth + (edge ? 0.9 : -1.57) + arc * lift
-      const c = color(scale, 0.716 + 0.333 * arc + 0.138 * seed)
-      for (const k of [-1, 1]) {
-        const a0 = az + (k * span * dv) / (across * r * Math.max(0.26, Math.cos(el)))
-        const e0 = el - (k * span * du) / (across * r)
-        const d = radius + k * span * roll
-        const z = d * Math.cos(e0)
-        const ptr = m.n
-        m.vert(z * Math.sin(a0), top + (d * Math.sin(e0)) / 0.768, -5 + (z * Math.cos(a0)) / 0.789, c)
-        if (j && k > 0) m.i.push(ptr - 3, ptr - 2, ptr - 1, ptr - 1, ptr - 2, ptr)
-        params.push(k > 0 ? 65535 : 0, Math.round(t * 65535), Math.round((0.064 + 0.921 * seed) * 65535))
-        tips.push(0)
-      }
+      const d = radius * Math.cos(el)
+      line.push([
+        d * Math.sin(az),
+        (radius * Math.sin(el)) / 0.768,
+        center + (d * Math.cos(az)) / 0.789,
+        span / thickness,
+        0.616 + 0.338 * arc + 0.138 * seed,
+        0.09 + 0.896 * arc,
+      ])
     }
+    layer.add(line, scale, thickness, 0.91, 1.611 + thickness * 1.23)
   }
   for (let i = 0; i < count; i++) {
     const u = TAU * ((i + rand()) / count - 0.5)
@@ -78,7 +74,7 @@ export function wisps(m, a, top, key, cut, params, tips) {
     const front = Math.abs(u) < 1
     const extent = Math.min(
       (0.23 + 0.448 * rand()) * (short ? 0.63 : 1),
-      v - (front ? (bound ? 0.55 : 0.405) : 0.123),
+      Math.max(0.01, v - (front ? (short ? 0.764 : bound ? 0.617 : 0.425) : 0.134)),
     )
     const du = bound ? 0.22 * s : front ? (bob ? -0.342 : -side * 0.286) : s * 0.149
     const amount = path > 0.806 ? 0.31 : 0.81

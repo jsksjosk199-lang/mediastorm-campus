@@ -1,5 +1,6 @@
 import { clamp, lerp, random } from './kit.js'
 import { bytes, color, mix } from './rig.js'
+import { feather, groomEnds } from './barber.js'
 import { wisps } from './crown-strands.js'
 import guides from './art/crown.json'
 
@@ -31,7 +32,9 @@ export function flyaways(m, a, top, cut) {
   const crop = cut === 3
   const up = cut === 0 || cut === 4 || crop || cut === 8
   const sweep = (a.id === 'su' ? -1 : 1) * (cut === 1 || cut === 2 ? 1 : -1)
+  const shift = a.f ? 21 : 25
   const depth = 77 - 82
+  const featherAt = feather(a, cut)
   const shadow = mix(a.hair, 0x3d261e, 0.23)
   // Signed distance to the leading edge of each visible hair patch.
   // Use it both to feather the root and cut out a few uneven locks near the tips.
@@ -39,25 +42,39 @@ export function flyaways(m, a, top, cut) {
   if (patch?.type === 6) {
     const start = patch.start
     const fade = new Uint8Array(m.n - start)
+    const trim = new Uint16Array(fade.length)
     for (let k = start; k < m.n; k++) {
       const x = m.v[3 * k] * 1e3,
         y = m.v[3 * k + 1] * 1e3 - top,
         z = m.v[3 * k + 2] * 1e3 - depth
       const u = Math.atan2(x, z * 0.782)
+      trim[k - start] = Math.round(65535 * featherAt(u, y))
       const edge = line(u)
       const thicken = frac((Math.abs(u) - 0.866) / 0.42)
       const amount = lerp(frac(0.516 + (y - edge) / 26), 1, thicken)
       fade[k - start] = edge <= 0 || y < -5 || hat ? 255 : Math.round(255 * amount)
     }
-    m.fringe = { start, fade }
+    m.fringe = { start, fade, trim }
   }
   // Tint the underlying scalp, preserving the softer transition at the part.
   for (let k = m.cheeks * 3; k < m.headEnd * 3; k += 3) {
     const x = m.v[k] * 1000,
       y = m.v[k + 1] * 1000 - top,
       z = m.v[k + 2] * 1000 - depth
-    if (y < -28) continue
+    if (y < -140) continue
     const u = Math.atan2(x, z * 0.782)
+    if (cut <= 4 && Math.abs(u) > 1.007 && y < 54) {
+      const d = featherAt(u, y)
+      const span = frac((Math.abs(u) - 1.007) / 0.262)
+      const rear = 1 - frac((Math.abs(u) - 2.36) / 0.25)
+      const fade = frac((d - 0.197) / 0.522)
+      const on = span * (cut === 4 ? rear : 1) * (0.75 * fade * fade * (3 - 2 * fade) + 0.11 * fade)
+      m.c[k] = lerp(m.c[k], shadow.r, on)
+      m.c[k + 1] = lerp(m.c[k + 1], shadow.g, on)
+      m.c[k + 2] = lerp(m.c[k + 2], shadow.b, on)
+      if (y < 16) continue
+    }
+    if (y < -28) continue
     const h = line(u)
     m.hairline ??= new Uint8Array(m.headEnd - m.cheeks)
     m.hairline[k / 3 - m.cheeks] = Math.round(
@@ -72,83 +89,93 @@ export function flyaways(m, a, top, cut) {
     m.c[k + 1] = lerp(m.c[k + 1], shadow.g, opacity)
     m.c[k + 2] = lerp(m.c[k + 2], shadow.b, opacity)
   }
-  if (hat) return
-  m.use('head')
-  const start = m.n
-  const params = []
-  const tips = []
-  const steps = 9
-  const total = crop ? 141 : up ? 211 : 246
-  for (let i = 0; i < total; i++) {
-    const u0 = -1.253 + (2.506 * (i + rand())) / total
-    const edge = line(u0)
-    if (Math.abs(u0) > 1.145 || edge < -4 || ((cut === 5 || cut === 6 || cut === 7) && edge < 30)) continue
-    const side = Math.sign(u0)
-    const temple = frac((Math.abs(u0) - 0.89) / 0.43)
-    const baby = rand() < 0.44
-    const lift = rand()
-    const long = rand()
-    const k = rand()
-    const tint = color(a.hair, 0.67 + rand() * 0.86)
-    const width = (baby ? 0.881 : 2.54) * (0.407 + k * 0.78)
-    const lock = 0.5 + 0.5 * Math.sin(22.4 * u0 + 1.1 * Math.sin(10 * u0))
-    const spill =
-      (baby ? 7.33 + 4.73 * lift : 3.484 + 3.83 * lift) *
-      (crop ? 0.41 : up ? 0.972 : 1.27) *
-      (0.72 + 0.532 * lock) *
-      (1 - 0.72 * temple)
-    const height = (crop ? 20 : up ? 40 : 48) * (0.739 + 0.523 * long) * (baby ? 0.754 : 1)
-    const drift =
-      (up ? u0 * 0.28 + (cut === 0 ? 0.156 : -0.186) + 0.09 * (lock - 0.5) : -sweep * (0.251 + 0.246 * k)) *
-      (1 - 0.625 * temple)
-    const head = i % 4 === 2 ? 1 : 0
-    const ground = clamp(edge - spill, Math.abs(u0) < 0.603 ? 18 : -18, 88)
-    // Tip-to-root order for falling bangs, root-to-tip for upswept locks.
-    const tag = 0.068 + 0.875 * rand()
-    for (let j = 0; j <= steps; j++) {
-      const t = j / steps
-      const arc = Math.sin(t * Math.PI)
-      const ledge = up ? 0.012 : 0
-      const u =
-        u0 +
-        drift * t +
-        (0.024 * lift + 0.014 * up) * Math.sin(t * 3.9) * side +
-        (0.068 * arc + ledge) * Math.sin(5 * u0 + 3 * t) +
-        (rand() - 0.5) * 0.004 +
-        0.012 * arc * Math.sin(i * 0.91 + 4 * t)
-      let y = ground + (height + spill) * t
-      y = clamp(y + 2 * arc * Math.sin(t * 6 + i), -22, 120)
-      const size = width * (0.135 + 0.865 * arc ** 0.652)
-      for (const s of [-1, 1]) {
-        const a0 = u + size * s * 0.012
-        const skin = radius(a0, y, 0)
-        const shell = radius(a0, y, 1)
-        const follow = up ? frac(0.032 + 5.117 * t) : 1
-        const skirt = up ? shell : Math.max(shell, radius(a0, Math.max(y, line(a0) + 6), 1))
-        let depthNow = lerp(skin, skirt, follow)
-        const local = frac((y - line(u) + 3) / 8)
-        if (up) depthNow += lerp(1.14, 2.029, local)
-        else depthNow += 1.49 + 0.868 * lift
-        depthNow += arc * (1.233 + 1.773 * lift + head * 0.88)
-        if (baby) depthNow += 0.12 + arc * 0.42
-        const r = Math.max(13, depthNow - 5.08 * frac((Math.abs(a0) - 0.981) / 0.332))
-        const k = m.n
-        const curl = temple * s * size * side * 0.41
-        const fade = frac((edge - y + 3.5) / 9) * Math.max(0, 1 - 2.93 * t)
-        tips.push(Math.round(65535 * fade * (up ? 1 : 0.922)))
-        const root = up ? mix(tint, a.skin, 0.175 * fade) : tint
-        m.vert(
-          r * Math.sin(a0),
-          top + y + curl,
-          depth + (r * Math.cos(a0)) / 0.782,
-          color(root, 0.707 + 0.402 * arc),
-        )
-        params.push(s > 0 ? 65535 : 0, Math.round((up ? t : 1 - t) * 65535), Math.round(tag * 65535))
-        if (j && s > 0) m.i.push(k - 3, k - 2, k - 1, k - 1, k - 2, k)
+  groomEnds(m, a, cut, (layer) => {
+    const steps = 12
+    const total = crop ? 164 : up ? 287 : 305
+    for (let i = 0; i < total; i++) {
+      const u0 = -1.253 + (2.506 * (i + rand())) / total
+      const edge = line(u0)
+      if (Math.abs(u0) > 1.145 || edge < -4 || ((cut === 5 || cut === 6 || cut === 7) && edge < 30))
+        continue
+      const side = Math.sign(u0)
+      const temple = frac((Math.abs(u0) - 0.89) / 0.43)
+      const baby = rand() < 0.44
+      const lift = rand()
+      const long = rand()
+      const k = rand()
+      const tint = color(a.hair, 0.53 + rand() * 0.755)
+      const width = (baby ? 0.762 : 2.17) * (0.407 + k * 0.78)
+      const lock = 0.5 + 0.5 * Math.sin(22.4 * u0 + 1.1 * Math.sin(10 * u0))
+      const spill =
+        (baby ? 7.33 + 4.73 * lift : 3.484 + 3.83 * lift) *
+        (crop ? 0.41 : up ? 0.972 : 1.27) *
+        (0.72 + 0.532 * lock) *
+        (1 - 0.72 * temple)
+      const height = (crop ? 20 : up ? 40 : 48) * (0.739 + 0.523 * long) * (baby ? 0.754 : 1)
+      const drift =
+        (up
+          ? u0 * 0.28 + (cut === 0 ? 0.156 : cut === 4 ? -0.081 : -0.186) + 0.09 * (lock - 0.5)
+          : -sweep * (0.251 + 0.246 * k)) *
+        (1 - 0.625 * temple)
+      const head = i % 4 === 2 ? 1 : 0
+      const ground = clamp(edge - spill, Math.abs(u0) < 0.603 ? 18 : -18, 88)
+      // Tip-to-root order for falling bangs, root-to-tip for upswept locks.
+      const tag = 0.068 + 0.875 * rand()
+      const points = []
+      const hemMin = crop ? 57 : 0
+      const trim = rand()
+      for (let j = 0; j <= steps; j++) {
+        const t = j / steps
+        const arc = Math.sin(t * Math.PI)
+        const ledge = up ? 0.012 : 0
+        const u =
+          u0 +
+          drift * t +
+          (0.024 * lift + 0.014 * up) * Math.sin(t * 3.9) * side +
+          (0.04 * arc + ledge) * Math.sin(5 * u0 + 3 * t) +
+          (rand() - 0.5) * 0.004 +
+          0.012 * arc * Math.sin(i * 0.91 + 4 * t)
+        let y = ground + (height + spill) * t
+        y = clamp(y + 2 * arc * Math.sin(t * 6 + i), -22, 120)
+        const size = width * (0.135 + 0.865 * arc ** 0.652)
+        const skin = radius(u, y, 0),
+          shell = radius(u, y, 1)
+        const base = radius(u, Math.max(y, line(u) + 6), 1)
+        const crown = up ? Math.max(shell, skin) : Math.max(shell, base)
+        const t0 = up ? frac(0.076 + 4.267 * t) : 1
+        const rise = arc * (0.964 + lift * 1.781 + head * 0.721)
+        const r =
+          lerp(skin, crown, t0) + rise + (up ? 0.578 + 1.48 * t0 : 0.98 + lift * 1.051) - 4.12 * temple
+        if (r < 57 || (crop && Math.abs(u) < 0.58 && y < hemMin)) break
+        const fade = frac(0.114 + 3.03 * t) * frac((1 - t) * 4.42)
+        points.push([
+          r * Math.sin(u),
+          y,
+          depth + shift + (r * Math.cos(u)) / 0.782,
+          size / width,
+          0.71 + 0.37 * arc,
+          fade,
+        ])
+      }
+      if (points.length < steps + 1) continue
+      const r = width * (baby ? 0.57 : 0.946)
+      const alpha = clamp(0.57 + trim * 0.283 + (baby ? 0.0 : 0.186), 0.51, 1)
+      layer.add(points, tint, r, alpha, baby ? 1.313 + tag * 0.83 : 2.529 + tag * 2.771)
+      if (!baby || i % 2 === 1) {
+        const lifted = points.map(([x, y, z, w, k, a], j) => {
+          const t = j / steps
+          return [
+            x + 0.22 + (2.63 * trim - 1.18) * Math.sin(t * 3.02),
+            y + (trim - 0.58) * 12.6 * (1 - t) ** 2,
+            z + 0.55 + Math.sin(t * 3.2) * (1.631 * trim),
+            w,
+            k * (0.67 + trim * 0.63),
+            a,
+          ]
+        })
+        layer.add(lifted, tint, 0.108 + tag * 0.106, 0.667)
       }
     }
-  }
-  wisps(m, a, top, key, cut, params, tips)
-  m.ribbons = { start, params, tips }
-  m.surfaces.push([start, m.n, 2])
+    wisps(layer, a, key, cut, shift - 5)
+  })
 }
