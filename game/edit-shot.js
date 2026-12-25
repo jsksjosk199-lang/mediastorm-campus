@@ -59,6 +59,7 @@ export class EditShot {
     this.person = g.population.seated.find((o) => o.keys.editing)
     g.open('desk')
     g.editShot = this
+    if (g.world.district) g.world.district.parent.visible = false
     this.take = this.person.take = newTake(12)
     this.target = this.progress = 0
     this.lensShift = 0
@@ -402,6 +403,7 @@ export class EditShot {
     this.take.clip = null
     this.proof = null
     this.g.editShot = null
+    if (this.g.world.district) this.g.world.district.parent.visible = true
     this.g.closeOptics()
     document.body.classList.remove('atBay')
   }

@@ -274,7 +274,7 @@ function sharedModel(actor, tint, index) {
   mesh.boundingSphere = new T.Sphere(V(0, 0.87, 0.15), 0.974)
   return mesh
 }
-export function occupants(scene, staff, root, player) {
+export function occupants(scene, staff, root, player, pending = null) {
   const chairs = []
   const editor = createActor(editorLook)
   detailLevels(editor)
@@ -290,13 +290,10 @@ export function occupants(scene, staff, root, player) {
     if (!chair || dist(chair, { x, z }) > 3.95) continue
     chairs.splice(chairs.indexOf(chair), 1)
     const src = wardrobe[deskWardrobes[i]]
-    const mesh = sharedModel(src, coat, i)
-    const bones = Object.fromEntries(mesh.skeleton.bones.map((b) => [b.name, b]))
     const group = new T.Group()
     group.name = '工位 · ' + job
     group.position.set(chair.x, chair.y + 0.006, chair.z)
     group.rotation.y = chair.yaw
-    group.add(mesh)
     root.add(group)
     const tall = src.look.tall
     // Pelvis rests on a 48 cm seat. Thighs and shins meet at a right angle.
@@ -319,101 +316,115 @@ export function occupants(scene, staff, root, player) {
       actor: {
         group,
         eyes,
-        mesh,
         look: src.look,
-        focus: () => bones.head.localToWorld(V(0, 0.057, 0.119)),
       },
       attention: 0,
       turn: 0,
       time: -1,
     }
-    const b = bones
-    b.root.position.set(0, seat, -0.014)
-    b.root.rotation.set(0.039, 0, 0)
-    plantSoles(b, tall, -0.006)
-    const settle = followThrough(b, i + 17)
-    if (chair.keys.editing) info.padProbes = (out) => padProbes(b, out)
-    const fixation = V()
-    const loop = chair.keys.editing ? {} : null
-    info.pose = (t, looking, dt, player) => {
-      const phase = t + 1.937 * i,
-        breath = 0.009 * Math.sin(phase * 2.13)
-      const take = info.take
-      const camera = !!take && take.stage !== 'work' && !looking
-      const f = camera ? take.turn : 0
-      const eyes = camera ? take.gaze : 0
-      const arm = camera ? take.fingers : 0
-      const shoulders = camera ? take.shoulder : 0
-      const talk = looking ? 1 : 0
-      const dx = player.x - info.x,
-        dz = player.z - info.z
-      const a = wrap(Math.atan2(dx, dz) - info.yaw)
-      const lock = camera ? clamp(a, -1.843, 1.843) : 0
-      const handMove = loop ? take?.mouse || mousePass((t * 24) % 144, loop) : null
-      const screen = chair.keys.editing
-        ? -0.031 + 0.19 * Math.sin(phase * 0.827) + 0.11 * Math.sin(phase * 1.878)
-        : Math.sin(phase * 0.717) * 0.079
-      const target = looking ? clamp(a, -1.477, 1.477) : screen
-      info.turn = lerp(info.turn, target, 1 - Math.exp(-dt * 5.5))
-      info.attention = lerp(info.attention, talk, 1 - Math.exp(-dt * 8.1))
-      const focus = info.attention
-      const engage = Math.max(f, focus)
-      const hands = Math.max(arm, focus)
-      const cycle = phase * 1.37
-      const typing =
-        (chair.keys.paper ? 0 : 1) * (1 - hands) * clamp((Math.sin(cycle) + 0.096) * 3.45, 0, 1)
-      const thinking = (1 - hands) * (1 - typing) * (0.5 + 0.5 * Math.sin(phase * 1.73))
-      const rest = chair.keys.editing ? 0.059 : 0.104
-      const weight = lerp(rest + breath - 0.027 * thinking, 0.009, Math.max(focus, shoulders))
-      const neck = lerp(info.turn * 0.72, lock * 0.708, f)
-      const chest = lerp(info.turn * 0.285, lock * 0.292, shoulders)
-      const grin = camera ? take.grin || 0 : 0
-      const slant = 0.025 * Math.sin(phase * 0.872) + (camera ? take.answer * 0.035 : 0) - grin * 0.116
-      b.spine.rotation.set(weight, chest, -0.017 * Math.sin(phase * 1.1))
-      const nod =
-        clamp(Math.atan2(info.y + info.actor.eyes - player.y, Math.hypot(dx, dz)), -0.566, 0.521) - 0.053
-      const downward = -0.017 + 0.082 * Math.sin(phase * 0.753) + 0.081 * typing
-      b.head.rotation.set(
-        lerp(lerp(downward, -0.158 + 0.021 * Math.sin(t * 5), focus), nod, f),
-        neck,
-        slant,
-      )
-      const track = lerp(info.turn * 0.13, clamp((lock - neck - chest) * 2.41, -1, 1), eyes)
-      expression(b, t, phase, focus, 0, track, {
-        cue: mouthCue(info, t, looking),
-        focus: engage,
-        grin: grin * 1.09,
-        clearEyes: camera ? take.clearEyes : 0,
-      })
-      mesh.setCheeks?.(grin)
-      if (camera) {
-        const brow = take.answer * 0.0032
-        b.brow1.position.y += brow
-        b['brow-1'].position.y += brow * 0.677
-        // Resolve the lens in head space. A moving camera keeps the
-        // fixation point after the shoulders have caught up with the eyes.
-        b.head.worldToLocal(fixation.copy(player))
-        fixation.y -= 0.057
-        fixation.z -= 0.116
-        fixation.normalize()
-        const travel = (v) => clamp(v * 0.0111, -0.00241, 0.00241)
-        b.iris.position.x = lerp(b.iris.position.x, travel(fixation.x), eyes * 0.946)
-        b.iris.position.y = lerp(b.iris.position.y, 0.057 + travel(fixation.y), eyes * 0.862)
-        b.jaw.rotation.x += 0.025 * grin * grin + 0.024 * take.answer
-        const skew = 0.00182 * grin
-        b.corner1.position.y += skew
-        b.bottom1.position.y += skew
-        b.squint.position.y += grin * 0.00066
-        b.lid.position.y += 0.00086 * take.answer
+    const fit = () => {
+      const mesh = sharedModel(src, coat, i)
+      const bones = Object.fromEntries(mesh.skeleton.bones.map((b) => [b.name, b]))
+      group.add(mesh)
+      info.actor.mesh = mesh
+      info.actor.focus = () => bones.head.localToWorld(V(0, 0.057, 0.119))
+      const b = bones
+      b.root.position.set(0, seat, -0.014)
+      b.root.rotation.set(0.039, 0, 0)
+      plantSoles(b, tall, -0.006)
+      const settle = followThrough(b, i + 17)
+      if (chair.keys.editing) info.padProbes = (out) => padProbes(b, out)
+      const fixation = V()
+      const loop = chair.keys.editing ? {} : null
+      info.pose = (t, looking, dt, player) => {
+        const phase = t + 1.937 * i,
+          breath = 0.009 * Math.sin(phase * 2.13)
+        const take = info.take
+        const camera = !!take && take.stage !== 'work' && !looking
+        const f = camera ? take.turn : 0
+        const eyes = camera ? take.gaze : 0
+        const arm = camera ? take.fingers : 0
+        const shoulders = camera ? take.shoulder : 0
+        const talk = looking ? 1 : 0
+        const dx = player.x - info.x,
+          dz = player.z - info.z
+        const a = wrap(Math.atan2(dx, dz) - info.yaw)
+        const lock = camera ? clamp(a, -1.843, 1.843) : 0
+        const handMove = loop ? take?.mouse || mousePass((t * 24) % 144, loop) : null
+        const screen = chair.keys.editing
+          ? -0.031 + 0.19 * Math.sin(phase * 0.827) + 0.11 * Math.sin(phase * 1.878)
+          : Math.sin(phase * 0.717) * 0.079
+        const target = looking ? clamp(a, -1.477, 1.477) : screen
+        info.turn = lerp(info.turn, target, 1 - Math.exp(-dt * 5.5))
+        info.attention = lerp(info.attention, talk, 1 - Math.exp(-dt * 8.1))
+        const focus = info.attention
+        const engage = Math.max(f, focus)
+        const hands = Math.max(arm, focus)
+        const cycle = phase * 1.37
+        const typing =
+          (chair.keys.paper ? 0 : 1) * (1 - hands) * clamp((Math.sin(cycle) + 0.096) * 3.45, 0, 1)
+        const thinking = (1 - hands) * (1 - typing) * (0.5 + 0.5 * Math.sin(phase * 1.73))
+        const rest = chair.keys.editing ? 0.059 : 0.104
+        const weight = lerp(rest + breath - 0.027 * thinking, 0.009, Math.max(focus, shoulders))
+        const neck = lerp(info.turn * 0.72, lock * 0.708, f)
+        const chest = lerp(info.turn * 0.285, lock * 0.292, shoulders)
+        const grin = camera ? take.grin || 0 : 0
+        const slant = 0.025 * Math.sin(phase * 0.872) + (camera ? take.answer * 0.035 : 0) - grin * 0.116
+        b.spine.rotation.set(weight, chest, -0.017 * Math.sin(phase * 1.1))
+        const nod =
+          clamp(Math.atan2(info.y + info.actor.eyes - player.y, Math.hypot(dx, dz)), -0.566, 0.521) - 0.053
+        const downward = -0.017 + 0.082 * Math.sin(phase * 0.753) + 0.081 * typing
+        b.head.rotation.set(
+          lerp(lerp(downward, -0.158 + 0.021 * Math.sin(t * 5), focus), nod, f),
+          neck,
+          slant,
+        )
+        const track = lerp(info.turn * 0.13, clamp((lock - neck - chest) * 2.41, -1, 1), eyes)
+        expression(b, t, phase, focus, 0, track, {
+          cue: mouthCue(info, t, looking),
+          focus: engage,
+          grin: grin * 1.09,
+          clearEyes: camera ? take.clearEyes : 0,
+        })
+        mesh.setCheeks?.(grin)
+        if (camera) {
+          const brow = take.answer * 0.0032
+          b.brow1.position.y += brow
+          b['brow-1'].position.y += brow * 0.677
+          // Resolve the lens in head space. A moving camera keeps the
+          // fixation point after the shoulders have caught up with the eyes.
+          b.head.worldToLocal(fixation.copy(player))
+          fixation.y -= 0.057
+          fixation.z -= 0.116
+          fixation.normalize()
+          const travel = (v) => clamp(v * 0.0111, -0.00241, 0.00241)
+          b.iris.position.x = lerp(b.iris.position.x, travel(fixation.x), eyes * 0.946)
+          b.iris.position.y = lerp(b.iris.position.y, 0.057 + travel(fixation.y), eyes * 0.862)
+          b.jaw.rotation.x += 0.025 * grin * grin + 0.024 * take.answer
+          const skew = 0.00182 * grin
+          b.corner1.position.y += skew
+          b.bottom1.position.y += skew
+          b.squint.position.y += grin * 0.00066
+          b.lid.position.y += 0.00086 * take.answer
+        }
+        keyboardHands(b, tall, chair.keys, phase, typing, thinking, hands, take?.press || 0, handMove)
+        settle?.(t, 0, 0, 0, 0, 1)
       }
-      keyboardHands(b, tall, chair.keys, phase, typing, thinking, hands, take?.press || 0, handMove)
-      settle?.(t, 0, 0, 0, 0, 1)
+      info.pose(0, false, 0, info)
+      return group
     }
-    info.pose(0, false, 0, info)
+    if (pending && !chair.keys.editing) {
+      group.visible = false
+      pending.push(fit)
+    } else fit()
     seated.push(info)
   }
-  function render(t, camera, player, chatId) {
+  function render(t, camera, player, chatId, closeup) {
     for (const o of seated) {
+      if (closeup && o !== closeup) {
+        o.actor.group.visible = false
+        continue
+      }
       const d = dist(camera.position, o),
         height = camera.position.y - o.y
       o.actor.group.visible = d < 27 && height > -1.84 && height < 7.94 && (d > 0.44 || height > 1.74)

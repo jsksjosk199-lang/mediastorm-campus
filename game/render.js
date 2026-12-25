@@ -1,7 +1,7 @@
 import { observe } from './work-sight.js'
 import { prepareFoliage } from './botany.js'
 import { trackingCar } from './coupe.js'
-import { district } from './district.js'
+import { districtSteps } from './district.js'
 import { atmosphere } from './atmosphere.js'
 import { radiansPerMetre } from './stride.js'
 import { T, PI, V, clamp, wrap, lerp, dist } from './kit.js'
@@ -88,7 +88,32 @@ export class Stage {
     this.cameraMatrix = new T.Matrix4()
     this.mode = 'play'
   }
-  async prepare(report) {
+  prepareNextGroup() {
+    if (this.dressing) {
+      const group = this.dressing[0]()
+      if (!group) return
+      this.dressing.shift()
+      this.world.lighting?.connect(group)
+      if (!this.dressing.length) this.dressing = null
+    } else this.advanceExterior()
+  }
+  advanceExterior() {
+    if (!this.exteriorTask) return true
+    const step = this.exteriorTask.next()
+    if (step.done) {
+      this.world.district = step.value
+      step.value.parent.visible = !this.editShot
+      this.exteriorTask = null
+    }
+    return step.done
+  }
+  get district() {
+    // Movement, a drive or a direct link to the river may need the
+    // entire route in the same frame, including all collision data.
+    while (this.exteriorTask) this.advanceExterior()
+    return this.world.district
+  }
+  async prepare(report, fromBay = false) {
     const weather = atmosphere(),
       green = prepareFoliage()
     const light = prepareLighting(),
@@ -113,7 +138,8 @@ export class Stage {
     if (__DEV__) W.captureRooms = captureRooms
     W.lighting?.connect(this.scene)
     this.light = lightsFor(this.scene, this.renderer, W, this.quality)
-    this.district = W.district = district(this)
+    this.exteriorTask = districtSteps(this)
+    if (!fromBay) while (this.exteriorTask) this.advanceExterior()
     this.light.daylight(a.day)
     this.light.setLight(this.p.temp, this.p.power)
     this.world.headlights.visible = !!this.p.lightOn
@@ -124,7 +150,7 @@ export class Stage {
     // Only the active character and nearby members need bone matrices.
     for (const door of W.doors) door.sync(a.x, a.z, a.y, 1, true)
     for (const lift of this.space.lifts) lift.set(lift.sill)
-    if (W.env.red0 && W.env.pickup0) for (const probe of W.autos) probe(this)
+    if (!fromBay && W.env.red0 && W.env.pickup0) for (const probe of W.autos) probe(this)
     // Share the linear render path for standard play and the cinema
     // preset. Keep only one set of scene permutations hot. Direct display
     // is still available on devices without a floating-point framebuffer.
@@ -132,13 +158,13 @@ export class Stage {
     const pending = []
     this.fxPass = diffusion(renderer) || false
     this.linearDisplay = !!this.fxPass && !compactGPU(renderer)
-    if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+    if (!fromBay && renderer.extensions.has('KHR_parallel_shader_compile')) {
       const d = this.district
       this.vehicle = trackingCar(this, d.reflectSet, d.route, d.street, d.waves)
       this.vehicle.group.visible = false
     }
     const submit = (group) => {
-      if (!renderer.extensions.has('KHR_parallel_shader_compile')) return
+      if (fromBay || !renderer.extensions.has('KHR_parallel_shader_compile')) return
       const saved = renderer.getRenderTarget()
       try {
         renderer.setRenderTarget(W.pond.getRenderTarget())
@@ -171,7 +197,13 @@ export class Stage {
     await report('准备剧组和器材', 0.56)
     await skin
     sizeSkin(this.quality, compactGPU(renderer))
-    this.population = populate(this.scene, this.renderer, await badges, W.footing)
+    const pictures = await badges
+    const saved =
+      this.p.headshots?.length || this.p.buddy || Object.values(this.p.outfits || {}).some(Boolean)
+    // Restoring a custom badge actually renders the actor. That path
+    // and live badge baking both need the complete cast up front.
+    this.dressing = fromBay && pictures && !saved ? [] : null
+    this.population = populate(this.scene, this.renderer, pictures, W.footing, this.dressing)
     const { staff, portraits, faces } = this.population
     this.staff = staff
     this.portraits = portraits
@@ -192,6 +224,9 @@ export class Stage {
     W.lighting?.connect(this.population.root)
     submit(this.population.root)
     await report('准备玻璃和金属材质', 0.74)
+    // On a direct desk link the walking camera is never shown. Set up
+    // shadows from the actual room after the HUD has created its rig.
+    if (fromBay) return
     this.cameraPose(0, true)
     await Promise.all(pending)
     await report('绘制日光和阴影', 0.87)
@@ -833,6 +868,7 @@ export class Stage {
       this.catLove,
       this.mode === 'meeting',
       this.mode === 'lunch' ? this.lunch.o : null,
+      this.editShot?.person,
     )
     if (W.lighting && eye.x > 23 && eye.z < -8.77 && eye.z > -16.51 && h < 4.57) {
       const person = this.population.seated[12]
@@ -854,10 +890,10 @@ export class Stage {
     if (!__DEV__ || !this.disablePrune) castVisibility(this)
     light.update(this.t, cam)
     this.actorShadows?.draw(this)
-    if (!first && h < 10.64) for (const probe of W.autos) probe(this)
-    if (!first && W.displayCasts) for (const probe of W.displayCasts) probe.draw(this)
+    if (!this.editShot && !first && h < 10.64) for (const probe of W.autos) probe(this)
+    if (!this.editShot && !first && W.displayCasts) for (const probe of W.displayCasts) probe.draw(this)
     if (h < 7 && eye.x > 1 && eye.z > 6) W.mirror?.(this)
-    this.district.update(this, indoor)
+    if (!this.editShot) this.district.update(this, indoor)
     try {
       if (!first) this.floorLight.draw()
       if (!first && (!__DEV__ || !this.disableRooms)) this.rooms.apply(this)

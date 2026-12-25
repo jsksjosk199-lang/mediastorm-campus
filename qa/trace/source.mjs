@@ -39,6 +39,7 @@ export async function castSource(folder, includeScene = false) {
         "export {Rig} from './game/rig.js'",
         "export {cameraBody,transmitter} from './game/gearbox.js'",
         includeScene ? "export {campus} from './game/campus.js'" : '',
+        includeScene ? "export {populate} from './game/population.js'" : '',
         includeScene ? "export {Lunch} from './game/lunch.js'" : '',
         includeScene ? "export {lunchTable} from './game/dining.js'" : '',
         includeScene ? "export {detailLevels} from './game/detail-level.js'" : '',

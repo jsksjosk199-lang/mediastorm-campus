@@ -58,16 +58,19 @@ export function appearance(desc) {
     pony: desc.pony ?? (f && style !== 5),
   }
 }
-function unpack(m, buf, each, mirror = false) {
+function* unpack(m, buf, each, mirror = false) {
   const start = m.n
   const pos = new Int16Array(bytes(buf[0]))
-  for (let i = 0; i < pos.length; i += 3) each(pos[i] * 0.01, pos[i + 1] * 0.01, pos[i + 2] * 0.01)
+  for (let i = 0; i < pos.length; i += 3) {
+    each(pos[i] * 0.01, pos[i + 1] * 0.01, pos[i + 2] * 0.01)
+    if ((i + 3) % (3 * 768) === 0) yield 'face'
+  }
   const idx = new Uint16Array(bytes(buf[1]))
   if (mirror) {
     for (let j = 0; j < idx.length; j += 3) m.i.push(start + idx[j + 1], start + idx[j], start + idx[j + 2])
   } else for (let i of idx) m.i.push(start + i)
 }
-export function face(m, a, top = 1642) {
+export function* face(m, a, top = 1642) {
   const { f, skin, hair, cheek, chin } = a
   const H = (x = 0, y = 0, z = 0) => [x, y + top, z + 77]
   const lip = f ? -73 : -81
@@ -99,7 +102,7 @@ export function face(m, a, top = 1642) {
     m.bone('brow' + s, 'head', 0, top + 18, 97)
   }
   m.use('head', 'jaw')
-  unpack(m, data[f ? 'female' : 'male'].head, (x, y, z) => {
+  yield* unpack(m, data[f ? 'female' : 'male'].head, (x, y, z) => {
     const u = Math.abs(x)
     const col = new T.Color(skin)
     const back = clamp01((-z - 17) / 75) * 0.28
@@ -257,6 +260,7 @@ export function face(m, a, top = 1642) {
   })
   m.use('head')
   m.headEnd = m.n
+  yield 'contour'
   finishContours(m, a, first, begin)
   // Recess the lining into both corners. Occlude the full opening when the
   // cheek pulls outwards or the lower jaw is at its widest angle.
@@ -290,13 +294,16 @@ export function face(m, a, top = 1642) {
       )
     }
   m.enamel = [firstTooth, m.n]
+  yield 'mouth'
   eyes(m, a, H)
   shapeFace(m, a, first, top)
   eyelidEdges(m, a, first)
   const frames = m.n
   spectacles(m, a, H)
   m.surfaces.push([frames, m.n, 4])
-  hairstyle(m, a, top)
+  yield 'eyes'
+  yield* hairstyle(m, a, top)
+  yield 'hair'
   neckline(m, a, first, top)
   brows(m, a, first, begin, top)
 }

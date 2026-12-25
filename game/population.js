@@ -5,7 +5,7 @@ import { mouthCue } from './expression.js'
 import { detailLevels } from './detail-level.js'
 import { printPass } from './press-pass.js'
 import { Rig } from './rig.js'
-import { createActor } from './actors.js'
+import { actorBase, dressActor } from './actors.js'
 import { occupants } from './office.js'
 import { people, roles, reels, spots } from './data.js'
 
@@ -229,7 +229,7 @@ export async function prepareBadges() {
     return null
   }
 }
-export function populate(scene, renderer, badges = null, ground = null) {
+export function populate(scene, renderer, badges = null, ground = null, pending = null) {
   const staff = people.map((desc, i) => ({
     ...desc,
     seed: i,
@@ -244,8 +244,26 @@ export function populate(scene, renderer, badges = null, ground = null) {
     chat: 0,
     index: i,
   }))
-  const cast = [...roles, ...staff].map(createActor)
-  cast.forEach(detailLevels)
+  // Each occupied chair reuses a body from the roaming crew. Always
+  // finish those meshes before preparing a seated variant.
+  const cast = [...roles, ...staff].map(actorBase)
+  for (const actor of cast) {
+    const parts = dressActor(actor)
+    const fit = () => {
+      const part = parts.next()
+      if (!part.done) {
+        fit.layer = part.value
+        return null
+      }
+      detailLevels(actor)
+      return actor.group
+    }
+    if (pending) pending.push(fit)
+    else
+      while (!fit()) {
+        /* Compile every detail tier before the first walk. */
+      }
+  }
   const portraits = badges ? cast.map((a) => badges[a.desc.en || a.desc.id]) : portraitSheet(renderer, cast)
   const root = new T.Group()
   root.name = '剧组成员'
@@ -284,7 +302,7 @@ export function populate(scene, renderer, badges = null, ground = null) {
   for (let [i, p] of staff.entries()) p.actor = cast[roles.length + i]
   const cat = kitten()
   root.add(cat.r)
-  const co = occupants(scene, staff, root, player)
+  const co = occupants(scene, staff, root, player, pending)
   // Render a separate contact sheet for the desk workers in their own
   // clothes, using the same neutral pose as the field team badges.
   if (badges && co.seated.every((o) => badges[o.id])) {
@@ -377,8 +395,12 @@ export function populate(scene, renderer, badges = null, ground = null) {
       p.distant = !approach
     }
   }
-  function display(t, camera, a, p, chatId, catLove, meeting, guest) {
+  function display(t, camera, a, p, chatId, catLove, meeting, guest, closeup) {
     for (const o of staff) {
+      if (closeup) {
+        o.actor.group.visible = false
+        continue
+      }
       if (meeting || o === guest) continue
       const { actor } = o
       const d = dist(camera.position, o)
@@ -400,7 +422,11 @@ export function populate(scene, renderer, badges = null, ground = null) {
         wave: o.poseWave ?? (chatId ? 0 : Math.pow(Math.sin(greet * PI), 0.87)),
       })
     }
-    co.render(t, camera, a, chatId)
+    co.render(t, camera, a, chatId, closeup)
+    if (closeup) {
+      cat.r.visible = false
+      return
+    }
     cat.r.visible = dist(camera.position, cat.r.position) < 28
     if (cat.r.visible) cat.update(t, a, catLove)
     for (let i = 0; i < tokens.length; i++) {

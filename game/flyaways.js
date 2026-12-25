@@ -24,7 +24,7 @@ function follow(guide) {
   }
   return { line: (u) => row(u, 0) - 32, radius }
 }
-export function flyaways(m, a, top, cut) {
+export function* flyaways(m, a, top, cut) {
   const key = a.id === 'su' ? 'su' : table[cut]
   const { line, radius } = follow(guides[key])
   const hat = a.cap || a.beanie
@@ -89,10 +89,12 @@ export function flyaways(m, a, top, cut) {
     m.c[k + 1] = lerp(m.c[k + 1], shadow.g, opacity)
     m.c[k + 2] = lerp(m.c[k + 2], shadow.b, opacity)
   }
-  groomEnds(m, a, cut, (layer) => {
+  yield 'hairline'
+  yield* groomEnds(m, a, cut, function* (layer) {
     const steps = 12
     const total = crop ? 164 : up ? 287 : 305
     for (let i = 0; i < total; i++) {
+      if (i && i % 76 === 0) yield 'curl'
       const u0 = -1.253 + (2.506 * (i + rand())) / total
       const edge = line(u0)
       if (Math.abs(u0) > 1.145 || edge < -4 || ((cut === 5 || cut === 6 || cut === 7) && edge < 30))
@@ -176,6 +178,8 @@ export function flyaways(m, a, top, cut) {
         layer.add(lifted, tint, 0.108 + tag * 0.106, 0.667)
       }
     }
+    yield 'curl'
     wisps(layer, a, key, cut, shift - 5)
+    yield 'wisps'
   })
 }

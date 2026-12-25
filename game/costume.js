@@ -33,7 +33,7 @@ const outfits = {
 }
 const kit = [2, 0, 3, 3, 1, 2]
 const t01 = (v) => clamp(v, 0, 1)
-function wear(m, a, pattern) {
+function* wear(m, a, pattern) {
   const { broad, f, style } = a
   const [positions, indices] = cuts.mesh[pattern]
   const src = new Int16Array(bytes(positions))
@@ -52,6 +52,7 @@ function wear(m, a, pattern) {
   const sole = new T.Color((a.s + style) % 3 === 2 ? 0x46433f : 0xc5bbaa)
   const heel = new T.Color(stripe[style])
   for (let i = 0; i < src.length; i += 8) {
+    if (i && i % (8 * 1024) === 0) yield 'fabric'
     let x = src[i] / 16,
       y = src[i + 1] / 16,
       z = src[i + 2] / 16
@@ -395,7 +396,7 @@ function collar(m, a, cut) {
 
 // Match garment bind positions and roles. Movement is applied above these
 // neutral transforms so swaps, riding the slide and seated work all share it.
-export function costume(m, a) {
+export function* costume(m, a) {
   m.bone('root', null, 0, 916, 0)
   m.bone('spine', 'root', 0, 1033, 0)
   m.bone('head', 'spine', 0, 1584, -4)
@@ -411,16 +412,19 @@ export function costume(m, a) {
   }
   const cut = a.editingJacket ? 0 : (outfits[a.id] ?? kit[a.style] ?? 0)
   const sex = a.f ? 'f' : 'm'
-  wear(m, a, cut)
+  yield* wear(m, a, cut)
+  yield 'coat'
   jacket(m)
-  wear(m, a, 4)
+  yield* wear(m, a, 4)
+  yield 'soles'
   m.use('spine')
   collar(m, a, cut)
   if (a.editingJacket) knitHood(m, a)
-  if (cut === 3) wear(m, a, 'sleeve' + sex)
+  if (cut === 3) yield* wear(m, a, 'sleeve' + sex)
   for (const s of [-1, 1]) {
     const x = s * 197 * a.broad
     hand(m, a, s, x, 865, 0)
+    yield 'hand'
     if (s === 1 && cut === 3) {
       m.use('elbow' + s)
       const start = m.n

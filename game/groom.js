@@ -6,7 +6,7 @@ import records from './art/fibres.json'
 
 // Head-relative coordinates, in millimetres.
 // UV discontinuities are intentional. The meshes share an opacity atlas.
-function fibres(m, number, tint, H, adjust) {
+function* fibres(m, number, tint, H, adjust) {
   const variant = records.order[number]
   const [positions, indices] = records.mesh[variant]
   const src = new Int16Array(bytes(positions)),
@@ -14,6 +14,7 @@ function fibres(m, number, tint, H, adjust) {
   const start = m.n
   m.use('head')
   for (let i = 0; i < src.length; i += 5) {
+    if (i && i % (5 * 1024) === 0) yield 'strands'
     const x = src[i] / 32,
       y = src[i + 1] / 32,
       z = src[i + 2] / 32
@@ -25,7 +26,7 @@ function fibres(m, number, tint, H, adjust) {
   m.patches.push({ start, src, box: records.regions[number], type: 6, slot: number })
 }
 
-export function hairstyle(m, a, top) {
+export function* hairstyle(m, a, top) {
   const { f, hair, cap, style } = a
   const H = (x, y, z) => [x, top + y, z + 77]
   const deep = f ? -81 : -89
@@ -47,7 +48,7 @@ export function hairstyle(m, a, top) {
   const fitted = cap || a.beanie
   const colorBias = a.id === 'gao' ? 1.03 : a.id === 'he' ? 0.87 : 0.98
   const roots = m.n
-  fibres(m, cut, hair, H, (x, y, z) => {
+  yield* fibres(m, cut, hair, H, (x, y, z) => {
     const low = clamp((-y - 72) / 160, 0, 1)
     let w = 1.027
     let h = 1.018
@@ -138,7 +139,9 @@ export function hairstyle(m, a, top) {
     }
   }
   m.use('head')
-  flyaways(m, a, top, cut)
+  yield 'canopy'
+  yield* flyaways(m, a, top, cut)
+  yield 'flyaways'
   const hat = m.n
   if (a.beanie) knit(m, a, top, deep + 77)
   else if (cap) baseball(m, a, top, deep + 77)

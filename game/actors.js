@@ -9,15 +9,32 @@ import { Rig } from './rig.js'
 import { appearance, face } from './portrait.js'
 import { costume } from './costume.js'
 export function createActor(desc) {
+  const actor = actorBase(desc)
+  const parts = dressActor(actor)
+  while (!parts.next().done) {
+    /* Direct caller needs all layers. */
+  }
+  return actor
+}
+// Routes and saved positions only need the anchor and eye height. They
+// must remain stable when the full mesh and skeleton are attached.
+export function actorBase(desc) {
   const look = appearance(desc)
-  const rig = new Rig()
-  costume(rig, look)
-  face(rig, look)
-  const b = rig.b,
-    mesh = rig.finish()
-  const gripLight = finishSkin(rig, look, mesh)
   const group = new T.Group()
   group.name = desc.name || '职员'
+  return { desc, group, look, eyes: 1.635 * look.tall }
+}
+export function* dressActor(actor) {
+  const { group, look } = actor
+  const rig = new Rig()
+  yield* costume(rig, look)
+  yield 'wardrobe'
+  yield* face(rig, look)
+  yield 'portrait'
+  const b = rig.b,
+    mesh = rig.finish()
+  yield 'mesh'
+  const gripLight = finishSkin(rig, look, mesh)
   group.add(mesh)
   mesh.scale.setScalar(look.tall)
   const shadow = blob(1.1, 0.82)
@@ -220,5 +237,6 @@ export function createActor(desc) {
     return head.clone().applyMatrix4(group.matrixWorld)
   }
   pose(0)
-  return { desc, group, mesh, shadow, feet, b, look, pose, dispose, focus, eyes: head.y, gripLight }
+  Object.assign(actor, { mesh, shadow, feet, b, pose, dispose, focus, gripLight })
+  yield 'skin'
 }

@@ -19,41 +19,58 @@ import { boulevard } from './boulevard.js'
 import { banks } from './lands.js'
 import { skyline } from './skyline.js'
 
-export function district(g) {
+// Keep the highway detached until the last piece is ready. A visitor
+// following a link to a closed edit bay can start taking pictures first.
+export function* districtSteps(g) {
   const { world: W, scene } = g
   const parent = new T.Group()
   parent.name = '外景 · 江岸追光'
   parent.userData.noBake = true
-  scene.add(parent)
   const U = W.air.uniforms,
     route = traceway()
   const shade = dayprint(g)
   const reflectSet = new T.Group()
   parent.add(reflectSet)
+  yield 'route'
   const ground = banks(reflectSet, U)
   const waves = swell()
   const water = river(g, parent, reflectSet, waves)
+  yield 'shore'
   const { plots, ...stats } = skyline(reflectSet, U, route)
+  yield 'skyline'
   const street = pavement(g, parent, reflectSet, route, waves)
+  yield 'street'
   const beams = construction(U),
     flashes = new Flashes()
   viaduct(reflectSet, beams, route, street, flashes)
+  yield 'viaduct'
   bridges(reflectSet, beams, route, flashes)
+  yield 'bridges'
   passage(reflectSet, beams, route, flashes)
+  yield 'passage'
   streetmarks(reflectSet, beams, route, flashes, U)
   const sparks = flashes.mount(reflectSet, U, '灯晕 · 公路')
+  yield 'signs'
   const trees = boulevard(reflectSet, W, route)
   ground(plots, trees.sites)
+  yield 'trees'
   const wheel = panorama(reflectSet, U)
+  yield 'wheel'
   const quay = northQuay(g, parent, reflectSet, route, waves)
   stats.quay = quay.stats
+  yield 'quay'
   shade.sync(reflectSet, trees, scene.children)
+  yield 'sun'
   const show = skyshow(reflectSet, U, beams)
+  yield 'show'
   const ships = shipping(parent, reflectSet, U, waves)
+  yield 'boats'
   const traffic = roadcars(reflectSet, U, route, street)
+  yield 'cars'
   const rain = rainfall(parent, U, route, street)
   const spray = waterThrow(parent, U, route, traffic)
   stats.trees = trees.count
+  scene.add(parent)
   W.reflectOmit.push(parent)
   return {
     route,

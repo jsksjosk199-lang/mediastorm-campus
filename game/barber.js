@@ -48,7 +48,7 @@ export function hairBoundary(a, cut) {
 
 // Vary the pitch, taper and number of hairs in each small fan along the
 // outer edge. No part of the guide is sampled in screen coordinates.
-function trimline(a, cut, forelock) {
+function* trimline(a, cut, forelock) {
   const { hem, skin, radius } = hairBoundary(a, cut)
   const layer = new Silks()
   const seed = random(a.features.seed + 291675)
@@ -61,6 +61,7 @@ function trimline(a, cut, forelock) {
   const soft = color(a.hair, 1)
   for (let pass = 0; pass < 2; pass++) {
     for (let i = 0; i < total; i++) {
+      if (i && i % 112 === 0) yield 'temples'
       const az = TAU * ((i + seed()) / total - 0.5)
       const e = hem(az),
         side = Math.sign(az),
@@ -147,18 +148,21 @@ function trimline(a, cut, forelock) {
       }
     }
   }
+  yield 'temples'
   if (!worn) {
     brush(layer, a, cut, shift)
-    forelock(layer)
+    yield 'sweep'
+    yield* forelock(layer)
   }
   lengthen(layer, a, cut)
+  yield 'locks'
   return layer.geometry()
 }
-export function groomEnds(m, a, cut, forelock) {
+export function* groomEnds(m, a, cut, forelock) {
   const key = [a.id || a.en, cut, a.hair, a.cap, a.beanie, a.f].join('/')
   let g = cache.get(key)
   if (!g) {
-    g = trimline(a, cut, forelock)
+    g = yield* trimline(a, cut, forelock)
     cache.set(key, g)
   }
   hairLayer(m.b.head, g)
