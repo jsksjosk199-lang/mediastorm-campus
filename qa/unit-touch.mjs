@@ -98,8 +98,9 @@ await s.execute(async (t) => {
     [1024, 768],
     [1280, 800],
   ]
-  for (const fly of [false, true]) {
-    if (fly) await tap('unit:air')
+  for (const mode of ['car', 'fly', 'show']) {
+    if (mode === 'fly') await tap('unit:air')
+    if (mode === 'show') await tap('unit:gala')
     for (const size of sizes) {
       await resize(...size)
       const miss = await controls()
@@ -107,6 +108,12 @@ await s.execute(async (t) => {
     }
   }
   await resize(390, 844)
+  await tap('unit:shot')
+  assert.equal(await t.eval(() => game.p.album[0].gala), 0)
+  await tap('unit:focus')
+  assert.equal(await t.eval(() => game.drive.exposed), 1)
+  await tap('unit:gala')
+  assert.equal(await t.eval(() => game.drive.air.subject), 0)
   const fly = () =>
     t.eval(() => ({
       y: game.drive.air.altitude,

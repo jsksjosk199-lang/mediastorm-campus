@@ -30,6 +30,7 @@ export function assignedShots(assignment, album) {
 export function assignmentTitle(ids, album) {
   if (ids?.length !== 3) return ''
   const pics = ids.map((id) => album.find((p) => p.id === id))
+  if (pics.every((p, i) => p?.rig === 5 && p.gala === i)) return '天鲸夜航'
   if (pics.every((p, i) => p?.take && p.unit === roadShots[i].zone && p.rig === roadShots[i].mode))
     return '江岸追光'
   return assignments.find((row) => row.shots.every((shot, i) => fitsAssignment(pics[i], shot)))?.title || ''

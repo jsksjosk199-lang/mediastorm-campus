@@ -3,9 +3,10 @@ const { clamp } = MathUtils
 const V = () => new Vector3()
 const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x))
 import { Airspace, low, high } from './airspace.js'
+import { nightShots } from './gala-book.js'
 import { waterY } from './riverway.js'
 
-export const airNames = ['白鹭号', '江港货轮', '快艇', '巡游艇', '逐光桥畔', '自由航拍']
+export const airNames = ['白鹭号', '江港货轮', '快艇', '巡游艇', '逐光桥畔', '自由航拍', '天鲸夜航']
 // Metres relative to the subject, then aim height and vertical field of view.
 const angles = [
   [32.55, 11.2, 26, 4.2, 46],
@@ -36,25 +37,26 @@ export class AirCam {
   get lens() {
     return 10.125 / Math.tan((this.field * Math.PI) / 360)
   }
-  select(n) {
+  select(n, cue = 0) {
+    this.cue = cue
     this.subject = n
     this.locked = true
     this.ship = this.space.closest(n)
-    const [x, h, z, level, fov] = angles[n]
+    const [x, h, z, level, fov] = n === 6 ? nightShots[cue].pose : angles[n]
     this.distance = Math.hypot(x, z)
     this.height = h + waterY
     this.level = level
     this.heading = Math.atan2(-x, z)
     this.pitch = 0
     this.field = fov
-    this.hold = this.g.p.settings.reduce ? Infinity : 2.9
+    this.hold = this.g.p.settings.reduce || n === 6 ? Infinity : 2.9
     this.space.cut()
     this.move.set(0, 0, 0)
     this.velocity.set(0, 0, 0)
     this.instant = true
   }
   toggle() {
-    if (!this.locked) return this.select(this.subject)
+    if (!this.locked) return this.select(this.subject, this.cue)
     this.locked = false
     const a = this.aim,
       p = this.eye
@@ -104,9 +106,10 @@ export class AirCam {
       this.distance = clamp(
         this.distance - delta.z * dt,
         this.ship ? this.ship.boat.config.width * 0.87 + 2.6 : 35,
-        231,
+        this.subject === 6 ? 350 : 231,
       )
       if (this.ship) a.set(this.ship.x, waterY + this.level, this.ship.z)
+      else if (this.subject === 6) a.set(0, waterY + this.level, 362)
       else a.set(405, waterY + this.level, 364)
       p.set(
         a.x - Math.sin(this.heading) * this.distance,

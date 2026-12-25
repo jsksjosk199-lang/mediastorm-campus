@@ -15,6 +15,7 @@ const tests = {
   unit: {},
   rain: {},
   aerial: {},
+  show: {},
   'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,

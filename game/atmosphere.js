@@ -1,15 +1,16 @@
 import { slopes, hills } from './headlands.js'
 import { T, V } from './kit.js'
 import enc from './art/weather.json'
+import lunar from './art/moon.json'
 import trim from './art/trims.json'
 
 // CC0 sky probes. RGB is log radiance, not display colour. A uniform
 // rotation keeps sun, window reflections and direct light in the same azimuth.
 export async function atmosphere() {
   const loader = new T.TextureLoader()
-  const [clear, evening, rain, asphalt, calf, nap] = await Promise.all(
-    ['clear', 'evening', 'rain', 'asphalt', 'calf', 'nap'].map(async (key) => {
-      const tex = await loader.loadAsync(enc[key] || trim[key])
+  const [clear, evening, rain, asphalt, calf, nap, moon] = await Promise.all(
+    ['clear', 'evening', 'rain', 'asphalt', 'calf', 'nap', 'moon'].map(async (key) => {
+      const tex = await loader.loadAsync(enc[key] || trim[key] || lunar[key])
       tex.name = '外景 · ' + key
       tex.wrapS = T.RepeatWrapping
       const detail = key === 'asphalt' || key === 'calf' || key === 'nap'
@@ -22,6 +23,8 @@ export async function atmosphere() {
   const skies = [clear, evening, rain]
   const uniforms = {
     ranges: { value: slopes() },
+    nightWash: { value: new T.Vector4(0, 0, 0, 0) },
+    lunarMap: { value: moon },
     weatherTime: { value: 0 },
     weatherDay: { value: 0 },
     weatherSun: { value: V() },
@@ -51,9 +54,48 @@ export async function atmosphere() {
       hills +
       `
    varying vec3 dir;
+   uniform sampler2D lunarMap;
+   vec3 nightSky(vec3 rd,vec3 sky){
+     const vec3 north=vec3(.0,1.,.0);
+     vec3 moon=normalize(vec3(.88,.306,-.395));
+     vec3 tangent=normalize(cross(moon,north));
+     vec3 bitangent=cross(tangent,moon);
+     vec2 axis=vec2(dot(rd,tangent),dot(rd,bitangent))/.0195;
+     float radial=length(rd-moon);
+     float disc=dot(axis,axis);
+     float haze=clamp(.212+sky.b*1.91,.0,.86);
+     float horizon=smoothstep(.1,.31,rd.y);
+     vec3 c=sky;
+     c+=vec3(.54,.705,1.)*(.29*exp(-radial*39.)+.046*exp(-radial*7.1))*(1.-haze*.58);
+     if(radial<.027){
+        vec3 n=vec3(axis,sqrt(max(.00001,1.-disc)));
+        vec2 uv=vec2(.5+atan(n.x,n.z)*.15915494,.5-asin(clamp(n.y,-1.,1.))*.3183099);
+        float map=textureLod(lunarMap,uv,.8).g;
+        float sun=smoothstep(-.142,.05,dot(n,normalize(vec3(.54,.23,.82))));
+        vec3 soil=vec3(1.,.946,.814)*pow(map,2.31)*mix(.195,4.84,sun);
+        c=mix(c,soil*(1.-haze*.5)+sky,1.-smoothstep(.946,1.09,disc));
+     }
+     if(rd.y>.06){
+        vec2 lattice=vec2(atan(rd.z,rd.x),asin(min(.9999,rd.y)))*78.;
+        vec2 cell=floor(lattice);
+        vec2 jitter=fract(sin(vec2(dot(cell,vec2(58.447,114.84)),dot(cell,vec2(141.71,91.55))))*8647.55);
+        vec2 h=fract(lattice)-jitter*.7-.15;
+        float dice=jitter.x*jitter.y;
+        float glint=smoothstep(.628,.947,dice)*exp(-dot(h,h)*176.);
+        c+=vec3(.356,.515,.842)*glint*horizon*(1.-haze);
+     }
+     vec3 center=vec3(.0,92.,362.)-cameraPosition;
+     float d=length(center);
+     vec3 dir=center/max(.001,d);
+     float q=length(rd-dir)*d;
+     c+=nightWash.rgb*(.054*exp(-q*q*.000185)+.028*exp(-q*q*.000026))*smoothstep(27.,176.,d);
+     return c;
+   }
    void main(){
     vec3 n=normalize(dir);
-    gl_FragColor=vec4(headland(n,skyRadiance(n,0.)),1.);
+    vec3 sky=skyRadiance(n,0.);
+    if(nightWash.w>.0)sky=nightSky(n,sky);
+    gl_FragColor=vec4(headland(n,sky),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`,
@@ -87,6 +129,7 @@ uniform vec3 airLight;
 uniform float lampPower;
 uniform float storm;
 uniform float flash;
+uniform vec4 nightWash;
 
 float hazeWeight(float d,float y){
  float thickness=.000758+.00061*smoothstep(208.,912.,d)+.00031*step(.5,weatherDay)+.00048*storm;
@@ -166,6 +209,11 @@ vec3 skyRadiance(vec3 rd,float bias){
    vec3 town=mix(vec3(.042,.075,.126),vec3(.127,.064,.052),shine);
    c+=town*lowCloud*(.532+.74*line);
    vanish=mix(vanish,town,.47);
+   if(nightWash.w>.0){
+     c=mix(c*vec3(.54,.64,.81),vec3(.017,.049,.131),min(.73,length(c)*1.54));
+     c+=vec3(.076,.031,.028)*lowCloud*(.22+.78*shine);
+     vanish*=vec3(.535,.639,.818);
+   }
  }
  c=mix(vanish,c,smoothstep(-.075,.176,rd.y));
  return max(vec3(.0001),min(c,vec3(48.)));

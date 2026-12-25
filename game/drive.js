@@ -1,3 +1,4 @@
+import { nightShots, nightAlbum, sequenceAt, framed } from './gala-book.js'
 import { T } from './kit.js'
 import { Chassis } from './chassis.js'
 import { trackingCar } from './coupe.js'
@@ -35,6 +36,8 @@ const actions = {
   Escape: 'leave',
   KeyJ: 'quit',
   KeyG: 'air',
+  KeyL: 'gala',
+  Digit6: 'lens5',
   KeyP: 'auto',
   KeyV: 'view',
   KeyC: 'view',
@@ -93,6 +96,8 @@ export class Drive {
     this.taking = false
     this.lastShot = -1
     this.have = collected(g.p.album)
+    this.gala = null
+    this.night = nightAlbum(g.p.album)
     this.lastLaps = 0
     this.zone = zone
     this.hour = day
@@ -111,9 +116,54 @@ export class Drive {
     this.panel = new UnitPanel(this)
     this.place(sets[this.zone].entry, this.chase.mode)
     this.panel.open()
-    if (fly) this.fly(true)
+    if (fly === 'show') this.openGala()
+    else if (fly) this.fly(true)
     this.tick(0)
     g.prev = 0
+  }
+  get onSet() {
+    return !!(this.gala && this.air)
+  }
+  get takes() {
+    return this.onSet ? this.night : this.have
+  }
+  get liveCue() {
+    return this.gala ? sequenceAt(this.g.t - this.gala.start) : -1
+  }
+  get exposed() {
+    const cue = this.liveCue
+    return cue >= 0 && framed(this.air, cue, this.g.t - this.gala.start) ? cue : -1
+  }
+  openGala() {
+    const g = this.g
+    this.gala = { start: g.t, day: g.state.day, flying: !!this.air }
+    g.changeDay(2)
+    this.fly(true)
+    this.panel.tip(
+      matchMedia('(pointer:coarse)').matches
+        ? '拍齐三幕 · 轻触上方提示换场'
+        : '拍齐三幕  ·  F 拍照，Z 下一幕，H 隐藏界面',
+      4600,
+    )
+  }
+  endGala(changeDay = false) {
+    const { day, flying } = this.gala
+    this.gala = null
+    this.g.changeDay(changeDay ? 0 : day)
+    if (this.air && this.air.subject === 6) this.fly(flying || changeDay)
+    this.g.vehicle.driverRig.reverse.cut()
+    this.panel.controls()
+    this.panel.status = ''
+  }
+  setCue(i) {
+    if (!nightShots[i]) return
+    this.menu(false)
+    if (!this.gala) this.openGala()
+    if (!this.air) this.fly(true)
+    this.gala.start = this.g.t - nightShots[i].time
+    this.air.select(6, i)
+    this.lastShot = -1
+    this.panel.tip(nightShots[i].direction + '  ·  F 拍照')
   }
   fly(value) {
     const g = this.g
@@ -121,7 +171,7 @@ export class Drive {
     g.input.clear()
     g.vehicle.driverRig.reverse.cut()
     if (value) {
-      this.air = new AirCam(g)
+      this.air = new AirCam(g, this.gala ? 6 : 0)
       g.chassis.setCruise(true)
       this.panel.tip(
         matchMedia('(pointer:coarse)').matches
@@ -136,6 +186,7 @@ export class Drive {
       this.panel.tip('回到摄影车  ·  自动巡航中')
     }
     this.panel.aerial(value)
+    this.panel.controls()
   }
   place(s, mode = 0, speed = 24) {
     if (this.air) this.fly(false)
@@ -210,7 +261,9 @@ export class Drive {
       const unit = this.air ? 4 : locationOf(h.s),
         rig = this.air ? 5 : this.chase.mode
       const i = this.air ? -1 : opportunity(h.s, rig)
+      const event = this.onSet ? this.exposed : -1
       const data = g.gallery.take({
+        gala: event,
         unit,
         rig,
         take: i >= 0,
@@ -219,13 +272,17 @@ export class Drive {
       if (!data) return
       this.lastShot = h.clock
       this.have = collected(g.p.album)
+      this.night = nightAlbum(g.p.album)
       g.hud.flash()
-      const tag = this.air
-        ? '江面航拍 · ' + this.air.label
-        : i < 0
-          ? sets[unit].name + ' · ' + rigs[rig]
-          : assignments[i].name + '  ✓'
-      this.panel.print(data.photo, tag, this.have.every(Boolean))
+      const tag =
+        event >= 0
+          ? nightShots[event].name + '  ✓'
+          : this.air
+            ? '江面航拍 · ' + this.air.label
+            : i < 0
+              ? sets[unit].name + ' · ' + rigs[rig]
+              : assignments[i].name + '  ✓'
+      this.panel.print(data.photo, tag, this.takes.every(Boolean))
       this.dirty = true
     } finally {
       this.taking = false
@@ -252,8 +309,16 @@ export class Drive {
       this.close()
       return g.album()
     }
-    if (act === 'edit' && this.have.every(Boolean)) {
-      const ids = this.have.slice()
+    if (act === 'gala') {
+      if (this.panel.shown) this.menu(false)
+      if (!this.gala) return this.openGala()
+      if (!this.air) return this.fly(true)
+      return this.endGala()
+    }
+    if (act === 'focus' && this.onSet) return this.setCue(Math.max(0, this.night.indexOf(0)))
+    if (act.startsWith('cue')) return this.setCue(n)
+    if (act === 'edit' && this.takes.every(Boolean)) {
+      const ids = this.takes.slice()
       this.close()
       return g.editPage(ids)
     }
@@ -283,6 +348,7 @@ export class Drive {
       return
     }
     if (act === 'day') {
+      if (this.gala) return this.endGala(true)
       g.changeDay((g.state.day + 1) % 3)
       g.vehicle.driverRig.reverse.cut()
       this.panel.controls()
@@ -297,13 +363,15 @@ export class Drive {
         return
       }
       if (act === 'reset' || act === 'view' || act.startsWith('lens') || act === 'prev' || act === 'next') {
+        const modes = this.gala ? [0, 1, 2, 3, 4, 6] : [0, 1, 2, 3, 4]
         const j =
           act === 'reset'
             ? air.subject
             : act.startsWith('lens')
-              ? n
-              : (air.subject + (act === 'prev' ? 4 : 1)) % 5
-        if (j >= 0 && j < 5) air.select(j)
+              ? modes[n]
+              : modes[(modes.indexOf(air.subject) + (act === 'prev' ? modes.length - 1 : 1)) % modes.length]
+        if (j === undefined) return
+        air.select(j, j === 6 && act === 'reset' ? air.cue : 0)
         this.panel.tip(air.label + '  ·  拖动环绕')
         return
       }
@@ -370,7 +438,7 @@ export class Drive {
     g.t += dt
     h.driver = !this.air && this.chase.driver
     g.vehicle.place(h)
-    g.vehicle.wetGlass.update(h, h.driver, g.state.day, g.t, g.quality, g.p.settings.reduce)
+    g.vehicle.wetGlass.update(h, h.driver, this.gala ? 0 : g.state.day, g.t, g.quality, g.p.settings.reduce)
     if (this.air) {
       this.air.pose(dt, false, input)
       g.vehicle.group.visible = g.camera.position.distanceToSquared(g.vehicle.group.position) < 156 * 156

@@ -152,7 +152,7 @@
   box-shadow: 0 7px 33px #030c1933;
   padding: 3px;
 }
-#unitUI.isAir #nextTake {
+#unitUI.isAir:not(.onSet) #nextTake {
   display: none;
 }
 #unitUI.isAir #unitGear {
@@ -176,6 +176,12 @@
   font-size: 12px;
   padding: 9px 11px;
   gap: 6px;
+}
+#unitUI .showUnit {
+  color: #a7f5ff;
+}
+#unitUI.onSet .showUnit {
+  background: #33c4e633;
 }
 #unitUI .unitOptions kbd {
   opacity: 0.76;
@@ -635,6 +641,7 @@
     --low: 15px;
     --gap: 18px;
   }
+  #unitUI .unitOptions .showUnit span,
   #unitUI .unitOptions .gradeUnit,
   #unitUI .unitOptions kbd,
   #unitUI .unitTools kbd {
@@ -1069,6 +1076,9 @@
     padding: 7px;
   }
   #unitUI .unitTools .autoUnit span {
+    display: none;
+  }
+  #unitUI .unitOptions .hrUnit span {
     display: none;
   }
   #unitUI #unitPads button {

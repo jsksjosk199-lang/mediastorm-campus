@@ -1,3 +1,4 @@
+import { nightShots } from './gala-book.js'
 import { V } from './kit.js'
 import { $, pad } from './hud.js'
 import { icon } from './icons.js'
@@ -33,8 +34,9 @@ function trace(road) {
 }
 function controls(owner) {
   const g = owner.g
-  const [ic, weather] = hours[g.state.day]
+  const [ic, weather] = owner.gala ? ['moon', '夜景'] : hours[g.state.day]
   return (
+    button('gala', 'spark', owner.onSet ? '收场' : owner.gala ? '观秀' : '灯光秀', 'L', 'showUnit') +
     button('day', ic, weather, 'N', 'hrUnit') +
     button('quality', 'focus', grades[g.quality], 'Q', 'gradeUnit') +
     button('hide', 'view', '隐藏界面', 'H', 'hideUnit', false) +
@@ -148,6 +150,7 @@ export class UnitPanel {
     el.querySelector('#unitPaused span').textContent = fly ? '继续飞行' : '继续行驶'
   }
   controls() {
+    this.el.classList.toggle('onSet', this.owner.onSet)
     this.el.querySelector('.unitOptions').innerHTML = controls(this.owner)
     if (this.shown) this.build()
   }
@@ -175,10 +178,10 @@ export class UnitPanel {
     const d = this.owner,
       g = this.g
     const { s } = g.chassis
-    const tasks = assignments
+    const tasks = (d.onSet ? nightShots : assignments)
       .map((a, i) => {
-        const shot = d.have[i] && g.gallery.find(d.have[i])
-        return `<button data-act="unit:take${i}" class="unitTask ${shot ? 'done' : ''}">
+        const shot = d.takes[i] && g.gallery.find(d.takes[i])
+        return `<button data-act="unit:${d.onSet ? 'cue' : 'take'}${i}" class="unitTask ${shot ? 'done' : ''}">
         <i>${shot ? '<img src="' + shot.thumb + '" alt="已拍摄">' : '0' + (i + 1)}</i>
         <span><b>${a.name}</b><small>${a.direction}</small></span>
         ${icon(shot ? 'check' : 'right', 19)}
@@ -189,9 +192,9 @@ export class UnitPanel {
       .map(({ name }, i) => button('mark' + i, '', name, '', i === locationOf(s) ? 'current' : ''))
       .join('')
     this.panel.innerHTML = `<article role="dialog" aria-modal="true" aria-label="江岸追光外景通告">
-       <header><div><small>公路组  /  虚构外景　·　2.64 km 封闭环线</small><h2>江岸追光</h2></div>${button('map', 'x', '关闭', '', 'circular', false)}</header>
+       <header><div><small>${d.onSet ? '夜景组  /  江上灯阵　·　56 秒循环' : '公路组  /  虚构外景　·　2.64 km 封闭环线'}</small><h2>${d.onSet ? '天鲸夜航' : '江岸追光'}</h2></div>${button('map', 'x', '关闭', '', 'circular', false)}</header>
        <section class="unitBook"><div>
-         <h3>三镜短片<span>${this.owner.have.filter(Boolean).length} / 3</span></h3>
+         <h3>三镜短片<span>${d.takes.filter(Boolean).length} / 3</span></h3>
          <div class="takeList">${tasks}</div>
          <p>选一个镜头，抵达机位后按 F 拍照。三张拍齐就能送到 5 号楼剪辑。</p>
        </div><div>
@@ -211,7 +214,7 @@ export class UnitPanel {
          </div>
          <div class="unitBus">${controls(d)}</div>
        </div></section>
-       <footer>${button('quit', 'home', '回园区') + button('album', 'album', '相册')}<i></i>${d.have.every(Boolean) ? button('edit', 'film', '去剪辑', '', 'unitGo') : button('map', 'play', d.air ? '继续飞行' : '继续行驶', '', 'unitGo')}</footer>
+       <footer>${button('quit', 'home', '回园区') + button('album', 'album', '相册')}<i></i>${d.takes.every(Boolean) ? button('edit', 'film', '去剪辑', '', 'unitGo') : button('map', 'play', d.air ? '继续飞行' : '继续行驶', '', 'unitGo')}</footer>
     </article>`
   }
   map(show) {
@@ -224,6 +227,28 @@ export class UnitPanel {
       this.build()
       this.panel.querySelector('.circular')?.focus({ preventScroll: true })
     } else this.panel.innerHTML = ''
+  }
+  nightRoll(d) {
+    const next = this.ui.nextTake
+    if (!d.onSet) {
+      this.cmd.shot.classList.remove('ready')
+      return
+    }
+    const ready = d.exposed,
+      target = d.night.indexOf(0)
+    const key = 'show/' + ready + '/' + target + '/' + d.night.filter(Boolean).length
+    if (key === this.status) return
+    this.status = key
+    const shooting = ready >= 0 && !d.night[ready]
+    const done = target < 0
+    next.dataset.act = done ? 'unit:edit' : shooting ? 'unit:shot' : 'unit:focus'
+    next.classList.toggle('ready', shooting)
+    this.cmd.shot.classList.toggle('ready', shooting)
+    next.innerHTML = done
+      ? icon('check', 16) + ' 已拍齐 · 去剪辑'
+      : shooting
+        ? icon('camera', 16) + ' 拍下' + nightShots[ready].name + ' <kbd>F</kbd>'
+        : icon('spark', 16) + ' 下一幕 · ' + nightShots[target].name + ' <kbd>Z</kbd>'
   }
   update() {
     const { g, owner: d, ui } = this,
@@ -238,6 +263,7 @@ export class UnitPanel {
       this.wasHeld = keys.length > 0
     }
     if (d.air) {
+      this.nightRoll(d)
       const air = d.air,
         eye = air.eye
       const set = (el, value) => {
@@ -248,7 +274,7 @@ export class UnitPanel {
       set(ui.unitGear, 'ALT')
       set(ui.laneState, air.space.adjusted ? '已避让' : air.locked ? '目标跟随' : '自由飞行')
       set(ui.unitLap, Math.round(air.lens) + ' mm')
-      set(ui.takeCount, d.have.filter(Boolean).length + '/3')
+      set(ui.takeCount, d.takes.filter(Boolean).length + '/3')
       ui.revStrip.firstElementChild.style.transform =
         'scaleX(' + Math.min(1, air.altitude / 223).toFixed(3) + ')'
       ui.unitCompass.setAttribute(

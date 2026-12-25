@@ -98,6 +98,14 @@ export function river(g, parent, reflectSet, swells) {
       vec3 c=mix(waterline,reflection*vec3(.872,.937,.984),fresnel);
       c+=sunLight()*(min(1.,spark)*4.45+sun*.167);
       c+=skylight()*.038*(micro.b+a.b+.76);
+      if(nightWash.w>.5) {
+        vec3 origin=vec3(.0,92.,362.)-vWorld;
+        float luminance=max(0.,dot(normalize(origin),r));
+        float candle=max(0.,dot(normalize(vec3(.88,.306,-.395)),r));
+        float sky=1.-smoothstep(360.,820.,length(origin));
+        c+=nightWash.rgb*(.099*pow(luminance,13.)+.93*pow(luminance,136.))*(.41+.89*fresnel)*sky;
+        c+=vec3(.87,.91,1.)*(.57*pow(candle,1198.)+.075*pow(candle,124.));
+      }
       c=mix(c,airTo(c,ray),.373+.58*smoothstep(620.,1670.,d));
       c*=1.-.12*smoothstep(.75,.944,abs(wind.z));
       gl_FragColor=vec4(max(vec3(.0),c),1.);

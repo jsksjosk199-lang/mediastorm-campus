@@ -1,3 +1,4 @@
+import { skyshow } from './skyshow.js'
 import { shipping } from './shipping.js'
 import { waterThrow } from './waterthrow.js'
 import { rainfall } from './downpour.js'
@@ -42,6 +43,7 @@ export function district(g) {
   const trees = boulevard(reflectSet, W, route)
   ground(plots, trees.sites)
   shade.sync(reflectSet, trees, scene.children)
+  const show = skyshow(reflectSet, U, beams)
   const ships = shipping(parent, reflectSet, U, waves)
   const traffic = roadcars(reflectSet, U, route, street)
   const rain = rainfall(parent, U, route, street)
@@ -56,6 +58,7 @@ export function district(g) {
     waves,
     traffic,
     ships,
+    show,
     rain,
     spray,
     sparks,
@@ -69,6 +72,7 @@ export function district(g) {
         g,
         outside && (g.camera.position.z > 46 || g.mode === 'drive' || g.camera.position.y > 12),
       )
+      show.update(g)
       trees.update(g)
       traffic.update(g, !outside)
       ships.update(g, outside && (g.camera.position.z > 105 || g.camera.position.y > 10))

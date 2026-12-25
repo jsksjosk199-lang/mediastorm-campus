@@ -1,5 +1,6 @@
 import { assignmentTitle } from './assignments.js'
 import { T, texture, canvas, clamp, cn, en, txt, mark } from './kit.js'
+import { nightShots } from './gala-book.js'
 import { airNames } from './aircam.js'
 import { sets as unitSets } from './roadbook.js'
 import { zones, zone, ratioNames, captures } from './story.js'
@@ -199,6 +200,7 @@ export class Gallery {
       photo.unit = partner.unit
       photo.rig = partner.rig
       if (partner.rig === 5) photo.subject = partner.subject
+      if (partner.rig === 5 && nightShots[partner.gala]) photo.gala = partner.gala
       photo.take = partner.take
       photo.area = 15
     } else if (Number.isInteger(partner?.fitting)) {
@@ -224,6 +226,7 @@ export class Gallery {
     return { photo, cap }
   }
   title(photo) {
+    if (photo.rig === 5 && nightShots[photo.gala]) return '天鲸夜航 · ' + nightShots[photo.gala].name
     if (photo.rig === 5) return '江面航拍 · ' + (airNames[photo.subject] || '自由航拍')
     if (unitSets[photo.unit])
       return unitSets[photo.unit].name + ' · ' + ['跟车', '驾驶位', '引擎盖', '侧后方', '摇臂'][photo.rig]

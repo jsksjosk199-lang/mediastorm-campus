@@ -155,7 +155,7 @@ export function rainfall(parent, U, route, street) {
     }
   })
   function update(g, near) {
-    const night = U.weatherDay.value === 2
+    const night = U.weatherDay.value === 2 && !g.drive?.gala
     const moving = !g.drive?.air && g.mode === 'drive' && g.vehicle?.group.visible
     const h = moving && g.chassis
     const reduced = g.p?.settings?.reduce

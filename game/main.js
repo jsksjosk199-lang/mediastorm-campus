@@ -690,6 +690,7 @@ export async function boot() {
           motor[1] === 'day' ? 0 : motor[1] === 'sunset' ? 1 : 2,
           motor[1] === 'cabin' ? 1 : 0,
         ).start()
+      if (location.hash === '#show') new Drive(game, 2, 2).start('show')
       if (/^#river(?:-rain|-day)?$/.test(location.hash))
         new Drive(
           game,

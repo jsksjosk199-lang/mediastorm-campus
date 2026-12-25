@@ -88,7 +88,8 @@ function photo(item) {
           unit: item.unit,
           rig: item.rig,
           take: item.rig !== 5 && item.take === true,
-          ...(item.rig === 5 && index(item.subject, 6) ? { subject: item.subject } : {}),
+          ...(item.rig === 5 && index(item.gala, 3) && item.day === 2 ? { gala: item.gala } : {}),
+          ...(item.rig === 5 && index(item.subject, 7) ? { subject: item.subject } : {}),
         }
       : {}),
     ...(index(item.scout, 40) ? { scout: item.scout } : {}),

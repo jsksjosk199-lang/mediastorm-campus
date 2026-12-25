@@ -38,6 +38,8 @@ const notice = [
   'Open Film Campus | Unofficial fan project',
   'Original source: https://github.com/jsksjosk199-lang/mediastorm-campus',
   'Face and hand data adapted from MakeHuman (CC0).',
+  'Lunar map: NASA Scientific Visualization Studio, Ernie Wright (USRA), LRO/LROC, CGI Moon Kit #4720.',
+  'Skies, road, upholstery and vegetation from Poly Haven (CC0). See NOTICE.md for artist credits.',
   'Three.js',
   read('node_modules/three/LICENSE'),
 ]
