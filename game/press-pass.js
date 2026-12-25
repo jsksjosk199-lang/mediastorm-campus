@@ -7,14 +7,15 @@ const width = 192,
   height = 250,
   cols = 6,
   rows = 3
-const sheet = canvas(cols * width, rows * height)
-export const passes = texture(sheet)
-passes.flipY = false
-const ctx = sheet.getContext('2d')
+// The ID and its UVs are also computed in a worker, without a canvas.
+const sheet = typeof document !== 'undefined' ? canvas(cols * width, rows * height) : null
+export const passes = sheet && texture(sheet)
+if (passes) passes.flipY = false
+const ctx = sheet?.getContext('2d')
 const crew = [...roles, ...people]
 const number = (a) => crew.findIndex((d) => (a.en ? d.en === a.en : d.id === a.id))
 export function printPass(a, image) {
-  if (a.desk) return
+  if (!ctx || a.desk) return
   const n = number(a)
   if (n < 0) return
   const x = (n % cols) * width,
@@ -53,7 +54,8 @@ export function printPass(a, image) {
 export function cardFront(m, a) {
   const n = number(a)
   if (n < 0) return
-  printPass(a, null)
+  // The portrait loader owns the atlas. Mounting the badge geometry after
+  // image decoding must not print an empty grey rectangle over a photo.
   const first = m.n
   m.badge = { first, n }
   for (const y of [1, -1]) for (const x of [-1, 1]) m.vert(x * 32, y * 42, 2.17, 0xfafaf9)

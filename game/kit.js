@@ -139,17 +139,21 @@ export const matGloss = new T.MeshStandardMaterial({
   envMapIntensity: 0.37,
 })
 export const matLit = new T.MeshBasicMaterial({ toneMapped: false })
-const shadowTex = texture(
-  canvas(128, 128, (g) => {
-    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    grad.addColorStop(0, 'rgba(19,24,32,.92)')
-    grad.addColorStop(0.38, 'rgba(22,30,47,.67)')
-    grad.addColorStop(0.74, 'rgba(23,32,48,.22)')
-    grad.addColorStop(1, 'rgba(27,32,44,0)')
-    g.fillStyle = grad
-    g.fillRect(0, 0, 128, 128)
-  }),
-)
+// Geometry workers have no document and never draw the contact sprite.
+const shadowTex =
+  typeof document === 'undefined'
+    ? null
+    : texture(
+        canvas(128, 128, (g) => {
+          const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+          grad.addColorStop(0, 'rgba(19,24,32,.92)')
+          grad.addColorStop(0.38, 'rgba(22,30,47,.67)')
+          grad.addColorStop(0.74, 'rgba(23,32,48,.22)')
+          grad.addColorStop(1, 'rgba(27,32,44,0)')
+          g.fillStyle = grad
+          g.fillRect(0, 0, 128, 128)
+        }),
+      )
 export const shadeMat = new T.MeshBasicMaterial({
   map: shadowTex,
   transparent: true,

@@ -22,6 +22,7 @@ const tests = {
   floorlight: {},
   sunlight: {},
   'cast-shadow': {},
+  passports: {},
   'field-monitor': {},
   premiere: {},
   remix: {},

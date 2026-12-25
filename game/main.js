@@ -1,4 +1,5 @@
 import { icon } from './icons.js'
+import { passes } from './press-pass.js'
 import { acceptFilms } from './ep-invite.js'
 import { Episode } from './episode.js'
 import { syncLibrary } from './issuer.js'
@@ -696,6 +697,7 @@ export async function boot() {
     if (__DEV__) {
       window.game = game
       window.debugGame = {
+        passes,
         setCrewTier,
         setPortraitDetail,
         roles,
