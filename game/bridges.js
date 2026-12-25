@@ -112,7 +112,7 @@ function pylon(parent, mat, route, station, hand, flashes) {
       }
     }
   }
-  for (const [y, d, h] of traverses) {
+  for (const [y, , h] of traverses) {
     const L = section(y, -1).pos(),
       R = section(y, 1).pos()
     b.beam(L, R, 3.071, h, ivory)

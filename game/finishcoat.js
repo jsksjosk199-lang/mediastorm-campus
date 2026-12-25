@@ -1,6 +1,6 @@
 // Pigmented base, short-lobe dielectric varnish, metal and glass. The
 // environment is evaluated in linear light; exposure is shared with the set.
-import { T, canvas, texture, txt, en, clamp } from './kit.js'
+import { T, canvas, texture, txt, en } from './kit.js'
 import { surface, litVertex, sundown } from './stagecraft.js'
 import { skyShader } from './atmosphere.js'
 import { offset } from './traceway.js'

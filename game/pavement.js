@@ -2,7 +2,7 @@
 // vUv.x = distance along the road, vUv.y = signed offset from the centre.
 // vInk is the (interpolated) forward tangent. There are no painted images
 // of vehicles, lights or skyline in the asphalt map.
-import { T, V } from './kit.js'
+import { T } from './kit.js'
 import { Faces, surface, litVertex, sundown } from './stagecraft.js'
 import { skyShader } from './atmosphere.js'
 import { reflector, bounceShader } from './bounce.js'

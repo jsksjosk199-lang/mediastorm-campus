@@ -1,12 +1,11 @@
 // Three silhouettes for the supporting vehicles. Their physical sizes
 // match the broad-phase footprint in trafficflow. Model origin = road plane.
-import { T, V, lerp, TAU } from './kit.js'
+import { T, V, lerp } from './kit.js'
 import {
   Coach,
   black,
   rubber,
   glass,
-  metal,
   chrome,
   graphite,
   alloy,

@@ -11,7 +11,6 @@ import {
   aluminium,
   black,
   dark,
-  oak,
   graphite,
   glass,
   glazing,

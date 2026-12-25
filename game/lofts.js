@@ -22,7 +22,6 @@ import {
 import { shops } from './quay-layout.js'
 const lintel = cement(0xb8aa94, 3.68)
 const olive = paint(0x334846, 0.428, 0.429)
-const charcoal = paint(0x33383a, 0.499, 0.305)
 const frame = paint(0x393a32, 0.427, 0.409)
 const pale = paint(0xd4ccba, 0.633)
 const red = paint(0x913a29, 0.646)
@@ -120,7 +119,7 @@ function windows(g, b, u, y, w, h, index, z, frames = 4) {
   b.box(u, y - h * 0.192, z + 0.128, w, 0.038, 0.069, frame)
 }
 function sideWall(g, b, shop) {
-  const { depth: d, id, eave: h, width: w, tone } = shop
+  const { depth: d, eave: h, width: w, tone } = shop
   const m = brick(tone)
   g.box(0, h * 0.5, -d * 0.5 - 2.298, w, h, d - 4.596, m, 31)
   g.box(0, 0.377, -d + 1.155, w + 0.213, 0.731, 2.528, lintel)

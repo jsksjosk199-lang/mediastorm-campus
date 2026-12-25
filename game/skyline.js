@@ -1,4 +1,4 @@
-import { V, TAU, random, clamp } from './kit.js'
+import { V, TAU, random } from './kit.js'
 import { Faces, ink } from './stagecraft.js'
 import { facadeMaterial } from './facades.js'
 import { BANK_A, BANK_B } from './traceway.js'
@@ -103,12 +103,10 @@ export function skyline(parent, uniforms, route) {
       }
     }
     // Let a few individually profiled silhouettes carry the composition.
-    let roof,
-      footprint = 1
+    let roof
     const outlined = !!signature || (!far && r() < 0.158)
     const finish = (y, sw, sd = sw, dx = 0, dz = 0) => {
       roof = [y, sw, sd, dx, dz]
-      footprint = sw
     }
     if (signature === 1 || signature === 2) {
       const dir = signature === 1 ? 1 : -1,

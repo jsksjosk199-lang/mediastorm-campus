@@ -19,7 +19,6 @@ const surround = coat(0x101315, 0.365, 0.328)
 const bar = coat(0x73757a, 0.614, 0.193)
 const off = coat(0xc3c3c7, 0.586, 0.183)
 const stop = coat(0x781313, 0.184, 0.317, 0, 0.247)
-const visor = coat(0x25282b, 0.718, 0.102)
 const tip = 2.675
 const nose = 0.874
 const edgeX = (z) =>

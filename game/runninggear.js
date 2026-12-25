@@ -1,5 +1,5 @@
-import { T, V, lerp, TAU } from './kit.js'
-import { up, right } from './stagecraft.js'
+import { V, TAU } from './kit.js'
+import { right } from './stagecraft.js'
 import {
   Coach,
   rubber,
@@ -8,14 +8,10 @@ import {
   metal,
   chrome,
   black,
-  carbon,
   graphite,
   wheel,
   carbonDisk,
-  light,
-  seam,
   add,
-  sign,
 } from './coach.js'
 import { tire } from './coachwork.js'
 

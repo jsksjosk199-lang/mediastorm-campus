@@ -117,8 +117,7 @@ export function river(g, parent, reflectSet, swells) {
   const mesh = water.mount(parent, m, '江面', 11)
   const box = new T.Box3(V(-1110, -5, a), V(1110, -3.97, b))
   function update(g, enable) {
-    const c = g.camera,
-      e = c.position
+    const c = g.camera
     mesh.visible = enable && g.frustum.intersectsBox(box)
     if (!mesh.visible) return
     if (g.quality === 0) uniforms.bounceReady.value = 0

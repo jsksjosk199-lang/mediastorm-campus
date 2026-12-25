@@ -3,7 +3,6 @@ import { up, ahead } from './stagecraft.js'
 import {
   sides,
   black,
-  rubber,
   seam,
   metal,
   chrome,
@@ -12,13 +11,8 @@ import {
   lacquer,
   carbon,
   graphite,
-  glass,
-  tint,
   light,
   sign,
-  lens,
-  ease,
-  mid,
   add,
   spline,
 } from './coach.js'

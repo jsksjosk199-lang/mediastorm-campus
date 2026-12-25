@@ -4,7 +4,6 @@ import { front, back, row, garnet, cherry, darkMetal, shadow, rubber } from './t
 const spoke = coat(0x878783, 0.714, 0.257)
 const brushed = coat(0xbebebc, 0.792, 0.286)
 const disc = coat(0x999892, 0.674, 0.414)
-const chrome = coat(0xbfc1c0, 0.96, 0.079)
 const well = coat(0x19191a, 0.016, 0.861)
 const sidewall = coat(0x434143, 0.014, 0.791, 2)
 const raised = coat(0x575659, 0.017, 0.716, 2)

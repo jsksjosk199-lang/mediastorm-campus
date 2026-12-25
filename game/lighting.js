@@ -1,4 +1,4 @@
-import { T, V, clamp } from './kit.js'
+import { T, clamp } from './kit.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 
 const schemes = [

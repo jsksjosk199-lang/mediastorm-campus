@@ -1,4 +1,4 @@
-import { T, V } from './kit.js'
+import { T } from './kit.js'
 import { airShader } from './atmosphere.js'
 import { litVertex, surface, sundown, finish, ink } from './stagecraft.js'
 

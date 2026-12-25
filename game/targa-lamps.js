@@ -27,7 +27,6 @@ const reflector = coat(0xdf2e11, 0.391, 0.235, 0, 0.339)
 const redLens = coat(0x9b0904, 0.422, 0.168)
 const lit = coat(0xfff6da, 0.25, 0.121, 0, 2.54)
 const ember = coat(0xfc180f, 0.051, 0.156, 0, 1.75)
-const silver = coat(0xc5cad3, 0.824, 0.143)
 function lamp(g, glass, on, s) {
   // The cover grows wider at the crown and tapers with the nose.
   const locus = (t, a, h = 0) => {

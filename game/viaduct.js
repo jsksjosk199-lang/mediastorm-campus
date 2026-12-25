@@ -106,7 +106,6 @@ export function viaduct(parent, material, route, street, flashes) {
         if (raised) strip(9.283, 0.697, 9.284, 0.761, zinc)
       }
       if (id % 11 === 0 && raised && (!bridge || mid > m.westStart)) {
-        const h = a.p.y + (bridge ? 5.2 : 0.99)
         b.box(offset(a, 0, -1.821), 16.21, 0.816, 2.426, cast, a.r, a.up, a.f)
         for (let k of [-1, 1]) {
           const span = offset(a, 5.11 * k, -1.95)

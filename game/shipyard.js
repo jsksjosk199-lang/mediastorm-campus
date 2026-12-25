@@ -11,8 +11,7 @@ const black = ink(0x192126),
   navy = ink(0x17304a),
   deck = ink(0x545758)
 const warning = ink(0xd5752c),
-  red = ink(0xb7442b),
-  brass = ink(0xcc9048, 4)
+  red = ink(0xb7442b)
 const lamp = (hue, power) => ink(hue, 2, power)
 const warm = lamp(0xffae5c, 1.79),
   sea = lamp(0x80caff, 1.576)

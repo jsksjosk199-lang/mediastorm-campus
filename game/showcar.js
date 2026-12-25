@@ -1,6 +1,6 @@
 // Small-batch bodywork. Keep the drawing in the local space of the
 // vehicle (+Z is the front). Each piece carries its own paint response.
-import { T, V, clamp, TAU } from './kit.js'
+import { T, V, TAU } from './kit.js'
 import { Faces, ink } from './stagecraft.js'
 import { ranges } from './display-level.js'
 import { projectRoom } from './room-light.js'

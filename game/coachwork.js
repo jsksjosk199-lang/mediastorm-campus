@@ -81,7 +81,6 @@ export function sill(z, h, k) {
 }
 const cutHeight = (z, center) => tire + 0.422 * Math.sqrt(Math.max(0, 1 - ((z - center) / cut) ** 2))
 const panelS = (z, t, k) => sill(z, lerp(waist(z), clearance, t), k)
-const full = (v = 0.5) => V(0, 1, v)
 export function monocoque(b, detail = true) {
   const from = -1.096,
     to = 1.658
@@ -179,7 +178,6 @@ export function monocoque(b, detail = true) {
     if (!detail) continue
     // Character line, door shut lines, shoulder handle and sill insert.
     const seamPath = (path, w = 0.0042, skin = seam) => {
-      const pts = path.map(([z, t]) => add(panelS(z, t, k), 0.002 * k))
       for (let n = 1; n < path.length; n++) {
         const [a, c] = path[n - 1],
           [bZ, d] = path[n]

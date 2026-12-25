@@ -134,7 +134,6 @@ function match(name, mat) {
 }
 export function floorLight(g) {
   const r = g.renderer,
-    world = g.world,
     src = g.scene
   const depth = new T.DepthTexture(4, 4, T.UnsignedIntType)
   depth.magFilter = depth.minFilter = T.NearestFilter

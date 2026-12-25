@@ -2,7 +2,7 @@ import { T, V } from './kit.js'
 import { cabinTrim } from './binnacle.js'
 import { beadfield } from './beadfield.js'
 import { operator } from './operator.js'
-import { Coach, sides, black, graphite, steel, carbon, stitch, add, ember } from './coach.js'
+import { Coach, sides, black, graphite, steel, carbon, stitch, ember } from './coach.js'
 import { monocoque, greenhouse, axle, tire } from './coachwork.js'
 import { taillights, nose } from './fascia.js'
 import { runningGear } from './runninggear.js'
@@ -107,7 +107,7 @@ export function trackingCar(g, parent, route, street, waves, geo = vehicleGeomet
     group.rotateY(-yaw)
     suspension.position.y = heave
     suspension.rotation.set(pitch, 0, roll, 'ZXY')
-    for (let { i, k, holder, wheel } of wheels) {
+    for (let { i, holder, wheel } of wheels) {
       holder.rotation.y = i ? 0 : -steer
       wheel.rotation.x = -distance / tire
     }

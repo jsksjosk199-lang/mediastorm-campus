@@ -1,7 +1,7 @@
 // A cut-and-cover tunnel on the return leg. Two colours of practicals
 // delineate the transition. Roof, drainage, service doors and safety chevrons
 // are part of the same ring stations, so they remain aligned in the curves.
-import { V, clamp } from './kit.js'
+import { clamp } from './kit.js'
 import { Faces, ink } from './stagecraft.js'
 import { steel, lumen, enamel } from './fixtures.js'
 import { offset } from './traceway.js'
@@ -137,7 +137,6 @@ export function passage(parent, material, route, flashes) {
           bar(8.078 * k, 6.34, 0.117, 2.214, 0.144, 0.186, gray)
         }
         if (j % 9 === 1) {
-          const meters = j + 1
           bar(k * 10.06, 1.881, 1.1, 0.191, 3.771, 3.157, navy)
           bar(k * 9.973, 1.642, 1.1, 0.171, 3.025, 2.783, ink(0x567578, 7, u))
           bar(k * 9.881, 1.642, 1.1, 0.061, 3.057, 0.053, navy)

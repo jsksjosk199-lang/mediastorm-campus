@@ -298,7 +298,7 @@ export class Unit {
     this.transport()
   }
   panel() {
-    const { ep, m, i, shot: s } = this,
+    const { m, i, shot: s } = this,
       pc = people[s.crew]
     const full = this.basket.length >= 3
     this.right.innerHTML = `
@@ -375,7 +375,7 @@ export class Unit {
     this.redraw = true
   }
   panelReview(saved = false) {
-    const { m, i, ep, shot: s, basket } = this
+    const { m, i, ep, basket } = this
     const use = ep.picks[i] === m.id
     const protectedTake = inUse(ep, i, m.id)
     const ready = basket.length < 3
