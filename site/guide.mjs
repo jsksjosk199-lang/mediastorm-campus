@@ -181,11 +181,16 @@ for (const en of [false, true]) {
  </section>
  <details id="episode">
   <summary>${icon('clap')}${tr('新片场 · 拍一期', 'Film studio · 1.3')}<span>${tr('把摩天轮装进镜头里', 'A lens becomes a Ferris wheel')}</span></summary>
-  <p>${tr('<b>先试剪</b>　A 硬切或 B 叠化，按 E 定稿。到 3 号楼点「坐中间」，Z 看左边摄影，X 看右边剪辑，先听你选的那个人点评。按 R 重剪，D 导出或复制链接。<br><b>逐帧看</b>　放映时按 M，点一下画面圈出细节，按 C 复制带帧号和坐标的链接。<br><b>自己拍</b>　在园区按 I 开会，拿 37 号卡，拍四镜，再去 5 号楼剪辑。江岸与摩天轮是虚构外景。', '<b>Try a cut</b>　A for a hard cut, B for a dissolve. E to screen. Take the middle seat with V. Z turns left to the camera operator and X right to the editor. The person you choose comments first. R to recut, D to export or copy a link.<br><b>Mark a frame</b>　Press M during playback and tap a detail. C copies a link to the frame and the point you marked.<br><b>Shoot your own</b>　Press I on campus. Pick up card 37, film four shots and edit in Building 5. The waterfront and Ferris wheel are fictional.')}</p>
+  <p>${tr('<b>先试剪</b>　A 硬切或 B 叠化，按 E 定稿。到 3 号楼点「坐中间」，Z 看左边摄影，X 看右边剪辑，先听你选的那个人点评。按 R 重剪，D 导出或复制链接。<br><b>逐帧看</b>　放映时按 M，点一下画面圈出细节，按 C 复制带帧号和坐标的链接。按 H 切换新旧轮毂。<br><b>自己拍</b>　在园区按 I 开会，拿 37 号卡，拍四镜，再去 5 号楼剪辑。江岸与摩天轮是虚构外景。', '<b>Try a cut</b>　A for a hard cut, B for a dissolve. E to screen. Take the middle seat with V. Z turns left to the camera operator and X right to the editor. The person you choose comments first. R to recut, D to export or copy a link.<br><b>Mark a frame</b>　Press M during playback and tap a detail. C copies a link to the frame and the point you marked. Press H to compare wheel designs.<br><b>Shoot your own</b>　Press I on campus. Pick up card 37, film four shots and edit in Building 5. The waterfront and Ferris wheel are fictional.')}</p>
   <div class="otherPaths matchViews">
    <a href="../#match"><i>05</i>${tr('剪一刀试试', 'Try a cut')}<b>↗</b></a>
    <a href="../#seat"><i>03</i>${tr('坐在同事中间', 'Join the screening')}<b>↗</b></a>
    <a href="../#episode"><i>06</i>${tr('从策划会开拍', 'Shoot a film')}<b>↗</b></a>
+  </div>
+  <div class="otherPaths matchViews">
+   <a href="../iris/"><i>AB</i>${tr('拖动光圈找接缝', 'Inspect the splice')}<b>↗</b></a>
+   <a href="../#frame"><i>A</i>${tr('看旧轮毂', 'Original wheel')}<b>↗</b></a>
+   <a href="../#iris"><i>B</i>${tr('看新轮毂', 'New wheel')}<b>↗</b></a>
   </div>
   <div class="otherPaths matchViews">
    <a href="../#drive"><i>J</i>${tr('江岸运镜车', 'Camera car')}<b>↗</b></a>

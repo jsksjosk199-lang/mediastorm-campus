@@ -41,6 +41,7 @@ for (const [src, name] of [
     .replace('src="wall.jpg"', 'src="' + pic('wall.jpg') + '"')
     .replace('href="index.html"', 'href="./' + zh + '"')
     .replace('href="en.html"', 'href="./' + en + '"')
+    .replaceAll('href="../iris/"', 'href="./开机日-对照室.html"')
     .replaceAll('href="../', 'href="' + game)
     .replaceAll(download + 'open-film-campus.html', game)
     .replaceAll(download + 'open-film-campus-demo.mp4', movie)
@@ -56,10 +57,13 @@ for (const [src, name] of [
       'A WebGL 2 browser is required.',
       'Extract all files before playing in a WebGL 2 browser. Only external links require internet.',
     )
+  assert.ok(html.includes('href="./开机日-对照室.html"'))
   assert.ok(html.includes(game + '#spot-39') && html.includes(game + '#scout-7'))
   for (const key of [
     'match',
     'seat',
+    'frame',
+    'iris',
     'episode',
     'drive',
     'river',

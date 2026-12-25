@@ -89,8 +89,10 @@ try {
     const filming = await page.locator('#episode a').evaluateAll((items) => items.map((a) => a.href))
     assert.deepEqual(
       filming,
-      ['match', 'seat', 'episode', 'drive', 'river', 'show'].map(
-        (id) => new URL(gameRoot + '#' + id, base).href,
+      ['match', 'seat', 'episode', 'desk', 'frame', 'iris', 'drive', 'river', 'show'].map(
+        (id) =>
+          new URL(id === 'desk' ? (pack ? './开机日-对照室.html' : '../iris/') : gameRoot + '#' + id, base)
+            .href,
       ),
     )
     const extra = await page.locator('#locations a').evaluateAll((items) => items.map((a) => a.href))

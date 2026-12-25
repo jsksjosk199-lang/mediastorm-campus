@@ -15,6 +15,8 @@
   </picture>
 </a>
 
+**[拖动光圈找接缝](https://jsksjosk199-lang.github.io/mediastorm-campus/iris/)**　先看 5 点 40 分方向，再把旧轮毂换成新轮毂。这里用的是同一段实机短片的相邻两帧，手机打开只需约 0.9 MB。点「带回放映室」进入完整的 3D 游戏，标记留在同一处。直接[进新版放映室](https://jsksjosk199-lang.github.io/mediastorm-campus/#iris)也可以按 **H** 切换轮毂。
+
 **[在切点停一下](https://jsksjosk199-lang.github.io/mediastorm-campus/#frame)**　左右键逐帧看。点一下画面圈出最先看出来的地方，按 **C** 复制带标记的链接，贴进回复。朋友点开会停在同一帧，按 **R** 就能从这里重剪。
 
 回到试剪台按 **E** 定稿，去 3 号楼点「坐中间」。按 **Z** 看左边摄影，按 **X** 看右边剪辑。你选的那位先点评。按 **R** 回去重剪，按 **D** 复制链接，把自己的版本发给朋友。他可以直接改这一刀，原来的存档仍在。欢迎把链接和你选的那一帧贴到[作品交流区](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)。
@@ -119,6 +121,7 @@ npm run build
 npm test
 npm run test:stairs
 npm run test:film
+npm run test:iris
 npm run test:drive
 npm run test:production
 npm run test:extended
@@ -128,7 +131,7 @@ npm run test:extended
 
 更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
 
-运行 `npm run portable` 可在 `dist/` 同时生成游戏与中英离线指南。若需要本地播放，把 [实机演示](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-demo.mp4) 改名为 `开机日-实机演示.mp4`，放在两个指南旁。设置 `PORTABLE_DIR=dist` 和 `WITH_VIDEO=1` 后运行 `node qa/guide.mjs` 可以断网复验。保留 `PORTABLE_DIR`，再运行 `node qa/fieldtrip.mjs`，可以从该目录的游戏进入五号楼，试拍六个机位，验证导出与刷新后的相册。
+运行 `npm run portable` 可在 `dist/` 同时生成游戏、中英离线指南和对照室。修改外景后，可运行 `npm run bake:iris` 用开发版浏览器重新导出三张 1920×1080 帧图，检查并保存到 `docs/iris`。`npm run test:iris` 会检查两版叠片、触控、键盘、离线链接以及 3D 放映室收到的标记。若需要本地播放，把 [实机演示](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-demo.mp4) 改名为 `开机日-实机演示.mp4`，放在两个指南旁。设置 `PORTABLE_DIR=dist` 和 `WITH_VIDEO=1` 后运行 `node qa/guide.mjs` 可以断网复验。保留 `PORTABLE_DIR`，再运行 `node qa/fieldtrip.mjs`，可以从该目录的游戏进入五号楼，试拍六个机位，验证导出与刷新后的相册。
 
 想重放演示里的滑梯、圆镜自拍和三号楼放映，可以按[录制说明](qa/walkthrough.md)跑一次固定时间步回放。
 
@@ -141,6 +144,8 @@ An unofficial, single-player Three.js game inspired by public tours of MediaStor
 **[Play in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/)** or **[start at the slide](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)** and press **E** twice. Move with **WASD**, drag to look, press **R** to change roles, **T** then **I** to browse viewpoints, **F** for the camera, **Space** for the shutter and **P** for your album. The UI is in Simplified Chinese. WebGL 2 is required. You can run the self-contained HTML offline.
 
 [Edit a cut](https://jsksjosk199-lang.github.io/mediastorm-campus/#match) in your browser. Press **A** for a hard cut or **B** for a six-frame dissolve. Press **E** to screen it. Take the middle seat with **V**, turn left with **Z** or right with **X** and the person you choose will comment first. **R** takes you back to the edit. **D** lets you export locally or copy a remix link. The link holds four camera moves and editing choices. Your save stays on your device.
+
+[Inspect the splice on your phone](https://jsksjosk199-lang.github.io/mediastorm-campus/iris/). The inner disc is a camera iris. The outer ring is a Ferris wheel one frame later. Compare the spokes at five forty. Drag the yellow ring, switch versions and copy a link to your spot. To recut the film in 3D, enter the screening room and press **H** to swap wheels.
 
 [Point out the frame](https://jsksjosk199-lang.github.io/mediastorm-campus/#frame) that gave the cut away. During a screening, press **M**, tap a detail and press **C** to copy the review link. The next viewer opens the same frame, can move the ring, go back to your mark with **T** or remix a copy with **R**. Only the selected shots, their edit, the frame number and two coordinates travel in the URL. The pin stays out of exported movies.
 
