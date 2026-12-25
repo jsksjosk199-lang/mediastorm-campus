@@ -63,7 +63,12 @@ export async function tryCut(t) {
   await t.tap('cam:hd')
   await page.waitForFunction(() => game.el.width === 1280 || !game.unit.delivery.job)
   await t.tap('cam:cancel')
-  await page.waitForFunction((w) => game.el.width === w, w)
+  const restored = await t.eval(() => {
+    const u = game.unit,
+      gl = game.renderer.getContext()
+    return [game.el.width, u.negative.width, u.negative.cv.width, u.house.surface.width, gl.getError()]
+  })
+  assert.deepEqual(restored, [w, w, w, w, 0])
   assert.equal(await t.eval(() => game.unit.delivery.result == null), true)
   console.log('Cancelled render, restored monitor', w)
   if (process.env.FULL_MOVIE) {

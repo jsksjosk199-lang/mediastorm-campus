@@ -124,9 +124,22 @@ export async function printMovie(negative, d, mix, { width = 1280, signal, progr
     cuts = d.cuts.map((_, i) => startOf(d, i))
   const time = (k) => Math.round((k * 1e6) / frameRate)
   const before = negative.width
+  // Closing the dialog can draw another cinema frame immediately, even
+  // while the encoder is yielding. Return the preview buffer in the abort
+  // event and never let this job resize a subsequent export in finally.
+  let ownsSize = false
+  const restore = () => {
+    if (!ownsSize) return
+    ownsSize = false
+    if (!negative.stage.released) negative.resize(before)
+  }
   try {
     enc.configure(config)
-    if (before !== width) negative.resize(width)
+    if (before !== width) {
+      ownsSize = true
+      signal?.addEventListener('abort', restore, { once: true })
+      negative.resize(width)
+    }
     let clock = performance.now()
     for (let k = 0; k < count; k++) {
       check(signal)
@@ -164,7 +177,8 @@ export async function printMovie(negative, d, mix, { width = 1280, signal, progr
     return { file, audio: !!audio, width, height, count }
   } finally {
     if (enc.state !== 'closed') enc.close()
-    if (!negative.stage.released && before !== width) negative.resize(before)
+    signal?.removeEventListener('abort', restore)
+    restore()
   }
 }
 // A lossless alternative if the browser has AVC but no AAC encoder.

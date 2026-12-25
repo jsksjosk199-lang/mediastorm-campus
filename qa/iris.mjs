@@ -47,6 +47,10 @@ try {
   const ready = async (link) => {
     await p.goto(link)
     await p.waitForSelector('body[data-review="ready"]')
+    // Same-document navigation preserves the old ready flag. Wait for
+    // this location's hashchange handler and rendering pass as well.
+    const view = hashFor(readHash(new URL(link).hash) || first())
+    await p.waitForFunction((v) => document.querySelector('#monitor')?.dataset.view === v, view)
   }
   const next = () =>
     p.evaluate(
