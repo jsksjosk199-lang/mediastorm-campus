@@ -2,7 +2,7 @@ import { T, V, PI, lerp, clamp } from './kit.js'
 import { FLOOR } from './data.js'
 
 export const shots = ['四人广角', '前排双人', '四人中景', '后排双人', '斜侧合照']
-export function gymFrame(shot, aspect, up = 0) {
+export function gymFrame(shot, aspect, up = 0, stature = 1.656) {
   const rise = T.MathUtils.smoothstep(up, 0.021, 0.439)
   const narrow = clamp((1.142 - aspect) * 1.862, 0, 1)
   let fov
@@ -31,12 +31,23 @@ export function gymFrame(shot, aspect, up = 0) {
       fov,
     }
   } else {
-    const duo = shot === 1
-    const eye = duo ? V(-38.326, FLOOR + 1.422, 37.553) : V(-38.543, FLOOR + 1.928, 40.369)
-    const target = duo
-      ? V(-36.4, FLOOR + 1.505 + 0.108 * rise - 0.295 * narrow, 36.673)
-      : V(-35.749, FLOOR + 1.071, 37.946 + 0.076 * narrow)
-    fov = (360 / PI) * Math.atan(duo ? Math.max(0.349, 0.607 / aspect) : Math.max(0.431, 0.748 / aspect))
+    if (shot === 1) {
+      const wide = T.MathUtils.smoothstep(aspect, 0.62, 1.605)
+      const follow = T.MathUtils.smoothstep(up, 0.565, 0.995)
+      const side = 0.456 + wide * (0.035 + 0.089 * follow)
+      fov = (360 / PI) * Math.atan(Math.max(0.223, (0.371 + 0.025 * wide) / aspect))
+      return {
+        x: -39.527,
+        y: FLOOR + 0.949 + (stature - 1.646) * 1.19,
+        z: 38.142,
+        yaw: -PI / 2 + side,
+        pitch: -0.095 - 0.05 * rise + 0.044 * follow + 0.048 * narrow,
+        fov,
+      }
+    }
+    const eye = V(-38.543, FLOOR + 1.928, 40.369)
+    const target = V(-35.749, FLOOR + 1.071, 37.946 + 0.076 * narrow)
+    fov = (360 / PI) * Math.atan(Math.max(0.431, 0.748 / aspect))
     const d = eye.clone().sub(target)
     return {
       x: eye.x,

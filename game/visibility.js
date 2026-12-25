@@ -27,6 +27,7 @@ export function castVisibility(g) {
     const active =
       g.mode === 'meeting' ||
       g.stretch?.members.includes(person) ||
+      g.stretch?.guests.includes(person) ||
       g.stroll?.guest === person ||
       person.id === g.chatId ||
       g.buddy === person ||

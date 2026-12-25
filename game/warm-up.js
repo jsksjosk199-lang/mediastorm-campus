@@ -6,6 +6,8 @@ const swatches = [
   [0x2c292e, 0x2e2b31],
   [0x969b95, 0x24252a],
   [0x2b2b2d, 0x232429],
+  [0x229bc5, 0x29384b],
+  [0xc6c6c2, 0x353a45],
 ]
 const smooth = T.MathUtils.smoothstep
 const sq = (x) => x * x
@@ -293,11 +295,32 @@ export function trainingClothes(actor, slot) {
   const a = actor.look,
     m = new Rig()
   const [shirtColor, pants] = swatches[slot]
-  const tee = slot > 1
+  const tee = slot === 2 || slot === 3
   m.b = actor.b
   shirt(m, a, tee, shirtColor)
   const body = m.n
   for (const s of [-1, 1]) sleeve(m, a, s, tee, shirtColor)
+  if (slot === 4) {
+    const navy = new T.Color(0x275495),
+      red = new T.Color(0xb53848)
+    const teal = new T.Color(shirtColor)
+    const out = new T.Color()
+    for (let j = 0; j < m.n; j++) {
+      const i = j * 3,
+        x = m.v[i],
+        y = m.v[i + 1]
+      const shade = m.c[i + 1] / teal.g
+      const side = x > 0.155 && j >= body ? 0.26 : x
+      const q = side - 0.338 * (y - 1.24)
+      out
+        .copy(teal)
+        .lerp(navy, smooth(q, 0.01, 0.043))
+        .lerp(red, smooth(q, 0.245, 0.267))
+      m.c[i] = out.r * shade
+      m.c[i + 1] = out.g * shade
+      m.c[i + 2] = out.b * shade
+    }
+  }
   const arms = m.n
   if (tee) for (const s of [-1, 1]) shorts(m, a, s, pants)
   return { m, body, arms, tee, pants }

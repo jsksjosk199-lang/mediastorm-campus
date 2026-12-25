@@ -144,6 +144,7 @@ await s.execute(async (t) => {
       ...game.camera.matrixWorld.elements,
       ...game.stretch.player.b.hand1.matrixWorld.elements,
       ...game.stretch.members[0].actor.b.elbow1.matrixWorld.elements,
+      ...game.stretch.guests[0].actor.b.head.matrixWorld.elements,
     ])
   const at = await position()
   await t.tick(0.693)
@@ -153,7 +154,6 @@ await s.execute(async (t) => {
   const after = await position()
   assert.notDeepEqual(after.slice(0, 16), at.slice(0, 16))
   assert.notDeepEqual(after.slice(16), at.slice(16))
-  for (let i = 0; i < 4; i++) await click('KeyV', 'castView')
   const wave = await t.eval(() => game.stretch.start + 13.311 - game.t)
   await t.tick(wave)
   assert(
@@ -165,6 +165,67 @@ await s.execute(async (t) => {
       })
     }),
   )
+  const visitors = await t.eval(() => {
+    const { camera: cam, stretch: l } = game
+    // The training bike's collision hull includes the gap above the console.
+    // Compare the actual eye-line pixels with and without the passers-by.
+    const gl = game.renderer.getContext()
+    const w = gl.drawingBufferWidth,
+      h = gl.drawingBufferHeight
+    const marks = l.guests.map(({ actor }) => {
+      const v = actor.b.iris.getWorldPosition(debugGame.V())
+      const size = Math.max(
+        4,
+        Math.floor(
+          (0.086 * actor.look.tall * h * cam.projectionMatrix.elements[5]) /
+            (2 * v.distanceTo(cam.position)),
+        ),
+      )
+      const [x, y] = v.project(cam).toArray()
+      return { x, y, size, active: actor.group.visible && actor.mesh.visible }
+    })
+    const read = () => {
+      game.draw(0)
+      return marks.map(({ x, y, size }) => {
+        const rgb = new Uint8Array(size * size * 4)
+        gl.readPixels(
+          Math.round(((x + 1) * w - size) / 2),
+          Math.round(((y + 1) * h - size) / 2),
+          size,
+          size,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          rgb,
+        )
+        return rgb
+      })
+    }
+    const visible = read()
+    for (const { actor } of l.guests) actor.mesh.visible = false
+    const hidden = read()
+    for (const { actor } of l.guests) actor.mesh.visible = true
+    const again = read()
+    return marks.map((mark, j) => {
+      let seen = 0
+      const a = visible[j],
+        b = hidden[j],
+        c = again[j]
+      for (let i = 0; i < a.length; i += 4) {
+        let delta = 0,
+          noise = 0
+        for (let k = i; k < i + 3; k++) {
+          delta += Math.abs(a[k] - b[k])
+          noise += Math.abs(a[k] - c[k])
+        }
+        if (delta > noise + 22) seen++
+      }
+      return { ...mark, seen: (seen * 4) / a.length }
+    })
+  })
+  console.log('Onlookers', visitors)
+  assert(visitors.every((a) => a.active && a.seen > 0.59 && Math.abs(a.y) < 0.65))
+  if (!device.hasTouch) assert(visitors.every((a) => a.x > -0.91 && a.x < -0.13))
+  for (let i = 0; i < 4; i++) await click('KeyV', 'castView')
   const until = await t.eval(() => game.stretch.start + 18.377 - game.t)
   assert(until > 0)
   await t.tick(until)
@@ -224,6 +285,45 @@ await s.execute(async (t) => {
     await t.tick(0.721)
     assert.deepEqual((await inspect()).cast, snap.cast)
     await click('Escape', 'close')
+    await out()
+  }
+  if (!device.hasTouch) {
+    const buddies = await t.eval(() => {
+      const g = game
+      g.p.settings.reduce = false
+      const entries = []
+      for (const companion of g.staff) {
+        g.setBuddy(companion)
+        g.openStretch()
+        const l = g.stretch
+        g.stretchAction('joinCast')
+        l.start = g.t - 13.29
+        g.stretchAction('castView')
+        g.cameraPose(0, true)
+        g.draw(0)
+        const group = [...l.members, ...l.guests]
+        const complete =
+          group.includes(companion) &&
+          new Set(group).size === 5 &&
+          group.every(({ actor }) => {
+            const mark = actor.b.iris.getWorldPosition(debugGame.V())
+            return (
+              actor.group.visible &&
+              actor.mesh.userData.court?.includes(actor.mesh.geometry.drawRange.count) &&
+              Number.isFinite(mark.length())
+            )
+          })
+        g.close()
+        entries.push([
+          companion.id,
+          complete && !g.stretch && !companion.actor.mesh.userData.court && g.buddy === companion,
+        ])
+      }
+      g.setBuddy(null)
+      return entries
+    })
+    console.log('All walking companions', buddies)
+    assert(buddies.length >= 12 && buddies.every(([, ok]) => ok))
     await out()
   }
   console.log('five angles, opposite beats, reduced motion, outfit and camera restored')

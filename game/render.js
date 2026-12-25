@@ -895,7 +895,7 @@ export class Stage {
       this.p,
       this.chatId,
       this.catLove,
-      this.mode === 'meeting',
+      this.mode === 'meeting' || this.mode === 'stretch',
       this.mode === 'lunch' ? this.lunch.o : null,
       this.editShot?.person,
       this.stroll?.guest,

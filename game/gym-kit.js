@@ -93,7 +93,7 @@ function tailor(actor, slot, base) {
       z = position.getZ(k)
     const pivot = look.broad * 0.096 * Math.sign(x)
     const lower = 1 - T.MathUtils.smoothstep(y, 0.699, 0.859)
-    const widen = slot === 0 ? 0.133 : slot === 1 ? -0.045 : -0.248
+    const widen = slot === 0 ? 0.133 : tee ? -0.248 : -0.045
     const tight = (tee ? -0.24 : -0.04) * T.MathUtils.smoothstep(y, 0.545, 0.755)
     const waist = T.MathUtils.smoothstep(y, 0.835, 0.937)
     const size = 1 + lower * widen + tight + (tee ? 0.043 : 0)

@@ -19,7 +19,9 @@ const {
   soles,
   shots,
   gymFrame,
-} = await castSource('bake/stretch-frame')
+  campus,
+  passAt,
+} = await castSource('bake/stretch-frame', true)
 const crew = [...roles, ...['li', 'yan', 'lin'].map((name) => actors.find((a) => a.id === name))]
 const aspects = [9 / 21, 390 / 844, 3 / 4, 1, 4 / 3, 16 / 9, 21 / 9]
 const lenses = shots.flatMap((name, shot) =>
@@ -35,8 +37,8 @@ const lenses = shots.flatMap((name, shot) =>
   })),
 )
 const cam = new T.PerspectiveCamera(60, 1, 0.032, 450)
-function compose(f, up) {
-  const v = gymFrame(f.shot, f.aspect, up)
+function compose(f, up, height) {
+  const v = gymFrame(f.shot, f.aspect, up, height)
   cam.fov = v.fov
   cam.aspect = f.aspect
   cam.updateProjectionMatrix()
@@ -70,7 +72,7 @@ for (const [id, desc] of crew.entries()) {
       : [0.1, 0.51, 0.65, 0.765, 0.88, 1.094, 1.328, 1.51, 2.66, 3.012]) {
       const t = bar * side + u
       const realTime = t - delay[slot]
-      for (const f of active) compose(f, beatAt(realTime).up)
+      for (const f of active) compose(f, beatAt(realTime).up, slot === 1 ? actor.look.tall * 1.782 : 1.656)
       stretchPose(actor, 14.7 + realTime, beatAt(t))
       group.updateMatrixWorld(true)
       for (const k of vertices) {
@@ -113,6 +115,31 @@ for (const [shot, label] of shots.entries()) {
     console.log(views.map((o) => [o.aspect, o.left, o.right, o.high, o.low].map(fmt).join(',')).join(' '))
 }
 console.log('Tests', samples)
+// Check the approach from the window in both directions, including
+// the point where the pair change their heading at the rack.
+const space = campus(new T.Scene()).space
+let previous,
+  gap = Infinity,
+  speed = 0,
+  spin = 0
+for (let j = 0; j <= 2 * 16 * 120; j++) {
+  const pair = [passAt(0, j / 120), passAt(1, j / 120)]
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
+  gap = Math.min(gap, distance(...pair))
+  for (const [i, person] of pair.entries()) {
+    const { x, z, yaw } = person
+    assert(space.canStand(x, z, FLOOR, 0.269, 0.31))
+    // The mobile divider is only down during the class.
+    assert(x < -33.46 || z < 32.93)
+    if (previous) {
+      speed = Math.max(speed, 120 * distance(previous[i], person))
+      spin = Math.max(spin, 120 * Math.abs(yaw - previous[i].yaw))
+    }
+  }
+  previous = pair
+}
+assert(gap > 0.68 && speed > 1 && speed < 1.6 && spin < 4.6)
+console.log('By the rack', [gap, speed, spin].map(fmt))
 for (const f of lenses) {
   const limits = [f.left, f.right, f.high]
   if (f.shot === 0 || f.shot === 4) limits.push(f.low)

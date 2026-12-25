@@ -4,6 +4,7 @@ import { marks, soles } from './stretch-set.js'
 import { beatAt, bar, stretchPose, delay } from './stretch-pose.js'
 import { radiansPerMetre } from './stride.js'
 import { gymKit } from './gym-kit.js'
+import { watchPractice } from './passers.js'
 import { stowKit } from './detail-level.js'
 import { gymFrame, shots } from './stretch-frame.js'
 import { $, kicker, tool, btn } from './hud.js'
@@ -49,14 +50,18 @@ export const Stretch = {
     this.open('stretch')
     const player = this.population.player[this.state.role]
     const members = ['li', 'yan', 'lin'].map((id) => this.staff.find((o) => o.id === id))
-    const kit = [player, ...members.map((o) => o.actor)].map((actor) => ({
+    const visitor =
+      this.buddy && !members.includes(this.buddy) ? this.buddy : this.staff.find((o) => o.id === 'zhi')
+    const guests = [visitor, this.staff.find((o) => o.id === (visitor.id === 'ke' ? 'zhi' : 'ke'))]
+    const kit = [player, ...members.map((o) => o.actor), ...guests.map((o) => o.actor)].map((actor) => ({
       actor,
       stowed: !!actor.mesh.userData.stowed,
     }))
     for (const { actor } of kit) stowKit(actor, true)
-    const hangers = kit.map(({ actor }, i) => gymKit(actor, [1, 0, 2, 3][i]))
+    const hangers = kit.map(({ actor }, i) => gymKit(actor, [1, 0, 2, 3, 4, 5][i]))
     this.stretch = {
       player,
+      guests,
       members,
       kit,
       hangers,
@@ -89,7 +94,12 @@ export const Stretch = {
     this.redraw = true
   },
   stretchView() {
-    this.focus = gymFrame(this.stretch.shot, this.camera.aspect, beatAt(now(this)).up)
+    this.focus = gymFrame(
+      this.stretch.shot,
+      this.camera.aspect,
+      beatAt(now(this)).up,
+      this.stretch.player.look.tall * 1.782,
+    )
     const fov = this.focus.fov
     this.focus.allowPlayer = true
     this.photoLens = Math.round(10.125 / Math.tan((fov * PI) / 360))
@@ -108,6 +118,7 @@ export const Stretch = {
       time = now(this)
     for (const o of this.staff) o.actor.group.visible = false
     for (let i = 0; i < 3; i++) place(l.members[i].actor, [0, 2, 3][i], time)
+    for (let i = 0; i < 2; i++) watchPractice(l.guests[i].actor, i, time)
   },
   stretchAction(key) {
     if (this.mode !== 'stretch' || key === 'fullscreen') return false
@@ -149,7 +160,7 @@ export const Stretch = {
     if (!l) return
     for (const restore of l.hangers) restore()
     for (const { actor, stowed } of l.kit) stowKit(actor, stowed)
-    for (const o of l.members) {
+    for (const o of [...l.members, ...l.guests]) {
       o.actor.group.position.set(o.x, o.y + 0.016, o.z)
       o.actor.group.rotation.y = o.angle
     }

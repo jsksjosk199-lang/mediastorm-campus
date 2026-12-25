@@ -3,11 +3,11 @@ import { fingers } from './hands.js'
 
 const smooth = T.MathUtils.smoothstep
 export const bar = 5.54
+export const cycle = 2 * bar + 4.66
 export const delay = [0.106, -0.079, -0.21, 0.043]
 // One continuous rehearsal, with two mirrored beats. A little anticipation
 // from the person on the left, then the row behind, then the player.
 export function beatAt(t) {
-  const cycle = 2 * bar + 4.66
   const phase = t - cycle * Math.floor(t / cycle)
   if (phase >= 2 * bar) {
     const u = phase - 2 * bar
@@ -197,7 +197,7 @@ export function stretchPose(actor, t, motion) {
   b.head.rotation.z = lerp(b.head.rotation.z, -s * 0.431 * sway, lift)
   b.head.rotation.x += 0.091 * sway
   b.head.rotation.y *= 1 - 0.78 * lift
-  b.head.rotation.y += glance * 0.725
+  b.head.rotation.y += glance * 0.973
   if (s < 0 && look.id === 'lin') brace(b, lift)
   const carry = smooth(lift, 0.004, 0.756)
   const contact = smooth(lift, 0.234, 1)
