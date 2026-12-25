@@ -1,3 +1,4 @@
+import { airPass, rimLight } from './particulates.js'
 import { contacts, upsample } from './contact.js'
 import { T } from './kit.js'
 
@@ -41,6 +42,7 @@ const spread = `
 `
 const develop =
   upsample +
+  rimLight +
   `
  uniform sampler2D sceneColor;
  uniform sampler2D bloom;
@@ -50,7 +52,7 @@ const develop =
   vec3 base=texture2D(sceneColor,vTex).rgb;
   vec3 haze=texture2D(bloom,vTex).rgb;
   float visible=detailShadow(vTex);
-  vec3 c=base*grade.x*visible+haze*grade.y;
+  vec3 c=airVeil(base*grade.x*visible+haze*grade.y,vTex);
   float luma=dot(c,vec3(.2627,.678,.0593));
   c=mix(vec3(luma),c,grade.z);
   c+=vec3(.0017,.0024,.00365)*exp(-luma*4.6);
@@ -117,6 +119,7 @@ export function diffusion(renderer) {
   const contactPixel = { value: new T.Vector2() },
     strength = { value: 0.902 }
   const local = pass(contacts, depth)
+  const dust = airPass(pass, depth, fullscreen)
   const last = pass(
     develop,
     {
@@ -124,6 +127,7 @@ export function diffusion(renderer) {
       bloom: { value: wide.texture },
       grade,
       ...depth,
+      ...dust.mix,
       contactPixel,
       contacts: { value: occlusion.texture },
       strength,
@@ -144,7 +148,7 @@ export function diffusion(renderer) {
     delta.value.set(x, y)
     fullscreen(blur, output)
   }
-  function render(scene, camera, day) {
+  function render(scene, camera, day, g) {
     const { x: w, y: h } = renderer.getDrawingBufferSize(size)
     if (w < 2 || h < 2 || w * h > 4900000) return renderer.render(scene, camera)
     if (hdr.width !== w || hdr.height !== h) {
@@ -161,7 +165,12 @@ export function diffusion(renderer) {
     else if (day === 2) grade.value.set(1.042, 0.413, 0.974, 0.213)
     else grade.value.set(1.103, 0.207, 0.971, 0.157)
     renderer.setRenderTarget(hdr)
-    renderer.render(scene, camera)
+    dust.motes.enable(g, h)
+    try {
+      renderer.render(scene, camera)
+    } finally {
+      dust.motes.points.removeFromParent()
+    }
     depth.centreShift.value.set(camera.projectionMatrix.elements[8], camera.projectionMatrix.elements[9])
     depth.cameraTerms.value.set(
       1 / camera.near,
@@ -170,6 +179,7 @@ export function diffusion(renderer) {
       1 / camera.projectionMatrix.elements[5],
     )
     if (strength.value > 0.001) fullscreen(local, occlusion)
+    dust.draw(g, w, h)
     fullscreen(first, narrow)
     const s = Math.max(0.74, h / 1030)
     diffuse(narrow, scratch, (1.36 * s) / narrow.width, 0)
@@ -178,18 +188,32 @@ export function diffusion(renderer) {
     return hdr.depthTexture
   }
   function dispose() {
-    for (const res of [hdr, narrow, scratch, wide, first, blur, last, shape, occlusion, local])
+    dust.motes.dispose()
+    for (const res of [
+      hdr,
+      narrow,
+      scratch,
+      wide,
+      first,
+      blur,
+      last,
+      shape,
+      occlusion,
+      local,
+      dust.field,
+      dust.mat,
+    ])
       res.dispose()
   }
   function release() {
-    for (const rt of [hdr, narrow, scratch, wide, occlusion]) rt.setSize(2, 2)
+    for (const rt of [hdr, narrow, scratch, wide, occlusion, dust.field]) rt.setSize(2, 2)
   }
   function warm() {
     const empty = new T.Scene()
     const old = renderer.getRenderTarget()
     try {
       renderer.setRenderTarget(hdr)
-      for (const material of [first, blur, local]) {
+      for (const material of [first, blur, local, dust.mat]) {
         tri.material = material
         renderer.compile(tri, cam, empty)
       }

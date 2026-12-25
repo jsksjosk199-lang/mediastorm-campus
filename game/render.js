@@ -877,7 +877,7 @@ export class Stage {
     }
     if (this.quality === 2 && this.fxPass !== false) {
       if (!this.fxPass) this.fxPass = diffusion(r) || false
-      if (this.fxPass) return this.fxPass.render(view, this.camera, this.state.day)
+      if (this.fxPass) return this.fxPass.render(view, this.camera, this.state.day, this)
     }
     r.render(view, this.camera)
   }

@@ -22,7 +22,7 @@ async function unpack(data) {
     }
   }
   const result = new T.Data3DTexture(bytes, w, h, d)
-  result.format = data.channels === 3 ? T.RGBAFormat : T.RedFormat
+  result.format = data.channels >= 3 ? T.RGBAFormat : T.RedFormat
   result.type = T.UnsignedByteType
   result.minFilter = T.LinearFilter
   result.magFilter = T.LinearFilter
@@ -37,6 +37,10 @@ const fragment = `
  varying vec3 probePosition;
  uniform highp sampler3D ambientField;
  uniform highp sampler3D bounceField;
+ #ifdef ANGULAR_IRRADIANCE
+  uniform highp sampler3D angularField;
+  uniform vec4 irradianceGain;
+ #endif
  uniform vec3 fieldMin;
  uniform vec3 fieldScale;
  uniform vec3 lightScale;
@@ -52,25 +56,36 @@ const modulation = `
  vec3 edgeDist=min(uvw,1.-uvw)/fieldScale;
  float feather=smoothstep(.01,.623,min(edgeDist.x,min(edgeDist.y,edgeDist.z)));
  float occ=texture(ambientField,uvw).r;
- vec3 light=texture(bounceField,(po+wsNormal*(probeCell*1.359))*lightScale).rgb;
- float clarity=clamp((occ-.17)*1.947,.11,1.018);
- float openness=smoothstep(.181,.559,light.r);
- float daylight=light.r*light.r*1.434;
- float tint=clamp(light.g-.502,-.089,.114);
- float lamp=light.b*light.b*1.436;
- float shade=mix(1.,.165+.835*clarity*clarity,feather);
- vec3 chroma=vec3(1.+tint*1.36,1.,1.-tint*1.36);
+ vec3 uvLight=(po+wsNormal*(probeCell*1.359))*lightScale;
+ vec4 band=texture(bounceField,uvLight);
+ float clarity=clamp((occ-.154)*1.874,.078,1.);
+ float openness=smoothstep(.151,.577,band.r);
+ float tint=clamp(band.g-.502,-.098,.124);
+ float shade=mix(1.,.143+.857*clarity*clarity,feather);
+ vec3 chroma=vec3(1.+tint*.783,1.,1.-tint*.832);
  vec3 local=mix(indoorTint,vec3(1.),openness);
- vec3 illumination=mix(vec3(1.),(.492+daylight*.86+lamp*.32)*chroma*local,feather);
+ #ifdef ANGULAR_IRRADIANCE
+  vec3 direction=(texture(angularField,uvLight).rgb*255.-128.)/123.;
+  float skyEnergy=band.r*band.r*1.489;
+  float lampEnergy=band.b*band.b*2.224;
+  lampEnergy*=1.17/(1.+lampEnergy*.96);
+  float sunEnergy=band.a*band.a*1.447;
+  float cove=clamp(dot(wsNormal,direction),-.594,.711);
+  float returnLight=skyEnergy*irradianceGain.x+lampEnergy*irradianceGain.y+sunEnergy*irradianceGain.z;
+  float field=.368+returnLight*(1.+irradianceGain.w*cove);
+  vec3 illumination=mix(vec3(1.),field*chroma*local,feather);
+ #else
+  vec3 illumination=mix(vec3(1.),(.492+band.r*band.r*1.233+band.b*band.b*.459)*chroma*local,feather);
+ #endif
  // Diffusing skylights above the sample tables. The returning daylight
  // softens shadows and the transition out to the full-height stairs.
  if(probePosition.x>8.5&&probePosition.y>4.3&&probePosition.z<11.){
   vec3 bay=abs(probePosition-vec3(19.49,6.598,-3.411))-vec3(10.38,2.375,12.413);
   float north=1.-smoothstep(-.175,.111,max(bay.x,max(bay.y,bay.z)));
   float sunlit=smoothstep(.134,.674,openness);
-  reflectedLight.directDiffuse*=1.-.948*north;
-  reflectedLight.directSpecular*=1.-.568*north;
-  illumination*=1.-north*(.219+.307*sunlit);
+  reflectedLight.directDiffuse*=1.-.452*north;
+  reflectedLight.directSpecular*=1.-.289*north;
+  illumination*=1.-north*(.128+.123*sunlit);
  }
  // The two sealed match rooms and the sunken lounge use hidden cove
  // lights. Smooth area falloff keeps the light from spilling outdoors.
@@ -79,19 +94,24 @@ const modulation = `
   float box=max(panel.y,max(panel.x,panel.z));
   float matchLight=1.-smoothstep(-.083,.094,box);
   float rim=smoothstep(6.87,7.567,probePosition.y);
-  illumination+=vec3(.411,.418,.449)*(1.+rim*.65)*matchLight;
+  illumination+=vec3(.256,.26,.287)*(1.+rim*.39)*matchLight;
   vec3 ceiling=abs(probePosition-vec3(-19.51,3.671,39.261))-vec3(9.03,.418,4.74);
   float strip=1.-smoothstep(-.151,.391,max(ceiling.x,max(ceiling.y,ceiling.z)));
-  illumination+=vec3(.647,.636,.689)*strip;
+  illumination+=vec3(.162,.165,.191)*strip;
   // Diffuse bounce under the suspended light trays and the tall north windows.
   // Soften direct sun beneath both storeys without filling the pit edges.
   vec3 sitting=abs(probePosition-vec3(-19.38,1.31,39.67))-vec3(9.04,2.14,5.621);
   float lounge=1.-smoothstep(-.41,.36,max(sitting.x,max(sitting.y,sitting.z)));
-  illumination+=vec3(.177,.182,.211)*lounge;
+  illumination+=vec3(.097,.101,.118)*lounge;
   reflectedLight.directDiffuse*=1.-.837*lounge;
   reflectedLight.directSpecular*=1.-.46*lounge;
  }
- reflectedLight.indirectDiffuse*=illumination*shade*ambientScale*exposureField;
+ // Each additional diffuse reflection retains only a fraction of the
+ // incoming energy. This geometric series limits crushed corners on
+ // white paint, while charcoal fabric absorbs nearly the whole return.
+ vec3 retention=min(diffuseColor.rgb,vec3(.85))*.745;
+ vec3 returnAO=shade/(vec3(1.)-retention*(1.-shade));
+ reflectedLight.indirectDiffuse*=illumination*returnAO*ambientScale*exposureField;
  reflectedLight.directDiffuse*=mix(1.,shade,.301);
  reflectedLight.indirectSpecular*=mix(1.,shade,.685)*mix(.831,1.,openness);
  reflectedLight.directSpecular*=mix(1.,shade,.464);
@@ -99,11 +119,17 @@ const modulation = `
 export async function prepareLighting() {
   if (!packed.ao || typeof DecompressionStream === 'undefined') return null
   try {
-    const [ambient, bounce] = await Promise.all([unpack(packed.ao), unpack(packed.light)])
+    const [ambient, bounce, angular] = await Promise.all([
+      unpack(packed.ao),
+      unpack(packed.light),
+      packed.incoming ? unpack(packed.incoming) : null,
+    ])
     const scale = (meta) => V(...meta.size.map((n) => 1 / (n * meta.cell)))
     const uniforms = {
       ambientField: { value: ambient },
       bounceField: { value: bounce },
+      angularField: { value: angular },
+      irradianceGain: { value: new T.Vector4(1.12, 1.03, 1.22, 1.23) },
       fieldMin: { value: V(...packed.ao.origin) },
       fieldScale: { value: scale(packed.ao) },
       lightScale: { value: scale(packed.light) },
@@ -122,6 +148,7 @@ export async function prepareLighting() {
       material.onBeforeCompile = function (shader, ...args) {
         old.call(this, shader, ...args)
         Object.assign(shader.uniforms, uniforms)
+        if (angular) shader.defines.ANGULAR_IRRADIANCE = 1
         shader.vertexShader =
           vertex +
           shader.vertexShader.replace(
@@ -141,7 +168,7 @@ export async function prepareLighting() {
             '#include <aomap_fragment>\n' + modulation,
           )
       }
-      material.customProgramCacheKey = () => key + '|indirect-2'
+      material.customProgramCacheKey = () => key + '|indirect-3'
       material.needsUpdate = true
     }
     function connect(scene) {
@@ -152,6 +179,13 @@ export async function prepareLighting() {
       })
     }
     function setTime(i) {
+      uniforms.irradianceGain.value.set(
+        ...[
+          [1.12, 1.03, 1.22, 1.23],
+          [1.081, 1.271, 0.218, 1.016],
+          [0.959, 1.447, 0.031, 0.926],
+        ][i],
+      )
       const interior = [
         [1.039, 1.056, 1.063],
         [1.447, 1.521, 1.391],

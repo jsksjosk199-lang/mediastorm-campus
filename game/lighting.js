@@ -9,9 +9,9 @@ const schemes = [
     sun: 0xffecd1,
     hemi: 0xe8f2ff,
     bounce: 0xe9e3d8,
-    power: 2.267,
+    power: 3.113,
     ambient: 1.668,
-    pos: [10, 73, -43],
+    pos: [-31, 73, 36],
     exposure: 1.016,
   },
   {

@@ -434,12 +434,12 @@ function letters(W) {
       0,
       (g, w, h) => {
         const grad = g.createLinearGradient(0, 0, 0, h)
-        grad.addColorStop(0, '#cfd7d6')
-        grad.addColorStop(0.082, '#adbbba')
-        grad.addColorStop(0.317, '#9caaa9')
-        grad.addColorStop(0.741, '#858c8a')
-        grad.addColorStop(0.922, '#8b9391')
-        grad.addColorStop(1, '#b4bcb6')
+        grad.addColorStop(0, '#b1bcba')
+        grad.addColorStop(0.082, '#9fa8a7')
+        grad.addColorStop(0.317, '#8b9595')
+        grad.addColorStop(0.741, '#747775')
+        grad.addColorStop(0.922, '#7a8482')
+        grad.addColorStop(1, '#a0aba6')
         g.fillStyle = grad
         g.fillRect(0, 0, w, h)
         txt(

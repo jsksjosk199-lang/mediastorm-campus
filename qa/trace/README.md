@@ -2,9 +2,45 @@
 
 普通开发使用仓库里的缓存，`npm ci && npm run build` 就能玩。只有在改动场景的门窗、家具、遮挡关系或相机预设之后，才需要重做相应资源。
 
-## 修改几何之后
+## 用新版算法重算整座园区
 
-在仓库根目录安装 Node 依赖。准备能安装 [embreex](https://pypi.org/project/embreex/) 的 Python 环境，推荐使用独立虚拟环境。下面的命令从当前的几何重算整座园区。
+方向光照场由 `transfer.py` 与 `transfer.c` 在制作阶段计算。游戏运行时只读取 `game/art/light.json`。主角、同事和移动物体在当前坐标取样，随走动接收不同方向的光。移动物体本身不会改变已计算的反弹光。
+
+以下流程使用 Python 3.12、NumPy、[Intel Embree 4.4.0 CPU SDK](https://github.com/RenderKit/embree/releases/tag/v4.4.0) 和支持 C11 的编译器。这里是 Windows x64 PowerShell 的例子。将官方 `embree-4.4.0.x64.windows.zip` 解到工作区以外，把 `EMBREE_DIR` 指向含有 include、bin、lib 的目录。可使用 [Zig 0.14.1](https://pypi.org/project/ziglang/0.14.1/) 提供的 C 前端。测试时 Python 与库需同时为 64 位。
+
+```powershell
+npm.cmd ci
+python -m pip install "numpy>=1.24,<3" ziglang==0.14.1
+npm.cmd run bake:mesh
+$e = $env:EMBREE_DIR
+$dest = "bake/sdk"
+New-Item -ItemType Directory -Force -Path $dest
+Copy-Item "$e/bin/embree4.dll", "$e/bin/tbb12.dll" -Destination $dest
+python -m ziglang cc -shared -std=c11 -O3 -I "$e/include" qa/trace/transfer.c "$e/lib/embree4.lib" -o "$dest/transfer.dll"
+python qa/trace/transfer.py bake --library "$dest/transfer.dll" --test
+python qa/trace/transfer.py bake --library "$dest/transfer.dll" --cell .18 --rays 216 --bounce 448 --depth 3 --workers 4 --output game/art/light.json
+npm.cmd run bake:reflections
+npm.cmd run bake:tour
+npm.cmd run build:dev
+node qa/suite.mjs floorlight salon
+npm.cmd run build
+npm.cmd test
+```
+
+Linux 下可以将编译一步换为 `cc -O3 -std=c11 -fPIC -shared qa/trace/transfer.c -lembree4 -lm -o bake/transfer.so`，并将 `--library` 指向生成的文件。动态库和 SDK 留在构建环境中。Windows 是本次验证环境。
+
+- 间距 18 厘米的遮蔽场保存从球面采样的距离分布加权平均值。着色时结合表面反照率估计暗角里能留下多少漫反射。
+- 间距 36 厘米的光照场记录天空、太阳反弹、灯具与表面色偏。程序沿每个初始方向最多继续追踪三次漫反射，主太阳直射单独交给实时阴影图。
+- `incoming` 存的是光照按方向加权的平均向量。方向从空间采样点朝向光源。离线时先滤波再量化，着色器用法线点积区分向阳和背光面。若改太阳位置，请同步修改 `game/lighting.js`、`transfer.c` 与 `bake.py`。
+- 计算分块按固定次序写盘，换线程数可续算。每块数据的输入散列、程序版本和采样参数需要匹配。改几何或内核后请用新目录导出。调试时可指定 `--bounds x0 y0 z0 x1 y1 z1` 缩小空间范围，保持输出文件与正式场分离。
+- `--only ao`、`--only light`、`--only pack` 分别执行遮蔽、间接光和压缩步骤。临时原始数据保留在 `bake` 下。
+- 最高画质的五处地面还使用实时平面反射，按反射像与地面的距离调节模糊半径。普通画质复用静态环境贴图。镜头进入厂房时，最高画质也会沿主相机视线在太阳阴影图上积分空气散射。
+
+可参照 [Ramamoorthi 与 Hanrahan 的环境辐照度表示](https://graphics.stanford.edu/papers/envmap/)、[Filament 的多次反射遮蔽说明](https://google.github.io/filament/main/materials.html)、[Wronski 关于体积雾的讲义](https://www.advances.realtimerendering.com/s2014/wronski/bwronski_volumetric_fog_siggraph2014.pdf)。本项目按浏览器内存和采样预算采用简化模型。
+
+## 旧版标量光照
+
+在仓库根目录安装 Node 依赖。准备能安装 [embreex](https://pypi.org/project/embreex/) 的 Python 环境，推荐使用独立虚拟环境。下面的纯 Python 流程可在没有独立 Embree SDK 的机器生成兼容的两组体积纹理。游戏会自动关闭方向采样。
 
 ```sh
 npm ci
@@ -26,7 +62,7 @@ npm test
 
 中断后可用相同的参数再次运行。换场景后先重做 `bake:mesh`。需要完全重算时给 Python 命令加 `--fresh`，或在新目录里执行。若要降低调试成本，可先生成低采样的独立文件，检查视觉效果后再重算正式资源。
 
-## 局部修改
+### 标量场的局部修改
 
 保留原有的完整 `bake/` 目录，在新的子目录输出场景和局部场，最后用 `patch.py` 合并。以下以三号楼客厅为例，覆盖的范围略大于实际房间。
 

@@ -214,7 +214,7 @@ def main():
         mat=tri[:,9:].copy()
         scene=EmbreeScene()
         geo=TriangleMesh(scene,positions)
-        sun=normalize(np.array([[10.,73.,-43.]],dtype='f'))[0]
+        sun=normalize(np.array([[-31.,73.,36.]],dtype='f'))[0]
         for kind in ('ao','light'):
             if args.only in (kind,'all'):run(args,kind,scene,mat,sha,sun)
     if args.only=='pack' or (args.only=='all' and args.start==0 and args.end==1):
