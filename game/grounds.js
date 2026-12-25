@@ -210,7 +210,9 @@ export function buildGrounds(W) {
   oldCrane(b, S)
   b.finish()
   const street = new Batch(W.scene, '街道与河面')
-  street.box(0, -0.898, 0, 418, 0.516, 411, 0x6f8154)
+  // Keep the old foundation below the campus. Extending its flat colour
+  // to the waterfront would cover the terrain, footpaths and tree shadows.
+  street.box(-2.414, -0.898, 6.718, 98.911, 0.516, 101.636, 0x485639)
   drive(street)
   southGarden(W, street)
   const canal = solid(0x45726c, { roughness: 0.198, metalness: 0.419, envMapIntensity: 0.471 })
