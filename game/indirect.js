@@ -123,17 +123,26 @@ export async function prepareLighting() {
       ambientScale: { value: V(1, 1, 1) },
       exposureField: { value: 1 },
     }
+    let shadowInput = '',
+      shadowApply = ''
+    function shading(input, apply) {
+      shadowInput = input
+      shadowApply = apply
+    }
     const assigned = new Set()
     function bind(material) {
       if (!material?.isMeshStandardMaterial || assigned.has(material) || material.userData.manualLighting)
         return
       assigned.add(material)
+      // Three builds the program key before running onBeforeCompile.
+      // Define the angular channel once. Mutating the shared defines there
+      // would invalidate the key as soon as a second camera used it.
+      if (angular) material.defines = { ...material.defines, ANGULAR_IRRADIANCE: 1 }
       const old = material.onBeforeCompile,
         key = material.customProgramCacheKey()
       material.onBeforeCompile = function (shader, ...args) {
         old.call(this, shader, ...args)
         Object.assign(shader.uniforms, uniforms)
-        if (angular) shader.defines.ANGULAR_IRRADIANCE = 1
         shader.vertexShader =
           vertex +
           shader.vertexShader.replace(
@@ -148,12 +157,13 @@ export async function prepareLighting() {
           )
         shader.fragmentShader =
           fragment +
+          shadowInput +
           shader.fragmentShader.replace(
             '#include <aomap_fragment>',
-            '#include <aomap_fragment>\n' + modulation,
+            '#include <aomap_fragment>\n' + modulation + shadowApply,
           )
       }
-      material.customProgramCacheKey = () => key + '|indirect-3'
+      material.customProgramCacheKey = () => key + '|indirect-4' + (shadowInput ? 'live' : '')
       material.needsUpdate = true
     }
     function connect(scene) {
@@ -185,7 +195,7 @@ export async function prepareLighting() {
         ][i],
       )
     }
-    return { connect, bind, setTime, uniforms }
+    return { connect, bind, setTime, uniforms, shading }
   } catch (e) {
     if (__DEV__) console.warn('Light volume unavailable', e.message)
     return null

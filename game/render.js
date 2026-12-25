@@ -14,6 +14,7 @@ import { campus } from './campus.js'
 import { lightsFor, makeRenderer, compactGPU, shadowSize } from './lighting.js'
 import { exposeWindows } from './materials.js'
 import { prepareSkin, sizeSkin } from './surface.js'
+import { castDynamic } from './body-shadow.js'
 import { prepareLighting } from './indirect.js'
 import { roomLight, captureRooms } from './room-light.js'
 import { readProbes } from './radiance.js'
@@ -104,6 +105,7 @@ export class Stage {
     W.air = await weather
     W.green = await green
     W.lighting = await light
+    this.actorShadows = castDynamic(this.renderer, W.lighting)
     W.env = await env
     roomLight(W)
     this.floorLight = floorLight(this)
@@ -122,10 +124,13 @@ export class Stage {
     for (const door of W.doors) door.sync(a.x, a.z, a.y, 1, true)
     for (const lift of this.space.lifts) lift.set(lift.sill)
     if (W.env.red0 && W.env.pickup0) for (const probe of W.autos) probe(this)
-    // Request static shaders before assembling the skeletons. The water
-    // only reflects exteriors, so skip unrelated interior programs there.
+    // Share the linear render path for standard play and the cinema
+    // preset. Keep only one set of scene permutations hot. Direct display
+    // is still available on devices without a floating-point framebuffer.
     const renderer = this.renderer
     const pending = []
+    this.fxPass = diffusion(renderer) || false
+    this.linearDisplay = !!this.fxPass && !compactGPU(renderer)
     if (renderer.extensions.has('KHR_parallel_shader_compile')) {
       const d = this.district
       this.vehicle = trackingCar(this, d.reflectSet, d.route, d.street, d.waves)
@@ -134,23 +139,13 @@ export class Stage {
     const submit = (group) => {
       if (!renderer.extensions.has('KHR_parallel_shader_compile')) return
       const saved = renderer.getRenderTarget()
-      // A temporary, read-only list for the compiler. Keep the original
-      // parents and world transforms attached to the game scene.
-      const visible = new T.Group()
-      const omit = new Set([...W.reflectOmit, W.pond])
-      function gather(o) {
-        if (omit.has(o)) return
-        if (o.isMesh || o.isPoints || o.isLine) visible.children.push(o)
-        else for (const child of o.children) gather(child)
-      }
-      gather(group)
       try {
         renderer.setRenderTarget(W.pond.getRenderTarget())
-        pending.push(renderer.compileAsync(visible, this.camera, this.scene))
+        pending.push(renderer.compileAsync(group, this.camera, this.scene))
       } finally {
         renderer.setRenderTarget(saved)
       }
-      pending.push(renderer.compileAsync(group, this.camera, this.scene))
+      if (!this.linearDisplay) pending.push(renderer.compileAsync(group, this.camera, this.scene))
     }
     submit(this.scene)
     if (this.vehicle) {
@@ -169,8 +164,7 @@ export class Stage {
         renderer.shadowMap.enabled = shadow
         renderer.setRenderTarget(saved)
       }
-      this.fxPass = diffusion(renderer) || false
-      this.fxPass?.warm?.()
+      this.fxPass?.warm?.(this.scene, this.camera)
       this.vehicle.wetGlass.warm()
     }
     await report('准备剧组和器材', 0.56)
@@ -691,7 +685,11 @@ export class Stage {
     for (let i = 0; i < pop.player.length; i++) {
       const o = pop.player[i]
       o.group.visible = i === (this.mode === 'board' ? this.fit.role : a.role) && show
-      if (!o.group.visible) continue
+      // In first person the body stays out of the main camera but the
+      // head, backpack and held camera can still interrupt the sun.
+      o.silhouette =
+        !show && i === a.role && !special && this.mode === 'play' && this.quality > 0 && a.day !== 2
+      if (!o.group.visible && !o.silhouette) continue
       if (this.mode === 'lunch') {
         this.lunchPose(true)
         continue
@@ -772,7 +770,10 @@ export class Stage {
     return pin
   }
   draw(dt, first = false) {
-    if (this.drive) return this.drive.draw()
+    if (this.drive) {
+      this.actorShadows?.off()
+      return this.drive.draw()
+    }
     const { world: W, camera: cam, light } = this
     const eye = cam.position,
       h = eye.y,
@@ -830,6 +831,7 @@ export class Stage {
     if (this.mode === 'meeting') this.meetingActors()
     if (!__DEV__ || !this.disablePrune) castVisibility(this)
     light.update(this.t, cam)
+    this.actorShadows?.draw(this)
     if (!first && h < 10.64) for (const probe of W.autos) probe(this)
     if (h < 7 && eye.x > 1 && eye.z > 6) W.mirror?.(this)
     this.district.update(this, indoor)
@@ -875,7 +877,7 @@ export class Stage {
         this.hud.hint('显卡不支持景深预览，已恢复普通取景', 'camera')
       }
     }
-    if (this.quality === 2 && this.fxPass !== false) {
+    if ((this.linearDisplay || this.quality === 2) && this.fxPass !== false) {
       if (!this.fxPass) this.fxPass = diffusion(r) || false
       if (this.fxPass) return this.fxPass.render(view, this.camera, this.state.day, this)
     }

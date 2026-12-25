@@ -35,6 +35,8 @@ Linux 下可以将编译一步换为 `cc -O3 -std=c11 -fPIC -shared qa/trace/tra
 - 计算分块按固定次序写盘，换线程数可续算。每块数据的输入散列、程序版本和采样参数需要匹配。改几何或内核后请用新目录导出。调试时可指定 `--bounds x0 y0 z0 x1 y1 z1` 缩小空间范围，保持输出文件与正式场分离。
 - `--only ao`、`--only light`、`--only pack` 分别执行遮蔽、间接光和压缩步骤。临时原始数据保留在 `bake` 下。
 - 缓存按通道、高度、纵深、水平逐层压缩。这样相邻楼面落在同一段压缩字典内。`game/field-bytes.js` 在解码时恢复三维纹理的顺序。`node --test qa/field-bytes.test.mjs` 检查各通道、尺寸和兼容格式。
+- 普通和最高画质白天、黄昏会给可见人物和第一人称玩家生成局部阴影图，最高画质在画面焦点附近另做一次更精细的投影。采样不同深度的可见度来区分鞋底与远端，静止镜头不加随时间变化的噪声。在省电档、雨夜与纯建筑对照中关闭。用 `node qa/cast-shadow.mjs` 检查恢复精度、图层切换与第一人称。
+- 支持浮点帧缓冲的桌面设备复用线性场景颜色，最后一步做显示转换。普通和省电档跳过辉光、空气和接触阴影后期。触屏小设备以及部分显卡继续使用直接显示。`node qa/crew-levels.mjs` 轮换三档画质并在同一帧检查画面。
 - 最高画质的五处地面还使用实时平面反射，按反射像与地面的距离调节模糊半径。普通画质复用静态环境贴图。镜头进入厂房时，最高画质也会沿主相机视线在太阳阴影图上积分空气散射。
 
 可参照 [Ramamoorthi 与 Hanrahan 的环境辐照度表示](https://graphics.stanford.edu/papers/envmap/)、[Filament 的多次反射遮蔽说明](https://google.github.io/filament/main/materials.html)、[Wronski 关于体积雾的讲义](https://www.advances.realtimerendering.com/s2014/wronski/bwronski_volumetric_fog_siggraph2014.pdf)。本项目按浏览器内存和采样预算采用简化模型。

@@ -21,6 +21,7 @@ const tests = {
   salon: {},
   floorlight: {},
   sunlight: {},
+  'cast-shadow': {},
   'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,

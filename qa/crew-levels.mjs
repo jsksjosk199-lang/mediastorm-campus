@@ -72,7 +72,23 @@ await t.execute(async () => {
         if (g.drawRange.count + g.drawRange.start > g.index.count) throw Error('drawRange clipped')
       }
       positions.push(visible.length)
-      samples.push([i + 1, q, gl.getError(), gl.isContextLost()])
+      // Read in this draw's task, while the default framebuffer is still
+      // available. Browsers may invalidate it at the next presentation.
+      const w = gl.drawingBufferWidth,
+        h = gl.drawingBufferHeight
+      const rgba = new Uint8Array(w * 4)
+      let light = 0,
+        nonzero = 0
+      for (const row of [0.237, 0.49, 0.718]) {
+        gl.readPixels(0, Math.floor(h * row), w, 1, gl.RGBA, gl.UNSIGNED_BYTE, rgba)
+        for (let j = 1; j < rgba.length; j += 4) {
+          light += rgba[j]
+          if (rgba[j] > 4) nonzero++
+        }
+      }
+      if (nonzero < w * 0.31 || light < 23 * w)
+        throw Error('empty frame on spot ' + (i + 1) + ' preset ' + q)
+      samples.push([i + 1, q, gl.getError(), gl.isContextLost(), Math.round(light / (w * 3))])
     }
     return { rigs: rigs.length, checks, worst, positions, samples }
   })

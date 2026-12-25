@@ -4,7 +4,7 @@ import { T } from './kit.js'
 
 // Lightweight lens diffusion in linear light. The high preset renders to a
 // half-float target and samples the brightest areas at two spatial scales.
-// Standard and low go straight to the canvas, without allocating these buffers.
+// A shorter path skips contact shadows and bloom at lower presets.
 const vertex = `
  varying vec2 vTex;
  void main(){
@@ -108,6 +108,19 @@ export function diffusion(renderer) {
     delta = { value: new T.Vector2() },
     source = { value: null }
   const grade = { value: new T.Vector4(1.102, 0.226, 0.96, 0.141) }
+  const print = pass(
+    `
+   uniform sampler2D sceneColor;
+   varying vec2 vTex;
+   void main(){
+     gl_FragColor=vec4(texture2D(sceneColor,vTex).rgb,1.);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+   }
+  `,
+    { sceneColor },
+    true,
+  )
   const first = pass(luminous, { sceneColor, stride })
   const blur = pass(spread, { source, delta })
   const depth = {
@@ -161,6 +174,12 @@ export function diffusion(renderer) {
       depth.invSize.value.set(1 / w, 1 / h)
       contactPixel.value.set(1 / occlusion.width, 1 / occlusion.height)
     }
+    if (g && g.quality < 2) {
+      renderer.setRenderTarget(hdr)
+      renderer.render(scene, camera)
+      fullscreen(print, null)
+      return hdr.depthTexture
+    }
     if (day === 1) grade.value.set(1.043, 0.295, 0.951, 0.194)
     else if (day === 2) grade.value.set(1.042, 0.413, 0.974, 0.213)
     else grade.value.set(1.103, 0.207, 0.971, 0.157)
@@ -195,6 +214,7 @@ export function diffusion(renderer) {
       scratch,
       wide,
       first,
+      print,
       blur,
       last,
       shape,
@@ -208,18 +228,21 @@ export function diffusion(renderer) {
   function release() {
     for (const rt of [hdr, narrow, scratch, wide, occlusion, dust.field]) rt.setSize(2, 2)
   }
-  function warm() {
+  function warm(scene, camera) {
     const empty = new T.Scene()
     const old = renderer.getRenderTarget()
     try {
       renderer.setRenderTarget(hdr)
+      if (scene) renderer.compile(dust.motes.points, camera, scene)
       for (const material of [first, blur, local, dust.mat]) {
         tri.material = material
         renderer.compile(tri, cam, empty)
       }
       renderer.setRenderTarget(null)
-      tri.material = last
-      renderer.compile(tri, cam, empty)
+      for (const mat of [print, last]) {
+        tri.material = mat
+        renderer.compile(tri, cam, empty)
+      }
     } finally {
       tri.material = first
       renderer.setRenderTarget(old)

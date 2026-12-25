@@ -9,6 +9,7 @@ await t.execute(async () => {
     const G = game,
       R = G.renderer,
       W = G.world
+    G.disableBodies = true
     G.setQuality(2)
     function unpack(h) {
       const e = (h >> 10) & 31,
