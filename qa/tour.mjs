@@ -71,13 +71,25 @@ await t.execute(async (t) => {
     await t.tap('tourPick:' + i)
     assert.equal(await t.eval(() => game.stopNo), i)
     await t.tap('stopEnter')
-    const [flight, error] = await t.eval((i) => {
+    // "Walk in" can put the player at the rail, away from a moving
+    // camera mark. The separate photo path is tested in break.mjs.
+    const [flight, error, interaction, distance] = await t.eval((i) => {
       const c = debugGame.stops[i]
       const v = c.sky ? game.flight : game.state
-      return [!!game.flight, Math.hypot(c.view.x - v.x, c.view.z - v.z)]
+      const entry = { ...c.view, ...c.enterFacing }
+      return [
+        !!game.flight,
+        Math.hypot(entry.x - v.x, entry.z - v.z),
+        c.rack ? game.nearPin()?.action : null,
+        Math.hypot(c.view.x - v.x, c.view.z - v.z),
+      ]
     }, i)
     assert.equal(flight, !!stops[i].sky)
     assert.ok(error < 0.06, 'stop ' + i + ' entry shifted by ' + error)
+    if (stops[i].rack) {
+      assert.equal(interaction, 'pool')
+      assert.ok(distance > 1.25 && distance < 1.38, 'table edge ' + distance)
+    } else assert.ok(distance < 0.06, 'walk-in offset ' + i)
     if (i === 37) assert.equal(await t.eval(() => game.nearPin()?.action), 'board')
     if ([38, 39].includes(i)) {
       assert.equal(await t.eval(() => game.nearPin()?.id), 's' + (i - 18))

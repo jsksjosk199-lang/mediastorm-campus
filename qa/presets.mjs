@@ -32,8 +32,14 @@ await new Session().execute(async (t) => {
     await t.fire('tourPick:' + i)
     const orig = await pose(),
       v = cards[i].view
-    const ref = orig.slice(0, 7).concat(Math.tan((v.fov * Math.PI) / 360), v.rise || 0)
-    if (i === 0 && t.page.viewportSize().width < t.page.viewportSize().height)
+    // A running billiards shot keeps the moving frame, including its phone
+    // lens. Static marks restore the calibrated 16:9 view, even if the phone
+    // preview panned a little to keep a subject visible.
+    const ref = cards[i].rack
+      ? orig.slice()
+      : orig.slice(0, 7).concat(Math.tan((v.fov * Math.PI) / 360), v.rise || 0)
+    const { width, height } = t.page.viewportSize()
+    if ((i === 0 || cards[i].phonePan) && width / height < 0.98)
       ref.splice(
         3,
         4,
@@ -44,6 +50,10 @@ await new Session().execute(async (t) => {
           return q.setFromEuler(e).toArray()
         }, v)),
       )
+    if (cards[i].phonePan && width / height < 0.98) {
+      const angle = await g(() => game.camera.rotation.y)
+      assert.ok(Math.abs(angle - v.yaw - cards[i].phonePan) < 0.001, 'portrait preview')
+    }
     assert.equal(i % 2 ? await t.tap('atMark') : await t.hit('f'), 'photo')
     await t.tick(0.144)
     const shot = await pose()
