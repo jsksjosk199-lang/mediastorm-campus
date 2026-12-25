@@ -25,14 +25,20 @@ await s.execute(async (t) => {
       game.path?.target?.action,
       game.world.gymScreen.visible,
       game.world.windowSeat.morphTargetInfluences[0],
+      game.stroll?.guest.id,
+      game.p.buddy ?? null,
     ])
-    assert.deepEqual(row, ['play', 'stretch', false, 0])
+    assert.deepEqual(row, ['play', 'stretch', false, 0, 'zhi', null])
   }
   if (!device.hasTouch) {
     await begin()
     // Take control before arriving. This should also dismiss the follow camera.
     await t.eval(() => game.update(0.016, { fw: 0, rt: 1 }))
-    assert(await t.eval(() => !game.path && !game.stretch && !game.rest && !game.world.gymScreen.visible))
+    assert(
+      await t.eval(
+        () => !game.path && !game.stroll && !game.stretch && !game.rest && !game.world.gymScreen.visible,
+      ),
+    )
     await t.eval(() => game.stop(27))
     await t.tick()
   }
@@ -43,20 +49,56 @@ await s.execute(async (t) => {
     let max = 0,
       frames = 0,
       wall = 0,
-      slow = 0
+      slow = 0,
+      seen = 1,
+      separation = Infinity,
+      pace = 0,
+      spin = 0
+    const camera = g.camera,
+      last = camera.position.clone(),
+      angle = camera.quaternion.clone()
     for (; g.path && frames < 2100; frames++) {
       const x = a.x,
         z = a.z
       g.update(1 / 60, { fw: 0, rt: 0 })
       max = Math.max(max, Math.hypot(x - a.x, z - a.z))
       if (g.path && g.world.gymScreen.visible) wall++
+      if (g.path) {
+        const guest = g.stroll.guest
+        separation = Math.min(separation, Math.hypot(guest.x - a.x, guest.z - a.z))
+        for (const member of [a, guest]) {
+          const aim = debugGame.V(member.x, member.y + 1.57, member.z)
+          seen = Math.min(seen, g.space.trace(camera.position, aim, false, 0.05))
+        }
+        pace = Math.max(pace, camera.position.distanceTo(last) * 60)
+        spin = Math.max(spin, angle.angleTo(camera.quaternion) * 60)
+        last.copy(camera.position)
+        angle.copy(camera.quaternion)
+      }
       if (g.path && g.speed < 0.01) slow++
     }
-    return { mode: g.mode, frames, max, wall, slow, role: a.role }
+    return {
+      mode: g.mode,
+      frames,
+      max,
+      wall,
+      slow,
+      role: a.role,
+      seen,
+      pace,
+      spin,
+      separation,
+      detached: !g.stroll,
+    }
   })
   console.log('walk', route)
   assert(
     route.mode === 'stretch' &&
+      route.detached &&
+      route.seen > 0.999 &&
+      route.pace < 4.5 &&
+      route.spin < 2.22 &&
+      route.separation > 0.65 &&
       route.frames > 240 &&
       route.frames < 1800 &&
       route.wall === 0 &&
@@ -69,7 +111,7 @@ await s.execute(async (t) => {
         l = g.stretch
       const cast = [l.members[0].actor, l.player, ...l.members.slice(1).map((o) => o.actor)].map((a) => {
         const q = a.b.head.getWorldPosition(debugGame.V())
-        const trace = g.space.trace(g.camera.position, q, 0.03)
+        const trace = g.space.trace(g.camera.position, q, false, 0.03)
         const [x, y] = q.project(g.camera).toArray()
         const packed = a.mesh.userData.court?.includes(a.mesh.geometry.drawRange.count)
         return { trace, x, y, packed, visible: a.group.visible, tilt: a.b.head.rotation.z }

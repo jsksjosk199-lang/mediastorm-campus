@@ -453,7 +453,9 @@ export class Stage {
     const p = this.path
     const prevX = a.x,
       prevZ = a.z
-    if (p) {
+    if (p && this.stroll?.path === p) {
+      if (!this.stroll.advance(dt, axes.looking)) return
+    } else if (p) {
       const goal = p.list[p.next]
       const d = dist(a, goal)
       if (d < 0.053) {
@@ -534,6 +536,7 @@ export class Stage {
     if (this.trip) this.travel(dt)
     else if (this.free) this.move(axes, dt)
     else this.speed = math(this.speed, 0, dt, 13)
+    this.stroll?.step(dt, axes.looking)
     this.population.simulate(this.t, dt, a, this.chatId, this.mode !== 'play' || !!this.trip)
     this.companionStep?.(dt)
     this.barAmount = math(this.barAmount, this.p.barOpen ? 0.065 : 1, dt, 3.49)
@@ -639,7 +642,7 @@ export class Stage {
     if (this.mode === 'lunch') this.lunchFrame()
     let rise = 0
     if (this.editShot) this.editShot.compose()
-    const special = this.scriptView || this.trip?.view || this.focus
+    const special = this.scriptView || this.trip?.view || this.focus || this.stroll?.camera()
     if (special) {
       pos.set(special.x, special.y, special.z)
       rot = special.yaw
@@ -774,12 +777,13 @@ export class Stage {
       } else {
         o.group.position.set(a.x, this.viewY + 0.012 + this.jump, a.z)
         o.group.rotation.set(0, this.angle, 0, 'YXZ')
-        o.pose(t, this.gait, k, 0, 0, {
+        const cue = this.stroll?.acting(false)
+        o.pose(t, this.gait, k, cue?.turn || 0, cue?.chat || 0, {
           clearance: 0.012,
           ground: this.trip ? null : this.world.footing,
           lift: this.jump,
           air: clamp(this.jump * 2.32, 0, 1),
-          wave: this.poseWave || 0,
+          wave: cue?.wave || this.poseWave || 0,
           portrait: this.portraitAim,
         })
       }
@@ -808,7 +812,9 @@ export class Stage {
                   : 2.096
       if (l > limit) continue
       const facing = Math.cos(a.yaw - Math.atan2(a.x - o.x, a.z - o.z))
-      if (o.follow && facing < 0.689) continue
+      // A colleague walking back to their desk must not take the
+      // interaction key away from the chair or a nearby machine.
+      if ((o.follow || o.returning) && facing < 0.689) continue
       if (facing < -0.24 && l > 1.473 && a.mode === 1) continue
       const frac = this.space.trace(
         u.set(a.x, a.y + 1.215, a.z),
@@ -819,7 +825,15 @@ export class Stage {
       if (frac < 0.907) continue
       const score =
         l * (1.21 - facing * 0.453) +
-        (o.action === 'roll' ? -0.7 : o.follow ? 1.11 : o.desk ? 0.437 : o.actor ? -0.611 : 0)
+        (o.action === 'roll'
+          ? -0.7
+          : o.follow || o.returning
+            ? 1.11
+            : o.desk
+              ? 0.437
+              : o.actor
+                ? -0.611
+                : 0)
       if (score < best) {
         best = score
         pin = o
@@ -884,13 +898,15 @@ export class Stage {
       this.mode === 'meeting',
       this.mode === 'lunch' ? this.lunch.o : null,
       this.editShot?.person,
+      this.stroll?.guest,
     )
+    this.stroll?.drawGuest()
     if (W.lighting && eye.x > 23 && eye.z < -8.77 && eye.z > -16.51 && h < 4.57) {
       const person = this.population.seated[12]
       if (person?.actor.group.visible) person.padProbes?.(W.lighting.uniforms.handPads.value)
     }
     this.editShot?.brackets()
-    if (this.mode === 'stops' || this.mode === 'tourIndex' || this.editShot)
+    if (this.mode === 'stops' || this.mode === 'tourIndex' || this.editShot || this.stroll || this.stretch)
       for (const token of this.population.tokens) token.visible = false
     const cleared = !!(this.focus?.compare || this.presetEye?.compare || this.scriptView?.cleanSet)
     if (cleared || this.clearSet) {

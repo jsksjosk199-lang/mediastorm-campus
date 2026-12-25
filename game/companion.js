@@ -348,7 +348,7 @@ export const Companions = {
   companionStep(dt) {
     if (this.trip || this.mode === 'groupPhoto') return
     const o = this.buddy
-    if (o) {
+    if (o && o !== this.stroll?.guest) {
       const talk = this.chatId === o.id
       o.chat += (+talk - o.chat) * (1 - Math.exp(-dt * 6))
       if (this.mode === 'play' && !this.flight) follow(this, o, dt)

@@ -1,5 +1,6 @@
 import { PI, V, clamp } from './kit.js'
 import { FLOOR, spots } from './data.js'
+import { trackingShot } from './hall-walk.js'
 import { quietSeat } from './quiet-corner.js'
 import { sink, pausePose } from './rest-pose.js'
 import { stowKit } from './detail-level.js'
@@ -127,7 +128,16 @@ export const Rest = {
     const ok = this.routeTo({ ...mark, pace: 2.138, yaw: PI * 0.565, pitch: 0.156 }, () =>
       this.openStretch(),
     )
-    this.hud.hint(ok ? '去找正在做工间操的同事' : '沿长廊走到尽头，再从移门进去', 'walk', 1900)
+    this.stroll = ok ? trackingShot(this) : null
+    this.hud.hint(
+      ok
+        ? this.stroll
+          ? `和${this.stroll.guest.name}一起去健身区`
+          : '去找正在做工间操的同事'
+        : '沿长廊走到尽头，再从移门进去',
+      'walk',
+      1900,
+    )
   },
   leaveWindow() {
     const l = this.rest

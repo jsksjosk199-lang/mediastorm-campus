@@ -43,6 +43,7 @@ function enter(actor, dt) {
 }
 export const Stretch = {
   openStretch() {
+    this.stroll?.release()
     const point = spots.find((p) => p.action === 'stretch')
     this.warp({ ...point, yaw: PI * 0.587, pitch: 0.221 })
     this.open('stretch')
@@ -126,6 +127,7 @@ export const Stretch = {
   stretchCast() {
     const l = this.stretch,
       time = now(this)
+    for (const o of this.staff) o.actor.group.visible = false
     for (let i = 0; i < 3; i++) place(l.members[i].actor, [0, 2, 3][i], time)
   },
   stretchAction(key) {

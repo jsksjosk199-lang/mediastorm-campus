@@ -118,6 +118,7 @@ export class Game extends Stage {
     this.lastSave = this.t
   }
   open(name) {
+    this.stroll?.release()
     this.booth?.dispose()
     if (this.editShot) {
       while (this.dressing) this.prepareNextGroup()
@@ -613,6 +614,7 @@ export class Game extends Stage {
         if (!this.p.settings.show) return this.action('quiet')
         if (this.flight) return this.action('leaveDrone')
         if (this.path) {
+          this.stroll?.release()
           this.path = null
           return
         }
@@ -663,6 +665,7 @@ export class Game extends Stage {
       if (key === 'near' && m === 'play') return this.interact(arg)
       if (key === 'jump' && this.free) return this.leap()
       if (key === 'view' && m === 'play' && !this.flight) {
+        if (this.stroll) this.stroll.manual = true
         const a = this.state
         a.mode = (a.mode + 2) % 3
         this.hud.sync()

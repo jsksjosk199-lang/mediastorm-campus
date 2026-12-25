@@ -5,7 +5,7 @@ const {
   V,
   createActor,
   roles,
-  people,
+  actors,
   stretchPose,
   beatAt,
   bar,
@@ -15,7 +15,7 @@ const {
   marks,
   soles,
 } = await castSource('bake/stretch-fit')
-const crew = [...roles, ...['li', 'yan', 'lin'].map((name) => people.find((v) => v.id === name))]
+const crew = [...roles, ...['li', 'yan', 'lin'].map((name) => actors.find((v) => v.id === name))]
 const gaps = [],
   final = [],
   feet = []
