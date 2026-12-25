@@ -25,6 +25,7 @@ const tests = {
   'field-monitor': {},
   premiere: {},
   remix: {},
+  markers: {},
   'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,

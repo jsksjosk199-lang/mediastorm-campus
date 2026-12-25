@@ -30,6 +30,7 @@ await s.execute(async (t) => {
       assert.equal(await t.tap('buddyGo:warp'), 'play')
       await t.tick(0.951)
       const before = await t.eval(() => [game.buddy.x, game.buddy.z, ...game.p.shots])
+      const anchor = await t.eval(() => [game.state.x, game.state.y, game.state.z])
       const mode = await t.hit('y')
       console.log(i, label, goal, mode)
       assert.equal(mode, 'groupPhoto')
@@ -81,6 +82,7 @@ await s.execute(async (t) => {
       assert.equal(await t.hit('Escape'), 'play')
       const after = await t.eval(() => [game.buddy.x, game.buddy.z, ...game.p.shots])
       assert.deepEqual(after.slice(2), before.slice(2))
+      assert.deepEqual(await t.eval(() => [game.state.x, game.state.y, game.state.z]), anchor)
       assert(Math.hypot(after[0] - before[0], after[1] - before[1]) < 0.15)
     }
     await t.fire('album')

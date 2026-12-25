@@ -7,6 +7,7 @@ import { Negative } from './ep-render.js'
 import { Audition } from './ep-audio.js'
 import { House } from './ep-house.js'
 import { notes } from './ep-notes.js'
+import { Marker, markerControls } from './ep-marker.js'
 import { Delivery } from './ep-delivery.js'
 import { filmHeader, mountFilm } from './ep-unit.js'
 import { epTitle, frameRate, totalFrames, atFrame, shots } from './episode-spec.js'
@@ -66,10 +67,12 @@ export class Premiere {
        <b class="prTC"></b>
        <span class="prShot"></span>
        <div class="spacer"></div>
+       ${press('mark', '圈帧', 'target', 'M')}
        ${btn('cam:mode', modes[this.mode], 'camGhost prWatch', 'view', 'V')}
        ${press('edit', '重剪', 'film', 'R')}
        ${btn('cam:deliver', '导出', 'epOutline prExport', 'download', 'D')}
       </div>
+      ${markerControls}
      </section>
      <section class="prFinish" hidden>
       <div class="prNotes"></div>
@@ -100,6 +103,7 @@ export class Premiere {
     this.items = [...el.querySelectorAll('.prList button')]
     this.info = at('Shot')
     this.rail = at('Scrub input')
+    this.marker = new Marker(this)
     this.rail.addEventListener('input', () => {
       if (!this.delivery.open) this.seek(this.rail.valueAsNumber)
     })
@@ -107,6 +111,24 @@ export class Premiere {
       .map((i) => `<i style="left:${(100 * startOf(this.draft, i)) / this.total}%"></i>`)
       .join('')
     this.controls()
+  }
+  locate(point) {
+    if (!point) this.seek(startOf(this.draft, 2))
+    this.marker.open(point)
+  }
+  invite() {
+    // Hold the first shot on the real screen. A visitor who joins from
+    // a post can take their time choosing before the film rolls.
+    this.mode = 3
+    this.seek(frameRate)
+    this.prompt = true
+    this.sit.innerHTML = '坐下看片 <kbd>V</kbd>'
+    this.sit.classList.add('invite')
+  }
+  takeSeat() {
+    this.seek(0)
+    this.running = true
+    this.pass = false
   }
   get walk() {
     return this.negative.stage.walk
@@ -140,6 +162,7 @@ export class Premiere {
     right.innerHTML = (side === -1 ? '先听剪辑' : '右边剪辑') + '<kbd>X</kbd>'
   }
   choose(side) {
+    if (this.prompt) this.takeSeat()
     this.mode = middle
     if (side && side === this.house.target) side = 0
     this.house.watch(true, side)
@@ -152,18 +175,24 @@ export class Premiere {
     this.controls()
   }
   seek(n) {
+    if (this.prompt) {
+      this.prompt = false
+      this.sit.classList.remove('invite')
+      this.sit.innerHTML = '坐中间 <kbd>V</kbd>'
+    }
     if (this.review) this.house.reaction(-1)
     this.review = false
     this.k = clamp(Math.floor(n), 0, this.total - 1)
     this.t = this.k / frameRate
     this.pause()
+    this.marker.refresh()
   }
   ask(i) {
     const index = i % this.notes.length
     const [id, line] = this.notes[index]
     const p = people[id]
     this.house.reaction(index)
-    this.opinion.innerHTML = `${badge(this.g.faces[id], 56)}<div><b>${p.name} <small>${p.job}　/　${index + 1} · ${this.notes.length}</small></b><p>${line}</p></div>`
+    this.opinion.innerHTML = `${badge(this.g.faces[id], 56)}<div><b>${p.name} <small>${p.job}　/　${((index + this.notes.length - this.first) % this.notes.length) + 1} · ${this.notes.length}</small></b><p>${line}</p></div>`
     this.redraw = true
   }
   end() {
@@ -176,6 +205,7 @@ export class Premiere {
   }
   keydown(e) {
     const k = e.code
+    if (this.marker.active) return this.marker.keydown(e)
     if (this.delivery.open && e.target.matches('input') && k !== 'Escape') return false
     if (k === 'Tab' || (e.target === this.rail && /Arrow|Home|End/.test(k))) return false
     const fn = {
@@ -187,6 +217,7 @@ export class Premiere {
       KeyB: 'book',
       KeyI: 'book',
       KeyQ: 'ask',
+      KeyM: 'mark',
       KeyZ: 'photog',
       KeyX: 'editor',
       KeyC: 'front',
@@ -205,10 +236,17 @@ export class Premiere {
   command(key, n = 0) {
     const { g } = this
     if (this.delivery.open) return this.delivery.command(key)
+    if (this.marker.active && this.marker.command(key)) return
+    if (key === 'mark' && !this.review) return this.marker.open()
     if (key === 'escape' || key === 'walk') return g.close()
     if (key === 'book') return g.episodeBook()
     if (key === 'fullscreen') return g.action('fullscreen')
-    if (key === 'edit' && this.guest) return g.sampleEdit(this.ep)
+    if (key === 'edit' && this.guest) {
+      const frame = this.marker.active ? this.k : null
+      g.sampleEdit(this.ep)
+      if (frame !== null) g.unit.seek(frame)
+      return
+    }
     if (key === 'edit') return this.ep.card === 2 ? g.episodeGo('warp', 7) : g.episodeBook()
     if (key === 'deliver') return this.delivery.show()
     if (key === 'ask' && this.review) return this.ask(this.house.speaker + 1)
@@ -217,6 +255,7 @@ export class Premiere {
       if (key === 'photog') return this.choose(1)
       if (key === 'editor') return this.choose(-1)
     }
+    if (this.prompt && (key === 'mode' || key === 'play')) return this.choose(0)
     if (key === 'mode' && !this.review) {
       this.mode = (this.mode + 1) % modes.length
       if (this.mode === middle) this.house.watch(true)
@@ -257,6 +296,7 @@ export class Premiere {
     const seats = inRoom && (h.turning || h.t >= (this.next ?? 0)) && (!g.p.settings.reduce || this.running)
     if (this.redraw || seats || g.redraw) {
       if (this.now !== this.k || this.redraw) {
+        this.marker.prepare()
         this.negative.picture(this.draft, this.k)
         this.now = this.k
       }
@@ -265,6 +305,7 @@ export class Premiere {
         h.frame(cv, this.review || this.mode !== 0 ? 0 : this.t)
         this.next = h.t + 0.061
       } else h.ctx.drawImage(cv, 0, 0, h.surface.width, h.surface.height)
+      this.marker.draw()
       this.counter.textContent = timecode(this.k) + ' / ' + timecode(this.total)
       const i = atFrame(this.draft, this.k).i
       if (i !== this.chapter) {

@@ -2,6 +2,7 @@
 // camera moves and their trims. No save data, names, files or user text.
 import {
   channels,
+  totalFrames,
   points,
   assignment,
   record,
@@ -141,8 +142,29 @@ export function decodeCut(hash) {
     return null
   }
 }
-export function screeningAddress(ep, here) {
-  const hash = encodeCut(ep)
+// Frame annotations sit *outside* the film code. The same cut is still
+// editable and exportable without painting any notes onto the footage.
+// 0..1023 maps to the visible negative, independent of device pixel ratio.
+const pin = '#pin-'
+const field = (n) => n.toString(36).padStart(2, '0')
+export function markCut(ep, { frame, x, y }) {
+  const cut = encodeCut(ep)
+  if (!cut || ![frame, x, y].every(Number.isInteger)) return null
+  if (frame < 0 || frame >= totalFrames(ep.print) || Math.min(x, y) < 0 || Math.max(x, y) > 1023)
+    return null
+  return pin + field(frame) + field(x) + field(y) + '-' + cut.slice(prefix.length)
+}
+export function readMark(hash) {
+  if (typeof hash !== 'string' || hash.length > 1910 || !hash.startsWith(pin)) return null
+  const start = pin.length
+  const pair = (p) => parseInt(hash.slice(start + p, start + p + 2), 36)
+  const point = { frame: pair(0), x: pair(2), y: pair(4) }
+  const ep = decodeCut(prefix + hash.slice(start + 7))
+  if (!ep || markCut(ep, point) !== hash) return null
+  return { ep, point }
+}
+export function screeningAddress(ep, here, point) {
+  const hash = point ? markCut(ep, point) : encodeCut(ep)
   if (!hash) return ''
   const site =
     here?.protocol === 'https:' || here?.protocol === 'http:'

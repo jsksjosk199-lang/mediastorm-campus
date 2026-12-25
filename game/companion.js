@@ -194,9 +194,8 @@ function goBack(g, o, dt) {
 }
 // Fit both people on a 16:9 sensor. A view must clear the wall, the shoulders
 // of both subjects, the lens near plane and any colleagues going about their day.
-function views(g, o) {
-  const a = g.state,
-    S = g.space,
+function views(g, o, a) {
+  const S = g.space,
     h = g.eyeHeight(),
     k = o.actor.eyes,
     shots = []
@@ -270,6 +269,36 @@ function views(g, o) {
     }
   }
   return [...shots.slice(start), ...shots.slice(0, start)]
+}
+// The previous guest can be walking back through the next meeting point.
+// Try one small step within the same room before giving up on a portrait.
+// Neither walls nor bystanders are hidden to make a shot work.
+function blocking(g, o) {
+  const a = g.state,
+    S = g.space
+  const spot = (q) => {
+    if (
+      !freeOfCrowd(g, q, o) ||
+      g.population.seated.some((p) => Math.abs(p.y - q.y) < 1.55 && dist(q, p) < 0.53)
+    )
+      return
+    const shots = views(g, o, q)
+    if (shots.length) return { shots, mark: point(q) }
+  }
+  const fixed = spot(a)
+  if (fixed) return fixed
+  const room = zone(a)
+  for (const r of [0.62, 1.02, 1.46]) {
+    for (const offset of [1.571, -1.571, 0.785, -0.785, 2.356, -2.356, 0, PI]) {
+      const ang = a.yaw + offset
+      const x = a.x + r * Math.sin(ang),
+        z = a.z + r * Math.cos(ang)
+      const q = { x, z, y: S.height(x, z, a.y), yaw: a.yaw }
+      if (Math.abs(q.y - a.y) > 0.125 || zone(q) !== room || !S.line(a, q, a.y, 0.296)) continue
+      const step = spot(q)
+      if (step) return step
+    }
+  }
 }
 export const Companions = {
   wish(o = this.buddy) {
@@ -381,8 +410,8 @@ export const Companions = {
     this.liftSpeed = 0
     this.speed = 0
     this.viewY = a.y
-    const shots = views(this, o)
-    if (!shots.length) {
+    const placement = blocking(this, o)
+    if (!placement) {
       this.hud.hint('这里站不下两个人，到开阔一点的地方再合影吧', 'camera', 3650)
       return
     }
@@ -390,10 +419,13 @@ export const Companions = {
     this.pairScene = {
       before: { ...point(o), angle: o.angle, turn: o.turn, chat: o.chat, speed: o.speed },
       angle: this.angle,
-      shots,
+      origin: point(a),
+      shots: placement.shots,
       index: 0,
       pose: 0,
     }
+    Object.assign(a, placement.mark)
+    this.viewY = a.y
     const el = $('cameraUI')
     el.hidden = false
     const isWish = zone(a) === this.wish()[0]
@@ -438,6 +470,8 @@ export const Companions = {
     if (!s) return
     Object.assign(this.buddy, s.before, { poseWave: undefined })
     this.angle = s.angle
+    Object.assign(this.state, s.origin)
+    this.viewY = this.state.y
     this.poseWave = 0
     this.portraitAim = null
     this.buddy.portraitAim = null

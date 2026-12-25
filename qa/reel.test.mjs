@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { sampleCut, encodeCut, decodeCut, screeningAddress } from '../game/ep-link.js'
+import { sampleCut, encodeCut, decodeCut, screeningAddress, markCut, readMark } from '../game/ep-link.js'
 import { negative } from '../game/ep-move.js'
-import { finishEdit, assignment, record, ship } from '../game/episode-spec.js'
+import { finishEdit, totalFrames, assignment, record, ship } from '../game/episode-spec.js'
 import { muxAVC } from '../game/mp4.js'
 import { waveFile } from '../game/ep-emit.js'
 import { notes } from '../game/ep-notes.js'
@@ -24,6 +24,45 @@ test('a guest reel can be cut again without the original project', () => {
     screeningAddress(ep, new URL('file:///tmp/film.html')),
     'https://jsksjosk199-lang.github.io/mediastorm-campus/' + token,
   )
+})
+test('a review pin opens on the same frame, without modifying the movie or leaking another URL', () => {
+  const ep = sampleCut()
+  const token = encodeCut(ep)
+  const end = totalFrames(ep.print)
+  for (const frame of [0, 1, 89, 205, 206, 207, end - 1])
+    for (const x of [0, 1, 511, 512, 1023]) {
+      const point = { frame, x, y: 1023 - x }
+      const m = markCut(ep, point)
+      assert.match(m, /^#pin-[0-9a-z]{6}-[a-zA-Z0-9_-]+$/)
+      assert.deepEqual(readMark(m), { ep, point })
+      const url = screeningAddress(ep, new URL('https://example.org/test/?user=me#here'), point)
+      assert.equal(url, 'https://example.org/test/' + m)
+    }
+  assert.equal(encodeCut(ep), token)
+  const mark = markCut(ep, { frame: 36, x: 256, y: 1023 })
+  for (const f of [
+    null,
+    '',
+    token,
+    mark.slice(0, -2),
+    mark + '0',
+    'x' + mark,
+    mark.replace('-10', '-1.'),
+    mark.replace('-10', '-zz'),
+    mark.replace('sf-', 'sg-'),
+    mark.replace('sf-', 'sf_'),
+    mark.repeat(100),
+  ])
+    assert.equal(readMark(f), null)
+  for (const [frame, x, y] of [
+    [end, 0, 17],
+    [0, -1, 124],
+    [0, 10, 1024],
+    [12.1, 15, 35],
+    [1, 0, NaN],
+    [-1, 0, 0],
+  ])
+    assert.equal(markCut(ep, { frame, x, y }), null)
 })
 test('the four selected moves including all 976 samples round-trip bit for bit', () => {
   for (let j = 0; j < 12; j++) {
@@ -64,6 +103,11 @@ test('the four selected moves including all 976 samples round-trip bit for bit',
     assert.ok(finishEdit(ep, ep.draft))
     const token = encodeCut(ep)
     assert.ok(screeningAddress(ep).length < 1950)
+    const pin = { frame: 23, x: 0, y: 1023 }
+    const note = markCut(ep, pin)
+    assert.ok(screeningAddress(ep, undefined, pin).length < 1960)
+    assert.deepEqual(readMark(note).point, pin)
+    assert.equal(encodeCut(readMark(note).ep), token)
     const cut = decodeCut(token)
     assert.deepEqual(cut.print, { ...ep.print, ids: [1, 2, 3, 4] })
     for (let i = 0; i < 4; i++) {

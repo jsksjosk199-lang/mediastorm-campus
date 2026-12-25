@@ -1,3 +1,34 @@
+.screenInvite {
+  position: fixed;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  inset: max(15px, env(safe-area-inset-top)) auto auto 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 4px 25px #02061173;
+  background: #192128;
+  color: #d6e3e9;
+  padding: 5px 7px 5px 17px;
+  border: 1px solid #a9c3d13d;
+  border-radius: 25px;
+  font-size: 13px;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+.screenInvite a {
+  color: #ffd184;
+  font-weight: bold;
+}
+.screenInvite button {
+  min-width: 33px;
+  height: 33px;
+  background: #e8ffff14;
+  color: #fff;
+  border: 0;
+  border-radius: 50%;
+  font-size: 19px;
+}
 .cutChoice.pairJoin {
   gap: 11px;
 }
@@ -127,6 +158,7 @@
 #ui .prSeat kbd {
   color: inherit;
 }
+#ui .prSeat button.invite,
 #ui .prSeat [aria-pressed='true'] {
   color: #1c1c1c;
   background: var(--gold);
@@ -425,62 +457,6 @@
   }
 }
 @media (max-height: 470px) and (orientation: landscape) {
-  .cutChoice.pairJoin {
-    gap: 11px;
-  }
-  .cutChoice.pairJoin button {
-    min-height: 51px;
-    font-size: 16px;
-  }
-  .prDialog section > .cutCopy {
-    margin: 20px 0 0;
-    border-top: 1px solid #ffffff22;
-    padding: 16px 0 0;
-    background: none;
-    border-radius: 0;
-  }
-  .prDialog .cutCopy > label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px 12px;
-    color: #f4efe7;
-    font-weight: 700;
-  }
-  .prDialog .cutCopy small {
-    font-weight: 500;
-    color: #acbbc1;
-    font-size: 12px;
-  }
-  .prDialog .cutCopy > div {
-    display: flex;
-    gap: 7px;
-    align-items: center;
-    margin: 6px 0;
-  }
-  #ui .cutCopy input {
-    min-width: 0;
-    flex: 1;
-    height: 38px;
-    background: #0c1116;
-    border: 1px solid #88919880;
-    border-radius: 7px;
-    text-overflow: ellipsis;
-    user-select: text;
-    color: #c3d6e1;
-    padding: 0 9px;
-    font-size: 14px;
-  }
-  .prDialog .cutCopy .camGhost {
-    color: #ffd18c;
-    background: #ffcb7713;
-  }
-  @media (max-width: 600px) {
-    #ui .cutCopy input {
-      font-size: 16px;
-    }
-  }
   #overlay.epPremiere {
     --top: 35px;
   }
@@ -557,59 +533,7 @@
     min-width: 0;
     aspect-ratio: auto;
   }
-  .prWrap .prSeat {
-    position: absolute;
-    inset: auto 0 3.3%;
-    display: flex;
-    justify-content: center;
-    pointer-events: none;
-  }
-  .prTurn {
-    display: flex;
-    gap: 5px;
-    align-items: center;
-  }
-  #ui .prSeat button {
-    transition: background 0.17s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    pointer-events: auto;
-    color: #fff9ed;
-    background: #161d22e0;
-    font-size: clamp(13px, 1.03vw, 16px);
-    font-weight: 600;
-    padding: 0 clamp(12px, 1.35vw, 26px);
-    border: 1px solid #fff3;
-    min-height: clamp(35px, 6.4cqh, 52px);
-    box-shadow: 0 4px 15px #0002;
-    border-radius: 48px;
-  }
-  #ui .prSeat button:hover {
-    background: #242d35;
-  }
-  #ui .prSeat kbd {
-    color: inherit;
-  }
-  #ui .prSeat [aria-pressed='true'] {
-    color: #1c1c1c;
-    background: var(--gold);
-    border-color: transparent;
-  }
-  #ui .prSeat [aria-pressed='true']:hover {
-    background: #ffe096;
-  }
-  @container (max-width:659px) {
-    #ui .prSeat kbd {
-      display: none;
-    }
-    #ui .prSeat button {
-      font-size: 13px;
-      min-height: 33px;
-      padding: 0 12px;
-    }
-  }
-  .prImage canvas {
+  .prWrap .prImage canvas {
     object-fit: cover;
   }
   .prArea {
@@ -699,5 +623,319 @@
   .prList button div span,
   .prList header {
     font-size: 12px;
+  }
+}
+
+/* The review point stays on the 16:9 film, never on the seating camera. */
+.marking .prSeat,
+.marking .prTools,
+.marking .prArea .prList {
+  display: none;
+}
+.marking .prPhoto {
+  overflow: hidden;
+}
+#ui .marking .prImage {
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.marking .prPhoto:focus-within {
+  outline-offset: -1px;
+}
+.pinDuo {
+  display: none;
+}
+.marking .prStage {
+  align-content: center;
+  grid-auto-rows: max-content;
+}
+@container (max-aspect-ratio: 9 / 10) {
+  .marking .pinLoupe {
+    display: none;
+  }
+  .marking .pinDuo {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0 3.1cqw;
+    column-gap: 2.2cqw;
+    margin-top: min(3cqw, 18px);
+    color: #b1bec3;
+  }
+  .pinDuo header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: min(1.6cqw, 10px);
+    font-size: clamp(11px, 3.28cqw, 19px);
+    font-weight: 600;
+  }
+  .pinDuo b {
+    font:
+      600 clamp(13px, 4cqw, 21px) Bahnschrift,
+      'Segoe UI',
+      sans-serif;
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pinDuo canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.2;
+    border-radius: clamp(5px, 1.7cqw, 12px);
+    outline: 1px solid #b9c6d448;
+    outline-offset: -1px;
+  }
+  .pinNow {
+    color: var(--gold);
+  }
+  .pinNow canvas {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+}
+.pinRing {
+  --r: clamp(22px, 6cqw, 70px);
+  pointer-events: none;
+  width: var(--r);
+  height: var(--r);
+  transform: translate(-50%, -50%);
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: clamp(2px, 0.35cqw, 4px) solid #ffcf69;
+  box-shadow:
+    0 0 0 1px #101214c5,
+    inset 0 0 0 1.5px #151619aa,
+    0 2px 13px #1213109f;
+}
+.pinRing::after {
+  content: '';
+  border: 1px solid #1d1308cc;
+  border-radius: 50%;
+  background: #ffce6e;
+  width: 3px;
+  height: 3px;
+}
+.pinLoupe {
+  position: absolute;
+  top: 5.2%;
+  left: 3.1%;
+  width: min(24%, 36cqh, 184px);
+  border-radius: 50%;
+  border: 2px solid #fff9e6;
+  box-shadow: 0 4px 17px #040609a6;
+  pointer-events: none;
+  aspect-ratio: 1;
+}
+.pinLoupe.onRight {
+  left: auto;
+  right: 3.1%;
+}
+.pinBar {
+  display: flex;
+  gap: clamp(10px, 1.32vw, 24px);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.pinJog,
+.pinButtons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.pinJog output {
+  color: var(--gold);
+  min-width: 8.3ch;
+  font:
+    600 clamp(16px, 1.58vw, 24px) Bahnschrift,
+    'Segoe UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  text-align: center;
+}
+.pinBar button[disabled] {
+  opacity: 0.39;
+}
+.pinNote {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.pinNote strong {
+  font-size: 15px;
+}
+.pinNote small {
+  color: #bcc7cd;
+  font-size: 13px;
+}
+.pinBar input {
+  width: 100%;
+  flex: 1 1 100%;
+  font-size: 16px;
+  background: #0a1015;
+  color: #d8ecef;
+  height: 36px;
+  user-select: text;
+  padding-inline: 9px;
+  border: 1px solid #314555;
+  border-radius: 6px;
+}
+@media (max-width: 1120px) {
+  .pinBar kbd,
+  .prTools kbd {
+    display: none;
+  }
+  .pinButtons .camGhost {
+    padding: 0 8px;
+  }
+  .pinButtons .epOk {
+    padding: 0 13px;
+  }
+  .pinBar .tool {
+    width: 34px;
+    min-width: 34px;
+    height: 36px;
+    min-height: 36px;
+  }
+}
+@media (max-width: 940px) {
+  .pinButtons svg {
+    display: none;
+  }
+  .pinBar .camGhost,
+  .pinBar .epOk {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .pinNote strong {
+    font-size: 13px;
+  }
+  .pinNote small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 761px) {
+  .pinBar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+  }
+  .pinBar input,
+  .pinButtons {
+    grid-column: 1 / -1;
+  }
+  .pinButtons {
+    justify-content: space-evenly;
+  }
+  .pinButtons .epOk {
+    min-height: 39px;
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 650px) {
+  .prTools .camGhost {
+    min-width: 0;
+    padding-inline: 6px;
+  }
+  .prTools .spacer {
+    display: none;
+  }
+  .prTools {
+    justify-content: space-between;
+  }
+  .pinBar {
+    padding-bottom: 3px;
+  }
+}
+@media (max-width: 491px) {
+  .pinBar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .pinJog {
+    gap: 17px;
+    justify-content: center;
+  }
+  .pinJog output {
+    font-size: 25px;
+  }
+  .pinNote {
+    text-align: center;
+    gap: 6px;
+  }
+  .pinNote strong {
+    font-size: 16px;
+  }
+  .pinNote small {
+    font-size: 13px;
+  }
+  .pinButtons {
+    justify-content: space-between;
+  }
+  .pinButtons .camGhost {
+    padding-inline: 6px;
+  }
+  .pinButtons .epOk {
+    margin-left: auto;
+  }
+  .pinBar input {
+    flex-basis: 36px;
+  }
+}
+@media (max-width: 370px) {
+  .pinButtons {
+    gap: 3px;
+  }
+  .pinBar .epOk {
+    padding-inline: 9px;
+  }
+  .prTools .epOk,
+  .epPremiere .prExport,
+  .prTools .camGhost {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .prTools {
+    gap: 2px;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  .pinBar {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    align-items: center;
+    padding: 0;
+  }
+  .pinJog {
+    gap: 0;
+  }
+  .pinNote {
+    display: none;
+  }
+  .pinButtons {
+    gap: 3px;
+  }
+  .pinBar button {
+    min-height: 31px;
+  }
+  .pinBar .camGhost,
+  .pinBar .epOk {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .pinBar kbd,
+  .pinButtons svg {
+    display: none;
+  }
+  .prTools {
+    gap: 3px;
   }
 }

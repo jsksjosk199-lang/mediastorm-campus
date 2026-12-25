@@ -1,5 +1,5 @@
 import { icon } from './icons.js'
-import { sampleCut, decodeCut } from './ep-link.js'
+import { acceptFilms } from './ep-invite.js'
 import { Episode } from './episode.js'
 import { syncLibrary } from './issuer.js'
 import { LocationSound } from './location-sound.js'
@@ -93,7 +93,8 @@ export class Game extends Stage {
     else this.hud.hint('浏览器存储受限，进度可能只在本次游玩中有效', 'album', 4600)
   }
   keep() {
-    if (!this.store.save(this.unit?.walk ?? this.drive?.walkState ?? this.state) && !this.warned) {
+    const player = this.pairScene ? { ...this.state, ...this.pairScene.origin } : this.state
+    if (!this.store.save(this.unit?.walk ?? this.drive?.walkState ?? player) && !this.warned) {
       this.warned = true
       this.hud?.hint('本地空间不足，请下载珍贵照片并清理相册', 'album', 5000)
     }
@@ -730,12 +731,7 @@ export async function boot() {
       }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       if (location.hash === '#episode') game.episodeBook()
-      if (location.hash === '#match') game.sampleEdit(sampleCut())
-      if (location.hash.startsWith('#reel-')) {
-        const ep = decodeCut(location.hash)
-        if (ep) game.sampleEdit(ep, true)
-        else game.hud.hint('短片链接不完整，已返回自己的园区', 'film', 5200)
-      }
+
       const motor = location.hash.match(/^#drive(?:-(day|sunset|rain|cabin))?$/)
       if (motor)
         new Drive(
@@ -754,6 +750,7 @@ export async function boot() {
       const route = location.hash.match(/^#scout(?:-([1-7]))?$/)
       if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }
+    acceptFilms(game)
     document.body.dataset.ok = '1'
     $('boot').classList.add('ready')
     if (game.manual) $('boot').remove()
