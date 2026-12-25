@@ -16,6 +16,8 @@ await q.execute(async (t) => {
     const b = p.locator('[data-act="' + key + '"]:visible').first()
     if (mobile) await b.tap({ timeout: 5500 })
     else await b.click({ timeout: 5500 })
+    if (['close', 'walkIn', 'album'].includes(key))
+      await wait(() => !game.editShot && !document.querySelector('.jitLeaving'), 45000)
   }
   const check = async (label) => {
     const bad = await p.evaluate(() =>

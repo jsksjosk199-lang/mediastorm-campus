@@ -88,7 +88,70 @@ export class Stage {
     this.cameraMatrix = new T.Matrix4()
     this.mode = 'play'
   }
+  // Prime the reflective courtyard, then the skyline, while the user
+  // composes the photo. Neither step needs an exterior texture upload.
+  primeExit(exterior) {
+    const r = this.renderer
+    if (!r.extensions.has('KHR_parallel_shader_compile')) return
+    const frame = new T.Group()
+    const linear = this.linearDisplay || this.quality === 2
+    if (exterior) frame.children.push(exterior)
+    else {
+      for (const item of this.scene.children)
+        if (
+          /^(?:6号楼 · |水院)/.test(item.name) ||
+          item === this.world.pond ||
+          (!linear && /^(?:3号楼 · 桌球与球杆|全景天光|树林 · 西岸|远景 · 旧厂房)/.test(item.name))
+        )
+          frame.children.push(item)
+      if (!linear) {
+        // Compact GPUs leave the linear portrait buffer on exit. Compile the
+        // sRGB skin, eyes and hair on an already dressed member of the cast.
+        const editor = this.population.seated[12]?.actor?.group
+        if (editor) frame.children.push(editor)
+        const roll = this.population.tokens[0]
+        if (roll) frame.children.push(roll)
+      }
+    }
+    const saved = r.getRenderTarget()
+    this.pendingExit = (this.pendingExit || 0) + 1
+    // Warming is optional. A driver that never reports parallel completion
+    // must still let us walk out and compile the first real view as usual.
+    let done = false,
+      guard
+    const finish = () => {
+      if (!done) {
+        done = true
+        clearTimeout(guard)
+        this.pendingExit--
+      }
+    }
+    try {
+      if (linear) r.setRenderTarget(this.world.pond.getRenderTarget())
+      const request = r.compileAsync(frame, this.camera, this.scene)
+      guard = setTimeout(finish, 9000)
+      request.then(finish, finish)
+      if (linear && !exterior) this.fxPass?.warm?.(this.scene, this.camera)
+    } catch (err) {
+      finish()
+      if (__DEV__) console.warn('Using ordinary shader compilation', err.message)
+    } finally {
+      r.setRenderTarget(saved)
+    }
+  }
   prepareNextGroup() {
+    if (this.editShot && !this.preparedExterior) {
+      if (!this.primedWalk) {
+        this.primeExit()
+        this.primedWalk = true
+      } else if (this.exteriorTask) {
+        if (this.advanceExterior()) {
+          this.preparedExterior = true
+          this.primeExit(this.world.district.parent)
+        }
+      } else this.preparedExterior = true
+      return
+    }
     if (this.dressing) {
       const group = this.dressing[0]()
       if (!group) return
@@ -818,7 +881,33 @@ export class Stage {
     }
     return pin
   }
-  draw(dt, first = false) {
+  // Submit just the surfaces visible from the linked camera. The renderer
+  // visits even hidden children in compile(), so don't pass the whole set.
+  // This temporary view only borrows leaf nodes. No transforms are reparented.
+  async primeView() {
+    const r = this.renderer
+    if (!r.extensions.has('KHR_parallel_shader_compile')) return
+    const view = new T.Group()
+    this.scene.updateMatrixWorld()
+    this.scene.traverseVisible((o) => {
+      if (!o.material || (!o.isMesh && !o.isLine && !o.isPoints && !o.isSprite)) return
+      if (!o.layers.test(this.camera.layers) || o.material.visible === false) return
+      if (
+        o.frustumCulled &&
+        !(o.isSprite ? this.frustum.intersectsSprite(o) : this.frustum.intersectsObject(o))
+      )
+        return
+      view.children.push(o)
+    })
+    const saved = r.getRenderTarget()
+    try {
+      if (this.quality > 0 || this.linearDisplay) r.setRenderTarget(this.world.pond.getRenderTarget())
+      return r.compileAsync(view, this.camera, this.scene)
+    } finally {
+      r.setRenderTarget(saved)
+    }
+  }
+  draw(dt, first = false, prepareOnly = false) {
     if (this.drive) {
       this.actorShadows?.off()
       return this.drive.draw()
@@ -889,6 +978,7 @@ export class Stage {
     if (this.unit?.house?.active) this.unit.house.seat()
     if (!__DEV__ || !this.disablePrune) castVisibility(this)
     light.update(this.t, cam)
+    if (prepareOnly) return this.primeView()
     this.actorShadows?.draw(this)
     if (!this.editShot && !first && h < 10.64) for (const probe of W.autos) probe(this)
     if (!this.editShot && !first && W.displayCasts) for (const probe of W.displayCasts) probe.draw(this)

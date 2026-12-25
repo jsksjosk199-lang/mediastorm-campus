@@ -32,6 +32,8 @@ const tests = {
   studies: {},
   'studies:touch': mobile,
   'id-room': {},
+  'head-start': {},
+  'head-start:touch': mobile,
   'edit-shot': {},
   'edit-shot:touch': mobile,
   'id-room:touch': mobile,
