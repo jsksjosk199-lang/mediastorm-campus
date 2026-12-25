@@ -57,7 +57,19 @@ for (const [src, name] of [
       'Extract all files before playing in a WebGL 2 browser. Only external links require internet.',
     )
   assert.ok(html.includes(game + '#spot-39') && html.includes(game + '#scout-7'))
-  for (const key of ['compare-1', 'compare-2', 'compare-3', 'tim', 'siwei'])
+  for (const key of [
+    'match',
+    'seat',
+    'episode',
+    'drive',
+    'river',
+    'show',
+    'compare-1',
+    'compare-2',
+    'compare-3',
+    'tim',
+    'siwei',
+  ])
     assert.ok(html.includes(game + '#' + key))
   assert.ok(html.includes('data-url="' + movie + '"'))
   assert.ok(!/\b(?:src|poster)="(?!data:)/.test(html))

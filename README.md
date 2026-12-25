@@ -2,6 +2,33 @@
 
 **[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
 
+**[直接试剪](https://jsksjosk199-lang.github.io/mediastorm-campus/#match)　·　[从领卡开拍](https://jsksjosk199-lang.github.io/mediastorm-campus/#episode)　·　[和剧组看片](https://jsksjosk199-lang.github.io/mediastorm-campus/#seat)　·　[开车出外景](https://jsksjosk199-lang.github.io/mediastorm-campus/#drive)　·　[江上夜航](https://jsksjosk199-lang.github.io/mediastorm-campus/#show)**
+
+## 你会在第几帧看出这是摩天轮？
+
+先看镜头里的光圈，再看江上的轮轴。在[试剪台](https://jsksjosk199-lang.github.io/mediastorm-campus/#match)按 **A** 硬切，按 **B** 看六帧叠化。哪一刀能让你晚一点认出来？
+
+<a href="https://jsksjosk199-lang.github.io/mediastorm-campus/#match">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/pics/hub.webp">
+    <img src="docs/pics/iris.webp" width="100%" alt="光圈转到摩天轮，点图进入试剪台。">
+  </picture>
+</a>
+
+**[在切点停一下](https://jsksjosk199-lang.github.io/mediastorm-campus/#frame)**　左右键逐帧看。点一下画面圈出最先看出来的地方，按 **C** 复制带标记的链接，贴进回复。朋友点开会停在同一帧，按 **R** 就能从这里重剪。
+
+回到试剪台按 **E** 定稿，去 3 号楼点「坐中间」。按 **Z** 看左边摄影，按 **X** 看右边剪辑。你选的那位先点评。按 **R** 回去重剪，按 **D** 复制链接，把自己的版本发给朋友。他可以直接改这一刀，原来的存档仍在。欢迎把链接和你选的那一帧贴到[作品交流区](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)。
+
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 自己拍四个镜头 | 在园区按 **I** 开策划会。到器材区借 37 号卡，拍下主楼、光圈、轮轴和舱内江景。在 5 号楼剪片，到 3 号楼看首映。 |
+| 坐进外景车 | 按 **J** 上车，按 **P** 切换巡航，按 **V** 换机位，按 **G** 起飞。夜里按 **L** 可以看江面光阵。 |
+| 边听边改 | 导出时可以选 720p 或 1080p，支持 H.264 和 AAC 的浏览器可以在本机生成带声 MP4。若浏览器只能编码画面，还可以单独保存混音 WAV。 |
+
+江岸、摩天轮、外景车与夜航是游戏原创的片场。打开分享链接时，浏览器按四条运镜和剪辑参数重建镜头。链接不包含存档、相册或音频文件。发布后若光照或模型更新，重放的画面也可能改变。想留住原版请下载 MP4。
+
+## 在三栋楼里走一天
+
 <a href="https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/guide/cover.webp">
@@ -80,6 +107,8 @@ npm run build
 | 机位和自由行走 | [机位表](game/stops.js)、[碰撞与寻路](game/space.js)、[滑梯轨迹](game/slides.js) |
 | 故事和同事 | [角色与地点](game/data.js)、[同行](game/companion.js)、[看片会](game/meeting.js)、[工位](game/office.js) |
 | 人物造型与动作 | [皮肤与头发着色](game/portrait-light.js)、[眼睛](game/cornea.js)、[手指](game/hands.js)、[脚步](game/stride.js)、[台阶与门槛](game/footing.js)、[台词口形](game/articulation.js) |
+| 一期短片 | [四镜分工](game/episode-spec.js)、[运镜](game/ep-move.js)、[切点](game/ep-splice.js)、[放映](game/ep-house.js)、[分享链接](game/ep-link.js) |
+| 江岸外景 | [驾驶](game/drive.js)、[环线](game/riverway.js)、[航拍](game/airspace.js)、[夜航](game/gala-book.js) |
 | 三镜练习和对照 | [创作者手记](game/credits.js)、[分镜](game/assignments.js)、[空镜检查](qa/comparison.mjs) |
 | 勘景和拼图 | [路线与机位判定](game/scout.js)、[照片排版](game/contact-sheet.js) |
 | 影片和本地存档 | [剪辑与相册](game/studio.js)、[MP4 封装](game/mp4.js)、[存档卡](game/archives.js) |
@@ -89,11 +118,13 @@ npm run build
 ```sh
 npm test
 npm run test:stairs
+npm run test:film
+npm run test:drive
 npm run test:production
 npm run test:extended
 ```
 
-`npm test` 检查模型数据、桌球物理、园区路线、眨眼、口形、步态、握持、坐姿和指尖落键。`npm run test:stairs` 让 6 个可玩身份和 12 位同事逐一走过三段楼梯，包括上下楼、急停、横移和转身。后两条需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
+`npm test` 检查模型数据、桌球物理、园区路线、眨眼、口形、步态、握持、坐姿和指尖落键。`npm run test:stairs` 让 6 个可玩身份和 12 位同事逐一走过三段楼梯，包括上下楼、急停、横移和转身。`npm run test:film` 覆盖取卡、补拍、剪辑、放映、导出取消和访客存档隔离。`npm run test:drive` 检查驾驶、触屏、雨夜、航拍、光阵和音效。后四条需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
 
 更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
 
@@ -108,6 +139,12 @@ npm run test:extended
 An unofficial, single-player Three.js game inspired by public tours of MediaStorm’s film studio. Explore three connected buildings, slide down from the mezzanine, change jobs, invite a crewmate to lunch, or shoot a three-shot film and screen it in the lounge. The characters are fictional and the layout is an approximation.
 
 **[Play in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/)** or **[start at the slide](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)** and press **E** twice. Move with **WASD**, drag to look, press **R** to change roles, **T** then **I** to browse viewpoints, **F** for the camera, **Space** for the shutter and **P** for your album. The UI is in Simplified Chinese. WebGL 2 is required. You can run the self-contained HTML offline.
+
+[Edit a cut](https://jsksjosk199-lang.github.io/mediastorm-campus/#match) in your browser. Press **A** for a hard cut or **B** for a six-frame dissolve. Press **E** to screen it. Take the middle seat with **V**, turn left with **Z** or right with **X** and the person you choose will comment first. **R** takes you back to the edit. **D** lets you export locally or copy a remix link. The link holds four camera moves and editing choices. Your save stays on your device.
+
+[Point out the frame](https://jsksjosk199-lang.github.io/mediastorm-campus/#frame) that gave the cut away. During a screening, press **M**, tap a detail and press **C** to copy the review link. The next viewer opens the same frame, can move the ring, go back to your mark with **T** or remix a copy with **R**. Only the selected shots, their edit, the frame number and two coordinates travel in the URL. The pin stays out of exported movies.
+
+[Shoot all four scenes](https://jsksjosk199-lang.github.io/mediastorm-campus/#episode) with **I** on campus. Borrow card 37 from the equipment room, film at the studio and on the fictional waterfront, edit in Building 5 and screen the result in Building 3. [Drive](https://jsksjosk199-lang.github.io/mediastorm-campus/#drive), [fly](https://jsksjosk199-lang.github.io/mediastorm-campus/#river) or [watch the nighttime show](https://jsksjosk199-lang.github.io/mediastorm-campus/#show) whenever you want to explore beyond campus.
 
 [Match three shots from the tours](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare). Use the arrow keys to move between the atrium, the design studio and the lounge. Each view links to a public video at the reference time. The two [three-shot](https://jsksjosk199-lang.github.io/mediastorm-campus/#tim) [exercises](https://jsksjosk199-lang.github.io/mediastorm-campus/#siwei) are original to the game. Names in the reading cards refer to public credits only.
 

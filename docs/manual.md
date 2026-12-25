@@ -2,12 +2,13 @@
 
 [进园区](https://jsksjosk199-lang.github.io/mediastorm-campus/)　·　[直接坐滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[回到项目](../README.md)
 
-这是虚构角色参与的非官方单机游戏。自由逛、拍一张照或接通告，三种玩法随时可以切换。
+这是虚构角色参与的非官方单机游戏。可以走进园区，接通告，或者开着运镜车去虚构的江边片场。
 
 ## 第一站怎么选
 
 | 想做的事 | 到达方式 | 到达以后 |
 | --- | --- | --- |
+| 试剪和看片 | [5 号楼试剪台](https://jsksjosk199-lang.github.io/mediastorm-campus/#match) | **A / B** 选剪法，**E** 看片，**D** 分享 |
 | 对照原片 | [三处空镜](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare) | 左右键切换。点「对照视频」打开原片时间点，点「看工作日」还原游戏陈设和人物 |
 | 看署名、拍三镜 | **K** 上方的 [Tim](https://jsksjosk199-lang.github.io/mediastorm-campus/#tim) 或 [李四维](https://jsksjosk199-lang.github.io/mediastorm-campus/#siwei) | 读公开作品资料，选下面任一分镜，空格拍一张。回到分镜表可重拍或剪辑 |
 | 坐滑梯 | [快速滑梯 39](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39) 或 [弯道 40](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-40) | **E** 走进去，再按 **E** 出发。中途按 **V** 切换视角 |
@@ -21,6 +22,31 @@
 | 挂作品 | [旧手机旁的相框 30](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-30) | 在相册里选照片，点「挂相框」。可更换、取下 |
 
 以上链接先打开游戏里的一张机位卡，按 **Esc** 就能回原处。离线玩家用 **T → I** 选同一编号。左右键在机位间切换，链条按钮只分享机位，不分享位置进度或相册。部分机位下方可以跳到对应的 B 站视频片段。
+
+## 从一颗镜头拍到一座摩天轮
+
+先开[试剪台](https://jsksjosk199-lang.github.io/mediastorm-campus/#match)。点 A 和 B，看看硬切和六帧叠化分别让你在什么时候认出摩天轮。点「对圆」拖动中线，对照切点前后的两帧。按 **M** 自动对齐，**U** 撤销，**J** 只看切点，**V** 看全片。**E** 定稿，**Esc** 返回园区。
+
+也可以直接[进 3 号楼看片](https://jsksjosk199-lang.github.io/mediastorm-campus/#seat)。点「坐下看片」或按 **V**。按 **Z** 看摄影、**X** 看剪辑、**C** 看回银幕。放完先听你选中的同事，按 **Q** 换一位，**R** 重剪。点「导出」或按 **D**，可复制这条试剪链接。朋友收到的是四条运镜和剪辑参数，在副本里改动不会覆盖个人存档。重剪结果要在离开前重新复制或导出。
+
+放映时按 **M** 或点「圈帧」，也可以[直接打开转场](https://jsksjosk199-lang.github.io/mediastorm-campus/#frame)。点一下画面，放大镜会移到手指的另一侧。左右键逐帧前后移动，**WASD** 调整圆圈，按住 **Shift** 可细调。点「复制这帧」或按 **C** 后，把链接贴到评论里，写下你发现的细节。对方打开链接时会看到同一个切点、帧号和位置。按 **T** 还原收到的标记，按 **E** 继续看，**R** 从标记处重剪收到的副本。帧号从零开始，时间显示为分、秒、帧。
+
+链接只含这版成片的运镜、剪辑参数、帧号和坐标。没有文字评论、姓名或相册文件。离线版复制的链接会指向网页版。标记只在审片时可见，导出 MP4 不会带上圆圈。游戏资源更新后，同一帧的光照或外观可能略有变化。
+
+想自己拍，回到园区按 **I** 打开[分镜本](https://jsksjosk199-lang.github.io/mediastorm-campus/#episode)。
+
+1. 在策划会上确定选题，按分镜本上的提示前往器材区，打开黄签的 37 号柜领卡。
+2. 主楼拍开场，器材区拍光圈，到虚构的江边拍轮轴和舱内。每镜先选运镜，按 **E** 录五秒。可拖动画面或按方向键微调，用滚轮或双指推拉。回看时 **E** 选用，**R** 再拍。每镜最多留三条。
+3. 四镜入选后归卡，去 5 号楼剪辑。用 **1–4** 选镜头，拖入点、出点，每镜至少留一秒。试试不同的调色、声音和转场，再去 3 号楼看片。
+4. 支持 WebCodecs 的浏览器可尝试 **720p** 或 **1080p** 导出，24 帧每秒。浏览器要能编码 H.264，带声 MP4 还需要 AAC 编码。可另存 WAV。生成过程中保持页面开启，点取消能回到放映。导出文件保留的是成片，银幕下的同事不在片内。
+
+原来的三张照片通告仍从 **B** 进入，成片在相册。四镜任务从 **I** 进入，素材、草稿和定稿在分镜本。按 **0** 开关游戏监听，片内声音由剪辑台另选。
+
+## 开车出外景
+
+按 **J** 或打开[江岸道路](https://jsksjosk199-lang.github.io/mediastorm-campus/#drive)。出发后自动巡航，用 **WASD** 或方向键接管，**P** 恢复巡航。**V** 换机位，**N** 换天色，**M** 看路线，**F** 拍摄，**J** 离开。
+
+用 **G** 进入[江面航拍](https://jsksjosk199-lang.github.io/mediastorm-campus/#river)。在空中按 **P** 切到自由飞行，用空格上升、**C** 下降。按 **L** 进入[夜航光阵](https://jsksjosk199-lang.github.io/mediastorm-campus/#show)。虚构的外景与楼内任务各自独立，可以直接体验。
 
 ## 三处空镜怎么比
 
