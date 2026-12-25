@@ -840,6 +840,7 @@ export class Stage {
     }
     if (this.mode === 'lunch') this.lunchPose(false)
     if (this.mode === 'meeting') this.meetingActors()
+    if (this.unit?.house?.active) this.unit.house.seat()
     if (!__DEV__ || !this.disablePrune) castVisibility(this)
     light.update(this.t, cam)
     this.actorShadows?.draw(this)

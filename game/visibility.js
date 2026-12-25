@@ -22,7 +22,13 @@ export function castVisibility(g) {
     const { group } = person.actor
     const model = group.children[0]
     const d = dist(eye, person)
-    const active = g.mode === 'meeting' || person.id === g.chatId || g.buddy === person
+    // Guest positions differ from their normal free-roam route during a screening.
+    const house = g.unit?.house
+    const active =
+      g.mode === 'meeting' ||
+      person.id === g.chatId ||
+      g.buddy === person ||
+      (house?.active && house.actors.includes(person))
     if (!group.visible) continue
     if (!active && d > 7.854 && !visibleTo(g, person, eye)) {
       group.visible = false

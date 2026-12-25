@@ -1,3 +1,4 @@
+import { Premiere } from './ep-show.js'
 import { Cut } from './ep-cut.js'
 import { Unit } from './ep-unit.js'
 import { spots } from './data.js'
@@ -48,6 +49,11 @@ export const Episode = {
     if (this.p.episode?.card !== 2) return this.episodeBook()
     this.open('epEdit')
     this.unit = new Cut(this)
+  },
+  episodeShow() {
+    if (!this.p.episode?.print) return this.episodeBook()
+    this.open('epShow')
+    this.unit = new Premiere(this)
   },
   episodeOnSite(i) {
     const ep = this.p.episode

@@ -1,0 +1,487 @@
+#overlay.epPremiere {
+  --top: clamp(48px, 8.1dvh, 86px);
+  background: #0b1014;
+  display: grid;
+  grid-template-rows: var(--top) minmax(0, 1fr) auto;
+  --gold: #ffca73;
+  --faint: #9eabb5;
+  --panel: #161c20;
+}
+.epPremiere .filmHeader {
+  background: var(--panel);
+}
+.prStage {
+  display: grid;
+  place-items: center;
+  background: #080a0c;
+  container-type: size;
+  overflow: hidden;
+  position: relative;
+}
+.prPhoto {
+  width: min(100cqw, 177.7777778cqh);
+  position: relative;
+  aspect-ratio: 16/9;
+}
+#ui .prImage {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  display: block;
+  border: 0;
+  border-radius: 0;
+  min-height: 0;
+  position: absolute;
+  inset: 0;
+  background: black;
+}
+.prImage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.prTools,
+.prActions,
+.prNotes,
+.prDialog footer,
+.prDialog header,
+.proofMeter {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.28vw, 27px);
+}
+.prArea,
+.prFinish {
+  background: var(--panel);
+  border-top: 1px solid #fff1;
+  padding: 0 var(--padX) max(14px, env(safe-area-inset-bottom));
+}
+.prScrub {
+  --line: 3px;
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 38px;
+}
+.prScrub span {
+  pointer-events: none;
+  position: absolute;
+  inset: calc(50% - 2px) 0 auto;
+  height: var(--line);
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--gold) var(--pos), #65707a90 var(--pos));
+}
+.prScrub i {
+  position: absolute;
+  width: 2px;
+  top: -2px;
+  height: 7px;
+  background: #f5f0da;
+}
+#ui .prScrub input {
+  width: 100%;
+  appearance: none;
+  position: relative;
+  margin: 0;
+  z-index: 1;
+  cursor: pointer;
+  touch-action: pan-y;
+  background: none;
+  min-height: 30px;
+}
+.prScrub input::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #ffdc9b;
+  appearance: none;
+  background: #ffd788;
+  box-shadow: 0 1px 8px #0004;
+  border-radius: 50%;
+}
+.prScrub input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--gold);
+  border: 0;
+  border-radius: 50%;
+}
+.prTC {
+  font:
+    600 16px/1.6 Bahnschrift,
+    'Segoe UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+.prShot,
+.prNotes small {
+  color: var(--faint);
+  font-size: 13px;
+}
+.prTools .epOk,
+.prActions .epOk,
+.epPremiere .prExport {
+  height: 42px;
+  min-height: 42px;
+  padding: 0 18px;
+}
+.prFinish {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+}
+.prNotes img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.prNotes p {
+  line-height: 1.58;
+  font-size: 14px;
+  max-width: 46em;
+  margin: 4px 0 0;
+}
+.prNotes b {
+  font-size: 16px;
+  color: #ffdea9;
+}
+.prNotes small {
+  margin-left: 9px;
+  font-weight: 500;
+}
+.prActions {
+  flex: none;
+  gap: 10px;
+}
+.prActions .camGhost {
+  padding: 0 9px;
+}
+.prDialog {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #05080cbe;
+  z-index: 7;
+  padding: 14px;
+}
+.prDialog > section {
+  width: min(540px, 100%);
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid #ffffff21;
+  background: #171d21;
+  border-radius: 20px;
+  box-shadow: 0 30px 100px #0009;
+  max-height: 100%;
+  overflow: auto;
+}
+.prDialog header {
+  justify-content: space-between;
+  margin-top: -8px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  color: var(--gold);
+}
+.prDialog h2 {
+  margin: 12px 0;
+  font-size: clamp(22px, 2.2vw, 32px);
+}
+.prDialog small {
+  color: var(--faint);
+  font-size: 14px;
+}
+.prDialog section > div {
+  margin: 19px 0 20px;
+  padding: 18px;
+  border-radius: 11px;
+  line-height: 1.85;
+  background: #0f1417;
+  color: #cad5db;
+  font-size: 14px;
+}
+.prDialog footer {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.prDialog .epOk,
+.prDialog .epOutline {
+  font-size: 15px;
+  padding-inline: 17px;
+  min-height: 42px;
+}
+.proofMeter {
+  margin-bottom: 12px;
+}
+.proofMeter progress {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--gold);
+}
+.proofMeter span {
+  font:
+    600 15px Bahnschrift,
+    var(--font);
+}
+@media (max-width: 1230px) {
+  .prActions kbd,
+  .prShot {
+    display: none;
+  }
+  .prFinish {
+    display: block;
+  }
+  .prActions {
+    margin-top: 13px;
+    justify-content: flex-end;
+  }
+}
+@media (max-width: 824px) {
+  .prTools kbd,
+  .prTC,
+  .prNotes img {
+    display: none;
+  }
+  .prActions,
+  .prTools {
+    gap: 4px;
+  }
+  .prTools .camGhost,
+  .prActions .camGhost {
+    padding: 0 7px;
+  }
+  .prExport {
+    font-size: 14px;
+  }
+  .prTools .epOk,
+  .prActions .epOk,
+  .epPremiere .prExport {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 650px) {
+  .epPremiere .filmHeader .epSound kbd,
+  .prActions svg,
+  .prTools svg {
+    display: none;
+  }
+  .epPremiere .filmHeader .camGhost {
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+  .prFinish {
+    padding-top: 11px;
+  }
+  .prNotes small {
+    font-size: 11px;
+  }
+  .prNotes p {
+    font-size: 13px;
+  }
+  .prActions {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .prActions .camGhost,
+  .prTools .camGhost {
+    font-size: 13px;
+  }
+  .prTools .epOk,
+  .prActions .epOk,
+  .epPremiere .prExport {
+    height: 38px;
+    min-height: 38px;
+    padding: 0 10px;
+  }
+  .prActions {
+    gap: 0;
+  }
+}
+@media (max-width: 385px) {
+  .prActions .camGhost {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .prActions .epOk {
+    font-size: 12px;
+    padding: 0 7px;
+  }
+  .prTools .camGhost {
+    padding: 0 4px;
+  }
+  .epPremiere .filmHeader .tool {
+    min-width: 29px;
+  }
+}
+@media (max-height: 470px) and (orientation: landscape) {
+  #overlay.epPremiere {
+    --top: 35px;
+  }
+  .prTools,
+  .prActions {
+    gap: 8px;
+  }
+  .prScrub {
+    height: 22px;
+  }
+  .prArea,
+  .prFinish {
+    padding-bottom: max(5px, env(safe-area-inset-bottom));
+  }
+  .prActions {
+    margin-top: 4px;
+  }
+  .prTools .epOk,
+  .prActions .epOk,
+  .epPremiere .prExport,
+  .epPremiere .camGhost {
+    height: 31px;
+    min-height: 31px;
+    font-size: 12px;
+  }
+  .prNotes img,
+  .prTools kbd,
+  .prActions kbd,
+  .prActions svg {
+    display: none;
+  }
+  .prNotes p {
+    font-size: 13px;
+  }
+  .prNotes b {
+    font-size: 14px;
+  }
+  .prFinish {
+    display: flex;
+    gap: 8px;
+    padding-top: 7px;
+  }
+  .prActions {
+    flex-wrap: wrap;
+    max-width: 230px;
+    gap: 4px;
+  }
+  .prActions .camGhost {
+    padding: 0 6px;
+  }
+  .prDialog > section {
+    padding: 16px;
+  }
+  .prDialog h2 {
+    margin: 3px 0 9px;
+    font-size: 23px;
+  }
+  .prDialog section > div {
+    margin: 11px 0;
+    padding: 11px;
+  }
+  .prDialog footer {
+    gap: 6px;
+  }
+}
+
+.prList {
+  display: none;
+}
+@media (max-aspect-ratio: 4/5) {
+  .prWrap .prPhoto {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    aspect-ratio: auto;
+  }
+  .prWrap .prImage canvas {
+    object-fit: cover;
+  }
+  .prArea {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .prArea .prList {
+    order: 3;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3px, 0.6dvh, 7px);
+    margin-top: clamp(6px, 2dvh, 23px);
+  }
+  .prList header,
+  .prList button,
+  .prList button div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .prList header {
+    justify-content: space-between;
+    padding: 7px 0 8px;
+    font-size: 14px;
+  }
+  .prList header span,
+  .prList small {
+    color: #9aa7af;
+    font-size: 11px;
+  }
+  .prList button {
+    border: 1px solid #fff1;
+    border-radius: 9px;
+    height: clamp(28px, 6.1dvh, 59px);
+    background: #ffffff04;
+    line-height: 1.2;
+    padding: 0 15px;
+    color: #d4dde2;
+  }
+  .prList button[aria-pressed='true'] {
+    color: var(--gold);
+    border-color: #ffca7361;
+    background: #ffca7310;
+  }
+  .prList button b {
+    margin-left: auto;
+    font:
+      500 14px Bahnschrift,
+      sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  .prList button strong {
+    font:
+      700 15px Bahnschrift,
+      sans-serif;
+    background: #ffffff1c;
+    width: 25px;
+    height: 25px;
+    line-height: 25px;
+    border-radius: 5px;
+  }
+  .prList button div span {
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) {
+  .prList header {
+    padding: 0;
+  }
+  .prList button {
+    height: 5.65dvh;
+    min-height: 26px;
+  }
+  .prList button strong {
+    height: 21px;
+    line-height: 21px;
+    font-size: 12px;
+  }
+  .prScrub {
+    height: 28px;
+  }
+  .prArea .prList {
+    margin-top: 10px;
+  }
+  .prList button div span,
+  .prList header {
+    font-size: 12px;
+  }
+}

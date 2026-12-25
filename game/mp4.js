@@ -1,6 +1,6 @@
-// Single-track, silent AVC writer for the three-shot contact sheet.
-// The browser supplies length-prefixed access units and the avcC record.
-// Files are bounded to 270 frames. No B frames, edit lists or 64-bit offsets.
+// Fast-start MP4 for local, bounded clips. The two encoders provide AVC
+// access units in decode order (no B pictures) and raw stereo AAC-LC.
+// Keep one sample per chunk: interleaving needs just two 32-bit offset tables.
 const ascii = (s) => new TextEncoder().encode(s)
 const pad = (n) => new Uint8Array(n)
 const u16 = (...xs) => new Uint8Array(xs.flatMap((x) => [x >>> 8, x]))
@@ -18,32 +18,103 @@ const box = (type, ...parts) =>
   concat(u32(8 + parts.reduce((n, p) => n + p.length, 0)), ascii(type), ...parts)
 const full = (type, ...parts) => box(type, u32(0), ...parts)
 const unity = u32(65536, 0, 0, 0, 65536, 0, 0, 0, 1073741824)
-const tick = 3000,
-  timescale = tick * 30
-export function muxAVC(width, height, description, frames) {
-  const count = frames.length,
-    duration = count * tick
-  if (!count || !description?.length) throw Error('Empty AVC stream')
-  const sizes = frames.map((o) => o.data.length)
-  const keys = frames.flatMap((o, i) => (o.key ? [i + 1] : []))
-  if (keys[0] !== 1 || frames.some((o, i) => i && o.timestamp <= frames[i - 1].timestamp))
-    throw Error('Expected closed GOP baseline AVC')
-  const size = sizes.reduce((n, v) => n + v, 0)
-  const ftyp = box('ftyp', ascii('isom'), u32(512), ascii('isomiso2avc1mp41'))
-  const mvhd = full(
-    'mvhd',
-    u32(0, 0, timescale, duration, 65536),
-    u16(256),
-    pad(10),
-    unity,
-    pad(24),
-    u32(2),
+
+const timescale = 90000,
+  rate = 48000,
+  block = 1024
+const dinf = box('dinf', full('dref', u32(1), box('url ', u32(1))))
+const descriptor = (type, ...records) => {
+  const data = concat(...records)
+  if (data.length >= 128) throw Error('Unexpected MPEG-4 descriptor length')
+  return concat(new Uint8Array([type, data.length]), data)
+}
+function aacEntry(audio) {
+  const cfg = audio.description
+  // mp4a.40.2, ISO/IEC 14496-3 AAC-LC, two channels, 48 kHz.
+  if (
+    !cfg ||
+    cfg.length < 2 ||
+    cfg[0] >> 3 !== 2 ||
+    (cfg[0] & 7) * 2 + (cfg[1] >> 7) !== 3 ||
+    ((cfg[1] >> 3) & 15) !== 2
   )
-  const tkhd = box('tkhd', u32(7, 0, 0, 1, 0, duration), pad(16), unity, u32(width * 65536, height * 65536))
-  const mdhd = full('mdhd', u32(0, 0, timescale, duration), u16(0x55c4, 0))
-  const hdlr = full('hdlr', u32(0), ascii('vide'), pad(12), ascii('Campus\0'))
-  const vmhd = box('vmhd', u32(1), pad(8))
-  const dinf = box('dinf', full('dref', u32(1), box('url ', u32(1))))
+    throw Error('Expected 48 kHz stereo AAC-LC')
+  const esds = full(
+    'esds',
+    descriptor(
+      3,
+      u16(2),
+      pad(1),
+      descriptor(
+        4,
+        new Uint8Array([0x40, 0x15, 0, 0x18, 0]),
+        u32(384000, audio.bitrate),
+        descriptor(5, cfg),
+      ),
+      descriptor(6, new Uint8Array([2])),
+    ),
+  )
+  return box('mp4a', pad(6), u16(1), pad(8), u16(2, 16, 0, 0), u32(rate * 65536), esds)
+}
+function track({ id, clock, width = 0, height = 0, entry, frames, step, duration, lead = 0 }) {
+  const sound = id === 2,
+    count = frames.length
+  const keys = sound ? [] : frames.flatMap((o, i) => (o.key ? [i + 1] : []))
+  if (
+    !count ||
+    (!sound && keys[0] !== 1) ||
+    frames.some(
+      (o, i) =>
+        !o.data?.length || !Number.isFinite(o.timestamp) || (i && o.timestamp <= frames[i - 1].timestamp),
+    )
+  )
+    throw Error(sound ? 'Invalid AAC access units' : 'Expected closed GOP baseline AVC')
+  const tkhd = box(
+    'tkhd',
+    u32(7, 0, 0, id, 0, duration),
+    pad(8),
+    u16(0, 0, sound ? 256 : 0, 0),
+    unity,
+    u32(width * 65536, height * 65536),
+  )
+  const edit = sound ? box('edts', full('elst', u32(1, duration, lead, 65536))) : pad(0)
+  const mdhd = full('mdhd', u32(0, 0, clock, count * step), u16(0x55c4, 0))
+  const hdlr = full(
+    'hdlr',
+    u32(0),
+    ascii(sound ? 'soun' : 'vide'),
+    pad(12),
+    ascii(sound ? 'Wild track\0' : 'Campus\0'),
+  )
+  const mh = sound ? full('smhd', pad(4)) : box('vmhd', u32(1), pad(8))
+  const tables = concat(
+    full('stsd', u32(1), entry),
+    full('stts', u32(1, count, step)),
+    sound ? pad(0) : full('stss', u32(keys.length, ...keys)),
+    full('stsc', u32(1, 1, 1, 1)),
+    full('stsz', u32(0, count, ...frames.map((o) => o.data.length))),
+  )
+  const offsets = new Array(count)
+  return {
+    chunks: frames.map((o, i) => ({
+      data: o.data,
+      ms: ((i * step - lead) * 1000) / clock,
+      set: (p) => {
+        offsets[i] = p
+      },
+    })),
+    atoms(offset) {
+      const stbl = box('stbl', tables, full('stco', u32(count, ...offsets.map((x) => x + offset))))
+      const mdia = box('mdia', mdhd, hdlr, box('minf', mh, dinf, stbl))
+      return box('trak', tkhd, edit, mdia)
+    },
+  }
+}
+export function muxAVC(width, height, description, frames, { fps = 30, audio = null } = {}) {
+  const tick = timescale / fps
+  if (!description?.length || !Number.isInteger(tick) || tick <= 0 || frames.length > 1800)
+    throw Error('Invalid AVC stream')
+  const duration = frames.length * tick
   const avc = box(
     'avc1',
     pad(6),
@@ -56,22 +127,51 @@ export function muxAVC(width, height, description, frames) {
     u16(24, 65535),
     box('avcC', description),
   )
-  const tables = concat(
-    full('stsd', u32(1), avc),
-    full('stts', u32(1, count, tick)),
-    full('stss', u32(keys.length, ...keys)),
-    full('stsc', u32(1, 1, count, 1)),
-    full('stsz', u32(0, count, ...sizes)),
-  )
-  const movie = (offset) => {
-    const stbl = box('stbl', tables, full('stco', u32(1, offset)))
-    const mdia = box('mdia', mdhd, hdlr, box('minf', vmhd, dinf, stbl))
-    return box('moov', mvhd, box('trak', tkhd, mdia))
+  const tracks = [
+    track({ id: 1, width, height, entry: avc, clock: timescale, step: tick, frames, duration }),
+  ]
+  if (audio) {
+    const lead = audio.lead ?? 0
+    if (
+      !Number.isInteger(lead) ||
+      lead < 0 ||
+      audio.frames.length > 3000 ||
+      audio.frames.length * block - lead < Math.round((duration * rate) / timescale)
+    )
+      throw Error('Short AAC track')
+    tracks.push(
+      track({
+        id: 2,
+        entry: aacEntry(audio),
+        clock: rate,
+        step: block,
+        frames: audio.frames,
+        lead,
+        duration,
+      }),
+    )
   }
-  const moov = movie(ftyp.length + movie(0).length + 8)
-  return new Blob([ftyp, moov, u32(size + 8), ascii('mdat'), ...frames.map((f) => f.data)], {
-    type: 'video/mp4',
+  const ftyp = box('ftyp', ascii('isom'), u32(512), ascii('isomiso2avc1mp41'))
+  const mvhd = full(
+    'mvhd',
+    u32(0, 0, timescale, duration, 65536),
+    u16(256),
+    pad(10),
+    unity,
+    pad(24),
+    u32(tracks.length + 1),
+  )
+  const movie = (start) => box('moov', mvhd, ...tracks.map((t) => t.atoms(start)))
+  const parts = tracks.flatMap((t) => t.chunks).sort((a, b) => a.ms - b.ms)
+  let size = 0
+  const data = parts.map((p) => {
+    p.set(size)
+    size += p.data.length
+    return p.data
   })
+  const start = ftyp.length + movie(0).length + 8
+  if (start + size >= 2 ** 32) throw Error('Movie too large')
+  return new Blob([ftyp, movie(start), u32(size + 8), ascii('mdat'), ...data], { type: 'video/mp4' })
 }
 
 // The presentation clock is independent of GPU load, timers and display FPS.
