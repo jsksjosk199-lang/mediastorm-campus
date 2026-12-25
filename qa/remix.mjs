@@ -17,7 +17,25 @@ await t.execute(async (t) => {
   await t.tap('cam:grade:3')
   await t.tap('cam:bars')
   assert.equal(await t.hit('e'), 'epShow')
+  await t.tap('cam:sit')
+  const view = () =>
+    t.eval(() => {
+      const h = game.unit.house
+      return [h.center, h.target, game.unit.first, h.actors.filter((a) => a.actor.group.visible).length]
+    })
+  assert.deepEqual(await view(), [true, 0, 0, 4])
+  await t.tap('cam:editor')
+  await t.tick(1.53)
+  assert.deepEqual(await view(), [true, -1, 0, 4])
+  await t.hit('z')
+  await t.tick(1.53)
+  assert.deepEqual(await view(), [true, 1, 1, 4])
+  assert.ok(await t.eval(() => game.camera.position.z > 39.222))
+  await t.tap('cam:front')
+  assert.deepEqual(await view(), [true, 0, 1, 4])
   await t.tick(20.5)
+  assert.equal(await t.eval(() => game.unit.house.speaker), 1)
+  assert.equal(await page.locator('.prSeat').isVisible(), false)
   for (let i = 0; i < 4; i++) {
     await t.tap('cam:ask')
     const visible = await t.eval(() => {
@@ -28,6 +46,8 @@ await t.execute(async (t) => {
     })
     assert.ok(visible)
   }
+  await t.hit('e')
+  assert.deepEqual(await view(), [true, 0, 1, 4])
   await t.hit('d')
   const link = await page.locator('.cutCopy input').inputValue()
   assert.ok(link.startsWith('https://jsksjosk199-lang.github.io/mediastorm-campus/#reel-'))
@@ -59,7 +79,12 @@ await t.execute(async (t) => {
   assert.equal(await t.eval(() => game.mode), 'epEdit')
   await t.tap('cam:join:0')
   await t.tap('cam:lock')
+  await t.tap('cam:sit')
+  await t.eval(() => (game.p.settings.reduce = true))
+  await t.tap('cam:editor')
+  assert.equal(await t.eval(() => game.unit.house.gaze()), -1)
   await t.tick(18)
+  assert.equal(await t.eval(() => game.unit.house.speaker), 0)
   await t.hit('Escape')
   assert.equal(await save(), before)
   await t.hit('i')
