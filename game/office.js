@@ -6,6 +6,8 @@ import { expression, mouthCue } from './expression.js'
 import { keyboardHands } from './hands.js'
 import { deskProfiles, setFace } from './complexion.js'
 import { shareLevels } from './detail-level.js'
+import { deskStyle, hiddenPart, noGlasses } from './desk-style.js'
+import { sculptDesk } from './likeness.js'
 import { plantSoles } from './seating.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
@@ -91,7 +93,7 @@ const desks = [
     -14,
     4.5,
     -9,
-    8,
+    5,
     0x625757,
     '方川',
     '导演助理',
@@ -175,7 +177,7 @@ const desks = [
     27,
     0,
     -12,
-    3,
+    12,
     0x5f6468,
     '齐远',
     '剪辑',
@@ -185,8 +187,12 @@ const desks = [
   ],
 ]
 // Leave the camera, apron, radio and field straps off a seated body.
+// Each desk has a different wardrobe and head silhouette. The last one
+// uses the lighting rig, built before any changes to the player's jacket.
+export const deskWardrobes = desks.map((d) => (d[3] === 12 ? 3 : d[3] + 6))
+
 // Filter each LOD separately; the base remains read-only for the standing rig.
-function deskIndex(mesh, source) {
+function deskIndex(mesh, source, person) {
   const g = mesh.geometry,
     src = source.geometry.index.array
   const removed = g.attributes.textile
@@ -199,7 +205,8 @@ function deskIndex(mesh, source) {
     const last = read + count
     const start = write
     for (; read < last; read += 3) {
-      if (Math.round(8 * removed.getW(src[read])) === 5) continue
+      const v = src[read]
+      if (hiddenPart(person, Math.round(8 * removed.getW(v)), v, source.userData.styleParts)) continue
       index[write++] = src[read]
       index[write++] = src[read + 1]
       index[write++] = src[read + 2]
@@ -214,10 +221,12 @@ function deskIndex(mesh, source) {
 }
 function sharedModel(actor, tint, index) {
   const mesh = clone(actor.mesh)
+  if (noGlasses(index)) mesh.getObjectByName('Spectacles')?.removeFromParent()
   const base = actor.mesh.geometry,
     g = new T.BufferGeometry()
   for (const [k, a] of Object.entries(base.attributes))
-    g.setAttribute(k, k === 'color' || k === 'follicle' ? a.clone() : a)
+    g.setAttribute(k, ['color', 'follicle', 'position', 'normal'].includes(k) ? a.clone() : a)
+  sculptDesk(g.attributes.position, g.attributes.normal, index, actor.look.f)
   if (actor.gripLight) g.setAttribute('occlusion', actor.gripLight.rest)
   mesh.userData.skinProfile = deskProfiles[index]
   setFace(deskProfiles[index], mesh.userData.faceRange, g.attributes.follicle.array)
@@ -253,12 +262,15 @@ function sharedModel(actor, tint, index) {
       a.setXYZ(i, d.r * r, d.g * r, d.b * r)
   }
   mesh.geometry = g
-  deskIndex(mesh, actor.mesh)
+  deskStyle(g, index, actor.mesh.userData.styleParts)
+  delete mesh.userData.packedCounts
+  deskIndex(mesh, actor.mesh, index)
   mesh.boundingSphere = new T.Sphere(V(0, 0.87, 0.15), 0.974)
   return mesh
 }
-export function occupants(scene, staff, root) {
+export function occupants(scene, staff, root, player) {
   const chairs = []
+  const wardrobe = [...player, ...staff.map((person) => person.actor)]
   scene.traverse((o) => chairs.push(...(o.userData.workSeats || [])))
   const seated = []
   for (let i = 0; i < desks.length; i++) {
@@ -269,7 +281,7 @@ export function occupants(scene, staff, root) {
     const chair = valid[0]
     if (!chair || dist(chair, { x, z }) > 3.95) continue
     chairs.splice(chairs.indexOf(chair), 1)
-    const src = staff[avatar].actor
+    const src = wardrobe[deskWardrobes[i]]
     const mesh = sharedModel(src, coat, i)
     const bones = Object.fromEntries(mesh.skeleton.bones.map((b) => [b.name, b]))
     const group = new T.Group()

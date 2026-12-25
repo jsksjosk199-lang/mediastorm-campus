@@ -1,6 +1,7 @@
 import { T } from './kit.js'
 import { passes, printUV } from './press-pass.js'
 import { eyeData } from './cornea.js'
+import { tailor, cotton } from './tailor.js'
 import { lightPortrait } from './portrait-light.js'
 import { bytes } from './rig.js'
 import cuts from './art/textiles.json'
@@ -138,6 +139,7 @@ float spread=max(footprint.x,max(footprint.y,footprint.z));
 float micro=1.-smoothstep(.38,2.6,spread);
 float grain=micro*mottling(floor(mm*1.81));
 float nail=0.;
+float clothHeight=0.;
 vec2 weft=vec2(0.);
 float combShift=0.;
 if(part==8.){
@@ -177,6 +179,7 @@ if(part==8.){
   }
   vec3 tint=(texel-mean)*.26;
   diffuseColor.rgb*=dye*dye*(1.+tint+grain*.12);
+  ${cotton}
  } else if(part==0. && vSurface.z>.916) {
   float u=atan(mm.x,mm.z-13.);
   float h=mm.y-1642.-.052*(mm.z-13.)-.047*mm.x;
@@ -340,8 +343,38 @@ mat.onBeforeCompile = (s) => {
   lightPortrait(s)
 }
 mat.customProgramCacheKey = () => 'crew-surface/2'
+
+// Only the portrait softbox needs a live shadow. Treat the hair card
+// cutouts like the colour pass and let light pass through the clear glass.
+export function portraitCaster() {
+  const mat = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking, side: T.DoubleSide })
+  mat.onBeforeCompile = (s) => {
+    s.uniforms.hairCoverage = { value: fibres }
+    s.vertexShader =
+      'attribute vec4 textile;attribute vec4 follicle;attribute vec2 occlusion;varying vec4 makeup;varying vec2 fine;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nmakeup=textile;fine=vec2(follicle.w,occlusion.y);',
+      )
+    s.fragmentShader =
+      'uniform sampler2D hairCoverage;varying vec4 makeup;varying vec2 fine;\n' +
+      s.fragmentShader.replace(
+        '#include <alphatest_fragment>',
+        `
+      float part=floor(makeup.w*8.+.5);
+      if(part==6.&&(texture2D(hairCoverage,makeup.xy).a<.26||fine.y<.45))discard;
+      if(part==6.&&fine.x<.435)discard;
+      if(part==3.)discard;
+      #include <alphatest_fragment>
+      `,
+      )
+  }
+  return mat
+}
+
 export function finishSkin(m, a, mesh) {
   mesh.geometry.userData.faceOffset = m.cheeks
+  mesh.userData.styleParts = m.styleParts
   const uv = new Uint16Array(bytes(a.f ? atlas.female : atlas.male))
   const surface = new Uint16Array(m.n * 4)
   for (const [start, end, type] of m.surfaces) {
@@ -376,6 +409,7 @@ export function finishSkin(m, a, mesh) {
     }
   const mature = a.id === 'gao' || a.id === 'yan' || a.id === 'li' || (a.style === 3 && !a.id)
   atlasUV(m, mesh, a)
+  tailor(m, mesh.geometry.attributes.follicle.array)
   eyeData(m, mesh.geometry, a, surface)
   printUV(m, mesh.geometry.attributes.follicle)
   if (m.fringe?.trim) {

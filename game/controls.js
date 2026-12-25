@@ -195,9 +195,11 @@ export class Controls {
         if (!e.repeat) action('sound')
         return
       }
+      if (G.booth) return G.booth.keydown(e)
       if (G.mode === 'drive') return G.drive.keydown(e)
       let act = keyActions[code]
       if (code === 'KeyI' && G.mode === 'play' && !G.flight) act = 'ep:book'
+      if (code === 'F2' && ['play', 'chat', 'deskChat'].includes(G.mode) && !G.flight) act = 'headshot'
       if (code === 'KeyJ' && G.mode === 'play' && !G.flight) act = 'drive'
       if (G.mode === 'photo' && code === 'KeyV') act = 'aperture'
       if (G.mode === 'photo' && code === 'KeyQ' && G.iris?.f) act = 'af'

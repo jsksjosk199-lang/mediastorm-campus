@@ -1,0 +1,700 @@
+/* The part of the WebGL canvas beneath the proof stays visible. */
+.newPass {
+  gap: 5px;
+  color: #ffda92;
+  border: 1px solid #ffda9257;
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.newPass:hover {
+  background: #ffc0532b;
+}
+@media (max-width: 610px) {
+  .chat .who {
+    padding-right: 37px;
+    gap: 5px;
+  }
+  .chat .who small {
+    display: none;
+  }
+}
+.sitting #shade {
+  display: none;
+}
+#overlay.badgeRoom {
+  --coal: #15191c;
+  --ivory: #fff7e8;
+  --accent: #ffd591;
+  --line1: #ffffff29;
+  --layout: min(88vw, 1080px);
+  --well: min(56vw, calc(77dvh * 0.8), 610px);
+  color: var(--ivory);
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: var(--layout);
+  overflow: hidden;
+  justify-items: center;
+  padding-top: max(14px, env(safe-area-inset-top));
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.badgeRoom button {
+  font-size: 14px;
+  min-height: 40px;
+  min-width: 40px;
+  border-radius: 10px;
+}
+@media (hover: hover) {
+  .badgeRoom button:hover {
+    background: #ffffff15;
+    filter: brightness(1.08);
+  }
+}
+.badgeRoom :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.badgeRoom button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #ffc87a1b;
+}
+.idBar,
+.idDesk,
+.idConsole,
+.idHead,
+.idSteps,
+.idBar > span,
+.idLive,
+.idPeople,
+.idTurn,
+.idGels,
+.idButtons,
+.idPrint,
+.idSave,
+.idSubject > div,
+.idFoot,
+.idPick > div:first-child {
+  display: flex;
+  align-items: center;
+}
+.idBar,
+.idDesk {
+  width: 100%;
+  justify-content: space-between;
+}
+.idBar {
+  z-index: 1;
+  padding: 0 0 clamp(8px, 1.45dvh, 20px);
+  border-bottom: 1px solid var(--line1);
+  color: #cdd0cf;
+}
+.idBar > span {
+  gap: 10px;
+  letter-spacing: 0.12em;
+  font-size: 13px;
+}
+.idBar strong {
+  font-size: 16px;
+  color: var(--ivory);
+  letter-spacing: 0.14em;
+}
+.idBar svg:first-child {
+  color: var(--accent);
+}
+.idBar i {
+  width: 16px;
+  height: 1px;
+  background: var(--line1);
+}
+.idBar button {
+  color: var(--ivory);
+  padding-left: 12px;
+  padding-right: 12px;
+  background: #ffffff0a;
+}
+.idDesk {
+  gap: clamp(22px, 5vw, 96px);
+  position: relative;
+  justify-content: center;
+  min-height: 0;
+  height: 100%;
+}
+.idStage {
+  flex: 0 1 var(--well);
+  min-width: 0;
+}
+.idWindow {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/5;
+  box-shadow: 0 0 0 300vmax var(--coal);
+  touch-action: none;
+  cursor: grab;
+  isolation: isolate;
+  overflow: hidden;
+}
+.idWindow.dragging {
+  cursor: grabbing;
+}
+.idWindow.done {
+  cursor: default;
+}
+.idWindow:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid #ffffff21;
+  pointer-events: none;
+}
+.idProof,
+.idProof canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.idInfo,
+.idHelp {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  padding: 4.5%;
+  pointer-events: none;
+  display: flex;
+  transition: opacity 0.25s;
+}
+.idInfo {
+  top: 0;
+  justify-content: space-between;
+  color: white;
+  text-shadow: 0 1px 4px #0d161d8a;
+  font: 600 13px var(--num);
+  letter-spacing: 0.05em;
+}
+.idInfo small {
+  font: 500 12px var(--font);
+}
+.idWindow.done .idInfo,
+.idWindow.done .idHelp,
+.idWindow.touchedLight .idHelp {
+  opacity: 0;
+}
+.idHelp {
+  bottom: 0;
+  justify-content: center;
+}
+.idHelp span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 30px;
+  background: #111a20ac;
+  backdrop-filter: blur(9px);
+  font-size: 13px;
+}
+#idSun {
+  position: absolute;
+  pointer-events: none;
+  color: var(--accent);
+  background: #262017a9;
+  border-radius: 100%;
+  border: 1.5px solid currentColor;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  display: grid;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.18s;
+  box-shadow: 0 2px 4px #0004;
+}
+.idWindow.dragging:not(.done) #idSun {
+  opacity: 1;
+}
+.idConsole {
+  color: #c1c5c8;
+  flex: 0 0 clamp(340px, 31vw, 416px);
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(12px, 3.7dvh, 44px);
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+.idConsole button {
+  color: #e9ebe9;
+}
+.idHead {
+  gap: 14px;
+}
+#idBadge,
+#idBadge img {
+  width: 58px;
+  height: 58px;
+  background: #384044;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.idSubject {
+  flex: 1;
+}
+.idSubject > div {
+  gap: 9px;
+}
+.idSubject b {
+  font-size: clamp(22px, 1.9vw, 32px);
+  color: var(--ivory);
+  letter-spacing: 0.04em;
+}
+#idRoll {
+  font: 500 13px var(--num);
+  color: #e2d4ba;
+  letter-spacing: 0.06em;
+  margin-top: 5px;
+}
+.idSubject small {
+  display: block;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.idSteps {
+  gap: 5px;
+}
+.idSteps button,
+.idButtons > button:not(.idPrimary),
+#idSmile[aria-pressed='false'],
+.idSave button {
+  border: 1px solid var(--line1);
+}
+.idLive,
+.idPrint {
+  align-items: stretch;
+  flex-direction: column;
+  gap: clamp(13px, 2.8dvh, 28px);
+}
+.idPeople {
+  gap: 6px;
+}
+.idPeople span {
+  flex: 1;
+}
+.idPeople button {
+  padding: 0 11px;
+}
+.idPeople > button:first-child {
+  color: #e0e2e3;
+  gap: 6px;
+  padding-left: 3px;
+}
+.idGels {
+  gap: 4px;
+  border-radius: 12px;
+  padding: 4px;
+  background: #07080969;
+  border: 1px solid #ffffff12;
+}
+.idGels button {
+  flex: 1;
+  border-radius: 9px;
+  min-height: 41px;
+}
+.idGels button[aria-pressed='true'] {
+  box-shadow: 0 2px 3px #0002;
+}
+.idTurn {
+  gap: 11px;
+}
+.idTurn label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+#idTurn {
+  appearance: auto;
+  background: none;
+  min-width: 44px;
+  flex: 1;
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 30px;
+  touch-action: none;
+  margin: 0;
+}
+#idAngle {
+  font-size: 13px;
+  text-align: center;
+  min-width: 44px;
+  color: #f9f1df;
+}
+#idSmile {
+  padding: 0 12px;
+  gap: 5px;
+  min-height: 37px;
+}
+.idButtons,
+.idSave {
+  gap: 10px;
+}
+.idButtons > button {
+  padding: 0 16px;
+  height: 54px;
+  border-radius: 15px;
+}
+.idButtons > .idPrimary {
+  font-weight: 700;
+  background: var(--accent);
+  color: #281b0c;
+  letter-spacing: 0.04em;
+  flex: 1;
+  font-size: 16px;
+  gap: 10px;
+}
+.idPrimary i {
+  width: 19px;
+  height: 19px;
+  box-shadow: inset 0 0 0 2px #ffdc98;
+  border: 2px solid #3c2c19;
+  border-radius: 100%;
+  background: #3c2c19;
+}
+.idPrimary kbd {
+  box-shadow: none;
+  border: 1px solid #281b0c61;
+  color: #392816;
+  background: none;
+}
+.idSave button {
+  flex: 1;
+  height: 46px;
+}
+.idFoot {
+  gap: 5px;
+  min-height: 30px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #b6bebb;
+}
+#idReset {
+  min-height: 32px;
+  font-size: 12px;
+  color: #f6d8a2;
+  flex: none;
+}
+#idLink {
+  user-select: text;
+  background: #21272d;
+  color: white;
+  padding: 6px;
+  border: 1px solid var(--line1);
+  width: 100%;
+  border-radius: 6px;
+}
+#idPreview {
+  font-size: 14px;
+  padding: 10px 0;
+}
+.idPick {
+  position: absolute;
+  inset: auto -3% 0 auto;
+  z-index: 1;
+  width: 106%;
+  padding: 12px 14px 17px;
+  border: 1px solid var(--line1);
+  background: #20272cfb;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px #0007;
+}
+.idPick > div:first-child {
+  justify-content: space-between;
+  padding: 0 7px 6px;
+  color: var(--ivory);
+}
+.idGrid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  overflow-y: auto;
+  max-height: min(64dvh, 504px);
+  scrollbar-width: thin;
+  padding: 4px;
+  overscroll-behavior: contain;
+}
+.idGrid button {
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  padding: 7px 1px 6px;
+  min-width: 0;
+  letter-spacing: -0.04em;
+}
+.idGrid img {
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+@media (max-height: 600px) and (orientation: landscape), (max-width: 859px) and (orientation: landscape) {
+  #overlay.badgeRoom {
+    --well: min(44vw, calc((100dvh - 82px) * 0.8));
+    --layout: 95vw;
+    padding-top: 5px;
+    padding-bottom: 6px;
+  }
+  .idBar {
+    padding-bottom: 3px;
+  }
+  .idConsole {
+    flex: 0 0 clamp(282px, 45vw, 351px);
+    gap: 10px;
+  }
+  .idDesk {
+    gap: clamp(14px, 3vw, 30px);
+  }
+  .idLive,
+  .idPrint {
+    gap: 10px;
+  }
+  .idHead {
+    gap: 10px;
+  }
+  .idSubject b {
+    font-size: 18px;
+  }
+  .idSubject small {
+    margin-top: 2px;
+    font-size: 12px;
+  }
+  .idPick {
+    inset: auto 0 0 auto;
+    width: 100%;
+    padding: 5px 8px 10px;
+  }
+  #idBadge,
+  #idBadge img {
+    width: 46px;
+    height: 46px;
+  }
+  .badgeRoom button {
+    min-height: 34px;
+    min-width: 34px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .idButtons button {
+    height: 42px;
+    padding: 0 12px;
+    border-radius: 10px;
+  }
+  .idPeople button {
+    padding: 0 7px;
+  }
+  .idTurn {
+    gap: 8px;
+  }
+  .idFoot {
+    min-height: 19px;
+    font-size: 11px;
+  }
+  #idReset {
+    min-height: 23px;
+  }
+  .idGrid button {
+    font-size: 11px;
+  }
+  .idGels {
+    padding: 2px;
+  }
+  .idHelp span {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .idPrimary kbd {
+    display: none;
+  }
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  .idConsole,
+  .idPrint,
+  .idLive {
+    gap: 5px;
+  }
+  .idSteps button,
+  .idGels button,
+  #idSmile,
+  .idPeople button {
+    min-height: 30px;
+  }
+  .idFoot {
+    min-height: 17px;
+  }
+  .idBar {
+    padding-bottom: 0;
+  }
+  .idWindow .idHelp {
+    display: none;
+  }
+  .idButtons > button {
+    height: 37px;
+  }
+  .idPick > div:first-child {
+    padding-bottom: 0;
+  }
+  .idGrid {
+    max-height: 58dvh;
+  }
+}
+@media (max-aspect-ratio: 10/11), (max-width: 859px) and (orientation: portrait) {
+  #overlay.badgeRoom {
+    --layout: min(91vw, 490px);
+    --well: min(
+      var(--layout),
+      calc((100dvh - 398px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) * 0.8)
+    );
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .idBar {
+    padding-bottom: 5px;
+  }
+  .idBar button {
+    min-height: 36px;
+  }
+  .idDesk {
+    flex-direction: column;
+    gap: clamp(12px, 2.2dvh, 24px);
+  }
+  .idStage {
+    width: var(--well);
+    flex: none;
+  }
+  .idConsole {
+    width: 100%;
+    flex: none;
+    gap: 11px;
+  }
+  .idHead {
+    gap: 10px;
+  }
+  .idSubject b {
+    font-size: 22px;
+  }
+  .idSubject small {
+    font-size: 13px;
+    margin-top: 0;
+  }
+  #idBadge,
+  #idBadge img {
+    width: 47px;
+    height: 47px;
+  }
+  .idPick {
+    inset: auto 0 0;
+    width: 100%;
+  }
+  .idPeople button {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .idGels button {
+    min-height: 35px;
+    font-size: 13px;
+  }
+  .idGels {
+    padding: 3px;
+  }
+  .idLive,
+  .idPrint {
+    gap: 10px;
+  }
+  .idButtons button {
+    height: 48px;
+    border-radius: 13px;
+  }
+  .idPrimary kbd {
+    display: none;
+  }
+  .idFoot {
+    min-height: 26px;
+    font-size: 11px;
+  }
+  #idReset {
+    font-size: 12px;
+    min-height: 24px;
+  }
+  .idTurn {
+    gap: 8px;
+  }
+  .idHelp span {
+    font-size: 12px;
+  }
+  .idGrid button {
+    font-size: 12px;
+  }
+  .idPrint {
+    min-height: 189px;
+    justify-content: center;
+    gap: 16px;
+  }
+}
+@media (max-height: 719px) and (orientation: portrait) {
+  #overlay.badgeRoom {
+    --well: min(
+      var(--layout),
+      calc((100dvh - 335px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) * 0.8)
+    );
+  }
+  .idWindow .idHelp span {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  .idSubject b {
+    font-size: 19px;
+  }
+  .idSubject small {
+    font-size: 12px;
+  }
+  .idDesk {
+    gap: 10px;
+  }
+  .idHead {
+    gap: 9px;
+  }
+  .idFoot {
+    min-height: 22px;
+  }
+  .idBar {
+    padding-bottom: 2px;
+  }
+  .idLive,
+  .idConsole {
+    gap: 6px;
+  }
+  .idGels button,
+  .idPeople button,
+  #idSmile,
+  .idSteps button {
+    min-height: 31px;
+  }
+  .idGels {
+    padding: 2px;
+  }
+  .idButtons button {
+    height: 41px;
+  }
+  .idButtons,
+  .idSave {
+    gap: 7px;
+  }
+  .idPrint {
+    min-height: 167px;
+  }
+  .idInfo small {
+    font-size: 10px;
+  }
+  .idGrid button {
+    font-size: 11px;
+  }
+}

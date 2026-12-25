@@ -1,3 +1,4 @@
+import { portraitRoll } from './sitting-spec.js'
 import { decodeEpisode } from './episode-spec.js'
 // Local save cards. Only whitelisted, bounded progress reaches the UI.
 import { roles, places, people, reels, briefs } from './data.js'
@@ -38,6 +39,7 @@ const init = () => ({
   cut: null,
   released: false,
   outfits: {},
+  headshots: [],
   settings: {
     quality: 1,
     look: 1,
@@ -132,6 +134,7 @@ export function normalize(data, strict = false) {
     cfg = isObject(data.settings) ? data.settings : {}
   const person = (id) => people.some((person) => person.id === id)
   p.met = safe(data.met, person)
+  p.headshots = portraitRoll(data.headshots)
   p.buddy = p.met.includes(data.buddy) ? data.buddy : null
   p.meals = safe(Array.isArray(data.meals) ? data.meals : [], (id) => p.met.includes(id))
   p.partners = safe(Array.isArray(data.partners) ? data.partners : [], (id) => p.met.includes(id))

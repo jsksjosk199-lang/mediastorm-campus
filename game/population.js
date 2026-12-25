@@ -284,7 +284,7 @@ export function populate(scene, renderer, badges = null, ground = null) {
   for (let [i, p] of staff.entries()) p.actor = cast[roles.length + i]
   const cat = kitten()
   root.add(cat.r)
-  const co = occupants(scene, staff, root)
+  const co = occupants(scene, staff, root, player)
   // Render a separate contact sheet for the desk workers in their own
   // clothes, using the same neutral pose as the field team badges.
   if (badges && co.seated.every((o) => badges[o.id])) {

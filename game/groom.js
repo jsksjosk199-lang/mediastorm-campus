@@ -139,7 +139,10 @@ export function hairstyle(m, a, top) {
   }
   m.use('head')
   flyaways(m, a, top, cut)
+  const hat = m.n
   if (a.beanie) knit(m, a, top, deep + 77)
   else if (cap) baseball(m, a, top, deep + 77)
+  const ears = m.n
   if (style === 5) monitor(m, a, top, deep + 77)
+  m.styleParts = [roots, hat, ears, m.n]
 }

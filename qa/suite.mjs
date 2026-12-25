@@ -31,6 +31,8 @@ const tests = {
   'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,
+  'id-room': {},
+  'id-room:touch': mobile,
   'seated-cast': {},
   'seated-cast:touch': { ...mobile, ACTION: '1' },
   live: {},

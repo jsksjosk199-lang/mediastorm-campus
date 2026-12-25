@@ -1,5 +1,9 @@
 import { icon } from './icons.js'
 import { passes } from './press-pass.js'
+import { BadgeRoom } from './id-room.js'
+import { readPose, subjectIndex, firstPose } from './sitting-spec.js'
+import { restoreHeadshots } from './headshots.js'
+import { PortraitSet } from './portrait-set.js'
 import { acceptFilms } from './ep-invite.js'
 import { Episode } from './episode.js'
 import { syncLibrary } from './issuer.js'
@@ -51,6 +55,7 @@ export class Game extends Stage {
       if (roles[i] && Number.isSafeInteger(col) && col > 0 && col <= 0xffffff) this.colorPlayer(+i, col)
     }
     if (Object.values(this.p.outfits).some(Boolean)) this.population.refreshBadges()
+    restoreHeadshots(this)
     this.restoreBuddy()
     syncLibrary(this)
     this.hud = new HUD(this, this.p)
@@ -102,6 +107,7 @@ export class Game extends Stage {
     this.lastSave = this.t
   }
   open(name) {
+    this.booth?.dispose()
     this.leaveEpisode()
     this.glass?.dispose()
     document.body.classList.remove('stillBare')
@@ -166,6 +172,11 @@ export class Game extends Stage {
   }
   frame(dt, rawDt = dt) {
     if (this.lost) return
+    if (this.booth) {
+      this.booth.tick()
+      this.sound.update(dt)
+      return
+    }
     this.measure(rawDt)
     if (this.unit) {
       this.unit.tick(dt)
@@ -523,6 +534,11 @@ export class Game extends Stage {
       return
     }
     try {
+      if (this.booth && key !== 'fullscreen') return this.booth.command(key, arg)
+      if (key === 'headshot' && (m === 'chat' || m === 'deskChat' || (m === 'play' && !this.flight))) {
+        const subject = m === 'chat' ? this.speaker : m === 'deskChat' ? this.deskMate : null
+        return new BadgeRoom(this, firstPose(subjectIndex(subject)), subject)
+      }
       if (m === 'drive' && key !== 'fullscreen')
         return this.drive.action(key === 'unit' ? arg : key === 'close' ? 'leave' : null)
       if (key === 'drive' && (m === 'play' || m === 'help') && !this.flight) return new Drive(this).start()
@@ -698,6 +714,7 @@ export async function boot() {
       window.game = game
       window.debugGame = {
         passes,
+        PortraitSet,
         setCrewTier,
         setPortraitDetail,
         roles,
@@ -753,6 +770,8 @@ export async function boot() {
       if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }
     acceptFilms(game)
+    const portrait = readPose(location.hash)
+    if (portrait) new BadgeRoom(game, portrait)
     document.body.dataset.ok = '1'
     $('boot').classList.add('ready')
     if (game.manual) $('boot').remove()

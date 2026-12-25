@@ -92,7 +92,8 @@ if(abs(textile.w-.375)<.015){
   vec3 viewInSkull=normalize(toward*mat3(modelViewMatrix)*skull);
   vDress=vec3(localEye.xy-gaze.xy,textile.x*8.58905)*.001;
   vPlate=vec4(localEye.xy,localEye.z+top.y*min(1.,(height+.48)/12.4),localEye.w-bottom.y*min(1.,height/5.));
-  vEyeKey=normalize(vec3(-.62,.656,.431)*mat3(modelMatrix)*skull).xy;
+  vec3 keyDirection=mix(vec3(-.62,.656,.431),studioKey.xyz,studioKey.w);
+  vEyeKey=normalize(keyDirection*mat3(modelMatrix)*skull).xy;
   vSurface.xy=viewInSkull.xy;
   vSurface.z=textile.y;
   scalp=textile.z*2.-1.;
@@ -106,6 +107,7 @@ vec3 cornealLight=vec3(0.);
 if(part==3.){
   float radius=mm.z;
   vec2 p=mm.xy;
+  p.x+=studioKey.w*scalp*.245;
   vec2 ray=vSurface.xy;
   vec3 toEye=normalize(vec3(ray,sqrt(max(.001,1.-dot(ray,ray)))));
   // Fit a spherical tear film over a recessed iris. Intersect the ray
@@ -164,7 +166,8 @@ if(part==3.){
   // in the moving corneal normal. The window direction is fixed in world space.
   vec3 bounce=reflect(-toEye,capNormal);
   float delta=clamp(spread/rho,.009,.362);
-  vec2 windowUV=bounce.xy-vec2(-.387,.462)-vEyeKey*vec2(.179,.188);
+  vec2 room=vec2(-.387,.462)+vEyeKey*vec2(.179,.188);
+  vec2 windowUV=bounce.xy-mix(room,vEyeKey*.87,studioKey.w);
   vec2 panels=abs(windowUV+vec2(.077*windowUV.y,0.));
   float borderDistance=max(panels.x*.72,panels.y);
   float windowShape=(1.-smoothstep(.109-.42*delta,.133+1.23*delta,borderDistance));

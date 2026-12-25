@@ -5,7 +5,7 @@ const { actors, createActor, keyboardHands } = await castSource('bake/keys')
 const pt = new Vector3()
 const rows = []
 const stats = []
-for (const desc of actors.slice(6)) {
+for (const desc of actors.slice(6).concat(actors[3])) {
   const a = createActor(desc)
   const { mesh, b } = a
   const t = a.look.tall
@@ -44,7 +44,7 @@ for (const desc of actors.slice(6)) {
     stats.push(minimum)
   }
   rows.push([
-    desc.id,
+    desc.id || desc.en,
     t,
     contact,
     low.map((v) => Math.round(v * 1e3)),

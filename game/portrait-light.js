@@ -1,3 +1,4 @@
+import { ribbed } from './tailor.js'
 import { T } from './kit.js'
 
 // Each pass uses the same pose, BRDF and campus light probes. Extra terms are
@@ -124,6 +125,7 @@ if(detail>0. && directLight.visible){
 `
 
 const localNormal = `
+${ribbed}
 if(detail>.05 && (part==1. || part==7.)){
   vec3 grad=vec3(mottling(floor(mm*1.51)),mottling(floor(mm*1.51)+7.23),mottling(floor(mm*1.51)-12.8));
   float relief=part==1.?.058:.112;
@@ -148,18 +150,22 @@ const optical = `
 const direct =
   'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );'
 const lights = T.ShaderChunk.lights_fragment_begin.replaceAll(direct, direct + '\n' + extra)
+// The set lends its key to the corneal reflections for one render pass.
+export const softboxDirection = { value: new T.Vector4(0, 0, 0, 0) }
 const level = { value: 1 }
 export function setPortraitDetail(value) {
   level.value = value
 }
 export function lightPortrait(s) {
   s.uniforms.portraitDetail = level
+  s.uniforms.studioKey = softboxDirection
+  s.vertexShader = 'uniform vec4 studioKey;\n' + s.vertexShader
   s.vertexShader = s.vertexShader.replace(
     '#include <skinning_vertex>',
     '#include <skinning_vertex>\n' + optic,
   )
   s.fragmentShader =
-    'uniform float portraitDetail;\n' +
+    'uniform float portraitDetail;uniform vec4 studioKey;\n' +
     s.fragmentShader
       .replace('#include <alphatest_fragment>', features + '\n#include <alphatest_fragment>')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + localNormal)

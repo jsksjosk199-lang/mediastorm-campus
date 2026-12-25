@@ -32,6 +32,7 @@ export async function castSource(folder, includeScene = false) {
       contents: [
         "export {speak,mouthCue} from './game/articulation.js'",
         "export {createActor} from './game/actors.js'",
+        "export {deskWardrobes} from './game/office.js'",
         "export {keyboardHands,lapHands} from './game/hands.js'",
         "export {plantSoles} from './game/seating.js'",
         "export {roles,people} from './game/data.js'",

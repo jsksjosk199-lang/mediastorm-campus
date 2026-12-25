@@ -2,7 +2,7 @@ import { canvas, texture, txt, en, cn, T } from './kit.js'
 import { people, roles } from './data.js'
 
 // Small printed passes share the same atlas and avatar rig as the roster.
-// Only the player portraits need repainting after a visit to the fitting room.
+// A fitting repaints the players. A sitting only changes the selected badge.
 const width = 192,
   height = 250,
   cols = 6,
@@ -14,7 +14,7 @@ if (passes) passes.flipY = false
 const ctx = sheet?.getContext('2d')
 const crew = [...roles, ...people]
 const number = (a) => crew.findIndex((d) => (a.en ? d.en === a.en : d.id === a.id))
-export function printPass(a, image) {
+export function printPass(a, image, sitting = false) {
   if (!ctx || a.desk) return
   const n = number(a)
   if (n < 0) return
@@ -38,7 +38,8 @@ export function printPass(a, image) {
     g.beginPath()
     g.rect(12, 60, 76, 104)
     g.clip()
-    g.drawImage(image, -21, 59, 142, 142)
+    if (sitting) g.drawImage(image, 8, 60, 84, 105)
+    else g.drawImage(image, -21, 59, 142, 142)
     g.restore()
   }
   txt(g, name, 101, 83, 23, '#151f22', 'left', cn, 700, 82)
