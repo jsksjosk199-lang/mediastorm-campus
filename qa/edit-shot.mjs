@@ -118,11 +118,47 @@ await q.execute(async (t) => {
     await wait(() => game.mode === 'desk' && game.editShot.stage === 'live')
   } else await tap('nextTake')
   await wait(() => !game.editShot.take.clip && game.editShot.stage === 'live')
+  if (mobile) {
+    const client = await p.context().newCDPSession(p)
+    const input = (type, ...touchPoints) =>
+      client.send('Input.dispatchTouchEvent', { type: 'touch' + type, touchPoints })
+    const fire = await p.locator('#jitFire').boundingBox()
+    const press = { x: fire.x + fire.width / 2, y: fire.y + fire.height / 2, id: 11 }
+    const mark = (f) => ({ x: f * device.viewport.width, y: device.viewport.height / 2, id: 7 })
+    await p.evaluate(() => {
+      window.pressLog = []
+      document.querySelector('#jitRig').addEventListener('click', (e) => {
+        const button = e.target.closest('button[data-act]')
+        if (button) window.pressLog.push(button.dataset.act)
+      })
+    })
+    // No photo if the OS cancels, a second finger joins or we leave the button.
+    await input('Start', press)
+    await input('Cancel')
+    await input('Start', press, mark(0.5))
+    await input('End')
+    await input('Start', press)
+    await input('Move', { ...press, y: press.y - 118 })
+    await input('Move', press)
+    await input('End')
+    assert.deepEqual(await t.eval(() => window.pressLog), [])
+    assert.ok(await t.eval(() => game.editShot.stage === 'live'))
+    // A fast swipe can swallow the next browser click well after the camera
+    // has settled. The very first tap at this point must work exactly once.
+    await input('Start', mark(0.85))
+    for (const v of [0.65, 0.46, 0.25, 0.1]) await input('Move', mark(v))
+    await input('End')
+    await wait(() => game.editShot.progress < -0.95 && !game.editShot.drag)
+    await p.waitForTimeout(940)
+    await client.detach()
+  }
   await tap('pan:1')
+  if (mobile) assert.deepEqual(await t.eval(() => window.pressLog), ['pan:1'])
   await wait(() => game.editShot.take.count >= 1 && game.editShot.take.contact)
   await check('second')
   await wait(() => game.editShot.take.elapsed > 1.37)
   await tap('shoot')
+  if (mobile) assert.deepEqual(await t.eval(() => window.pressLog), ['pan:1', 'shoot'])
   assert.equal(await t.eval(() => game.editShot.proof.hit), false)
   assert.equal(await p.locator('#jitGrade').textContent(), '按晚了')
   await tap('retry')

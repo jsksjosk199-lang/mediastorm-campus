@@ -78,7 +78,7 @@ export class BadgeRoom {
     document.body.classList.add('sitting')
     $('idExit').textContent = origin ? '回到对话' : '回园区'
     this.pane = $('idWindow')
-    afterDrag(el.querySelector('.idDesk'), this.pane)
+    afterDrag(el.querySelector('.idDesk'))
     for (const i of pair) $('idQuick' + i).textContent = textOf(this.set.people[i])
     const move = (e) => {
       const p = this.drag

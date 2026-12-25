@@ -87,7 +87,7 @@ export class EditShot {
   }
   bind() {
     const p = this.track
-    afterDrag($('jitRig'), p)
+    afterDrag($('jitRig'))
     const touches = new Map()
     const spacing = () => {
       const [a, b] = touches.values()
