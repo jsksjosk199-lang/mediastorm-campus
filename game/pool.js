@@ -1,5 +1,6 @@
 import { V, clamp, PI } from './kit.js'
 import { startTable, launch, advancePool, assisted, opening } from './billiards.js'
+import { hearTable } from './table-sound.js'
 import { poolSpot } from './pool-model.js'
 import { $, btn, tool, kicker } from './hud.js'
 
@@ -165,6 +166,7 @@ export const Pool = {
     if (s.rolling) {
       advancePool(s, dt)
       g.balls(s.balls)
+      hearTable(this, s)
       for (const e of s.events) {
         if (e.kind === 'pocket' || e.kind === 'scratch') {
           s.lastSink = s.hits

@@ -118,6 +118,7 @@ export const Pastimes = {
         won: false,
         ready: false,
       })
+      this.sound.play('paddle', 0.534, 0.93, -0.467)
       this.arcUI()
       return
     }
@@ -127,6 +128,7 @@ export const Pastimes = {
       s.returning = true
       s.time = 0
       s.hit = this.t
+      this.sound.play('paddle', 0.611, 1.104 + 0.041 * s.streak, 0.53)
       s.streak++
       this.p.best = Math.max(s.streak, this.p.best)
       this.keep()
@@ -156,6 +158,8 @@ export const Pastimes = {
     const { x, y, z, pads, ball } = this.world.ping
     if (s.active) s.time += dt
     const d = s.returning ? 0.78 : s.dur
+    if (s.active && s.time >= 0.57 * d && s.time - dt < 0.57 * d)
+      this.sound.play('hollow', 0.41, s.returning ? 1.119 : 0.944, s.returning ? -0.067 : 0.067)
     if (s.time >= d && s.active) {
       if (s.returning) {
         s.returning = false
@@ -166,6 +170,7 @@ export const Pastimes = {
           s.active = false
           this.arcUI()
         } else {
+          this.sound.play('paddle', 0.519, 0.924 + s.streak * 0.026, -0.51)
           $('arcHint').textContent = '下一球来了'
         }
       } else this.missBall()

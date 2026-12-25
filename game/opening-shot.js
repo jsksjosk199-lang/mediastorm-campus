@@ -4,6 +4,7 @@ import { poolSpot } from './pool-model.js'
 import { trickSetup, shotOffset } from './trick-ball.js'
 import { startTable, launch, opening, advancePool } from './billiards.js'
 import { contactTime, cuePose, breakFoot, baize } from './cue-pose.js'
+import { hearTable } from './table-sound.js'
 import { tracksuit } from './gym-kit.js'
 import { radiansPerMetre } from './stride.js'
 
@@ -76,6 +77,8 @@ export function breakShot(g, trick = true) {
           advancePool(game, Math.max(0, next - advanced))
           advanced = next
         }
+        hearTable(g, game)
+        game.events.length = 0
         table.balls(list)
       }
     },

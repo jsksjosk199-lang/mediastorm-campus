@@ -25,6 +25,10 @@ export function trickSetup() {
   const speed = span / onset + 0.5 * cloth.drag * onset
   let elapsed = 0,
     phase = 0
+  function note(kind, speed) {
+    const { x, z, h } = yellow
+    s.events.push({ kind, n: speed, x, z, h })
+  }
   function contact() {
     const dx = yellow.x - b.x,
       dz = yellow.z - b.z,
@@ -38,6 +42,7 @@ export function trickSetup() {
     yellow.vy = (-0.79 * impulse * dh) / d
     b.vx -= mass * yellow.vx
     b.vz -= mass * yellow.vz
+    note('hollow', impulse)
     phase = 1
   }
   function fly() {
@@ -55,12 +60,14 @@ export function trickSetup() {
       a.vy = 1.439
       a.vx = -0.927
       a.vz = -0.306
+      note('jaw', 1.439)
       phase = 2
     }
     const floor = -0.817 + 0.015 + r
     const deck = a.x > -1.552 && a.z > -0.889
     const base = deck ? 0.08 + r : floor
     if (phase === 2 && a.h <= base && a.vy < 0) {
+      if (-a.vy > 0.293) note(deck ? 'jaw' : 'floorTick', -a.vy)
       a.h = base + (base - a.h) * 0.644
       a.vy = -a.vy * (deck ? 0.47 : 0.634)
       a.vx *= 0.85

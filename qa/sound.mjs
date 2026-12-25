@@ -137,6 +137,39 @@ await s.execute(async (t) => {
     ['rollKey', false, true],
   ])
   assert.equal(await t.hit('Escape'), 'play')
+  // Inspect actual AudioBuffer starts, not requests. The white ball
+  // scratches; the lighter one comes off the jaw twice and bounces
+  // progressively more quietly, farther left of the 16:9 lens.
+  const foley = await t.eval(() => {
+    const sound = game.sound,
+      start = sound.play,
+      heard = []
+    sound.play = function (name, level, rate, pan) {
+      const source = start.call(this, name, level, rate, pan)
+      if (source && this.samples[name].buffer === source.buffer) heard.push([name, level, rate, pan])
+      return source
+    }
+    try {
+      game.stop(26)
+      game.frame(0.02)
+      game.frame(3.877)
+      game.action('rerack')
+      game.frame(1.858)
+      game.close()
+      return heard
+    } finally {
+      sound.play = start
+    }
+  })
+  assert.deepEqual(
+    foley.slice(0, 5).map((e) => e[0]),
+    ['cueTip', 'hollow', 'paddle', 'return', 'paddle'],
+  )
+  const landings = foley.filter((s) => s[0] === 'floorTick')
+  assert(landings.length >= 2 && landings[0][1] > landings[1][1] && landings[0][3] < -0.18)
+  assert(foley.some((row) => row[0] === 'scatter'))
+  assert(foley.every((row) => row.slice(1).every(Number.isFinite)))
+  console.log('Spot 27 Foley', foley.map((row) => row[0]).join(' '))
   await t.eval(() => window.dispatchEvent(new Event('pagehide')))
   await page.waitForFunction(() => game.sound.ctx.state === 'suspended')
   await t.hit('j')
