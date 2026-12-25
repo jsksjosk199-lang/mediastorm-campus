@@ -95,10 +95,11 @@ function tailor(actor, slot, base) {
       z = position.getZ(k)
     const pivot = look.broad * 0.096 * Math.sign(x)
     const lower = 1 - T.MathUtils.smoothstep(y, 0.699, 0.859)
-    const widen = slot === 0 ? 0.133 : tee ? -0.248 : -0.045
-    const tight = (tee ? -0.24 : -0.04) * T.MathUtils.smoothstep(y, 0.545, 0.755)
+    const tights = tee && slot !== 6
+    const widen = slot === 0 ? 0.133 : tights ? -0.248 : -0.045
+    const tight = (tights ? -0.24 : -0.04) * T.MathUtils.smoothstep(y, 0.545, 0.755)
     const waist = T.MathUtils.smoothstep(y, 0.835, 0.937)
-    const size = 1 + lower * widen + tight + (tee ? 0.043 : 0)
+    const size = 1 + lower * widen + tight + (tights ? 0.043 : 0)
     const [px, , pz] = waistband((pivot + (x - pivot) * size) * 1000, y * 1000, z * size * 1000, look.broad)
     position.setXYZ(k, px * 0.001, y, pz * 0.001)
     const shade = 0.916 + 0.036 * Math.sin(135 * y + 28 * x) - 0.17 * waist
@@ -148,7 +149,7 @@ function choose(g, counts, tier) {
   g.setDrawRange(start, counts[tier])
 }
 // Keep the complete original buffer, including contact shadows and face
-// offsets. Only the active four performers allocate a second skin.
+// offsets. Only on-camera performers allocate a second skin.
 // A detour, a role change, and the transition from the hall to the mats
 // all need to hand back the original uniform, including any hidden gear.
 export function tracksuit(actor, slot) {

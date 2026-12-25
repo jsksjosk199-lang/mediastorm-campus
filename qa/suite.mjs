@@ -64,6 +64,8 @@ const tests = {
   slides: {},
   office: {},
   pool: {},
+  break: {},
+  'break:touch': mobile,
   match: {},
   mirror: {},
   visibility: {},

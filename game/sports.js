@@ -17,44 +17,18 @@ import {
   floor,
 } from './materials.js'
 import { partition, signage } from './interior.js'
+import { snooker } from './pool-table.js'
 import { installPool, poolSpot } from './pool-model.js'
 import { matchRoom } from './esports.js'
 import { surgicalLight } from './building-kit.js'
 const HALF = PI / 2,
   amethyst = 0x937fac
-function snooker(b, x, z) {
-  b.at(x, 0, z, poolSpot.yaw, () => {
-    b.shade(0, 0, 4.858, 2.934)
-    b.box(0, 0.51, 0, 2.629, 0.442, 1.331, 0x383c3d)
-    b.box(0, 0.749, 0, 2.951, 0.136, 1.605, 0x777a7c)
-    for (let j of [-1, 1]) {
-      b.box(0, 0.852, 0.806 * j, 2.94, 0.088, 0.137, 0xecf0ef)
-      b.box(1.47 * j, 0.851, 0, 0.149, 0.091, 1.594, 0xe5e6e5)
-      for (let k of [-1, 1]) {
-        b.box(1.14 * j, 0.217, 0.502 * k, 0.209, 0.428, 0.193, 0x42484c)
-        b.cyl(1.139 * j, 0.023, 0.503 * k, 0.236, 0.046, 0.236, steel)
-      }
-    }
-    for (let i of [-1, 1]) {
-      b.box(0, 0.835, i * 0.743, 2.8, 0.036, 0.022, 0x525555)
-      b.box(1.403 * i, 0.835, 0, 0.023, 0.036, 1.44, 0x525555)
-      for (let j of [-3, -2, -1, 1, 2, 3]) b.cyl(j * 0.352, 0.897, 0.817 * i, 0.021, 0.003, 0.021, steel)
-      for (let j of [-1, 0, 1]) b.cyl(i * 1.494, 0.897, 0.356 * j, 0.021, 0.003, 0.021, steel)
-      for (let k of [-1, 1]) {
-        b.cyl(i * 1.416, 0.89, 0.751 * k, 0.204, 0.023, 0.204, 0x353a3c)
-        b.cyl(i * 1.416, 0.901, 0.751 * k, 0.183, 0.012, 0.183, black)
-      }
-      b.cyl(0, 0.895, 0.757 * i, 0.167, 0.017, 0.167, 0x2c2f31)
-      b.cyl(0, 0.903, 0.757 * i, 0.159, 0.014, 0.159, black)
-    }
-  })
-}
 export const ping = { x: -16.382, z: 35.025, y: FLOOR + 0.778 }
 function pingTable(b, W) {
   const { x, y, z } = ping
   b.at(x, FLOOR, z, 0, () => {
     b.shade(0, 0, 4.214, 2.386)
-    b.box(0, 0.737, 0, 2.74, 0.048, 1.525, 0x41494c)
+    b.box(0, 0.737, 0, 2.74, 0.048, 1.525, 0x686f71)
     b.box(0, 0.761, 0, 2.739, 0.006, 0.011, porcelain)
     for (let s of [-1, 1]) {
       b.box(0, 0.763, 0.752 * s, 2.741, 0.004, 0.021, porcelain)
@@ -264,12 +238,35 @@ function gym(W, b, S) {
 function acousticPanels(W, b) {
   const y = FLOOR,
     x = -20.926,
-    center = 37.61
-  W.space.add(x, center, 0.618, 2.302, 3.459, y)
-  b.box(x, 3.653, center, 0.474, 0.216, 9.963, white)
-  b.box(x, 3.509, center, 0.257, 0.069, 9.862, steel)
-  b.lit(x + 0.242, 3.65, center, 0.017, 0.032, 9.844, 0xbdbff7)
+    center = 36.701
+  // The leaves slide towards the solid pier between the two doors.
+  const park = 37.53
+  W.space.add(x, park, 0.689, 2.704, 3.459, y)
+  // Short return on the end of the acoustic enclosure.
+  b.box(-21.159, 1.726, 41.66, 1.215, 3.423, 0.109, white)
+  b.box(-20.596, 1.73, 41.604, 0.093, 3.442, 0.123, aluminium)
+  b.box(-21.159, 0.106, 41.722, 1.219, 0.209, 0.032, 0xc6c9c9)
+  W.space.add(-21.159, 41.66, 1.215, 0.139, 3.468, y)
+  b.box(x + 0.295, 3.612, center, 0.414, 0.147, 0.326, 0xabb2b5)
+  b.box(x + 0.282, 3.567, center, 0.516, 0.033, 0.493, aluminium)
+  for (const sign of [-1, 1]) {
+    b.box(x + 0.228, 3.562, center + sign * 0.337, 0.093, 0.084, 0.451, white, 0, sign * 0.505)
+  }
+  W.space.add(x + 0.324, center, 0.351, 0.411, 3.48, y)
+  const rail = 37.117
+  b.box(x, 3.669, rail, 0.261, 0.162, 9.113, white)
+  b.box(x, 3.544, rail, 0.143, 0.058, 9.061, steel)
+  b.box(x - 0.17, 1.767, center, 0.147, 3.487, 0.458, 0x545658)
+  b.cyl(x + 0.288, 1.78, center, 0.383, 3.42, 0.383, aluminium)
+  b.metal(() => {
+    for (const h of [0.18, 3.439]) {
+      b.cyl(x + 0.288, h, center, 0.436, 0.032, 0.436, steel)
+      b.cyl(x + 0.288, h + 0.024, center, 0.439, 0.015, 0.439, aluminium)
+    }
+  })
   for (const side of [-1, 1]) {
+    const length = side > 0 ? 4.941 : 4.074
+    const width = (length - 0.164) * 0.5
     const panels = []
     for (let j = 0; j < 2; j++) {
       const p = new Batch(W.scene, '运动区 · 吸音移门')
@@ -286,7 +283,13 @@ function acousticPanels(W, b) {
         p.cyl(0, 3.409, 0.824 * s, 0.062, 0.189, 0.062, steel)
       }
       if (!j) p.box(0.059, 1.37, -0.764 * side, 0.011, 0.068, 0.218, porcelain)
+      if (j === 0) {
+        p.box(0.028, 1.717, -1.118 * side, 0.145, 2.987, 0.059, 0x858a8a)
+        p.box(0.097, 1.41, -1.119 * side, 0.012, 0.171, 0.034, white)
+      }
       const g = p.finish()
+      g.scale.z = (width + 0.025) / 2.278
+      g.scale.y = 1.032
       g.userData.noBake = true
       W.reflectOmit.push(g)
       panels.push(g)
@@ -303,9 +306,9 @@ function acousticPanels(W, b) {
           ? Number(target)
           : open + (Number(target) - open) * (1 - Math.exp(-dt * (target ? 9 : 3)))
         for (let j = 0; j < 2; j++) {
-          const shift = (j ? 1 : -1) * 1.184
-          const X = x + (j ? -0.162 : 0.162) + side * 0.079
-          panels[j].position.set(X, y, center + side * ((2.397 + shift) * (1 - open) + open * 0.136))
+          const shift = 0.164 + width * (j + 0.5)
+          const X = x + (j ? -0.084 : 0.084) + side * 0.166
+          panels[j].position.set(X, y - 0.063, (center + side * shift) * (1 - open) + park * open)
         }
       },
     }
@@ -351,8 +354,6 @@ function archLeg(b, sign) {
   )
   for (let i of [-1, 1]) b.box(i * 1.202, 0.021, sign * 0.539 + 0.019, 0.095, 0.026, 0.103, 0x464f51)
 }
-// The ping-pong table is behind a pale partition. Two gaps at either end
-// keep the sliding divider and staircase connected to the corridor.
 // Conceal the stair until the viewer approaches. The panel parks on the
 // corridor side of the balustrade, never across the tread or lift landing.
 function landingScreen(W, b, paint) {
@@ -392,7 +393,7 @@ function landingScreen(W, b, paint) {
 
 function corridorWall(W, b) {
   const outer = -21.817,
-    inner = -12.079
+    inner = -20.194
   const width = inner - outer,
     x = (outer + inner) * 0.5,
     z = 32.573
@@ -401,15 +402,12 @@ function corridorWall(W, b) {
   b.box(x, 1.831, z, width, 3.629, 0.116, paint)
   b.box(x, 0.082, z, width, 0.148, 0.143, 0xc8cac5)
   b.box(x, 3.643, z, width, 0.036, 0.141, aluminium)
-  for (let k = 0; k < 6; k++) {
-    const px = outer + ((k + 0.5) * width) / 6
-    b.box(px, 1.834, z - 0.058, width / 6 - 0.005, 3.414, 0.014, 0xcfd0ca)
-    for (const side of [-1, 1]) {
-      b.box(px, 1.667, z + side * 0.066, 0.236, 1.875, 0.033, 0xacafae)
-      b.box(px, 1.667, z + side * 0.085, 0.184, 1.833, 0.018, 0x868885)
-      b.lit(px - 0.018, 1.667, z + side * 0.094, 0.093, 1.781, 0.015, 0xb3b3ad)
-      b.box(px + 0.053, 1.667, z + side * 0.099, 0.018, 1.833, 0.021, white)
-    }
+  b.box(x, 1.834, z - 0.058, width - 0.005, 3.414, 0.014, 0xcfd0ca)
+  for (const side of [-1, 1]) {
+    b.box(x, 1.667, z + side * 0.066, 0.236, 1.875, 0.033, 0xacafae)
+    b.box(x, 1.667, z + side * 0.085, 0.184, 1.833, 0.018, 0x868885)
+    b.lit(x - 0.018, 1.667, z + side * 0.094, 0.093, 1.781, 0.015, 0xb3b3ad)
+    b.box(x + 0.053, 1.667, z + side * 0.099, 0.018, 1.833, 0.021, white)
   }
   b.box(outer + 0.028, 1.831, z, 0.056, 3.64, 0.235, 0xc8cecf)
   b.box(outer + 0.067, 1.831, z - 0.086, 0.053, 3.64, 0.077, 0xadb3b3)
@@ -443,13 +441,47 @@ export function sports(W) {
   const b = new Batch(W.scene, '3号楼 · 桌球与健身'),
     S = W.space
   const Y = FLOOR
-  floor(b, -26.655, 37.506, 33.691, 15.887, 'stoneware', Y + 0.008, 5.145, 0, 0xd5d4d1)
+  floor(b, -26.655, 37.506, 33.691, 15.887, 'stoneware', Y + 0.008, 5.145, 0, 0xe0e3e2)
   b.at(0, Y, 0, 0, () => {
     snooker(b, poolSpot.x, poolSpot.z)
-    S.add(poolSpot.x, poolSpot.z, 3.215, 1.901, 0.903, Y)
+    // The table is oblique to the floor joints. Short overlapping slabs
+    // keep the four corners solid without blocking the approach to a rail.
+    const angle = poolSpot.yaw - HALF,
+      co = Math.cos(angle),
+      si = Math.sin(angle)
+    for (let k = 0; k < 8; k++) {
+      const t = (k - 3.5) * 0.39
+      S.add(
+        poolSpot.x + t * si,
+        poolSpot.z + t * co,
+        1.774 * co + 0.39 * si,
+        0.39 * co + 1.774 * si,
+        0.903,
+        Y,
+      )
+    }
     quietCorner(W, b)
     corridorWall(W, b)
     acousticPanels(W, b)
+    // Recessed lights along the window side of the sports room.
+    for (let bay = 0; bay < 4; bay++) {
+      const x = -12.132 - bay * 2.652
+      b.at(
+        x,
+        4.036,
+        32.504,
+        0,
+        () => {
+          b.box(0, 0, 0, 2.61, 0.094, 3.488, 0xe4e5e3)
+          b.box(0, -0.058, 0, 2.217, 0.033, 0.472, aluminium)
+          b.lit(0, -0.077, 0, 2.144, 0.027, 0.401, 0xfffffd)
+          b.box(1.324, -0.072, 0, 0.077, 0.33, 3.528, white)
+          for (let z of [-1.681, 1.701]) b.box(0, -0.111, z, 2.645, 0.255, 0.139, white)
+        },
+        1,
+        -0.102,
+      )
+    }
     for (let j = 0; j < 10; j++) {
       const x = -10.673 - j * 3.488
       for (let i of [-1, 1]) {

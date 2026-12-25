@@ -1,3 +1,4 @@
+import { breakShot } from './opening-shot.js'
 import { clamp, dist } from './kit.js'
 import { roles, people, places, spots, reels, briefs } from './data.js'
 import { levelOf } from './space.js'
@@ -369,6 +370,7 @@ export const Menus = {
       s = card.view
     const order = comparison.indexOf(this.stopNo),
       compare = clean && order >= 0
+    if (card.rack) this.breakShot = breakShot(this)
     const marker = compare
       ? '空镜对照　' + (order + 1) + ' / 3'
       : '视频机位　' + pad(this.stopNo + 1) + ' / ' + stops.length
@@ -410,7 +412,7 @@ export const Menus = {
     const el = $('overlay')
     el.className = 'stopsback'
     el.hidden = false
-    el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : ''}">${kicker('focus', marker)}${toggles}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
+    el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : card.rack ? ' withRack' : ''}">${kicker('focus', marker)}${toggles}${card.rack && !this.p.settings.reduce ? btn('rerack', '换一杆', 'rackNext', 'refresh', 'V') : ''}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
   <footer><div><h2>${card.name}</h2><p>${hint}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
     this.cameraPose(0, true)
   },
@@ -457,10 +459,16 @@ export const Menus = {
   fromMark() {
     if (this.mode !== 'stops') return
     const card = stops[this.stopNo],
-      v = card.view
+      rackView = this.breakShot?.camera(),
+      v = rackView ? { ...rackView, y: card.view.y, eye: rackView.y - card.view.y } : card.view
     const compare = this.focus?.compare
-    this.stepIn(true)
-    const mm = clamp(10.125 / Math.tan((v.fov * Math.PI) / 360), 14, 135)
+    this.stepIn(true, v)
+    const mm = clamp(
+      (10.125 * (rackView ? Math.max(1, 16 / 9 / this.camera.aspect) : 1)) /
+        Math.tan((v.fov * Math.PI) / 360),
+      14,
+      135,
+    )
     this.photo(mm)
     if (!card.sky)
       this.presetEye = { x: v.x, z: v.z, y: (v.y || 0) + (v.eye ?? 1.61), rise: v.rise, compare }
@@ -473,9 +481,9 @@ export const Menus = {
     this.photoFrame()
     this.hud.hint(card.iris ? '点画面锁焦，按快门拍照' : '点上方天色换光，原地按快门', 'focus', 2160)
   },
-  stepIn(mark = false) {
+  stepIn(mark = false, source = null) {
     const card = stops[this.stopNo],
-      view = card.view
+      view = source || card.view
     this.close()
     if (card.sky) {
       this.flight = { x: view.x, y: view.eye, z: view.z, yaw: view.yaw, pitch: view.pitch }
@@ -573,6 +581,14 @@ export const Menus = {
         break
       case 'compareMode':
         this.stop(this.stopNo, !this.focus?.compare)
+        break
+      case 'rerack':
+        if (this.breakShot && !this.p.settings.reduce) {
+          const other = !this.breakShot.trick
+          this.breakShot.leave()
+          this.breakShot = breakShot(this, other)
+          this.redraw = true
+        }
         break
       case 'stopNext':
         this.cycleView(1)

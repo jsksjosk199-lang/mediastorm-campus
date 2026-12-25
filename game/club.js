@@ -1,4 +1,4 @@
-import { Batch, PI } from './kit.js'
+import { Batch, PI, T } from './kit.js'
 import { FLOOR } from './data.js'
 import {
   white,
@@ -205,6 +205,15 @@ function facade(W) {
     }
   }
   monitorRoof(r, -24, 37.493, 17.19, 40.14, 8.535, 1.644, 6.7, 30.181, 1.147, HALF, 0x848686)
+  // The south clerestory is fitted with an interior opal diffuser. Its
+  // outside face still reads as the original strip of dark window glass.
+  const diffuser = new T.MeshBasicMaterial({
+    color: 0xf9ffff,
+    transparent: true,
+    opacity: 0.891,
+    depthWrite: false,
+  })
+  r.plane(-24, 10.356, 34.234, 30.016, 1.055, 0, 0, diffuser)
   // Two pale panels break the run of seams on the street-facing slope.
   for (const x of [-13.752, -9.998]) {
     r.at(

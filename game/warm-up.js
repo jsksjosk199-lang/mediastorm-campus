@@ -9,6 +9,7 @@ const swatches = [
   [0x2b2b2d, 0x232429],
   [0x229bc5, 0x29384b],
   [0xc6c6c2, 0x344664],
+  [0x8d958e, 0x324869],
 ]
 const smooth = T.MathUtils.smoothstep
 const sq = (x) => x * x
@@ -346,17 +347,18 @@ export function trainingClothes(actor, slot) {
   const a = actor.look,
     m = new Rig()
   const [shirtColor, pants] = swatches[slot]
-  const tee = slot === 2 || slot === 3
+  const jacket = slot === 4 || slot === 5
+  const tee = slot === 2 || slot === 3 || slot === 6
   m.b = actor.b
   shirt(m, a, tee, shirtColor)
   const body = m.n
   for (const s of [-1, 1]) {
     const start = m.n
-    sleeve(m, a, s, tee, shirtColor, slot >= 4, slot === 5)
-    if (slot >= 4) relaxSleeve(m, start, s, a.broad)
+    sleeve(m, a, s, tee, shirtColor, jacket, slot === 5)
+    if (jacket) relaxSleeve(m, start, s, a.broad)
   }
-  if (slot >= 4) windbreaker(m, a, body, shirtColor, slot === 4)
+  if (jacket) windbreaker(m, a, body, shirtColor, slot === 4)
   const arms = m.n
-  if (tee) for (const s of [-1, 1]) shorts(m, a, s, pants)
+  if (tee && slot !== 6) for (const s of [-1, 1]) shorts(m, a, s, pants)
   return { m, body, arms, tee, pants }
 }

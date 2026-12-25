@@ -77,6 +77,15 @@ function reach(b, s, amount, plant = false) {
   hand.quaternion.slerp(tmp.copy(foreQ).invert().multiply(handQ), amount)
 }
 
+// A contact point expressed in the actor's spine coordinates. The grip
+// orientation and elbow pole belong to the activity, not the arm solver.
+export function meetWrist(b, s, position, rotation, pole) {
+  wrist.copy(position)
+  handQ.copy(rotation)
+  guide.copy(pole)
+  reach(b, s, 1, true)
+}
+
 // Fitted separately to each side of the nine silhouettes, including
 // the cap button and uneven hair part. Distances in metres and angles
 // in radians, relative to the pivot of the head.

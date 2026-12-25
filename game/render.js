@@ -547,6 +547,7 @@ export class Stage {
     const subject = ((this.mode === 'stops' || this.mode === 'tourIndex') && this.focus) || a
     for (let d of this.world.doors) d.sync(subject.x, subject.z, subject.y, dt)
     this.editShot?.update(dt)
+    this.breakShot?.step()
     if (this.mode === 'rest') this.restTick()
     this.cameraPose(dt)
     observe(this, dt)
@@ -642,7 +643,8 @@ export class Stage {
     if (this.mode === 'lunch') this.lunchFrame()
     let rise = 0
     if (this.editShot) this.editShot.compose()
-    const special = this.scriptView || this.trip?.view || this.focus || this.stroll?.camera()
+    const rackView = this.breakShot?.camera()
+    const special = this.scriptView || this.trip?.view || rackView || this.focus || this.stroll?.camera()
     if (special) {
       pos.set(special.x, special.y, special.z)
       rot = special.yaw
@@ -652,7 +654,7 @@ export class Stage {
       if (this.glass && this.mode === 'stops') {
         // Match the vertical extent of the centered 16:9 frame even on a phone.
         fov = (360 / PI) * Math.atan(Math.tan((fov * PI) / 360) * Math.max(1, 16 / 9 / this.camera.aspect))
-      } else if (small && this.mode === 'stops') {
+      } else if (small && this.mode === 'stops' && special !== rackView) {
         if (this.stopNo === 0) rot = this.entryYaw()
         if (special.phonePan) rot += special.phonePan
         fov = Math.min(101, fov + (1.09 - this.camera.aspect) * 51)
@@ -897,7 +899,7 @@ export class Stage {
       this.p,
       this.chatId,
       this.catLove,
-      this.mode === 'meeting' || this.mode === 'stretch',
+      this.mode === 'meeting' || this.mode === 'stretch' || !!this.breakShot,
       this.mode === 'lunch' ? this.lunch.o : null,
       this.editShot?.person,
       this.stroll?.guest,
@@ -919,6 +921,7 @@ export class Stage {
     }
     if (this.mode === 'lunch') this.lunchPose(false)
     if (this.mode === 'stretch') this.stretchCast()
+    this.breakShot?.draw()
     if (this.mode === 'meeting') this.meetingActors()
     if (this.unit?.house?.active) this.unit.house.seat()
     if (!__DEV__ || !this.disablePrune) castVisibility(this)

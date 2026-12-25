@@ -4,7 +4,7 @@ import { FLOOR } from './data.js'
 import { porcelain, steel } from './materials.js'
 const { r: R } = cloth
 const deck = 0.817
-export const poolSpot = { x: -16.211, z: 40.179, y: FLOOR + deck, yaw: 0.036 }
+export const poolSpot = { x: -16.211, z: 40.179, y: FLOOR + deck, yaw: PI / 2 + 0.149 }
 function worsted(parent) {
   const rand = random(487529)
   const map = texture(
@@ -42,14 +42,6 @@ function worsted(parent) {
   skin.position.y = 0.0008
   skin.receiveShadow = true
   parent.add(skin)
-  const lens = new T.MeshStandardMaterial({ color: 0x282b2e, roughness: 0.411 })
-  for (const [x, z] of holes) {
-    const lip = new T.Mesh(new T.TorusGeometry(x ? 0.095 : 0.08, 0.007, 8, 40), lens)
-    lip.rotation.x = PI / 2
-    lip.scale.z = 0.574
-    lip.position.set(x ? Math.sign(x) * 1.416 : 0, x ? 0.089 : 0.093, Math.sign(z) * (x ? 0.751 : 0.757))
-    parent.add(lip)
-  }
   const shade = texture(
     canvas(512, 32, (g, w, h) => {
       const shine = g.createLinearGradient(0, 0, 0, h)
@@ -138,6 +130,39 @@ function cueModel(parent) {
   for (let u of [1.478, 1.468, 1.111, 1.083, 0.772]) p.rod(-u, 0, 0, -u - 0.006, 0, 0, 0.0177, steel)
   return p.finish()
 }
+function trickProps(parent) {
+  const ping = new T.Mesh(
+    new T.SphereGeometry(0.02, 24, 16),
+    new T.MeshStandardMaterial({ color: 0xffba30, roughness: 0.424 }),
+  )
+  const shadow = blob(0.11, 0.093)
+  shadow.rotation.x = -PI / 2
+  const cradle = new Batch(parent, '桌球 · 收球框', true)
+  // Park the spare balls between the bridge hand and the near pocket.
+  cradle.box(0.997, 0.028, -0.306, 0.016, 0.053, 0.341, 0x1f292b)
+  for (const s of [-1, 1]) {
+    cradle.rod(0.997, 0.012, -0.306 + 0.173 * s, 1.314, 0.012, -0.306, 0.008, 0x1f292b)
+    cradle.rod(0.997, 0.043, -0.306 + 0.173 * s, 1.314, 0.043, -0.306, 0.008, 0x1f292b)
+  }
+  const frame = cradle.finish()
+  const extras = rack(true).slice(1)
+  for (const b of extras) {
+    b.x += 1.75
+    b.z -= 0.306
+  }
+  parent.add(ping, shadow)
+  function show(yellow) {
+    ping.visible = shadow.visible = frame.visible = !!yellow
+    if (yellow) {
+      const { x, z, h } = yellow
+      ping.position.set(x, h, z)
+      shadow.position.set(x, x < -1.55 ? -0.794 : 0.003, z)
+      shadow.visible = (h < 0.12 && x >= -1.338) || (x < -1.55 && h < -0.473)
+    }
+  }
+  show(null)
+  return { show, extras }
+}
 export function installPool(W) {
   const { x, y, z, yaw } = poolSpot
   const stage = new T.Group()
@@ -147,6 +172,7 @@ export function installPool(W) {
   stage.userData.noBake = true
   W.scene.add(stage)
   W.reflectOmit.push(stage)
+  const spare = trickProps(stage)
   const cue = cueModel(stage),
     cast = worsted(stage)
   const ballGeometry = new T.SphereGeometry(R, 32, 20)
@@ -271,6 +297,7 @@ export function installPool(W) {
     tiles.needsUpdate = true
   }
   function reset() {
+    spare.show(null)
     balls(rack(true))
     guides.visible = ghost.visible = false
     cast.visible = false
@@ -279,5 +306,5 @@ export function installPool(W) {
     cue.position.set(0.72, 0.097, 0.812)
   }
   reset()
-  W.billiards = { stage, balls, spot, reset }
+  W.billiards = { stage, cue, balls, spot, reset, spare }
 }

@@ -225,11 +225,13 @@ export const stops = [
   },
   {
     name: '桌球区',
-    tip: '台球桌靠近天窗，白色隔断通往电竞房',
+    tip: '用台球打乒乓球？走进去，试着把白球留在桌上',
+    rack: true,
+    enterFacing: { x: -14.041, z: 40.217, yaw: 1.577, pitch: 0.284 },
     source: 2,
-    time: 542,
+    time: 553,
     pl: 11,
-    view: { x: -13.459, z: 38.212, y: 4.5, yaw: 2.077, pitch: 0.183, eye: 1.428, fov: 58.203 },
+    view: { x: -14.012, z: 41.53054, y: 4.5, yaw: 0.99212, pitch: -0.04826, eye: 1.344, fov: 56.007 },
   },
   {
     name: '二层休息长廊',

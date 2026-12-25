@@ -671,6 +671,43 @@ input[type='range']::-moz-range-thumb {
   border-radius: 10px;
   cursor: pointer;
 }
+.stopHead .rackNext {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 6px;
+  color: #142329;
+  background: #ffdaad;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: var(--line);
+  font-weight: 650;
+  cursor: pointer;
+}
+.stopHead .rackNext:hover {
+  background: #ffeddb;
+}
+@media (max-width: 690px) {
+  .station .stopHead.withRack {
+    gap: 5px;
+  }
+  .station .withRack .rackNext {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .withRack .rackNext :is(svg, kbd),
+  .station .withRack .kicker svg,
+  .stopHead.withRack .tourOpen :is(svg, kbd) {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .station .withRack .rackNext {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+  }
+}
 .stopHead .compareMode.daylight {
   background: #eef3ef;
 }
