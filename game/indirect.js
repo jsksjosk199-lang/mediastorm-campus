@@ -33,6 +33,17 @@ const fragment = `
  uniform vec3 ambientScale;
  uniform float probeCell;
  uniform float exposureField;
+ // Four independently metered parts of the film image. One is used
+ // as an enable for the room pass, the negative itself is never relit.
+ uniform vec3 projectionLamps[4];
+ vec3 bouncedScreen(vec3 source, vec3 p, vec3 n, vec3 radiance) {
+   vec3 ray=source-p;
+   float d2=dot(ray,ray);
+   vec3 l=ray*inversesqrt(max(.001,d2));
+   float facing=max(-l.x,0.);
+   float response=max((dot(n,l)+.24)/1.24,0.);
+   return radiance*(facing*response)/(1.25+d2);
+ }
 `
 const modulation = `
  vec3 wsNormal=inverseTransformDirection(normal,viewMatrix);
@@ -90,6 +101,18 @@ const modulation = `
   illumination+=vec3(.097,.101,.118)*lounge;
   reflectedLight.directDiffuse*=1.-.837*lounge;
   reflectedLight.directSpecular*=1.-.46*lounge;
+  if(projectionLamps[0].x>=0. && lounge>0.) {
+    vec3 L=bouncedScreen(vec3(-28.204,2.069,40.091),probePosition,wsNormal,projectionLamps[0])
+          +bouncedScreen(vec3(-28.204,2.069,38.393),probePosition,wsNormal,projectionLamps[1])
+          +bouncedScreen(vec3(-28.204,1.113,40.091),probePosition,wsNormal,projectionLamps[2])
+          +bouncedScreen(vec3(-28.204,1.113,38.393),probePosition,wsNormal,projectionLamps[3]);
+    float dim=lounge*(1.-.16*smoothstep(-24.,-16.,probePosition.x));
+    reflectedLight.directDiffuse*=1.-.52*dim;
+    reflectedLight.directSpecular*=1.-.59*dim;
+    reflectedLight.indirectSpecular*=1.-.58*dim;
+    illumination*=1.-.60*dim;
+    reflectedLight.directDiffuse+=diffuseColor.rgb*L*(1.523*lounge);
+  }
  }
  // Each additional diffuse reflection retains only a fraction of the
  // incoming energy. This geometric series limits crushed corners on
@@ -122,6 +145,7 @@ export async function prepareLighting() {
       indoorTint: { value: V(1, 1, 1) },
       ambientScale: { value: V(1, 1, 1) },
       exposureField: { value: 1 },
+      projectionLamps: { value: Array.from({ length: 4 }, () => V(-1, 0, 0)) },
     }
     let shadowInput = '',
       shadowApply = ''
@@ -163,7 +187,7 @@ export async function prepareLighting() {
             '#include <aomap_fragment>\n' + modulation + shadowApply,
           )
       }
-      material.customProgramCacheKey = () => key + '|indirect-4' + (shadowInput ? 'live' : '')
+      material.customProgramCacheKey = () => key + '|indirect-5' + (shadowInput ? 'live' : '')
       material.needsUpdate = true
     }
     function connect(scene) {

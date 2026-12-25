@@ -9,6 +9,7 @@ await t.execute(async (t) => {
   const initial = await t.eval(() => [game.state.role, game.unit.walk.x, game.unit.walk.z])
   assert.equal(await t.eval(() => game.mode), 'epEdit')
   assert.equal(await t.eval(() => game.unit.guest !== null), true)
+  await t.eval(() => game.setQuality(1))
   await t.hit('b')
   assert.equal(await t.eval(() => game.unit.draft.join), 2)
   await t.hit('a')
@@ -18,6 +19,15 @@ await t.execute(async (t) => {
   await t.tap('cam:bars')
   assert.equal(await t.hit('e'), 'epShow')
   await t.tap('cam:sit')
+  const room = () =>
+    t.eval(() => [
+      game.state.day,
+      game.world.lighting.uniforms.projectionLamps.value[0].x,
+      game.unit.house.radiance.reduce((s, v) => s + v.length(), 0),
+    ])
+  const firstFrame = await room()
+  assert.equal(firstFrame[0], 2)
+  assert.equal(firstFrame[1], -1) // the lights are scoped to the room render
   const view = () =>
     t.eval(() => {
       const h = game.unit.house
@@ -27,6 +37,11 @@ await t.execute(async (t) => {
   await t.tap('cam:editor')
   await t.tick(1.53)
   assert.deepEqual(await view(), [true, -1, 0, 4])
+  assert.equal(await t.eval(() => !!game.depthPass && !game.portraitFallback), true)
+  const brightFrame = await room()
+  assert.equal(brightFrame[0], 2)
+  assert.equal(brightFrame[1], -1)
+  assert.ok(brightFrame[2] > firstFrame[2] + 0.08)
   await t.hit('z')
   await t.tick(1.53)
   assert.deepEqual(await view(), [true, 1, 1, 4])
@@ -56,6 +71,7 @@ await t.execute(async (t) => {
   assert.equal(await save(), local)
   await t.hit('Escape')
   await t.hit('Escape')
+  assert.equal(await t.eval(() => game.depthPass), null)
   assert.deepEqual(await t.eval(() => [game.state.role, game.state.x, game.state.z]), initial)
   assert.equal(await t.hit('i'), 'meeting')
   await t.hit('e')

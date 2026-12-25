@@ -7,7 +7,16 @@ await s.execute(async (t) => {
   const { page } = t
   const wait = () => page.waitForFunction(() => game.sound.onAir(), {}, { timeout: 10000 })
   const meter = async (ms = 440) => {
-    await page.waitForTimeout(ms)
+    // The envelopes advance in audio time. Under CPU load the browser can
+    // deliver fewer render quanta than wall time would imply.
+    if (ms) {
+      const until = (await t.eval(() => game.sound.ctx.currentTime)) + ms / 1000
+      await page.waitForFunction(
+        (time) => game.sound.ctx.state === 'running' && game.sound.ctx.currentTime >= time,
+        until,
+        { timeout: 12000, polling: 24 },
+      )
+    }
     return t.eval(() => {
       const a = game.sound
       if (!a.meter) {

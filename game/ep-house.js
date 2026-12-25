@@ -14,7 +14,9 @@ export class House {
     this.g = g
     this.notes = notes
     this.actors = notes.map(([id]) => g.staff[id])
-    this.count = 0
+    this.meterCanvas = canvas(12, 8, null, true).getContext('2d')
+    this.meterCanvas.imageSmoothingQuality = 'high'
+    this.radiance = Array.from({ length: 4 }, () => V(0, 0, 0))
     this.t = g.t
     this.speaker = -1
     this.center = false
@@ -29,6 +31,7 @@ export class House {
     this.active = false
   }
   dispose() {
+    this.g.closeOptics()
     this.home.mat.map = this.home.home
     this.tex.dispose()
     for (const a of this.actors) {
@@ -59,6 +62,17 @@ export class House {
   }
   get turning() {
     return !!this.duration && this.t - this.moved < this.duration + 0.51
+  }
+  // Switch the focal plane only when a face crosses into view. Start wide
+  // open on the visitor in a review, ease out when looking back at the film.
+  focusSubject() {
+    if (!this.active) return null
+    if (this.speaker >= 0) return this.actors[this.speaker]
+    return this.center && Math.abs(this.gaze()) > 0.62 ? this.actors[this.gaze() > 0 ? 1 : 0] : null
+  }
+  aperture() {
+    if (this.speaker >= 0) return 1.644
+    return 1.429 / Math.max(0.011, ease((Math.abs(this.gaze()) - 0.62) / 0.36))
   }
   seat() {
     if (!this.active) return
@@ -102,6 +116,42 @@ export class House {
       actor.shadow.position.y = 0.018
     }
   }
+  // Downsample the live 2D negative. Sampling its existing canvas keeps
+  // the seating pass out of its own history and avoids a WebGL readPixels.
+  meter(feed) {
+    const lamps = this.g.world.lighting?.uniforms?.projectionLamps?.value
+    if (!lamps) return null
+    const c = this.meterCanvas
+    c.drawImage(feed, 0, 0, 12, 8)
+    const a = c.getImageData(0, 0, 12, 8).data
+    const alpha =
+      this.lastRead === undefined
+        ? 1
+        : 1 - Math.exp(-Math.min(0.4, Math.max(0, this.t - this.lastRead)) * 15)
+    this.lastRead = this.t
+    for (let i = 0; i < 4; i++) {
+      let r = 0,
+        g = 0,
+        b = 0
+      const x0 = (i & 1) * 6,
+        y0 = (i >> 1) * 4
+      for (let y = y0; y < y0 + 4; y++) {
+        for (let x = x0; x < x0 + 6; x++) {
+          const k = (12 * y + x) * 4
+          r += a[k] * a[k]
+          g += a[k + 1] * a[k + 1]
+          b += a[k + 2] * a[k + 2]
+        }
+      }
+      const f = 1 / (24 * 255 * 255)
+      const v = this.radiance[i]
+      v.x += (r * f - v.x) * alpha
+      v.y += (g * f - v.y) * alpha
+      v.z += (b * f - v.z) * alpha
+      lamps[i].copy(v)
+    }
+    return lamps
+  }
   frame(feed, at) {
     const { g, surface, ctx } = this
     this.tex.image = feed
@@ -140,6 +190,10 @@ export class House {
     }
     g.scriptView = g.lookBetween(eye, aim, fov)
     g.t = this.t
+    // Keep a single evening in the theatre even if the film cuts from
+    // daylight to midnight. The next negative sets its own light again.
+    if (g.state.day !== 2) g.changeDay(2)
+    const lamps = this.meter(feed)
     this.home.mat.map = this.tex
     this.active = true
     try {
@@ -148,6 +202,7 @@ export class House {
       ctx.drawImage(g.el, 0, 0, w, h)
     } finally {
       this.active = false
+      if (lamps) lamps[0].x = -1
       this.home.mat.map = this.home.home
       g.t = time
       g.scriptView = previous

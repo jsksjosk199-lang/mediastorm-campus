@@ -861,16 +861,20 @@ export class Stage {
     const r = this.renderer
     const view = this.filmScene ?? this.drive?.scene ?? this.scene
     const pitch = this.meet?.pitch
-    const subject = pitch
-      ? this.meet.team[this.meet.cursor]
-      : this.mode === 'chat'
-        ? this.speaker
-        : this.mode === 'deskChat'
-          ? this.deskMate
-          : null
+    const house = this.unit?.house
+    const screening = house?.focusSubject()
+    const subject =
+      screening ||
+      (pitch
+        ? this.meet.team[this.meet.cursor]
+        : this.mode === 'chat'
+          ? this.speaker
+          : this.mode === 'deskChat'
+            ? this.deskMate
+            : null)
     if (
       subject?.actor &&
-      (pitch ? this.quality > 0 : this.quality === 2 && this.camera.aspect > 0.802) &&
+      (pitch || screening ? this.quality > 0 : this.quality === 2 && this.camera.aspect > 0.802) &&
       !this.portraitFallback
     ) {
       try {
@@ -880,12 +884,12 @@ export class Stage {
           if (!this.depthPass) this.depthPass = optics(r)
           const lens = clamp(
             10.125 / Math.tan((c.fov * PI) / 360),
-            pitch ? (c.aspect < 0.95 ? 38 : 32) : 22,
+            pitch ? (c.aspect < 0.95 ? 38 : 32) : screening ? 27 : 22,
             51,
           )
           return this.depthPass.render(this, {
             focus: Math.max(0.25, -face.z - 0.025),
-            f: pitch ? 1.474 : 1.994,
+            f: screening ? house.aperture() : pitch ? 1.474 : 1.994,
             lens,
           })
         }

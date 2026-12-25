@@ -74,9 +74,27 @@ await t.execute(async () => {
     const startup = g.renderer.info
     const cold = {
       ...startup.memory,
-      triangles: startup.render.triangles,
+      lastPassTriangles: startup.render.triangles,
       programs: startup.programs.length,
     }
+    // A full-screen colour pass ends the first frame on HDR displays.
+    // Three.js resets counters per render(), so isolate the main view
+    // instead of counting that triangle or adding reflection geometry.
+    const render = g.renderer.render
+    let primary = null
+    g.renderer.render = function (scene, camera) {
+      const result = render.call(this, scene, camera)
+      if (scene === g.scene && camera === g.camera) primary = { ...this.info.render }
+      return result
+    }
+    try {
+      g.draw(0)
+    } finally {
+      g.renderer.render = render
+    }
+    if (!primary) throw new Error('Missing main camera pass')
+    cold.triangles = primary.triangles
+    cold.calls = primary.calls
     const count = new Set()
     let meshBytes = 0
     g.scene.traverse((o) => {
