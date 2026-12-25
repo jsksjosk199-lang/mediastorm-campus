@@ -1,4 +1,8 @@
 import test from 'node:test'
+import { profile, anchor, projectedLeaf } from '../game/iris-plate.js'
+import { sampleCut } from '../game/ep-link.js'
+import { framePose } from '../game/ep-move.js'
+import { shotIn } from '../game/ep-splice.js'
 import assert from 'node:assert/strict'
 import {
   Rim,
@@ -88,5 +92,59 @@ test('A paused game stops the wheel, and a full ride returns to the platform', (
     r.resume()
     r.update(99)
     assert.ok(r.speed > 0 && r.gap === 0)
+  }
+})
+
+test('The wheel repeats the measured leaf seams on both sides of the axial cap', () => {
+  const ep = sampleCut()
+  const pose = framePose(2, shotIn(ep, ep.print, 2), ep.print.cuts[2][0])
+  const turn = 0.01 + pose.t * 0.084
+  const pitch = ROUND / 11
+  const deg = 180 / Math.PI
+  // Median angular edge peaks of the eleven repeated leaves, measured in
+  // a default, 1920 by 1080 game export at the last 50 mm frame (00:08:14).
+  const measured = [
+    [228, 3],
+    [240, 32.55],
+    [252, 29.91],
+    [264, 27.73],
+    [276, 25.91],
+    [288, 24.18],
+    [300, 22.73],
+    [312, 21.36],
+    [324, 20.27],
+    [336, 19.36],
+    [348, 18.55],
+    [360, 17.73],
+    [372, 16.82],
+    [384, 16.18],
+    [396, 15.64],
+    [408, 15],
+    [420, 14.45],
+  ]
+  for (const [px, ref] of measured) {
+    const target = projectedLeaf(px / 1080)
+    const raw = ((target * deg + 360) % (pitch * deg)) - ref
+    close(raw - Math.round(raw / (pitch * deg)) * pitch * deg, 0, 0.5)
+    for (const side of [-1, 1]) {
+      const distance = Math.abs(pose.z - WHEEL.z) - profile[0].z
+      const radius = (px * distance * (2 * Math.tan(pose.fov / (deg * 2)))) / 1080
+      const j = profile.findIndex((e) => e.r >= radius)
+      assert.ok(j > 0)
+      const l = profile[j - 1],
+        r = profile[j]
+      const blend = (radius - l.r) / (r.r - l.r)
+      const phase = anchor(side, l.angle * (1 - blend) + r.angle * blend)
+      const actual = side * (phase + turn) - Math.PI * 0.5
+      close(actual, target, 0.12 / deg)
+    }
+  }
+  // Do not let a triangle inside the curved metal sector fold over its neighbour.
+  for (let j = 1; j < profile.length; j++) {
+    const l = profile[j - 1],
+      r = profile[j]
+    assert.ok(l.angle > r.angle && l.r < r.r)
+    assert.ok(l.half > 0 && l.half < pitch * 0.17)
+    assert.ok(r.r * Math.cos(pitch / 6 + l.angle - r.angle) > l.r * Math.cos(pitch / 6))
   }
 })

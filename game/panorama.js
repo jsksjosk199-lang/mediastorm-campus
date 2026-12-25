@@ -6,6 +6,7 @@ import { Faces } from './stagecraft.js'
 import { Flashes } from './fixtures.js'
 import { Rim, WHEEL, PITCH, ROUND } from './landing-wheel.js'
 import { powder, pupil, stripLED, wheelMaterial } from './rim-light.js'
+import { anchor, profile } from './iris-plate.js'
 import { cabinSet } from './capsule.js'
 
 const white = powder(0xe5ded0, 0.412, 0.928)
@@ -35,19 +36,41 @@ function lip(f, r, z, to, d, m, n = 48) {
   }
 }
 function aperture(f, h) {
-  const p = (a, r, z = 0) => dial(a, r, h * (4.12 + z))
   disc(f, 2.314, h * 4.094, cap)
-  disc(f, 1.029, h * 4.127, pupil)
+  disc(f, 1.047, h * 4.127, pupil, 72)
   lip(f, 2.147, h * 3.86, 2.364, h * 4.185, copper)
-  lip(f, 2.364, h * 4.185, 2.238, h * 4.221, gold)
+  lip(f, 2.364, h * 4.185, 2.238, h * 4.221, gold, 88)
+  const panel = (a, row, k, d = 0) => dial(a + anchor(h, row.angle) + k * h, row.r, h * (row.z + d))
   for (let i = 0; i < 11; i++) {
     const a = i * per
-    const d = p(a + 1.019, 1, 0.018),
-      e = p(a + per + 1.019, 1, 0.018)
-    f.face(p(a, 2.242), p(a + per, 2.242), e, d, i % 2 ? steel : brass)
-    f.beam(p(a, 2.231, 0.052), p(a + 1.019, 1, 0.085), 0.058, 0.028, shell, cross)
+    let s = 0
+    for (let j = 1; j < profile.length; j++) {
+      const l = profile[j - 1],
+        r = profile[j]
+      for (let q = 0; q < 3; q++) {
+        const u = (per * q) / 3,
+          v = (per * (q + 1)) / 3
+        f.face(panel(a, l, u), panel(a, r, u), panel(a, r, v), panel(a, l, v), i % 2 ? steel : brass)
+      }
+      const bottom = panel(a, l, -l.half, 0.006),
+        top = panel(a, r, -r.half, 0.006)
+      const span = bottom.distanceTo(top)
+      f.face(
+        bottom,
+        panel(a, l, l.half, 0.006),
+        panel(a, r, r.half, 0.006),
+        top,
+        shell,
+        0.032,
+        span,
+        null,
+        0,
+        s,
+      )
+      s += span
+    }
   }
-  lip(f, 0.963, h * 4.249, 1.042, h * 4.19, arc)
+  lip(f, 1.004, h * 4.219, 1.047, h * 4.184, arc, 88)
 }
 function frames(f, light) {
   for (const sign of [-1, 1]) {
