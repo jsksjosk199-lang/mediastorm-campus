@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <title>这一刀，穿帮了吗？ · 开机日对照室</title>
+ <meta name="description" content="拖动光圈，切换旧轮毂和新轮毂。找一处没接上的缝，把那一帧带回《开机日》3 号楼放映室。影视飓风非官方同人游戏。">
+ <meta name="theme-color" content="#111315">
+ <meta property="og:title" content="这一刀，穿帮了吗？ · 开机日">
+ <meta property="og:description" content="镜头光圈切到摩天轮。拖动黄圈，看看哪一道缝没接上。">
+ <meta property="og:image" content="https://jsksjosk199-lang.github.io/mediastorm-campus/iris/curved.webp">
+ <meta name="twitter:card" content="summary_large_image">
+ <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' stroke='%23ffc957' stroke-width='4' fill='%23111315'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23ffc957'/%3E%3C/svg%3E">
+ <style>/*CSS*/</style>
+</head>
+<body>
+ <header>
+  <div class="frame">
+   <div class="brand">
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+     <circle cx="16" cy="16" r="14" stroke-width="2.5"/>
+     <path d="M11 3 21 19M25 5 16 22 M30 17 11 19M21 29 11 13M7 27 16 10M2 15 21 13" stroke-width="2"/>
+    </svg>
+    <b>开机日</b><span>影视飓风同人游戏</span>
+   </div>
+   <nav>
+    <a href="https://github.com/jsksjosk199-lang/mediastorm-campus" target="_blank" rel="noopener">源码 <span aria-hidden="true">↗</span></a>
+    <a class="game" id="walk" href="../">逛园区 <span aria-hidden="true">↗</span></a>
+   </nav>
+  </div>
+ </header>
+ <main class="frame">
+  <div class="intro">
+    <h1>这一刀，穿帮了吗？</h1>
+    <p id="how">圈内是光圈，圈外是摩天轮。<br>拖动黄圈，找一条没接上的缝。</p>
+  </div>
+  <div class="monitor" id="monitor">
+    <canvas width="1080" height="1080" id="screen" tabindex="0" role="group" aria-label="相邻两帧的圆形叠片。左右键转动，向上扩大，向下缩小。按 H 切换轮毂。" aria-describedby="how" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown H">拖动分界圈或用方向键选择一处。</canvas>
+    <div class="screen-labels" aria-hidden="true"><span>实机叠片</span><span>24 FPS</span></div>
+    <div id="waiting" role="status">冲洗两帧画面…</div>
+    <div class="expose" aria-label="按住查看对应原帧">
+      <button data-show="1" aria-label="按住单看光圈原帧" type="button">光圈 <span>08:14</span></button>
+      <button data-show="2" aria-label="按住单看摩天轮原帧" type="button">摩天轮 <span>08:15</span></button>
+    </div>
+  </div>
+  <section class="controls" aria-label="对照工具">
+    <div class="toggle" role="group" aria-label="切换轮毂">
+     <button type="button" data-plate="1" aria-pressed="true"><i>A</i>旧轮毂</button>
+     <button type="button" data-plate="2" aria-pressed="false"><i>B</i>新轮毂</button>
+    </div>
+    <div class="inspect">
+     <div class="readout"><span>接缝放大</span><output id="dial" aria-live="off">5:40</output><span>方向</span></div>
+     <canvas width="812" height="288" id="zoom" aria-label="黄圈中央的接缝放大细节"></canvas>
+    </div>
+    <div class="actions">
+     <button id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13.8a5 5 0 0 0 7 .1l3-3a5 5 0 0 0-7-7L11 6M14 10.2a5 5 0 0 0-7-.1l-3 3a5 5 0 0 0 7 7l2-2" stroke-width="2.3" stroke-linecap="round"/></svg>复制这一处</button>
+     <a id="enter" class="game" href="../#iris">带回放映室 <span aria-hidden="true">↗</span></a>
+    </div>
+    <p id="feedback" aria-live="polite">链接只带位置和版本，贴到回复里就能一起看。</p>
+    <input id="manual" aria-label="手动复制对照链接" readonly hidden>
+  </section>
+  <footer><span>03 号楼　/　对照室</span><span>按住画面下方的帧号，看单帧<span class="keys">　·　方向键定位　H 换版</span></span></footer>
+ </main>
+ <noscript>请启用 JavaScript 来拖动对照圈。</noscript>
+ <script>/*JS*/</script>
+</body>
+</html>

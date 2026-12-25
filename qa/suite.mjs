@@ -27,6 +27,7 @@ const tests = {
   premiere: {},
   remix: {},
   markers: {},
+  iris: {},
   'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,
