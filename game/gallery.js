@@ -1,5 +1,6 @@
 import { assignmentTitle } from './assignments.js'
 import { T, texture, canvas, clamp, cn, en, txt, mark } from './kit.js'
+import { sets as unitSets } from './roadbook.js'
 import { zones, zone, ratioNames, captures } from './story.js'
 import { briefs, people, roles } from './data.js'
 import { smooth } from './travel.js'
@@ -138,7 +139,8 @@ export class Gallery {
       c.aspect = 16 / 9
       c.fov = focal ? T.MathUtils.radToDeg(2 * Math.atan(20.25 / (2 * focal))) : old.fov
       c.updateProjectionMatrix()
-      G.composite()
+      if (G.drive) G.drive.draw()
+      else G.composite()
       frame.getContext('2d').drawImage(G.el, 0, 0)
     } finally {
       R.setPixelRatio(old.pixelRatio)
@@ -146,7 +148,8 @@ export class Gallery {
       c.aspect = old.aspect
       c.fov = old.fov
       c.updateProjectionMatrix()
-      G.composite()
+      if (G.drive) G.drive.draw()
+      else G.composite()
     }
     return frame
   }
@@ -161,9 +164,13 @@ export class Gallery {
     const id = Math.max(Date.now(), p.stamp + 1)
     p.stamp = id
     const pt = G.subject
-    G.cameraPose(0)
+    const driving = G.mode === 'drive' && !!G.drive
+    if (!driving) G.cameraPose(0)
     const cap = partner ? null : captures(p, pt, G.camera, G).find((x) => x.ok)
-    const frame = this.frame(G.photoLens)
+    const focal = driving
+      ? Math.min(135, Math.max(14, 10.125 / Math.tan((G.camera.fov * Math.PI) / 360)))
+      : G.photoLens
+    const frame = this.frame(driving ? 0 : focal)
     const thumb = canvas(304, 171, (g, w, h) => g.drawImage(frame, 0, 0, w, h)).toDataURL(
       'image/jpeg',
       0.769,
@@ -174,7 +181,7 @@ export class Gallery {
       id,
       thumb,
       day: a.day,
-      lens: G.photoLens,
+      lens: focal,
       area: G.flight ? -1 : zone(a),
       role: a.role,
       brief: cap ? p.brief : -1,
@@ -185,7 +192,12 @@ export class Gallery {
       const mark = G.matchedAngle()
       if (mark != null) photo.scout = mark
     }
-    if (Number.isInteger(partner?.fitting)) {
+    if (driving) {
+      photo.unit = partner.unit
+      photo.rig = partner.rig
+      photo.take = partner.take
+      photo.area = 15
+    } else if (Number.isInteger(partner?.fitting)) {
       photo.fitting = true
       photo.role = partner.fitting
       photo.area = 8
@@ -197,7 +209,7 @@ export class Gallery {
       p.shots[cap.i] = id
       p.cut = null
     }
-    G.store.save(a)
+    G.store.save(G.drive?.walkState ?? a)
     this.tx('put', id, full).then((ok) => {
       this.pending.delete(id)
       if (!ok && this.find(id)) {
@@ -208,6 +220,8 @@ export class Gallery {
     return { photo, cap }
   }
   title(photo) {
+    if (unitSets[photo.unit])
+      return unitSets[photo.unit].name + ' · ' + ['跟车', '驾驶位', '引擎盖', '侧后方', '摇臂'][photo.rig]
     if (photo.fitting) return roles[photo.role].name + ' · 试穿照'
     if (photo.crew) return '剧组合影'
     if (photo.pair) return '与' + people.find((o) => o.id === photo.pair)?.name + '合影'

@@ -115,3 +115,16 @@ test('traffic and rails catch a manually driven vehicle', () => {
   ramp.advance(6)
   near(ramp.side, 6.56, 0.08)
 })
+
+test('moving starts on a bend have no counter-steer transient', () => {
+  for (let s of [452, 1900, 835, 1637, 396, 1740, 2288, 525]) {
+    const results = [-1, 0, 1].map((turn) => {
+      const h = new Chassis(r, trafficFlow(r), { s, speed: 24 })
+      h.advance(0.05)
+      h.advance(0.339, { turn, gas: 1 })
+      return h.side
+    })
+    assert.ok(results[0] < 2.16 && results[2] > 2.36)
+    assert.ok(Math.abs(results[1] - 2.26) < 0.12)
+  }
+})

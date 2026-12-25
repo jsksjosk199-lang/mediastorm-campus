@@ -54,7 +54,18 @@ const movement = new Set([
   'KeyJ',
   'KeyO',
 ])
-const heldKeys = new Set(['jump', 'ascend', 'descend', 'run'])
+const heldKeys = new Set([
+  'jump',
+  'ascend',
+  'descend',
+  'run',
+  'left',
+  'right',
+  'accelerate',
+  'brake',
+  'park',
+  'boost',
+])
 function overUI(el) {
   return el.closest('input,select,textarea,a,button,[data-touch]')
 }
@@ -114,6 +125,10 @@ export class Controls {
   }
   adjust(dx, dy, touch = false) {
     const G = this.G
+    if (G.drive) {
+      const k = touch ? Math.min(0.0081, 3.17 / Math.min(innerWidth, innerHeight)) : 0.00571
+      return G.drive.look(dx * k, dy * k)
+    }
     if (G.free && !G.trip) {
       const zoom = G.mode === 'photo' ? clamp(G.camera.fov / 60, 0.115, 1.18) : 1
       const scale = touch
@@ -167,7 +182,9 @@ export class Controls {
         (e.target.matches('button,a') && ['Enter', 'Space'].includes(code))
       )
         return
+      if (G.mode === 'drive') return G.drive.keydown(e)
       let act = keyActions[code]
+      if (code === 'KeyJ' && G.mode === 'play' && !G.flight) act = 'drive'
       if (G.mode === 'photo' && code === 'KeyV') act = 'aperture'
       if (G.mode === 'photo' && code === 'KeyQ' && G.iris?.f) act = 'af'
       if (G.mode === 'photo' && ['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(code)) act = 'shutter'
@@ -277,7 +294,7 @@ export class Controls {
         else if (e.button === 0) action('interact')
         return
       }
-      if (!G.free || G.trip) return
+      if ((!G.free && !G.drive) || G.trip || G.drive?.panel.shown) return
       el.setPointerCapture(e.pointerId)
       this.views.set(e.pointerId, {
         x: e.clientX,
@@ -314,6 +331,11 @@ export class Controls {
       this.views.delete(e.pointerId)
       this.pinch = 0
       if (!v || v.moved > 5 || e.type !== 'pointerup' || G.t - v.at > 0.54) return
+      if (G.drive) {
+        if (G.drive.bare) G.drive.hide(false)
+        else if (e.button === 2) action('unit:shot')
+        return
+      }
       if (e.button === 2) {
         action('photo')
         return
@@ -360,7 +382,10 @@ export class Controls {
     el.addEventListener(
       'wheel',
       (e) => {
-        if (G.mode === 'photo') {
+        if (G.drive) {
+          e.preventDefault()
+          G.drive.magnify(e.deltaY)
+        } else if (G.mode === 'photo') {
           e.preventDefault()
           action('magnify:' + Math.exp(-clamp(e.deltaY, -211, 211) * 0.00171))
         } else if (G.flight) {

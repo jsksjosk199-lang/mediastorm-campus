@@ -19,10 +19,14 @@ export class Chassis {
     this.side = side
     this.speed = speed
     this.cruise = cruise
-    this.yaw = 0
-    this.yawRate = 0
-    this.slip = 0
-    this.steer = 0
+    // A moving start on a bend already has curvature, yaw velocity and
+    // lateral tyre load. Initialise all three to a steady lane trajectory.
+    this.road = route.sample(this.s)
+    const curvature = this.road.k / Math.max(0.82, 1 - this.road.k * side)
+    this.yawRate = speed * curvature
+    this.slip = -0.041 * clamp((this.yawRate * speed) / 12.936, -1, 1) * Math.sign(speed)
+    this.yaw = -this.slip
+    this.steer = speed === 0 ? 0 : Math.atan(curvature * wheelbase)
     this.pitch = this.roll = this.heave = 0
     this.pitchSpeed = this.rollSpeed = this.heaveSpeed = 0
     this.vibration = this.brake = this.blink = this.flash = this.handbrake = 0
@@ -36,9 +40,7 @@ export class Chassis {
     this.hits = this.laps = 0
     this.lane = side > 4.411 ? 1 : 0
     this.day = 2
-    this.road = route.sample(this.s)
     this.look = frame()
-    this.bridgeCrossings = 0
     this.impact = ''
     this.signedTurn = 0
     this.intent = 0

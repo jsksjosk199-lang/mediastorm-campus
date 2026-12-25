@@ -28,6 +28,7 @@ export class HUD {
     <div id="buddy" class="frost" hidden></div>
     <button data-act="project" id="task" title="今日通告 [B]"></button>
     <div id="rightHud"><div id="utils">
+     <button data-act="drive" class="tool motorEntry" aria-label="江岸运镜车" title="江岸运镜车 [J]">${icon('car')}<span>出外景</span><kbd>J</kbd></button>
      ${tool('scout', 'notebook', '勘景本 · 拍六张同机位照片', '', 'scoutBook')}
      ${tool('fullscreen', 'full', '全屏', '', 'expand')}
      ${tool('help', 'menu', '操作和设置')}
@@ -46,6 +47,7 @@ export class HUD {
    </div>
    <div id="joy"><div id="knob"></div></div>
    <div id="rideUI" hidden></div>
+   <section id="unitUI" aria-label="江岸运镜车" hidden></section>
    <div id="cameraUI" hidden></div>
    <div id="overlay" hidden></div>
    <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -57,6 +59,7 @@ export class HUD {
       p = this.p,
       r = roles[a.role]
     this.goal = projectGoal(p)
+    document.querySelector('.motorEntry').hidden = !!this.game.flight
     const g = this.goal,
       [n, m] = progress(p)
     $('idcard').innerHTML =

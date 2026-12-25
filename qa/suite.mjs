@@ -12,6 +12,8 @@ const tests = {
   'crew-levels:touch': mobile,
   comparison: {},
   'comparison:touch': mobile,
+  unit: {},
+  'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,
   'seated-cast': {},

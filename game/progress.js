@@ -83,6 +83,9 @@ function photo(item) {
     brief,
     target,
     thumb,
+    ...(index(item.unit, 9) && index(item.rig, 5) && brief < 0
+      ? { unit: item.unit, rig: item.rig, take: item.take === true }
+      : {}),
     ...(index(item.scout, 40) ? { scout: item.scout } : {}),
     ...([1.4, 2.8, 5.6, 11].includes(item.iris) ? { iris: item.iris } : {}),
     ...(pair && brief < 0

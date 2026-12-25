@@ -211,7 +211,7 @@ export class Stage {
       this.fps = this.drawCount / this.fpsWindow
       this.drawCount = 0
       this.fpsWindow = 0
-      if (this.mode === 'play' && !this.manual && this.quality < 2) {
+      if ((this.mode === 'play' || this.mode === 'drive') && !this.manual && this.quality < 2) {
         if (this.fps < 26) this.slow++
         else this.slow = 0
         if (this.slow >= 2 && this.resolution > 0.695) {
@@ -745,6 +745,7 @@ export class Stage {
     return pin
   }
   draw(dt, first = false) {
+    if (this.drive) return this.drive.draw()
     const { world: W, camera: cam, light } = this
     const eye = cam.position,
       h = eye.y,
@@ -809,6 +810,7 @@ export class Stage {
   }
   composite() {
     const r = this.renderer
+    const view = this.drive?.scene ?? this.scene
     const subject = this.mode === 'chat' ? this.speaker : this.mode === 'deskChat' ? this.deskMate : null
     if (subject?.actor && this.quality === 2 && !this.portraitFallback && this.camera.aspect > 0.802) {
       try {
@@ -841,8 +843,8 @@ export class Stage {
     }
     if (this.quality === 2 && this.fxPass !== false) {
       if (!this.fxPass) this.fxPass = diffusion(r) || false
-      if (this.fxPass) return this.fxPass.render(this.scene, this.camera, this.state.day)
+      if (this.fxPass) return this.fxPass.render(view, this.camera, this.state.day)
     }
-    r.render(this.scene, this.camera)
+    r.render(view, this.camera)
   }
 }

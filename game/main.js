@@ -1,3 +1,4 @@
+import { Drive } from './drive.js'
 import { setCrewTier } from './detail-level.js'
 import { setPortraitDetail } from './portrait-light.js'
 import { speak } from './expression.js'
@@ -63,7 +64,8 @@ export class Game extends Stage {
     this.el.addEventListener('webglcontextrestored', () => location.reload())
     window.addEventListener('resize', () => {
       this.resize()
-      this.cameraPose(0, true)
+      if (this.drive) this.drive.chase.pose(0, true)
+      else this.cameraPose(0, true)
       this.redraw = true
     })
     window.addEventListener('pagehide', () => this.keep())
@@ -82,7 +84,7 @@ export class Game extends Stage {
     else this.hud.hint('浏览器存储受限，进度可能只在本次游玩中有效', 'album', 4600)
   }
   keep() {
-    if (!this.store.save(this.state) && !this.warned) {
+    if (!this.store.save(this.drive?.walkState ?? this.state) && !this.warned) {
       this.warned = true
       this.hud?.hint('本地空间不足，请下载珍贵照片并清理相册', 'album', 5000)
     }
@@ -151,6 +153,7 @@ export class Game extends Stage {
   frame(dt, rawDt = dt) {
     if (this.lost) return
     this.measure(rawDt)
+    if (this.mode === 'drive') return this.drive.tick(dt)
     // Short substeps keep the stair and collision solver stable on slow GPUs.
     const axes = this.input.read(dt)
     const count = Math.max(1, Math.ceil(dt / 0.024))
@@ -473,6 +476,9 @@ export class Game extends Stage {
       return
     }
     try {
+      if (m === 'drive' && key !== 'fullscreen')
+        return this.drive.action(key === 'unit' ? arg : key === 'close' ? 'leave' : null)
+      if (key === 'drive' && (m === 'play' || m === 'help') && !this.flight) return new Drive(this).start()
       if (this.glass) return this.glass.command(key)
       if (
         m === 'stops' &&
@@ -676,6 +682,14 @@ export async function boot() {
         game.draw(0)
       }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
+      const motor = location.hash.match(/^#drive(?:-(day|sunset|rain|cabin))?$/)
+      if (motor)
+        new Drive(
+          game,
+          2,
+          motor[1] === 'day' ? 0 : motor[1] === 'sunset' ? 1 : 2,
+          motor[1] === 'cabin' ? 1 : 0,
+        ).start()
       const route = location.hash.match(/^#scout(?:-([1-7]))?$/)
       if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }

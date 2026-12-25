@@ -1,5 +1,6 @@
 // Every number is the one printed on the existing 40-shot location index.
 // These exercises are written for the game. No dialogue or real-world roles are inferred.
+import { assignments as roadShots } from './roadbook.js'
 export const assignments = [
   {
     title: '从进门到开拍',
@@ -29,5 +30,7 @@ export function assignedShots(assignment, album) {
 export function assignmentTitle(ids, album) {
   if (ids?.length !== 3) return ''
   const pics = ids.map((id) => album.find((p) => p.id === id))
+  if (pics.every((p, i) => p?.take && p.unit === roadShots[i].zone && p.rig === roadShots[i].mode))
+    return '江岸追光'
   return assignments.find((row) => row.shots.every((shot, i) => fitsAssignment(pics[i], shot)))?.title || ''
 }
