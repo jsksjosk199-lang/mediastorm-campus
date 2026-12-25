@@ -15,6 +15,27 @@
   max-width: calc(100vw - 12px);
   box-shadow: 0 6px 26px #1612203b;
 }
+.windowRest .watchTop .tool {
+  width: auto;
+  height: 44px;
+  border-radius: 25px;
+  gap: 7px;
+  padding: 0 11px;
+  background: #16212fde;
+  border: 1px solid #fdf5ed38;
+}
+.windowRest .watchTop .kicker {
+  cursor: default;
+}
+@media (pointer: coarse), (max-width: 762px), (max-height: 468px) {
+  .windowRest .watchTop .tool {
+    width: 44px;
+    padding: 0;
+  }
+  .windowRest .watchTop kbd {
+    display: none;
+  }
+}
 .restActions[hidden] {
   display: none;
 }

@@ -1,4 +1,4 @@
-import { V, T, PI, lerp, clamp } from './kit.js'
+import { T, PI, lerp, clamp } from './kit.js'
 import { FLOOR, spots } from './data.js'
 import { marks, soles } from './stretch-set.js'
 import { beatAt, bar, stretchPose } from './stretch-pose.js'
@@ -7,7 +7,7 @@ import { gymKit } from './gym-kit.js'
 import { stowKit } from './detail-level.js'
 import { $, kicker, tool, btn } from './hud.js'
 
-const shots = ['四人广角', '前排双人', '斜侧合照']
+import { gymFrame, shots } from './stretch-frame.js'
 const delay = [0.106, -0.079, -0.21, 0.043]
 const approach = 2.236
 const ease = T.MathUtils.smoothstep
@@ -89,29 +89,8 @@ export const Stretch = {
     this.redraw = true
   },
   stretchView() {
-    const l = this.stretch
-    const aspect = this.camera.aspect
-    const narrow = clamp((1.142 - aspect) * 1.862, 0, 1)
-    let fov
-    if (l.shot === 0) {
-      fov = (360 / PI) * Math.atan(Math.max(0.655, 0.738 / aspect))
-      this.focus = {
-        x: -39.812,
-        y: FLOOR + 0.751,
-        z: 37.439,
-        yaw: -PI / 2,
-        pitch: lerp(-0.2488, -0.091, narrow),
-        fov,
-      }
-    } else {
-      const duo = l.shot === 1
-      const eye = duo ? V(-38.326, FLOOR + 1.422, 37.553) : V(-38.543, FLOOR + 1.928, 40.369)
-      const target = duo
-        ? V(-36.4, FLOOR + 1.403 - 0.193 * narrow, 36.712)
-        : V(-35.749, FLOOR + 1.071, 37.844)
-      fov = (360 / PI) * Math.atan(duo ? Math.max(0.318, 0.567 / aspect) : Math.max(0.425, 0.707 / aspect))
-      this.focus = this.lookBetween(eye, target, fov)
-    }
+    this.focus = gymFrame(this.stretch.shot, this.camera.aspect)
+    const fov = this.focus.fov
     this.focus.allowPlayer = true
     this.photoLens = Math.round(10.125 / Math.tan((fov * PI) / 360))
   },

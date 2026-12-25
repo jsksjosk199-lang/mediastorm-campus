@@ -116,9 +116,13 @@ await s.execute(async (t) => {
         const packed = a.mesh.userData.court?.includes(a.mesh.geometry.drawRange.count)
         return { trace, x, y, packed, visible: a.group.visible, tilt: a.b.head.rotation.z }
       })
-      const fits = [...document.querySelectorAll('.restActions button')].every((btn) => {
+      const fits = [...document.querySelectorAll('.windowRest button')].every((btn) => {
         const rect = btn.getBoundingClientRect()
-        return rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= innerHeight && rect.height >= 40
+        const inside = [btn, ...btn.querySelectorAll('kbd,svg')].every((n) => {
+          const r = n.getBoundingClientRect()
+          return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight
+        })
+        return inside && rect.width >= 40 && rect.height >= 40
       })
       return { cast, fits, shot: l.shot, paused: l.pause !== undefined, blind: g.world.gymScreen.visible }
     })
@@ -133,11 +137,11 @@ await s.execute(async (t) => {
   assert(until > 0)
   await t.tick(until)
   assert.equal(await click('KeyE', 'joinCast'), 'stretch')
-  for (let shot = 0; shot < 3; shot++) {
+  for (let shot = 0; shot < 5; shot++) {
     const snap = await inspect()
     assert.equal(snap.shot, shot)
     assert(snap.fits && snap.paused && snap.blind)
-    for (const actor of snap.cast.slice(0, shot === 1 ? 2 : 4)) {
+    for (const actor of snap.cast.slice(shot === 3 ? 2 : 0, shot === 1 ? 2 : 4)) {
       assert(actor.visible && actor.packed && actor.trace > 0.99)
       assert(Math.abs(actor.x) < 0.898 && Math.abs(actor.y) < 0.88)
       assert(actor.tilt < -0.25)
@@ -190,5 +194,5 @@ await s.execute(async (t) => {
     await click('Escape', 'close')
     await out()
   }
-  console.log('three angles, opposite beats, reduced motion, outfit and camera restored')
+  console.log('five angles, opposite beats, reduced motion, outfit and camera restored')
 })

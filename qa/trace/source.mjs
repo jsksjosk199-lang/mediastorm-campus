@@ -50,6 +50,7 @@ export async function castSource(folder, includeScene = false) {
         "export {detailLevels,stowKit} from './game/detail-level.js'",
         "export {gymKit} from './game/gym-kit.js'",
         "export {marks,soles} from './game/stretch-set.js'",
+        "export {gymFrame,shots} from './game/stretch-frame.js'",
       ].join(';'),
       resolveDir: process.cwd(),
     },
