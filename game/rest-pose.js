@@ -25,11 +25,18 @@ export function sink(u, scale, leaving = false) {
   const lift = step(0.941, 0.961, scale)
   const thickness = 0.034 - 0.014 * lift - 0.013 * step(1.0, 1.023, scale)
   const sag = 0.033 + 0.003 * lift
+  // Approach the gathered lip before transferring weight. A small
+  // counter-movement keeps contact when the filling springs back.
+  const press = step(0.558, 0.642, u) * (1 - step(0.645, 0.714, u))
+  const rebound = step(0.824, 0.853, u) * (1 - step(0.9, 0.962, u))
   const hipHeight =
     lerp(0.909 * scale, 0.546 + 0.105 * (scale - 1), bend) -
     0.133 * load -
     sag * forwardBias +
     (sag + thickness) * supported -
+    0.0091 * press +
+    0.00185 * rebound +
+    0.00044 * recline -
     0.0032 * step(0.739, 0.788, u) * (1 - step(0.788, 0.826, u))
   const raise = step(0.008, 0.391, u) * (1 - step(0.492, 0.923, u))
   return {

@@ -144,6 +144,7 @@ export const glass = glazing(0xbacdc9, 0.132, 0.7),
   smoke = glazing(0x344850, 0.41, 0.6),
   frost = glazing(0xc3cfcf, 0.78, 0.22)
 export const upstairsGlass = glazing(0x58636d, 0.366, 0.62)
+export const ventGlass = glazing(0xa9bec5, 0.317, 0.57)
 export const southGlass = glazing(0x7ea6ab, 0.397, 0.79)
 // Expose for the room when looking through a window from inside. The film
 // catches more daylight when the view is adapted to a darker interior.
@@ -151,6 +152,7 @@ export const southGlass = glazing(0x7ea6ab, 0.397, 0.79)
 const daylightFilms = [
   [windowGlass, 0.31, 0.16, 0.918],
   [upstairsGlass, 0.366, 0.232, 1.154],
+  [ventGlass, 0.317, 0.413, 1.73],
   [southGlass, 0.397, 0.048, 0.683],
 ]
 const windowLight = [0xfffdf4, 0xffcf95, 0x99cfff]
@@ -180,6 +182,7 @@ function surfaceTexture(kind) {
     kind === 'pavers' ||
     kind === 'oak' ||
     kind === 'tile' ||
+    kind === 'stoneware' ||
     kind === 'carpet'
   const W = tile ? 1024 : 512,
     r = random(1341 + kind.length)
@@ -240,6 +243,8 @@ function surfaceTexture(kind) {
     else if (kind === 'deck')
       grid(2, 30, '#2d221989', ['#948477', '#a39183', '#99897c', '#a59381', '#a49483'], 2, 2.22, 1)
     else if (kind === 'tile') grid(5, 5, '#80858852', ['#e7e9e7', '#e7e8e6', '#e9eae8', '#e8e8e6'], 0, 1.06)
+    else if (kind === 'stoneware')
+      grid(4, 4, '#797e801f', ['#e9eae8', '#e7e8e6', '#e9eae8', '#e8e8e6'], 0, 0.867)
     else if (kind === 'carpet')
       grid(7, 7, '#292d371a', ['#919596', '#8d9190', '#85898b', '#939296', '#898d8d'], 0, 1.03)
     else if (kind === 'perforated') {
@@ -304,6 +309,7 @@ function surfaceTexture(kind) {
         cement: 14,
         oak: 11,
         tile: 4,
+        stoneware: 2.8,
         painted: 4,
         metal: 6,
         perforated: 3,
@@ -335,7 +341,16 @@ export function surface(kind, rx = 1, rz = 1, col = 0xffffff) {
   tex.repeat.set(rx, rz)
   tex.needsUpdate = true
   const rough =
-    { tile: 0.33, oak: 0.44, deck: 0.7, planks: 0.483, metal: 0.237, painted: 0.43, grass: 1 }[kind] ?? 0.74
+    {
+      tile: 0.33,
+      stoneware: 0.393,
+      oak: 0.44,
+      deck: 0.7,
+      planks: 0.483,
+      metal: 0.237,
+      painted: 0.43,
+      grass: 1,
+    }[kind] ?? 0.74
   const m = new T.MeshStandardMaterial({
     color: col,
     map: tex,

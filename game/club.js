@@ -10,6 +10,7 @@ import {
   steel,
   graphite,
   upstairsGlass,
+  ventGlass,
   glass,
   windowGlass,
   windowWall,
@@ -31,20 +32,20 @@ const HALF = PI / 2,
 // reveal and asymmetrical openings around the seat on the middle pier.
 // The floor below retains the warehouse's full-height glazing.
 function corridorWindows(b, z) {
-  const plaster = 0xd9d9d3
-  const sill = 1.407
+  const plaster = 0xb4b4ae
+  const sill = 1.367
   const head = 3.581
   const height = head - sill
-  const hinge = sill + 0.559
+  const hinge = sill + 0.932
   const right = -10.231
   let prev = -27.026
   const bay = [
     [-26.431, -25.22],
     [-24.871, -22.852],
-    [-21.807, -20.868],
-    [-19.201, -17.373],
-    [-16.711, -15.823],
-    [-14.653, -12.884],
+    [-21.811, -20.638],
+    [-19.315, -18.696],
+    [-17.761, -15.936],
+    [-14.447, -12.661],
     [-12.14, -10.86],
   ]
   b.at(0, FLOOR, z, 0, () => {
@@ -60,21 +61,7 @@ function corridorWindows(b, z) {
       wall(x, (4.036 + head) * 0.5, w, 4.036 - head)
       prev = e
       // Upper fixed lite and the hinged sash below it.
-      windowWall(
-        b,
-        x,
-        hinge,
-        0.116,
-        w - 0.032,
-        head - hinge,
-        PI,
-        1,
-        0xb6b9b7,
-        upstairsGlass,
-        0,
-        0.052,
-        0.103,
-      )
+      windowWall(b, x, hinge, 0.116, w - 0.032, head - hinge, PI, 1, 0xd3d4d1, ventGlass, 0, 0.052, 0.103)
       const open = i === 1 || i === 2 || i === 4
       b.at(
         x,
@@ -83,30 +70,31 @@ function corridorWindows(b, z) {
         0,
         () => {
           const wh = hinge - sill - 0.044
-          windowWall(b, 0, -wh, 0, w - 0.078, wh, PI, 1, 0x8b9393, upstairsGlass, 0, 0.038, 0.077)
+          windowWall(b, 0, -wh, 0, w - 0.078, wh, PI, 1, 0x9d9f9f, ventGlass, 0, 0.024, 0.037)
           b.box(0, -wh + 0.016, 0.045, 0.146, 0.021, 0.041, 0xb6bbb9)
         },
         1,
-        open ? 0.354 : 0,
+        open ? 0.466 : 0,
       )
       b.box(x, sill, 0.21, w + 0.018, 0.04, 0.318, porcelain)
       b.box(x, head - 0.008, 0.216, w + 0.016, 0.048, 0.276, white)
-      b.box(x, hinge + 0.006, 0.169, w, 0.05, 0.021, 0x777c7b)
+      b.box(x, hinge + 0.011, 0.169, w, 0.052, 0.025, 0xc6cac8)
       for (const side of [-1, 1]) {
         const sx = x + side * (w / 2 - 0.038)
-        b.box(sx, (sill + head) / 2, 0.231, 0.071, height, 0.251, 0xd8d9d4)
-        b.box(sx - side * 0.018, (sill + head) / 2, 0.122, 0.033, height, 0.06, steel)
-        if (open)
-          b.rod(
-            sx - side * 0.021,
-            sill + 0.075,
-            0.09,
-            sx - side * 0.021,
-            sill + 0.223,
-            0.007,
-            0.013,
-            aluminium,
-          )
+        b.box(sx, (sill + head) / 2, 0.231, 0.059, height, 0.251, 0xd8d9d4)
+        b.box(sx - side * 0.018, (sill + head) / 2, 0.122, 0.026, height, 0.06, 0xbfc2bd)
+        b.box(sx + side * 0.037, (sill + head) / 2, -0.118, 0.024, height, 0.447, 0xdbddd9)
+        b.box(sx + side * 0.039, (sill + head) / 2, 0.066, 0.053, height, 0.084, 0xd1d5d1)
+        if (open) {
+          const j = sx - side * 0.051
+          // The dark reveal is a rubber gasket. The two-piece scissor
+          // stay connects the open bottom corner to the fixed reveal.
+          const foot = sill + 0.151
+          b.rod(j, hinge - 0.021, 0.136, j, foot, -0.264, 0.011, 0x343538)
+          b.rod(j, foot, -0.264, j, foot + 0.137, -0.057, 0.011, aluminium)
+          b.rod(j, foot + 0.137, -0.057, j, sill + 0.042, 0.083, 0.011, steel)
+          b.ball(j, foot + 0.137, -0.057, 0.02, 0.021, 0.021, graphite)
+        }
       }
     }
     wall((prev + right) / 2, 2.018, right - prev, 4.036)

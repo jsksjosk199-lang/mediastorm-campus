@@ -305,27 +305,71 @@ function archLeg(b, sign) {
 }
 // The ping-pong table is behind a pale partition. Two gaps at either end
 // keep the sliding divider and staircase connected to the corridor.
+// Conceal the stair until the viewer approaches. The panel parks on the
+// corridor side of the balustrade, never across the tread or lift landing.
+function landingScreen(W, b, paint) {
+  const x = -10.081,
+    z = 30.373,
+    span = 1.762
+  b.box(x, 3.171, z, 0.107, 0.941, span, paint)
+  b.box(x, 2.697, z, 0.119, 0.021, span, 0xbdbeb9)
+  b.box(x, 1.354, 29.526, 0.111, 2.684, 0.066, paint)
+  b.shade(x, z, 0.462, span * 1.475, 0.017)
+  const p = new Batch(W.scene, '运动区 · 楼梯口移门')
+  p.box(0, 1.364, 0, 0.081, 2.643, span - 0.026, paint)
+  p.box(0, 0.061, 0, 0.087, 0.032, span - 0.029, 0x575e61)
+  for (const sign of [-1, 1]) {
+    p.box(sign * 0.042, 0.938, 0.667, 0.01, 0.063, 0.151, 0xbcbdb9)
+    p.box(sign * 0.048, 0.948, 0.666, 0.01, 0.027, 0.121, 0x6f7774)
+    p.box(sign * 0.077, 0.938, 0.667, 0.08, 0.013, 0.122, aluminium)
+  }
+  const leaf = p.finish()
+  leaf.userData.noBake = true
+  W.reflectOmit.push(leaf)
+  let progress = 0
+  const d = {
+    x,
+    z,
+    children: [leaf],
+    sync(px, pz, py, dt, cut) {
+      const open = py > FLOOR - 1.51 && Math.abs(px - x) < 2.88 && pz < 33.435
+      const next = Number(open)
+      progress = cut ? next : progress + (next - progress) * (1 - Math.exp(-dt * (open ? 9 : 3.6)))
+      leaf.position.set(x, FLOOR, z + progress * (span - 0.071))
+    },
+  }
+  d.sync(0, 0, 0, 0, true)
+  W.doors.push(d)
+}
+
 function corridorWall(W, b) {
-  const outer = -20.554,
+  const outer = -21.817,
     inner = -12.079
   const width = inner - outer,
     x = (outer + inner) * 0.5,
-    z = 32.711
-  const paint = 0xdadbd7
+    z = 32.573
+  const paint = 0xd6d6d0
+  landingScreen(W, b, paint)
   b.box(x, 1.831, z, width, 3.629, 0.116, paint)
-  b.box(x, 0.082, z, width, 0.148, 0.143, 0xabadab)
+  b.box(x, 0.082, z, width, 0.148, 0.143, 0xc8cac5)
   b.box(x, 3.643, z, width, 0.036, 0.141, aluminium)
-  for (let k = 0; k < 5; k++) {
-    const px = outer + ((k + 0.5) * width) / 5
-    b.box(px, 1.834, z - 0.058, width / 5 - 0.005, 3.414, 0.014, 0xd4d4cf)
+  for (let k = 0; k < 6; k++) {
+    const px = outer + ((k + 0.5) * width) / 6
+    b.box(px, 1.834, z - 0.058, width / 6 - 0.005, 3.414, 0.014, 0xcfd0ca)
     for (const side of [-1, 1]) {
       b.box(px, 1.667, z + side * 0.066, 0.236, 1.875, 0.033, 0xacafae)
       b.box(px, 1.667, z + side * 0.085, 0.184, 1.833, 0.018, 0x868885)
-      b.lit(px - 0.018, 1.667, z + side * 0.094, 0.103, 1.781, 0.015, 0xfefdf6)
+      b.lit(px - 0.018, 1.667, z + side * 0.094, 0.093, 1.781, 0.015, 0xb3b3ad)
       b.box(px + 0.053, 1.667, z + side * 0.099, 0.018, 1.833, 0.021, white)
     }
   }
-  W.space.add(x, z, width, 0.178, 3.658, FLOOR)
+  b.box(outer + 0.028, 1.831, z, 0.056, 3.64, 0.235, 0xc8cecf)
+  b.box(outer + 0.067, 1.831, z - 0.086, 0.053, 3.64, 0.077, 0xadb3b3)
+  for (let k = 0; k < 3; k++) {
+    b.box(outer + 0.03, 0.352 + 1.371 * k, z - 0.117, 0.047, 0.051, 0.014, steel)
+    b.ball(outer + 0.03, 0.352 + 1.371 * k, z - 0.127, 0.013, 0.014, 0.009, aluminium)
+  }
+  W.space.add(x, z, width, 0.234, 3.658, FLOOR)
   // Frosted return on the sports side of the landing. Keep the top step open.
   b.box(-9.964, 1.829, 32.049, 0.129, 3.626, 1.592, paint)
   b.box(-9.986, 0.078, 32.049, 0.149, 0.132, 1.594, 0x959a97)
@@ -351,7 +395,7 @@ export function sports(W) {
   const b = new Batch(W.scene, '3号楼 · 桌球与健身'),
     S = W.space
   const Y = FLOOR
-  floor(b, -26.655, 37.506, 33.691, 15.887, 'tile', Y + 0.008, 5.145, 0, 0xfafaf6)
+  floor(b, -26.655, 37.506, 33.691, 15.887, 'stoneware', Y + 0.008, 5.145, 0, 0xd5d4d1)
   b.at(0, Y, 0, 0, () => {
     snooker(b, poolSpot.x, poolSpot.z)
     S.add(poolSpot.x, poolSpot.z, 3.215, 1.901, 0.903, Y)

@@ -41,11 +41,11 @@ function cord() {
     return tex
   }
   textile = new T.MeshStandardMaterial({
-    color: 0xd5cbbd,
+    color: 0xcfc7ba,
     vertexColors: true,
     map: weave(dye),
     normalMap: weave(bump),
-    normalScale: new T.Vector2(0.61, 0.54),
+    normalScale: new T.Vector2(0.483, 0.435),
     roughness: 0.93,
     metalness: 0,
   })
@@ -88,7 +88,7 @@ function build(style, weight, yaw) {
     tex = [],
     colour = [],
     idx = []
-  const tone = [1, 0.875, 1.027, 0.938][style]
+  const tone = [0.966, 1.374, 1.36, 1.04][style]
   const phase = 0.837 * style
   for (let ring = 0; ring <= bands; ring++) {
     const s = ring / 3,
@@ -152,6 +152,7 @@ function build(style, weight, yaw) {
       }
       // The first chair is pinched between the wall and the rim of the step.
       // Keep the same footprint while the loose fill moves out to the sides.
+      let ambient = 1
       if (style === 0) {
         const span = x * 1.242,
           depth = z * 0.948
@@ -164,17 +165,62 @@ function build(style, weight, yaw) {
         const bed = Math.exp(-(width ** 4) - length ** 4) * weight * clamp((s - 5.1) * 0.6, 0, 1)
         const height = y * 0.86
         const support = 0.214 + 0.059 * width * width - 0.02 * length + 0.009 * length * length
-        pos.push(px, Math.max(0.001, height + bed * (support - height)), pz)
+        // Off-centre fill and a gathered seam rotate the lower rings a
+        // little farther into the aisle than the back. The high corner
+        // stays against the shelf as the grain bends toward the floor.
+        const across = 0.64 * px + 0.769 * pz
+        const along = 0.769 * px - 0.64 * pz
+        const toe = gauss(height, 0.19)
+        const taper = gauss(height - 0.104, 0.278)
+        const belly = gauss(height - 0.306, 0.151)
+        const knot = gauss(height - 0.481, 0.062) * gauss(px + 0.597, 0.273)
+        const crown = gauss(height - 0.559, 0.194)
+        const spread =
+          across * (0.089 * taper + 0.085 * belly + 0.015 * crown) + 0.066 * taper * along + 0.032 * knot
+        const turn = -0.301 * taper * across - 0.042 * taper * along - 0.004 * knot - 0.006 * crown * along
+        const dx = 0.64 * spread + 0.769 * turn + 0.015 * toe - 0.032 * belly
+        const dz = 0.769 * spread - 0.64 * turn + 0.061 * toe - 0.039 * belly
+        const dy = ((0.002 - 0.021 * px) * crown + 0.089 * px * belly) * clamp(height * 23, 0, 1)
+        const rest = 1 - weight
+        // The seam tucks back into the high loose corner. A shallower
+        // channel curls around the front panel, clear of the knee line.
+        const tuck = gauss(px + 0.508, 0.149) * gauss(pz - 0.173, 0.217) * gauss(height - 0.463, 0.059)
+        const gather =
+          gauss(px + 0.201, 0.355) * gauss(pz - 0.208, 0.131) * gauss(height - 0.385 - 0.091 * px, 0.037)
+        pos.push(
+          px + (dx + 0.012 * tuck) * rest,
+          Math.max(0.001, height + dy * rest + bed * (support - height)),
+          pz + (dz - 0.019 * tuck - 0.013 * gather) * rest,
+        )
+        ambient =
+          1 +
+          0.42 * gauss(px + 0.51, 0.331) * gauss(height - 0.293, 0.303) -
+          (0.405 * knot + 0.29 * tuck + 0.242 * gather) * rest -
+          weight *
+            clamp((s - 3.76) * 0.515, 0, 1) *
+            (0.7 * gauss(width, 1.143) * gauss(length, 1.223) +
+              0.25 * gauss(width, 1.065) * gauss(length - 1.07, 0.67))
+      } else if (style === 1 || style === 2) {
+        // The two spare seats are propped on their backs. Gravity pushes
+        // the toe forward. Keep the inside edges resting on the platform.
+        const toe = clamp((z + 0.481) / 0.934, 0, 1)
+        const ridge = clamp((y - 0.093) / 0.491, 0, 1)
+        pos.push(x * 0.946, Math.max(0.001, y * (1.225 - 0.651 * toe)), z * 1.09 - 0.077 * ridge)
       } else pos.push(x, Math.max(0.001, y), z)
       tex.push(
-        u + 0.218 * (s / 12) + 0.039 * Math.sin(a + 1) * near + 0.027 * pull,
+        u -
+          0.081 * (s / 12) +
+          0.054 * Math.sin(a + 1) * near +
+          0.043 * pull +
+          0.013 * gauss(s - 6.62, 1.25) * Math.cos(3 * a),
         ring / bands + 0.018 * near * Math.cos(a) + 0.013 * panel,
       )
       const light =
         tone *
-        (0.93 -
-          0.325 * gauss(y, 0.088) -
-          0.28 * sag -
+        ambient *
+        (1 -
+          0.229 * gauss(y, 0.062) -
+          0.176 * sag -
           0.19 * tension * dent -
           0.14 * panel * near -
           0.071 * back +
@@ -184,6 +230,20 @@ function build(style, weight, yaw) {
         const a0 = ring * (sides + 1) + k,
           b = a0 + sides + 1
         idx.push(a0, b, a0 + 1, b, b + 1, a0 + 1)
+      }
+    }
+  }
+  if (weight > 0) {
+    // Redistribute the fill below the rear rim before calculating normals.
+    // The seat's contact bed and the footprint stay untouched.
+    for (let pass = 0; pass < 3; pass++) {
+      const old = pos.slice()
+      const stride = 3 * (sides + 1)
+      for (let ring = 20; ring <= 26; ring++) {
+        const factor = 0.207 * gauss(ring - 23, 2.44) * weight
+        for (let k = ring * stride; k < (ring + 1) * stride; k++) {
+          pos[k] += factor * (old[k - stride] + old[k + stride] - 2 * old[k])
+        }
       }
     }
   }
@@ -204,7 +264,29 @@ function build(style, weight, yaw) {
   geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(colour, 3))
   geo.setAttribute('uv', new T.Float32BufferAttribute(tex, 2))
-  geo.computeVertexNormals()
+  // At a tight corduroy fold one side may have much bigger triangles.
+  // Weight normals by the angle at each vertex rather than by face area.
+  const index = geo.index.array
+  const coords = geo.attributes.position
+  const weighted = new T.BufferAttribute(new Float32Array(coords.count * 3), 3)
+  const pts = Array.from({ length: coords.count }, (_, i) => new T.Vector3().fromBufferAttribute(coords, i))
+  const edge1 = new T.Vector3(),
+    edge2 = new T.Vector3(),
+    face = new T.Vector3()
+  for (let i = 0; i < index.length; i += 3) {
+    for (let corner = 0; corner < 3; corner++) {
+      const a = index[i + corner],
+        b = index[i + ((corner + 1) % 3)],
+        c = index[i + ((corner + 2) % 3)]
+      edge1.subVectors(pts[b], pts[a])
+      edge2.subVectors(pts[c], pts[a])
+      const angle = edge1.angleTo(edge2)
+      face.crossVectors(edge1, edge2).normalize().multiplyScalar(angle)
+      weighted.setXYZ(a, weighted.getX(a) + face.x, weighted.getY(a) + face.y, weighted.getZ(a) + face.z)
+    }
+  }
+  geo.setAttribute('normal', weighted)
+  geo.normalizeNormals()
   const n = geo.getAttribute('normal'),
     w = new T.Vector3(),
     v = new T.Vector3()
@@ -227,11 +309,13 @@ export function softChair(b, x, y, z, yaw, style, scale = 1) {
     const loaded = build(style, 1, yaw)
     geo.morphAttributes.position = [loaded.getAttribute('position')]
     geo.morphAttributes.normal = [loaded.getAttribute('normal')]
+    geo.morphAttributes.color = [loaded.getAttribute('color')]
     geo.morphTargetsRelative = false
   }
   const body = new T.Mesh(geo, cord())
   body.name = style === 0 ? 'Corduroy seat' : 'Corduroy cushion'
   body.receiveShadow = body.castShadow = true
+  if (style === 0) body.userData.noBake = true
   body.position.set(x, y, z)
   body.rotation.y = style === 0 ? 0 : yaw
   if (style === 0) body.scale.setScalar(scale)
