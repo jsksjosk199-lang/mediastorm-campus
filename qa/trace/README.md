@@ -41,6 +41,21 @@ Linux 下可以将编译一步换为 `cc -O3 -std=c11 -fPIC -shared qa/trace/tra
 
 可参照 [Ramamoorthi 与 Hanrahan 的环境辐照度表示](https://graphics.stanford.edu/papers/envmap/)、[Filament 的多次反射遮蔽说明](https://google.github.io/filament/main/materials.html)、[Wronski 关于体积雾的讲义](https://www.advances.realtimerendering.com/s2014/wronski/bwronski_volumetric_fog_siggraph2014.pdf)。本项目按浏览器内存和采样预算采用简化模型。
 
+## 江岸外景照明
+
+潮生里共用一份几何尺寸表。编辑 `game/quay-plan.js` 及其依赖后，运行以下步骤重算静态漫反射。采用上文的 Embree 4 环境。Python 还需安装 Pillow，以 WebP 编码数值场。
+
+```powershell
+node qa/trace/quay.mjs bake/pier
+python -m ziglang cc -shared -std=c11 -O3 -I "$e/include" qa/trace/quay-light.c "$e/lib/embree4.lib" -o "$dest/pier.dll"
+python -B qa/trace/quay-pack.py bake/pier --library "$dest/pier.dll" --samples 12 --rays 48 --bounces 1 --workers 4
+Copy-Item -LiteralPath bake/pier/quaylight.json -Destination game/art/quaylight.json
+```
+
+`quay-light.c` 引入公共内核，只编译一个源文件。Linux 可参照上文换成 cc 和 so。输出的布局标记与几何不一致时，游戏会回到疏采样光场。导出器检查区块重叠、像素边界和无效顶点。游戏按每张表的实际大小采样，保留两像素扩边，只做双线性过滤。动态物体和灯带动画不写进静态反弹。算法参考 [表面分区](https://dev.epicgames.com/documentation/unreal-engine/understanding-lightmapping-in-unreal-engine) 和 [矩形光源采样](https://pbr-book.org/3ed-2018/Light_Transport_I_Surface_Reflection/Sampling_Light_Sources)。
+
+纹理可用 `node qa/trace/masonry.mjs <文件夹>` 从 NOTICE 中列出的四种 CC0 材料重新打包。每种都使用 1K 的 diff、nor_gl、arm 和 disp 四个 JPG。已内置结果，游玩时不会发出下载请求。
+
 ## 旧版标量光照
 
 在仓库根目录安装 Node 依赖。准备能安装 [embreex](https://pypi.org/project/embreex/) 的 Python 环境，推荐使用独立虚拟环境。下面的纯 Python 流程可在没有独立 Embree SDK 的机器生成兼容的两组体积纹理。游戏会自动关闭方向采样。

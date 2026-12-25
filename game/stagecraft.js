@@ -2,7 +2,7 @@
 // All positions are local and all distances (including UVs) are in metres.
 // Local axes are right, up, ahead (-Z), like a Three perspective camera.
 import { occlusion } from './dayprint.js'
-import { T, V } from './kit.js'
+import { T, V } from './spatial.js'
 
 export const right = V(1, 0, 0),
   up = V(0, 1, 0),

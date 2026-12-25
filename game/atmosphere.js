@@ -3,11 +3,14 @@ import { T, V } from './kit.js'
 import enc from './art/weather.json'
 import lunar from './art/moon.json'
 import trim from './art/trims.json'
+import { masonry, quayField } from './quay-maps.js'
 
 // CC0 sky probes. RGB is log radiance, not display colour. A uniform
 // rotation keeps sun, window reflections and direct light in the same azimuth.
 export async function atmosphere() {
   const loader = new T.TextureLoader()
+  const streets = masonry(),
+    field = quayField()
   const [clear, evening, rain, asphalt, calf, nap, moon] = await Promise.all(
     ['clear', 'evening', 'rain', 'asphalt', 'calf', 'nap', 'moon'].map(async (key) => {
       const tex = await loader.loadAsync(enc[key] || trim[key] || lunar[key])
@@ -38,6 +41,8 @@ export async function atmosphere() {
     tarMap: { value: asphalt },
     calf: { value: calf },
     nap: { value: nap },
+    masonry: { value: await streets },
+    ...(await field),
   }
   const skyMaterial = new T.ShaderMaterial({
     uniforms,

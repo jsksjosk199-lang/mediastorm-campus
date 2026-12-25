@@ -1,6 +1,6 @@
 // A cached, sun-aligned depth plate. Lighting is stationary in a given
 // weather preset, so only redraw when the camera leaves a central guard band.
-import { T, V } from './kit.js'
+import { T, V } from './spatial.js'
 
 export const occlusion = `
  uniform sampler2DShadow keyDepth;

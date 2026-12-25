@@ -1,10 +1,7 @@
-import * as T from 'three'
+import { T, PI, TAU, V } from './spatial.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-export { T }
-export const PI = Math.PI,
-  TAU = PI * 2,
-  V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z)
+export { T, PI, TAU, V }
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x)),
   lerp = (a, b, t) => a + (b - a) * t,
   dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)

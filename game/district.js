@@ -1,3 +1,4 @@
+import { northQuay } from './quay.js'
 import { panorama } from './panorama.js'
 import { skyshow } from './skyshow.js'
 import { shipping } from './shipping.js'
@@ -44,6 +45,8 @@ export function district(g) {
   const trees = boulevard(reflectSet, W, route)
   ground(plots, trees.sites)
   const wheel = panorama(reflectSet, U)
+  const quay = northQuay(g, parent, reflectSet, route, waves)
+  stats.quay = quay.stats
   shade.sync(reflectSet, trees, scene.children)
   const show = skyshow(reflectSet, U, beams)
   const ships = shipping(parent, reflectSet, U, waves)
@@ -61,6 +64,7 @@ export function district(g) {
     traffic,
     ships,
     wheel,
+    quay,
     show,
     rain,
     spray,
@@ -72,6 +76,7 @@ export function district(g) {
     update(g, indoor = false) {
       const outside = !indoor || g.mode === 'drive'
       wheel.update(g)
+      quay.update(g)
       shade.update(
         g,
         outside && (g.camera.position.z > 46 || g.mode === 'drive' || g.camera.position.y > 12),
@@ -86,6 +91,7 @@ export function district(g) {
       rain.update(g, near)
       spray.update(g)
       street.update(g, near)
+      quay.wet(g)
       water.update(g, outside && (g.camera.position.y > 13 || g.camera.position.z > 117))
     },
   }

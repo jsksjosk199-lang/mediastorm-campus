@@ -19,6 +19,7 @@
 以下素材来自 [Poly Haven](https://polyhaven.com/license)，均为 CC0。随仓库分发的派生纹理与树木网格沿用 CC0。来源页和制作者如下。
 
 - 天空光照采用 [Kloofendal](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) 的 Greg Zaal 与 Jarod Guest、[Wasteland Clouds](https://polyhaven.com/a/wasteland_clouds_puresky) 的 Sergej Majboroda 与 Jarod Guest、[Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) 的 Dimitrios Savva、Greg Zaal 与 Jarod Guest 的环境贴图。程序再根据时段和太阳方位计算光照。
+- 江畔外景使用 Jan Burghardt 的 [Brick Wall 006](https://polyhaven.com/a/brick_wall_006) 与 [Pavement 04](https://polyhaven.com/a/pavement_04)、Amal Kumar 的 [Rusty Metal 04](https://polyhaven.com/a/rusty_metal_04)，以及 Dimitrios Savva、Rico Cilliers 的 [Concrete Floor Worn 001](https://polyhaven.com/a/concrete_floor_worn_001)。`qa/trace/masonry.mjs` 把扫描数据打包成 `game/art/masonry.json`。
 - 道路表层使用 Rob Tuytel 的 [Asphalt 02](https://polyhaven.com/a/asphalt_02)。
 - 驾驶舱的表面纹理来自 Rob Tuytel 的 [Brown Leather](https://polyhaven.com/a/brown_leather)，以及 colormass 摄影、Rico Cilliers 处理的 [Scuba Suede](https://polyhaven.com/a/scuba_suede)。`qa/trace/trims.mjs` 将 1K 漫反射与 OpenGL 法线贴图的细节打包到 `game/art/trims.json`，颜色和光照由游戏计算。
 - 树木来自 Rob Tuytel 与 Rico Cilliers 的 [Island Tree 01](https://polyhaven.com/a/island_tree_01)、[02](https://polyhaven.com/a/island_tree_02)、[03](https://polyhaven.com/a/island_tree_03)，以及 Rico Cilliers 的 [Tree Small 02](https://polyhaven.com/a/tree_small_02)。
@@ -40,6 +41,8 @@
 
 姓名按 [《一个百大UP主的创业故事》公开署名](https://www.youtube.com/watch?v=sXDwR0r_4-I) 记录，另参考 [北京国际电影节对潘天鸿（Tim）的介绍](https://www.bjiff.com/ztlt/dsb_19490/202604/t20260409_192359_ext.html) 和 [Tim、李四维的探班访谈](https://www.bilibili.com/video/BV1HUckzCEwg/)。署名只对应相关作品。手记里的两组摄影练习由游戏作者设计。园区里能同行、合影、聊天的角色都是虚构人物。
 
+江岸公路、潮生里和天鲸夜航是游戏虚构的外景。工业街区选材参考 [杭州小河公园项目](https://kkaa.co.jp/project/hangzhou-xiaohe-park/?language=en)。摩天轮高度和舱数参考 [Dutch Wheels 项目介绍](https://www.dutchwheels.com/en/portfolio/the-baku-wheel-baku)。车展区的两辆车为手工编写的近似几何，分别参考了[银色车尺寸](https://www.tesla.com/ownersmanual/cybertruck/en_us/GUID-12A976DD-EB60-431B-AFF1-5A37E95006DB.html)、[红色车照片](https://weibo.com/2/detail/5345208712564254)和[初代说明书](https://service.tesla.com/docs/Roadster/Owner/Roadster_2008_Owners_Manual.pdf#page=111)。展车的内饰、车轮和遮挡处有艺术加工。可驾驶的摄影车为原创设计。
+
 ## 参观依据
 
 只按公开视频中可见的关系搭建场景。点击游戏中的「对照视频」会在浏览器另开对应的 B 站页面。视频时间可能随原作者更新而变化。「叠图对照」仅读取玩家主动选取、拖入或粘贴的本机截图。游戏与离线包都不含参观视频的画面和音轨。
@@ -52,5 +55,6 @@
 | [主楼探班](https://www.bilibili.com/video/BV18qHL6UEtJ/) | 中庭作品屏、木凳、陈列墙、老手机和相框 |
 | [三号楼电竞房](https://www.bilibili.com/video/BV16kEC6MEWL/) | 电脑桌、座椅和顶灯 |
 | [影棚参观](https://www.bilibili.com/video/BV1We411z7mo/) | 参考摄影机、灯架与灯阵的类型。游戏把演播间放进主楼，方便完成拍摄任务 |
+| [2024 年工作流分享](https://www.bilibili.com/video/BV13QzbYuEWr/?t=841) | 黄标签存储卡、透光格柜和后期工位的公开画面 |
 
 画面来自不同年份。游戏整合了不同阶段的陈设。为方便玩耍，室内尺度、房间布局、任务路线、门和楼层连接都有设计上的改动。员工和通告均为虚构。请勿据此判断园区现状、人员安排或可通行区域。
