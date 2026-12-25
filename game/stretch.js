@@ -5,9 +5,9 @@ import { beatAt, bar, stretchPose } from './stretch-pose.js'
 import { radiansPerMetre } from './stride.js'
 import { gymKit } from './gym-kit.js'
 import { stowKit } from './detail-level.js'
+import { gymFrame, shots } from './stretch-frame.js'
 import { $, kicker, tool, btn } from './hud.js'
 
-import { gymFrame, shots } from './stretch-frame.js'
 const delay = [0.106, -0.079, -0.21, 0.043]
 const approach = 2.236
 const ease = T.MathUtils.smoothstep

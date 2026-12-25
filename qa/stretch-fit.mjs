@@ -22,6 +22,8 @@ const gaps = [],
 let turn = 0,
   stride = 0
 const count = 96
+const planted = []
+let swing = 0
 for (const [id, role] of crew.entries()) {
   const actor = createActor(role),
     { b, mesh: m, look, group } = actor
@@ -59,16 +61,20 @@ for (const [id, role] of crew.entries()) {
     const restore = gymKit(actor, slot)
     let from = 0
     const moved = look.uniform
+    assert.notEqual(m.geometry, g)
+    assert.equal(m.geometry.attributes.normal.count, m.geometry.attributes.position.count)
     for (const [level, n] of data.ranges.entries()) {
       const stop = from + data.court[level]
       assert(stop > from && stop <= from + n)
       for (let k = from; k < stop; k++) {
-        const v = g.index.array[k]
+        const v = m.geometry.index.array[k]
+        if (v >= m.geometry.attributes.position.count) assert.fail('missing vertex')
         if (v >= moved.from && v < moved.to) assert.fail(role.name + ' carried equipment')
       }
       from += n
     }
     restore()
+    assert.equal(m.geometry, g)
     assert.deepEqual(before, g.drawRange)
     assert.deepEqual(pigment, color.array)
     assert.deepEqual(indices, g.index.array)
@@ -113,6 +119,50 @@ for (const [id, role] of crew.entries()) {
       }
     }
   }
+  if (role.id === 'lin') {
+    // Project the tee diagonally outwards, so both the side and the
+    // front of the garment are under the planted fingers.
+    const restore = gymKit(actor, slot)
+    const { textile: material, position: base } = m.geometry.attributes
+    const panel = []
+    for (let i = position.count; i < base.count; i++) {
+      const q = material.getZ(i)
+      if (q > 0.16 && q < 0.18) panel[i] = i
+    }
+    assert(panel.filter(Boolean).length > 500)
+    let last = null
+    for (const seq of [0, 3, 5]) {
+      last = null
+      for (let j = 0; j <= 126; j++) {
+        const t = bar * (1 + j / 126)
+        const pose = beatAt(t)
+        stretchPose(actor, 14.7 + t + seq * 2 * bar, pose)
+        group.updateMatrixWorld(true)
+        const angles = [b.arm1, b.elbow1, b.hand1].map((o) => o.quaternion.clone())
+        if (last) for (let k = 0; k < 3; k++) swing = Math.max(swing, angles[k].angleTo(last[k]))
+        last = angles
+        if (pose.lift < 0.51) continue
+        const inv = b.spine.matrixWorld.clone().invert()
+        const sample = (k) => {
+          const v = m
+            .applyBoneTransform(k, V().fromBufferAttribute(base, k))
+            .applyMatrix4(m.matrixWorld)
+            .applyMatrix4(inv)
+          return V((v.x - v.z) * Math.SQRT1_2, (v.x + v.z) * Math.SQRT1_2, v.y)
+        }
+        const top = topSurface(m, panel, sample)
+        let min = Infinity
+        for (const k of tips[1]) {
+          const p = sample(k)
+          if (p.z < -0.11 || p.z > 0.22 || p.y < -0.01) continue
+          min = Math.min(min, 1000 * look.tall * (p.y - top(p)))
+        }
+        if (pose.lift === 1) planted.push(min)
+        assert(min > 0.08, 'hand through shirt at ' + t)
+      }
+    }
+    restore()
+  }
   actor.dispose()
 }
 const span = (v) => [Math.min(...v), Math.max(...v)].map((i) => +i.toFixed(3))
@@ -121,6 +171,8 @@ console.log({
   positions: crew.length * 2 * (count + 10),
   closest: span(gaps)[0],
   held: span(final),
+  waist: span(planted),
+  swing,
   soles: span(feet),
   stride,
   turn,
@@ -129,4 +181,6 @@ assert(final.length >= 144 && Math.min(...final) > 0.16 && Math.max(...final) < 
 assert(Math.min(...gaps) > 0.05)
 assert(Math.min(...feet) > 34.5 && Math.max(...feet) < 35.5)
 assert(stride < 0.24)
+assert(planted.length >= 150 && Math.max(...planted) < 1.4)
+assert(swing < 0.42)
 assert(turn < 0.16)

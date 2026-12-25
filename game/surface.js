@@ -160,6 +160,35 @@ if(part==8.){
   diffuseColor.rgb*=vec3(1.,1.-.084*blush,1.-.069*blush)*(1.-.192*rim-.169*fold);
   diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.971,.784,.812)+vec3(.053,.047,.051)+vec3(.187,.19,.196)*edge,nail);
   diffuseColor.rgb*=1.+grain*.082+.026*closeView*mottling(floor(mm*.37));
+} else if(part==7.&&vSurface.w>.898) {
+  // A bias cut over the moving shoulder, ribbing at the hems and
+  // a pair of zipper tapes. All coordinates stay on the bind pose.
+  float panel=vSurface.z;
+  float x=abs(mm.x);
+  float ride=.021*mm.y+sin(.023*mm.x+.014*mm.z);
+  float drift=mm.y*.067+.029*mm.x+.037*mm.z+1.52*cos(ride);
+  float rise=.42*sin(drift)+.28*sin(drift*1.92)+.30*cos(ride*2.2+.052*mm.x);
+  float closeView=1.-smoothstep(1.2,4.3,spread);
+  float loops=sin(4.55*mm.y+mm.x*1.22)*cos(mm.x*3.3+mm.z*.861+.434*sin(mm.y*1.24));
+  float bias=.019*rise+.116*grain+.081*loops*micro;
+  clothHeight=.281*rise;
+  if(panel<.26){
+    float joining=abs(mm.x)-(185.-.43*(mm.y-1310.));
+    float tape=1.-smoothstep(.55,1.82+spread*.75,abs(joining));
+    float raglan=tape*smoothstep(1310.,1330.,mm.y);
+    bias-=raglan*.135;
+    clothHeight-=raglan*.29;
+    if(panel<.12&&mm.z>34.){
+       float teeth=1.-smoothstep(.65,1.57+spread*.34,x);
+       float trim=1.-smoothstep(4.,6.46+spread*.41,x);
+       float thread=(1.-smoothstep(.25,1.13+.32*spread,abs(x-6.86)))*closeView;
+       float tooth=.5+.5*cos(mm.y*2.3);
+       bias+=.069*thread-.164*trim-.264*teeth;
+       diffuseColor.rgb+=vec3(.019+.039*closeView*tooth)*teeth;
+       clothHeight+=trim*.56+teeth*(.39+.28*tooth*closeView);
+    }
+  }
+  diffuseColor.rgb*=1.+bias;
 } else if(part==7.){
   vec3 texel=texture2D(filmDress,vSurface.xy).rgb;
   float mean=dot(texel,vec3(.28,.55,.17));

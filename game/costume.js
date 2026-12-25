@@ -423,11 +423,14 @@ export function* costume(m, a) {
   const collarEnd = m.n
   if (a.editingJacket) knitHood(m, a)
   if (cut === 3) yield* wear(m, a, 'sleeve' + sex)
+  const hands = m.n
+  let watch = Infinity
   for (const s of [-1, 1]) {
     const x = s * 197 * a.broad
     hand(m, a, s, x, 865, 0)
     yield 'hand'
     if (s === 1 && cut === 3) {
+      watch = m.n
       m.use('elbow' + s)
       const start = m.n
       const band = a.f ? 26 : 29
@@ -479,7 +482,7 @@ export function* costume(m, a) {
   if (!a.editingJacket) {
     props(m, a)
     accessories(m, a)
-    a.uniform = { cut, neck, collar: collarEnd, from: start, to: m.n }
+    a.uniform = { cut, neck, hands, watch, collar: collarEnd, from: start, to: m.n }
   }
   m.surfaces.push([start, m.n, 5])
 }

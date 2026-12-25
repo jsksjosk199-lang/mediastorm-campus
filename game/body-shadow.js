@@ -117,7 +117,12 @@ export function castDynamic(r, lighting) {
   lighting.shading(fragment, apply)
 
   function piece(base) {
-    if (src.has(base)) return src.get(base)
+    if (src.has(base)) {
+      const cached = src.get(base)
+      // A costume change can replace the skin without changing the rig.
+      cached.mesh.geometry = base.geometry
+      return cached
+    }
     // Share the current bones and all buffers. Never move the visible mesh
     // into another scene or change its selected camera detail level.
     const mesh = new T.SkinnedMesh(base.geometry, ink)
@@ -163,7 +168,7 @@ export function castDynamic(r, lighting) {
       u = item.base.userData
     if (!u.ranges) return
     const l = u.ranges
-    const prefix = u.stowed && u.packedCounts ? u.packedCounts : l
+    const prefix = u.court ?? (u.stowed && u.packedCounts ? u.packedCounts : l)
     g.setDrawRange(lod === 0 ? 0 : lod === 1 ? l[0] : l[0] + l[1], prefix[lod])
   }
   const status = { draw, off, figures: 0, close: 0, side: 0, passes: 0 }

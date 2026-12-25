@@ -10,7 +10,8 @@ export function beatAt(t) {
     u = t - bar * beat
   const lift = smooth(u, 0.132, 1.419) * (1 - smooth(u, 4.045, 5.381))
   const lean = smooth(u, 1.433, 2.312) * (1 - smooth(u, 3.17, 4.024))
-  return { side: beat % 2 ? -1 : 1, lift, lean }
+  const glance = beat % 2 ? smooth(u, 2.501, 3.012) * (1 - smooth(u, 3.351, 4.02)) : 0
+  return { side: beat % 2 ? -1 : 1, lift, lean, glance }
 }
 
 const wrist = V(),
@@ -112,6 +113,25 @@ const contacts = {
 export function crown(look, s) {
   return (contacts[look.id ?? look.style] || contacts[0])[+(s > 0)]
 }
+// Brace the free hand against the waist on the return beat. Point
+// the palm in towards the shirt and let the thumb turn upwards.
+function brace(b, amount) {
+  const a = smooth(amount, 0.061, 0.97)
+  const lift = 4 * a * (1 - a)
+  wrist.set(0.226298 + 0.084 * lift, 0.037112 - 0.077 * lift, 0.062955 + 0.078 * lift)
+  guide.set(1, 0.193, -0.139)
+  xx.set(0.55791, -0.000501, 0.829901).normalize()
+  yy.set(0.828739, -0.052575, -0.55716)
+  zz.crossVectors(xx, yy).normalize()
+  yy.crossVectors(zz, xx)
+  handQ.setFromRotationMatrix(matrix.makeBasis(xx, yy, zz))
+  reach(b, 1, a, true)
+  fingers(b, 1, 0.399 - 0.092 * a, 0, null, 0.062 * a)
+  b.digit1_0_0.rotation.z += 0.431 * a
+  b.digit1_0_0.rotation.y += 0.258 * a
+  b.digit1_2_0.rotation.z -= 0.082 * a
+  b.digit1_3_0.rotation.z -= 0.034 * a
+}
 // Pose in spine coordinates, keeping the palm attached to the rotating
 // top of the head. The elbow sweeps in front of the shoulder on the way up
 // to avoid the neighbouring hands on the narrow shared mat.
@@ -124,11 +144,17 @@ export function stretchPose(actor, t, motion) {
     portrait: { yaw: 0, tilt: 0 },
   })
   if (lift === 0) return
-  const sway = lean * (0.934 + 0.056 * Math.cos(look.features.seed * 23.8) + 0.032 * Math.sin(t * 2.5))
+  const glance = look.id === 'yan' ? (motion.glance ?? 0) * lift : 0
+  const sway =
+    (1 - 0.901 * glance) *
+    lean *
+    (0.934 + 0.056 * Math.cos(look.features.seed * 23.8) + 0.032 * Math.sin(t * 2.5))
   b.spine.rotation.z -= s * 0.143 * sway
   b.head.rotation.z = lerp(b.head.rotation.z, -s * 0.431 * sway, lift)
   b.head.rotation.x += 0.091 * sway
   b.head.rotation.y *= 1 - 0.78 * lift
+  b.head.rotation.y += glance * 0.725
+  if (s < 0 && look.id === 'lin') brace(b, lift)
   const carry = smooth(lift, 0.004, 0.756)
   const contact = smooth(lift, 0.234, 1)
   wrist.set(s * 0.455, 0.58, 0.275)
