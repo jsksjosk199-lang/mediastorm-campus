@@ -1,3 +1,4 @@
+import { cardLibrary } from './card-locker.js'
 import { dispatch, feed } from './cine-body.js'
 import { prime } from './primes.js'
 import { installScreens, hangHalf } from './rushes.js'
@@ -572,6 +573,7 @@ export function gear(W) {
   b.box(-12.554, 0.033, -11.758, 0.592, 0.066, 0.377, black)
   S.add(-12.553, -11.758, 0.736, 0.325, 1.694)
   b.finish()
+  cardLibrary(W)
 }
 function gridConsole(b, x, z, ry = 0) {
   b.at(x, 0.76, z, ry, () => {
