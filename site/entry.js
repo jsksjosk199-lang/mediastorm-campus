@@ -1,0 +1,270 @@
+// This loader is only used by docs/play. No third-party origin, telemetry,
+// account, localStorage keys or service worker. Cached parts are verified
+// again on each visit. A failed cache read always falls back to the network.
+const manifest = __PARTS__
+const boot = document.getElementById('boot')
+const label = document.getElementById('load')
+const route = new URL(location.protocol === 'file:' ? '../index.html' : '../', location.href)
+route.hash = location.hash
+route.search = location.search
+const solo = () => location.replace(route.href)
+const encoder = (n) => Array.from(n, (x) => x.toString(16).padStart(2, '0')).join('')
+const digest = async (bytes) => encoder(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const progress = manifest.map.map(() => 0)
+const saved = new Array(manifest.map.length)
+const broken = new Set()
+let running = false
+const subtitle = boot.querySelector('.sceneIntro small')
+const hint = boot.querySelector('.bootGuide')
+const tools = document.createElement('div')
+tools.className = 'netRepair'
+const retry = document.createElement('button')
+const fallback = document.createElement('a')
+retry.type = 'button'
+retry.textContent = '继续下载'
+fallback.textContent = '打开单文件版'
+fallback.href = route.href
+tools.append(retry, fallback)
+hint.after(tools)
+tools.hidden = true
+let visible = 0
+function refresh() {
+  const got = progress.reduce((a, b) => a + b, 0)
+  const total = manifest.length
+  const percent = Math.floor((got / total) * 100)
+  // Bytes can go down if a transfer was incomplete. Show actual bytes,
+  // not a timer. The preparation phase starts only after verification.
+  if (visible === got) return
+  visible = got
+  label.textContent = '载入园区  ' + (got / 1e6).toFixed(1) + ' / ' + (total / 1e6).toFixed(1) + ' MB'
+  boot.style.setProperty('--progress', got / total)
+  boot.querySelector('.loader').setAttribute('aria-valuenow', String(percent))
+}
+
+// Never require storage to start a game. Incognito HTTP caches can evict
+// individual game files after just one visit. Keep one set of public parts,
+// scoped to this path and separate from saves, badges and photographs.
+const cacheRoot = new URL('./', location.href)
+const shelf = 'open-film-campus-parts-1:' + cacheRoot.pathname
+const optional = (value, ms = 1400) => Promise.race([value, wait(ms).then(() => null)]).catch(() => null)
+async function openParts() {
+  try {
+    if (!window.caches || !navigator.storage?.estimate) return null
+    const { quota, usage } = await navigator.storage.estimate()
+    if (!(quota - usage > 3 * manifest.length)) return null
+    return await caches.open(shelf)
+  } catch {
+    return null
+  }
+}
+let cache = null
+async function accept(id, body) {
+  const [name, size, length] = manifest.map[id]
+  if (body.byteLength !== size || (await digest(body)) !== name) throw Error('Incomplete part')
+  const stream = new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))
+  const raw = new Uint8Array(await new Response(stream).arrayBuffer())
+  if (raw.byteLength !== length) throw Error('Wrong part size')
+  saved[id] = raw
+  broken.delete(id)
+  progress[id] = size
+  refresh()
+}
+async function reuse(id) {
+  if (!cache || broken.has(id)) return false
+  const [name, size] = manifest.map[id]
+  const key = new URL(name + '.bin', cacheRoot).href
+  try {
+    const entry = await optional(cache.match(key))
+    if (!entry || Number(entry.headers.get('Content-Length')) !== size) return false
+    const body = await optional(entry.arrayBuffer())
+    if (!body) return false
+    await accept(id, body)
+    return true
+  } catch {
+    return false
+  }
+}
+async function trimParts() {
+  if (!cache) return
+  const keep = new Set(manifest.map.map(([name]) => name + '.bin'))
+  for (const request of await cache.keys()) {
+    if (!request.url.startsWith(cacheRoot.href)) continue
+    const file = request.url.slice(cacheRoot.href.length)
+    if (/^[0-9a-f]{64}\.bin$/.test(file) && !keep.has(file)) await cache.delete(request)
+  }
+}
+async function fetchPart(id, reload) {
+  const [name, size] = manifest.map[id]
+  const controller = new AbortController()
+  let timer
+  const watch = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => controller.abort(), 24000)
+  }
+  watch()
+  const body = new Uint8Array(size)
+  let offset = 0
+  try {
+    const r = await fetch(name + '.bin', {
+      signal: controller.signal,
+      mode: 'same-origin',
+      credentials: 'omit',
+      redirect: 'error',
+      cache: reload ? 'reload' : 'force-cache',
+    })
+    if (!r.ok || !r.body) throw Error('Unavailable part')
+    const reader = r.body.getReader()
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      watch()
+      if (offset + value.length > size) {
+        controller.abort()
+        throw Error('Wrong length')
+      }
+      body.set(value, offset)
+      offset += value.length
+      progress[id] = offset
+      refresh()
+    }
+    if (offset !== size) throw Error('Wrong length')
+    await accept(id, body)
+    if (cache) {
+      const response = new Response(body, {
+        headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(size) },
+      })
+      await optional(cache.put(new URL(name + '.bin', cacheRoot).href, response))
+    }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+async function part(id) {
+  if (await reuse(id)) return
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      await fetchPart(id, attempt > 0 || broken.has(id))
+      return
+    } catch {
+      progress[id] = 0
+      refresh()
+      broken.add(id)
+      if (!navigator.onLine) break
+      if (attempt < 2) await wait(440 * 2 ** attempt)
+    }
+  }
+}
+
+async function play() {
+  label.textContent = '正在检查素材…'
+  const bytes = new Uint8Array(manifest.decoded)
+  let cursor = 0
+  for (const [id, at, length] of manifest.plan) {
+    bytes.set(saved[id].subarray(at, at + length), cursor)
+    cursor += length
+  }
+  if (cursor !== bytes.byteLength) throw Error('Incomplete game')
+  if (bytes.byteLength !== manifest.decoded || (await digest(bytes)) !== manifest.hash)
+    throw Error('Wrong game build')
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  const first = text.indexOf('\n'),
+    second = text.indexOf('\n', first + 1)
+  if (first < 1 || second < first + 2) throw Error('No footage')
+  document.getElementById('editTakes').dataset.src = text.slice(0, first)
+  const tour = document.getElementById('tourSheet')
+  tour.src = text.slice(first + 1, second)
+  if (tour.decode) await tour.decode()
+  saved.fill(null)
+  trimParts().catch(() => {})
+  tools.remove()
+  hint.hidden = false
+  boot.removeAttribute('data-phase')
+  const bar = boot.querySelector('.loader')
+  for (const name of ['role', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-label'])
+    bar.removeAttribute(name)
+  boot.style.removeProperty('--progress')
+  label.textContent = '正在布置片场…'
+  const script = document.createElement('script')
+  script.textContent = text.slice(second + 1)
+  document.body.append(script)
+}
+async function begin() {
+  if (running) return
+  running = true
+  tools.hidden = true
+  hint.hidden = false
+  label.textContent = saved.some(Boolean) ? '接着载入园区…' : '正在连接园区…'
+  if (!cache) cache = await optional(openParts())
+  const todo = manifest.map.map((_, i) => i).filter((id) => !saved[id])
+  async function worker() {
+    while (todo.length) {
+      await part(todo.shift())
+      if (!navigator.onLine && !cache) return
+    }
+  }
+  await Promise.all(Array.from({ length: 4 }, worker))
+  const left = manifest.map.length - saved.filter(Boolean).length
+  if (left) {
+    label.textContent = navigator.onLine
+      ? '剩余 ' + left + ' 份素材未能载入'
+      : '网络已断开，进度已保留在本页'
+    hint.hidden = true
+    tools.hidden = false
+    running = false
+    return
+  }
+  try {
+    await play()
+  } catch {
+    solo()
+  }
+}
+if (
+  !window.isSecureContext ||
+  !window.crypto?.subtle ||
+  !window.DecompressionStream ||
+  !Blob.prototype.stream
+) {
+  solo()
+} else {
+  const bar = boot.querySelector('.loader')
+  bar.setAttribute('role', 'progressbar')
+  bar.setAttribute('aria-valuemin', '0')
+  bar.setAttribute('aria-valuemax', '100')
+  bar.setAttribute('aria-valuenow', '0')
+  bar.setAttribute('aria-label', '载入园区')
+  const invitation = {
+    '#desk': ['在 5 号楼拍下剪辑师抬眼的瞬间。', '按 D 对准齐远　　空格拍照', '点齐远摇镜　　点快门拍照'],
+    '#spot-13': [
+      '进 5 号楼，在红框镜子里找找自己。',
+      '走进去　　数字键 1 至 6 换身份　　E 自拍',
+      '走进去　　点头像换身份　　点自拍',
+    ],
+    '#spot-24': ['来 3 号楼吃顿饭，看看谁坐你对面。', '走进去　　按 E 坐下吃饭', '走进去　　点坐下吃饭'],
+    '#spot-26': [
+      '在 3 号楼，和芝麻打一局乒乓球。',
+      '走进去　　E 接球挑战　　空格挥拍',
+      '走进去　　点接球挑战',
+    ],
+    '#spot-27': [
+      '在 3 号楼，试试台球桌旁的球杆。',
+      '走进去　　靠近台球桌按 E',
+      '走进去　　靠近台球桌点互动',
+    ],
+    '#spot-28': [
+      '3 号楼二楼，紫色台阶边有个空位。',
+      '走进去　　E 坐下　　V 换机位',
+      '走进去　　点靠窗坐一会儿',
+    ],
+    '#spot-38': ['在 5 号楼，挑一件上班穿的衣服。', '走进去　　按 E 试穿', '走进去　　点试穿工作服'],
+  }[location.hash]
+  if (invitation) {
+    const [a, b] = hint.querySelectorAll('i')
+    subtitle.textContent = invitation[0]
+    a.textContent = invitation[1]
+    b.textContent = invitation[2]
+  }
+  retry.onclick = begin
+  begin()
+}

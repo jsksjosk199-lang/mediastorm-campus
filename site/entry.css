@@ -1,0 +1,51 @@
+#boot[data-phase='network'] .netRepair {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#boot[data-phase='network'] .netRepair[hidden],
+#boot[data-phase='network'] .bootGuide[hidden] {
+  display: none;
+}
+#boot[data-phase='network'] .netRepair a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 13px;
+  color: #f6f5ee;
+}
+#boot[data-phase='network'] .netRepair button {
+  padding: 0 18px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+  background: #ffc38e;
+  color: #291808;
+}
+#boot[data-phase='network'] .netRepair :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+#boot[data-phase='network'] .loader:after {
+  transition-duration: 0.1s;
+}
+#boot[data-phase='network'] #load {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  #boot[data-phase='network'] {
+    padding-block: 14px;
+  }
+  #boot[data-phase='network'] .readyline {
+    flex-direction: row;
+    align-items: center;
+  }
+  #boot[data-phase='network'] .bootGuide {
+    display: none;
+  }
+}
