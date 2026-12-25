@@ -30,9 +30,15 @@ await new Session().execute(async (s) => {
   assert.equal(await s.hit('Escape'), 'play')
   assert.deepEqual(await now(), a)
   assert.equal(await portrait(), before)
+  assert.ok(await g(() => game.warp({ x: 14.416, z: -16.626, y: 4.5, yaw: -0.364 })))
+  await s.tick()
+  assert.equal(await g(() => game.nearPin()?.name), '翻看产品样衣')
+  assert.equal(await s.hit('e'), 'board')
+  assert.equal(await s.hit('Escape'), 'play')
   await s.fire('tourPick:37')
   await s.tap('stopEnter')
   assert.equal(await g(() => game.nearPin()?.action), 'board')
+  assert.equal(await g(() => game.nearPin()?.name), '进门试穿工作服')
   assert.equal(await s.hit('e'), 'board')
   const swatches = [0xe7ded1, 0x4b6558, 0x35527a, 0xaa5b3e, 0x837592, 0xf2764c, 0x35383b, 0]
   for (let k = 0; k < 6; k++) {

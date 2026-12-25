@@ -653,6 +653,9 @@ export const spots = [
   ['meeting', '召集看片会', -20.708, -5.936, 0, 'film'],
   ['credits', '创作者手记', -12.166, 4.159, 0, 'notebook'],
   ['media', '存储卡借还', -12.754, 2.136, 0, 'album'],
+  // A second handle at the open end of the glass screen. Keep the rail
+  // inside the room interactive, and let a visitor enter from the hall.
+  ['board', '进门试穿工作服', 18.471, -15.579, FLOOR, 'role'],
 ].map(([action, name, x, z, y, icon], i) => ({ action, name, x, z, y, icon, id: 's' + i }))
 export const elevators = [
   { index: 1, x: -28.86, z: 17.47, yaw: 2.83, id: 'base' },
