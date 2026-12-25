@@ -180,5 +180,25 @@ export function diffusion(renderer) {
     for (const res of [hdr, narrow, scratch, wide, first, blur, last, shape, occlusion, local])
       res.dispose()
   }
-  return { render, dispose, grade, strength }
+  function release() {
+    for (const rt of [hdr, narrow, scratch, wide, occlusion]) rt.setSize(2, 2)
+  }
+  function warm() {
+    const empty = new T.Scene()
+    const old = renderer.getRenderTarget()
+    try {
+      renderer.setRenderTarget(hdr)
+      for (const material of [first, blur, local]) {
+        tri.material = material
+        renderer.compile(tri, cam, empty)
+      }
+      renderer.setRenderTarget(null)
+      tri.material = last
+      renderer.compile(tri, cam, empty)
+    } finally {
+      tri.material = first
+      renderer.setRenderTarget(old)
+    }
+  }
+  return { render, dispose, release, warm, grade, strength }
 }

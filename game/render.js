@@ -1,8 +1,10 @@
 import { prepareFoliage } from './botany.js'
+import { trackingCar } from './coupe.js'
 import { district } from './district.js'
 import { atmosphere } from './atmosphere.js'
 import { radiansPerMetre } from './stride.js'
 import { T, PI, V, clamp, wrap, lerp, dist } from './kit.js'
+import { roomSight } from './roomsight.js'
 import { castVisibility, pondSync } from './visibility.js'
 import { optics } from './aperture.js'
 import { diffusion } from './filmstock.js'
@@ -112,6 +114,7 @@ export class Stage {
     this.world.headlights.visible = !!this.p.lightOn
     this.world.patternTable.rotation.x = this.p.tableFolded ? 1.563 : 0
     this.barAmount = this.p.barOpen ? 0.065 : 1
+    this.rooms = roomSight(W)
     this.groups = this.scene.children.filter((o) => /^[356]号楼 · |^树林 · /.test(o.name))
     // Only the active character and nearby members need bone matrices.
     for (const door of W.doors) door.sync(a.x, a.z, a.y, 1, true)
@@ -121,6 +124,11 @@ export class Stage {
     // only reflects exteriors, so skip unrelated interior programs there.
     const renderer = this.renderer
     const pending = []
+    if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+      const d = this.district
+      this.vehicle = trackingCar(this, d.reflectSet, d.route, d.street, d.waves)
+      this.vehicle.group.visible = false
+    }
     const submit = (group) => {
       if (!renderer.extensions.has('KHR_parallel_shader_compile')) return
       const saved = renderer.getRenderTarget()
@@ -143,6 +151,25 @@ export class Stage {
       pending.push(renderer.compileAsync(group, this.camera, this.scene))
     }
     submit(this.scene)
+    if (this.vehicle) {
+      const saved = renderer.getRenderTarget()
+      const shadow = renderer.shadowMap.enabled
+      // Only compile. No sampling, uploading of scenery textures or
+      // allocation of a full-size HDR frame is needed for the warm-up.
+      try {
+        renderer.setRenderTarget(W.pond.getRenderTarget())
+        renderer.compile(this.district.parent, this.camera, this.scene)
+        renderer.shadowMap.enabled = false
+        const probe = this.vehicle.probe.scene
+        renderer.compile(probe, this.camera)
+        renderer.compile(this.district.parent, this.camera, new T.Scene())
+      } finally {
+        renderer.shadowMap.enabled = shadow
+        renderer.setRenderTarget(saved)
+      }
+      this.fxPass = diffusion(renderer) || false
+      this.fxPass?.warm?.()
+    }
     await report('准备剧组和器材', 0.56)
     await skin
     sizeSkin(this.quality, compactGPU(renderer))
@@ -176,10 +203,7 @@ export class Stage {
   }
   setQuality(value) {
     if (this.quality === value) return
-    if (value !== 2 && this.fxPass) {
-      this.fxPass.dispose()
-      this.fxPass = null
-    }
+    if (value !== 2 && this.fxPass) this.fxPass.release()
     this.quality = this.p.settings.quality = value
     this.resolution = 1
     this.slow = 0
@@ -806,7 +830,12 @@ export class Stage {
     if (!first && h < 10.64) for (const probe of W.autos) probe(this)
     if (h < 7 && eye.x > 1 && eye.z > 6) W.mirror?.(this)
     this.district.update(this, indoor)
-    this.composite()
+    try {
+      if (!first && (!__DEV__ || !this.disableRooms)) this.rooms.apply(this)
+      this.composite()
+    } finally {
+      this.rooms.restore()
+    }
   }
   composite() {
     const r = this.renderer

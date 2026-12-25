@@ -43,6 +43,7 @@ const tests = {
   match: {},
   mirror: {},
   visibility: {},
+  sight: {},
 }
 const selected = process.argv.slice(2)
 for (const name of selected) {

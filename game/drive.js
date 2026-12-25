@@ -14,15 +14,19 @@ function waterfront(g) {
   const exterior =
     /主体结构|侧高窗|自动移门|玻璃厂房|廊顶天窗|金属立面|天窗|^水院 · 门廊|^园区 · |^街道与河面|^庭院 · |^树林 · |^远景 · /
   const base = g.scene
+  far.userData.distant = true
   far.children.push(g.light.dome, g.district.parent)
+  // All primary passes share fog and the campus light layout. Crossing
+  // back into view of the gate then needs no new car or road programs.
   for (const o of base.children) {
+    if (o.isLight || o.type === 'Object3D') far.children.push(o)
     if (o.isLight || o.type === 'Object3D' || far.children.includes(o) || exterior.test(o.name))
       near.children.push(o)
   }
-  near.environment = base.environment
-  near.fog = base.fog
+  far.environment = near.environment = base.environment
+  far.fog = near.fog = base.fog
   return (eye) => {
-    near.environmentIntensity = base.environmentIntensity
+    far.environmentIntensity = near.environmentIntensity = base.environmentIntensity
     return eye.z < 236 && Math.abs(eye.x) < 352 ? near : far
   }
 }
@@ -312,6 +316,15 @@ export class Drive {
     g.world.moveStreet?.(g.t, c.position, false)
     g.light.update(g.t, c)
     g.district.update(g, false)
-    g.composite()
+    // The campus sun is static. Preserve its previous map out of sight,
+    // but never overwrite it with an empty list of bridge casters.
+    const sun = g.light.sun.shadow
+    const update = sun.needsUpdate
+    if (sun.map && this.scene.userData.distant) sun.needsUpdate = false
+    try {
+      g.composite()
+    } finally {
+      if (this.scene.userData.distant && update) sun.needsUpdate = true
+    }
   }
 }

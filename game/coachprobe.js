@@ -69,5 +69,5 @@ export function coachProbe(g, root, street, vehicle, uniforms) {
       vehicle.visible = true
     }
   }
-  return { refresh, target, cube }
+  return { refresh, target, cube, scene }
 }
