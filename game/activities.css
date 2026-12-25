@@ -1,3 +1,57 @@
+/* Captions and the action row stay outside the saved photograph. */
+.restActions {
+  display: flex;
+  position: absolute;
+  bottom: max(env(safe-area-inset-bottom), var(--pad));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #17202be3;
+  border: 1px solid #fdf5ed38;
+  align-items: center;
+  border-radius: 19px;
+  padding: 8px;
+  gap: 7px;
+  white-space: nowrap;
+  max-width: calc(100vw - 12px);
+  box-shadow: 0 6px 26px #1612203b;
+}
+.restActions[hidden] {
+  display: none;
+}
+.restActions span {
+  font-size: 14px;
+  margin: 0 11px;
+  color: var(--paper);
+}
+.restActions button {
+  font-size: 14px;
+  height: 43px;
+  padding: 0 13px;
+}
+@media (max-width: 635px), (max-height: 468px) {
+  .restActions span,
+  .restActions kbd {
+    display: none;
+  }
+  .restActions {
+    bottom: max(9px, env(safe-area-inset-bottom));
+    border-radius: 16px;
+    gap: 6px;
+    padding: 6px;
+  }
+  .restActions button {
+    padding: 0 12px;
+    font-size: 13px;
+    gap: 6px;
+    height: 42px;
+  }
+}
+@media (max-width: 356px) {
+  .restActions button {
+    padding: 0 8px;
+  }
+}
+
 /* Captions live outside the cinema render so the saved picture stays clean. */
 .lunchOptions {
   position: absolute;

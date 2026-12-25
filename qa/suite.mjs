@@ -55,6 +55,8 @@ const tests = {
   companion: {},
   meeting: {},
   lunch: {},
+  'window-break': {},
+  'window-break:touch': mobile,
   prints: {},
   table: {},
   slides: {},

@@ -255,6 +255,11 @@ export class Controls {
         if (code === 'KeyV') act = 'meetView'
         if (code === 'KeyF') act = 'meetPic'
       }
+      if (G.mode === 'rest') {
+        if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'restRise'
+        if (code === 'KeyV') act = 'restView'
+        if (code === 'KeyF') act = 'restPhoto'
+      }
       if (G.mode === 'lunch') {
         if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'mealNext'
         if (code === 'KeyV') act = 'mealView'

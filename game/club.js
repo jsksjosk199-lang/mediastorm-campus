@@ -27,6 +27,94 @@ import { sports } from './sports.js'
 const HALF = PI / 2,
   darkSkin = 0x343b3e
 
+// The north corridor in the tour has small, top-hinged vents, a deep
+// reveal and asymmetrical openings around the seat on the middle pier.
+// The floor below retains the warehouse's full-height glazing.
+function corridorWindows(b, z) {
+  const plaster = 0xd9d9d3
+  const sill = 1.407
+  const head = 3.581
+  const height = head - sill
+  const hinge = sill + 0.559
+  const right = -10.231
+  let prev = -27.026
+  const bay = [
+    [-26.431, -25.22],
+    [-24.871, -22.852],
+    [-21.807, -20.868],
+    [-19.201, -17.373],
+    [-16.711, -15.823],
+    [-14.653, -12.884],
+    [-12.14, -10.86],
+  ]
+  b.at(0, FLOOR, z, 0, () => {
+    const wall = (x, y, w, h) => {
+      b.box(x, y, -0.123, w, h, 0.449, darkSkin)
+      b.box(x, y, 0.2, w, h, 0.311, plaster)
+    }
+    for (const [i, [a, e]] of bay.entries()) {
+      const x = (a + e) / 2,
+        w = e - a
+      wall((prev + a) / 2, 2.018, a - prev, 4.036)
+      wall(x, sill * 0.5, w, sill)
+      wall(x, (4.036 + head) * 0.5, w, 4.036 - head)
+      prev = e
+      // Upper fixed lite and the hinged sash below it.
+      windowWall(
+        b,
+        x,
+        hinge,
+        0.116,
+        w - 0.032,
+        head - hinge,
+        PI,
+        1,
+        0xb6b9b7,
+        upstairsGlass,
+        0,
+        0.052,
+        0.103,
+      )
+      const open = i === 1 || i === 2 || i === 4
+      b.at(
+        x,
+        hinge - 0.016,
+        0.118,
+        0,
+        () => {
+          const wh = hinge - sill - 0.044
+          windowWall(b, 0, -wh, 0, w - 0.078, wh, PI, 1, 0x8b9393, upstairsGlass, 0, 0.038, 0.077)
+          b.box(0, -wh + 0.016, 0.045, 0.146, 0.021, 0.041, 0xb6bbb9)
+        },
+        1,
+        open ? 0.354 : 0,
+      )
+      b.box(x, sill, 0.21, w + 0.018, 0.04, 0.318, porcelain)
+      b.box(x, head - 0.008, 0.216, w + 0.016, 0.048, 0.276, white)
+      b.box(x, hinge + 0.006, 0.169, w, 0.05, 0.021, 0x777c7b)
+      for (const side of [-1, 1]) {
+        const sx = x + side * (w / 2 - 0.038)
+        b.box(sx, (sill + head) / 2, 0.231, 0.071, height, 0.251, 0xd8d9d4)
+        b.box(sx - side * 0.018, (sill + head) / 2, 0.122, 0.033, height, 0.06, steel)
+        if (open)
+          b.rod(
+            sx - side * 0.021,
+            sill + 0.075,
+            0.09,
+            sx - side * 0.021,
+            sill + 0.223,
+            0.007,
+            0.013,
+            aluminium,
+          )
+      }
+    }
+    wall((prev + right) / 2, 2.018, right - prev, 4.036)
+    for (let i = 0; i <= 5; i++) b.box(-27.026 + i * 3.359, 2.016, -0.352, 0.019, 4.032, 0.018, 0x444d54)
+    b.box(-18.627, 0, -0.356, 16.79, 0.061, 0.032, graphite)
+  })
+}
+
 function windowBays(b, S, z, rot) {
   const n = 10,
     w = 33.59,
@@ -35,17 +123,25 @@ function windowBays(b, S, z, rot) {
   b.at(center, 0, z, rot, () => {
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) * step - w * 0.5
-      // Skin is split around each vertically recessed opening below.
+      const upper = rot === PI && i < 5
+      const post = (x0, y0, z0, width, height, depth, color) => {
+        if (upper) {
+          const bottom = y0 - height / 2
+          height = FLOOR - bottom
+          y0 = bottom + height / 2
+        }
+        b.box(x0, y0, z0, width, height, depth, color)
+      }
       for (let k of [-1, 1]) {
-        b.box(x + k * (step * 0.25 + 0.58), 4.285, 0.121, (step - 2.32) / 2, 8.589, 0.449, darkSkin)
-        b.box(x + k * (step * 0.25 + 0.58), 4.249, -0.202, (step - 2.32) / 2, 8.463, 0.311, white)
-        b.box(x + k * 1.144, 4.265, 0.113, 0.093, 8.578, 0.364, 0x1d2429)
-        b.box(x + k * (step * 0.5 - 0.029), 4.313, 0.349, 0.01, 8.535, 0.019, 0x343c43)
+        post(x + k * (step * 0.25 + 0.58), 4.285, 0.121, (step - 2.32) / 2, 8.589, 0.449, darkSkin)
+        post(x + k * (step * 0.25 + 0.58), 4.249, -0.202, (step - 2.32) / 2, 8.463, 0.311, white)
+        post(x + k * 1.144, 4.265, 0.113, 0.093, 8.578, 0.364, 0x1d2429)
+        post(x + k * (step * 0.5 - 0.029), 4.313, 0.349, 0.01, 8.535, 0.019, 0x343c43)
       }
       b.box(x, 0.252, -0.102, 2.342, 0.488, 0.201, darkSkin)
       b.box(x, 4.365, -0.102, 2.366, 1.267, 0.25, graphite)
-      b.box(x, 8.206, -0.086, 2.381, 0.507, 0.228, darkSkin)
-      for (let y of [0, FLOOR]) {
+      if (!upper) b.box(x, 8.206, -0.086, 2.381, 0.507, 0.228, darkSkin)
+      for (let y of upper ? [0] : [0, FLOOR]) {
         const height = y ? 3.11 : 3.326
         windowWall(
           b,
@@ -94,10 +190,11 @@ function windowBays(b, S, z, rot) {
       }
       b.box(x, 4.455, 0.041, 2.303, 0.022, 0.103, steel)
       b.box(x, 3.644, 0.231, 2.342, 0.152, 0.421, 0x343a3d)
-      b.box(x, 8.081, 0.234, 2.361, 0.143, 0.437, 0x353b40)
+      if (!upper) b.box(x, 8.081, 0.234, 2.361, 0.143, 0.437, 0x353b40)
     }
     b.box(0, 8.481, -0.112, w, 0.264, 0.318, darkSkin)
   })
+  if (rot === PI) corridorWindows(b, z)
   S.wall(center, z, w, 0.768, 8.694, 0, { glass: true })
 }
 function facade(W) {

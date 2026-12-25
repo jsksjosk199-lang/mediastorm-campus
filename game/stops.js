@@ -233,11 +233,13 @@ export const stops = [
   },
   {
     name: '二层休息长廊',
-    tip: '紫色长凳与靠垫，顺着天窗走到健身区',
+    tip: '走进去按 E 坐进靠垫，按 V 换机位，起身后沿窗走到健身区',
     source: 2,
     time: 568,
     pl: 11,
-    view: { x: -19.762, z: 32.086, y: 4.5, yaw: 1.601, pitch: 0.087, eye: 1.642, fov: 61.51 },
+    phonePan: 0.19,
+    enterFacing: { yaw: -0.735, pitch: 0.336 },
+    view: { x: -23.603, z: 32.253, y: 4.5, yaw: -0.88, pitch: 0.021, eye: 0.984, fov: 71.733 },
   },
   {
     name: '旧手机陈列架',

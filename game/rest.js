@@ -1,0 +1,128 @@
+import { PI, V, clamp } from './kit.js'
+import { FLOOR } from './data.js'
+import { quietSeat } from './quiet-corner.js'
+import { sink, pausePose } from './rest-pose.js'
+import { stowKit } from './detail-level.js'
+import { $, kicker, btn, tool } from './hud.js'
+
+const shots = ['窗边长廊', '看一眼镜头', '台阶俯拍']
+function frame(g) {
+  const l = g.rest
+  const { x, z } = quietSeat
+  const u = l.pose.bend * 0.678 + l.pose.recline * 0.322
+  const aspect = g.camera.aspect
+  const small = aspect < 0.98
+  const [dx, dy, dz, tx, ty, tz, lens] = [
+    [-2.899, 1.29 - 0.196 * u, 2.186, 0.239, 0.93 - 0.302 * u, 0.261, 25.5 + 8.5 * u],
+    [0.697, 1.886 - 0.567 * u, 1.984, 0.035, 1.43 - 0.493 * u, 0.748 - 0.594 * u, 28 + 9 * u],
+    [1.426, 2.712, 1.866, -0.117, 0.765 - 0.249 * u, 0.337, 21 + 5 * u],
+  ][l.shot]
+  // Compose the same shot on phones without losing the face above the frame.
+  const fov = (Math.atan((10.125 / lens) * Math.max(1, (l.shot === 1 ? 0.806 : 0.969) / aspect)) * 360) / PI
+  g.photoLens = Math.round(lens)
+  g.focus = g.lookBetween(
+    V(x + dx, FLOOR + dy, z + dz),
+    V(x + tx, FLOOR + ty - (small ? 0.062 : 0), z + tz),
+    fov,
+  )
+  g.focus.allowPlayer = true
+}
+export const Rest = {
+  sitByWindow() {
+    const yaw = 1.531
+    this.warp({ x: -22.117, z: 31.36, y: FLOOR, yaw, pitch: 0.071 })
+    this.open('rest')
+    const player = this.population.player[this.state.role]
+    stowKit(player, true)
+    const u = this.p.settings.reduce ? 1 : 0
+    this.rest = {
+      player,
+      shot: 0,
+      oldLens: this.photoLens,
+      at: this.t,
+      rise: 0,
+      photoAt: -100,
+      pose: sink(u, player.look.tall),
+      u,
+    }
+    this.world.windowSeat.morphTargetInfluences[0] = this.rest.pose.load
+    this.restPage()
+    this.cameraPose(0, true)
+    this.keep()
+  },
+  restPage() {
+    const el = $('overlay'),
+      l = this.rest
+    el.className = 'watchback windowRest'
+    el.hidden = false
+    el.innerHTML = `<div class="watchTop">${kicker('coffee', '三号楼　/　歇一会儿')}${tool('close', 'x', '离开长廊', 'Esc')}</div>
+     <section class="restActions" role="dialog" aria-label="窗边休息">
+       <span aria-live="polite">${shots[l.shot]}</span>
+       ${btn('restView', '换机位', 'outline', 'view', 'V')}
+       ${btn('restPhoto', '拍照', 'outline', 'camera', 'F')}
+       ${btn('restRise', '起身', 'primary', 'walk', 'E')}
+     </section>`
+    this.redraw = true
+  },
+  restTick() {
+    const l = this.rest
+    const leaving = l.from !== undefined
+    l.u = leaving
+      ? Math.max(0, l.from - (this.t - l.rise) / 1.238)
+      : this.p.settings.reduce
+        ? 1
+        : clamp((this.t - l.at) / 1.336, 0, 1)
+    if (leaving && l.u === 0) return this.close()
+    l.pose = sink(l.u, l.player.look.tall, leaving && l.from === 1)
+    const h = this.world.windowSeat.morphTargetInfluences
+    if (!leaving && l.pose.load > 0.18 && h[0] <= 0.18) this.sound.play('bump', 0.079, 0.837)
+    h[0] = l.pose.load
+  },
+  restView() {
+    frame(this)
+  },
+  restPose() {
+    const l = this.rest,
+      dt = this.t - l.photoAt
+    const look = l.shot === 1 ? 1 : clamp(1 - (dt - 0.58) * 2.518, 0, 1)
+    pausePose(l.player, l.pose, this.t, look, l.shot)
+  },
+  restAction(key) {
+    if (this.mode !== 'rest') return false
+    const l = this.rest
+    if (key === 'fullscreen') return false
+    if (l.from !== undefined) return true
+    if (key === 'restView') {
+      l.shot = (l.shot + 1) % shots.length
+      this.restPage()
+      this.cameraPose(0, true)
+    }
+    if (key === 'restPhoto') {
+      l.photoAt = this.t
+      this.cameraPose(0, true)
+      this.draw(0)
+      const item = this.gallery.take()
+      if (item) {
+        this.hud.flash()
+        this.hud.hint('照片已存到相册', 'camera', 1350)
+      }
+    }
+    if (key === 'restRise') {
+      if (this.p.settings.reduce || l.u === 0) this.close()
+      else {
+        l.from = l.u
+        l.rise = this.t
+        $('overlay').querySelector('.restActions').hidden = true
+      }
+    }
+    return true
+  },
+  leaveWindow() {
+    const l = this.rest
+    if (!l) return
+    stowKit(l.player, false)
+    this.world.windowSeat.morphTargetInfluences[0] = 0
+    this.photoLens = l.oldLens
+    this.rest = null
+  },
+}

@@ -399,6 +399,7 @@ export const Menus = {
       yaw: s.yaw,
       fov: s.fov,
       rise: s.rise,
+      phonePan: card.phonePan,
       compare,
     }
     for (const d of this.world.doors) d.sync(s.x, s.z, s.y || 0, 0, true)
@@ -486,7 +487,8 @@ export const Menus = {
       mark || !view.rise
         ? view
         : { ...view, pitch: view.pitch - Math.atan(view.rise * Math.tan((view.fov * Math.PI) / 360)) }
-    if (!this.warp(eye)) this.warp(places[card.pl])
+    const entry = !mark && card.enterFacing ? { ...eye, ...card.enterFacing } : eye
+    if (!this.warp(entry)) this.warp(places[card.pl])
     this.hud.sync()
   },
   async menuAction(key, n, arg, extra, event) {

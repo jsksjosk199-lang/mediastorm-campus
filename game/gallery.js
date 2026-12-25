@@ -170,7 +170,7 @@ export class Gallery {
     const pt = G.subject
     const driving = G.mode === 'drive' && !!G.drive
     if (!driving) G.cameraPose(0)
-    const cap = partner ? null : captures(p, pt, G.camera, G).find((x) => x.ok)
+    const cap = partner || G.mode === 'rest' ? null : captures(p, pt, G.camera, G).find((x) => x.ok)
     const focal = driving
       ? Math.min(135, Math.max(14, G.drive.air?.lens ?? 10.125 / Math.tan((G.camera.fov * Math.PI) / 360)))
       : G.photoLens

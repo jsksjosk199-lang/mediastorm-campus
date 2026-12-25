@@ -572,7 +572,7 @@ const palmHeight = {
 const onLap = V(),
   thigh = V(),
   gesturePoint = V()
-export function lapHands(b, a, index, phase, emphasis, wave) {
+export function lapHands(b, a, index, phase, emphasis, wave, rests = palmHeight[a.id], sweep = 0) {
   b.root.updateMatrix()
   b.spine.updateMatrix()
   spineFromSeat.multiplyMatrices(b.root.matrix, b.spine.matrix).invert()
@@ -594,7 +594,11 @@ export function lapHands(b, a, index, phase, emphasis, wave) {
       .add(b.root.position)
     thigh.applyQuaternion(b.root.quaternion)
     onLap.x += s * ((apron ? 0.081 : prop ? 0.05 : 0.018) + 0.009 * variation)
-    onLap.y += (palmHeight[a.id]?.[s > 0 ? 1 : 0] ?? 146) * 0.001
+    onLap.y += (rests?.[s > 0 ? 1 : 0] ?? 146) * 0.001
+    // Arc around the outside of the thigh before planting the palm.
+    onLap.x += s * 0.191 * sweep
+    onLap.y += 0.086 * sweep
+    onLap.z += 0.018 * sweep
     const arc = Math.sin(phase * 1.808 + s * 1.43)
     const spread = index % 3
     const lift = emphasis * (s === lead ? 1 : index % 5 === 3 ? 0.66 : 0)

@@ -541,6 +541,7 @@ export class Stage {
     const subject = ((this.mode === 'stops' || this.mode === 'tourIndex') && this.focus) || a
     for (let d of this.world.doors) d.sync(subject.x, subject.z, subject.y, dt)
     this.editShot?.update(dt)
+    if (this.mode === 'rest') this.restTick()
     this.cameraPose(dt)
     observe(this, dt)
   }
@@ -630,6 +631,7 @@ export class Stage {
     if (this.mode === 'board') this.fitFrame(dt)
     if (this.mode === 'epMedia') this.issuing?.update(dt)
     if (this.mode === 'meeting') this.meetingFrame()
+    if (this.mode === 'rest') this.restView()
     if (this.mode === 'lunch') this.lunchFrame()
     let rise = 0
     if (this.editShot) this.editShot.compose()
@@ -645,6 +647,7 @@ export class Stage {
         fov = (360 / PI) * Math.atan(Math.tan((fov * PI) / 360) * Math.max(1, 16 / 9 / this.camera.aspect))
       } else if (small && this.mode === 'stops') {
         if (this.stopNo === 0) rot = this.entryYaw()
+        if (special.phonePan) rot += special.phonePan
         fov = Math.min(101, fov + (1.09 - this.camera.aspect) * 51)
       }
       if (small && (this.mode === 'chat' || this.mode === 'deskChat'))
@@ -739,6 +742,10 @@ export class Stage {
             this.quality === 2 &&
             this.world.displayCasts?.some((o) => o.center.distanceToSquared(cam.position) < 45)))
       if (!o.group.visible && !o.silhouette) continue
+      if (this.mode === 'rest') {
+        this.restPose()
+        continue
+      }
       if (this.mode === 'lunch') {
         this.lunchPose(true)
         continue

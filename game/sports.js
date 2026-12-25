@@ -1,4 +1,5 @@
 import { T, Batch, PI } from './kit.js'
+import { quietCorner } from './quiet-corner.js'
 import { FLOOR } from './data.js'
 import {
   white,
@@ -19,7 +20,6 @@ import { installPool, poolSpot } from './pool-model.js'
 import { matchRoom } from './esports.js'
 import { surgicalLight } from './building-kit.js'
 const HALF = PI / 2,
-  plum = 0x543750,
   amethyst = 0x937fac
 function snooker(b, x, z) {
   b.at(x, 0, z, poolSpot.yaw, () => {
@@ -303,38 +303,50 @@ function archLeg(b, sign) {
   )
   for (let i of [-1, 1]) b.box(i * 1.202, 0.021, sign * 0.539 + 0.019, 0.095, 0.026, 0.103, 0x464f51)
 }
-function windowBench(b, S) {
-  const Y = FLOOR
-  for (let i = 0; i < 5; i++) {
-    const x = -13.135 - 3.038 * i
-    b.box(x, 0.206, 44.637, 3.016, 0.32, 1.191, 0x43264a)
-    b.round(x, 0.401, 44.596, 2.976, 0.129, 1.136, 0x593e60)
-    b.box(x, 0.26, 44.033, 3.013, 0.028, 0.015, aluminium)
-    b.box(x, 0.05, 44.637, 3.032, 0.051, 1.208, steel)
-    for (let side of [-1, 1]) {
-      b.box(x + side * 1.508, 0.242, 44.035, 0.021, 0.362, 0.023, aluminium)
-      if ((i > 0 && side === 1) || (i < 4 && side === -1)) continue
-      b.box(x + side * 1.313, 0.601, 44.628, 0.392, 0.438, 1.157, plum)
-      b.box(x + side * 1.313, 0.827, 44.627, 0.396, 0.026, 1.161, aluminium)
+// The ping-pong table is behind a pale partition. Two gaps at either end
+// keep the sliding divider and staircase connected to the corridor.
+function corridorWall(W, b) {
+  const outer = -20.554,
+    inner = -12.079
+  const width = inner - outer,
+    x = (outer + inner) * 0.5,
+    z = 32.711
+  const paint = 0xdadbd7
+  b.box(x, 1.831, z, width, 3.629, 0.116, paint)
+  b.box(x, 0.082, z, width, 0.148, 0.143, 0xabadab)
+  b.box(x, 3.643, z, width, 0.036, 0.141, aluminium)
+  for (let k = 0; k < 5; k++) {
+    const px = outer + ((k + 0.5) * width) / 5
+    b.box(px, 1.834, z - 0.058, width / 5 - 0.005, 3.414, 0.014, 0xd4d4cf)
+    for (const side of [-1, 1]) {
+      b.box(px, 1.667, z + side * 0.066, 0.236, 1.875, 0.033, 0xacafae)
+      b.box(px, 1.667, z + side * 0.085, 0.184, 1.833, 0.018, 0x868885)
+      b.lit(px - 0.018, 1.667, z + side * 0.094, 0.103, 1.781, 0.015, 0xfefdf6)
+      b.box(px + 0.053, 1.667, z + side * 0.099, 0.018, 1.833, 0.021, white)
     }
-    if (i !== 0)
-      for (let j of [-1, 1]) {
-        const u = x + j * 0.734 + 0.12 * Math.sin(i * 5.339)
-        if (j > 0) {
-          b.roll(u, 0.772, 44.913, 0.642, 0.628, 0.267, 0x85787d, 0.167 * Math.sin(i * 7.034), 0.23, -0.106)
-          b.shade(u, 44.834, 0.983, 1.201, 0.469)
-        } else {
-          const tint = i % 2 ? 0xc5bdaf : 0xccc8c2
-          b.shade(u, 44.564, 1.227, 1.134, 0.472)
-          b.ball(u, 0.67, 44.634, 0.929, 0.467, 0.757, tint, 0.212, -0.197)
-          b.roll(u + 0.071, 0.821, 44.806, 0.701, 0.611, 0.527, tint, -0.094, 0.411, 0.153)
-          b.cone(u + 0.166, 1.122, 44.912, 0.324, 0.293, 0.289, tint, 0.077, 0.462, -0.514)
-          b.rod(u - 0.041, 0.898, 44.466, u + 0.054, 0.99, 44.528, 0.012, 0xb1ada7)
-        }
-      }
   }
-  S.add(-19.217, 30.342, 15.211, 1.176, 1.053, Y)
+  W.space.add(x, z, width, 0.178, 3.658, FLOOR)
+  // Frosted return on the sports side of the landing. Keep the top step open.
+  b.box(-9.964, 1.829, 32.049, 0.129, 3.626, 1.592, paint)
+  b.box(-9.986, 0.078, 32.049, 0.149, 0.132, 1.594, 0x959a97)
+  W.space.add(-9.964, 32.049, 0.138, 1.592, 3.668, FLOOR)
+  b.box(-7.886, 1.871, 29.49, 4.741, 3.706, 0.112, white)
+  // Light wells run along the corridor rather than across the hall.
+  const cx = -20.601,
+    cz = 30.745
+  for (let k = 0; k < 6; k++) {
+    const X = cx + 3.388 * (k - 2.5)
+    b.box(X, 3.506, cz, 3.362, 0.246, 0.891, 0xebebe9)
+    b.box(X, 3.375, cz, 3.112, 0.038, 0.645, 0xbfc1bb)
+    b.lit(X, 3.347, cz, 2.963, 0.024, 0.538, 0xfdfbff)
+    for (let i of [-1, 1]) {
+      b.box(X, 3.347, cz + i * 0.326, 3.368, 0.082, 0.113, white)
+      b.box(X + i * 1.531, 3.34, cz, 0.131, 0.062, 0.652, 0xf2f3ec)
+    }
+    b.box(X - 1.694, 3.579, cz, 0.063, 0.088, 0.847, aluminium)
+  }
 }
+
 export function sports(W) {
   const b = new Batch(W.scene, '3号楼 · 桌球与健身'),
     S = W.space
@@ -343,11 +355,13 @@ export function sports(W) {
   b.at(0, Y, 0, 0, () => {
     snooker(b, poolSpot.x, poolSpot.z)
     S.add(poolSpot.x, poolSpot.z, 3.215, 1.901, 0.903, Y)
-    b.at(-38.434, 0, 75.033, PI, () => windowBench(b, S))
+    quietCorner(W, b)
+    corridorWall(W, b)
     acousticPanels(W, b)
     for (let j = 0; j < 10; j++) {
       const x = -10.673 - j * 3.488
       for (let i of [-1, 1]) {
+        if (i < 0 && x > -31) continue
         surgicalLight(b, x, 3.619, 37.534 + i * 5.411, 4.221, true)
         b.box(x, 3.967, 37.535 + i * 5.462, 0.844, 0.105, 4.521, plaster)
         b.lit(x, 3.899, 37.535 + i * 5.462, 0.778, 0.047, 4.419, glowWhite)

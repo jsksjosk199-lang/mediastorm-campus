@@ -1,39 +1,11 @@
 // Measure the lowest hand vertex against the actual triangle underneath.
 // The 2D index only rejects distant faces. Contact heights are barycentric.
 import assert from 'node:assert/strict'
-import { Vector3, Ray } from 'three'
+import { Vector3 } from 'three'
+import { topSurface } from './trace/surface.mjs'
 import { castSource } from './trace/source.mjs'
 const { actors, createActor, lapHands, plantSoles } = await castSource('bake/lap')
 const point = () => new Vector3()
-const up = new Ray(point(), new Vector3(0, 1, 0)),
-  hit = point()
-const cell = (v) => Math.floor(v * 64)
-const bin = (x, z) => x * 1024 + z
-function topOfLegs(mesh, legs, at) {
-  const grid = new Map(),
-    index = mesh.geometry.index.array
-  const pts = legs.map((i) => at(i))
-  for (let i = 0; i < index.length; i += 3) {
-    const a = pts[index[i]],
-      b = pts[index[i + 1]],
-      c = pts[index[i + 2]]
-    if (!a || !b || !c || Math.max(a.z, b.z, c.z) < 0.115) continue
-    const tri = [a, b, c]
-    for (let x = cell(Math.min(a.x, b.x, c.x)); x <= cell(Math.max(a.x, b.x, c.x)); x++)
-      for (let z = cell(Math.min(a.z, b.z, c.z)); z <= cell(Math.max(a.z, b.z, c.z)); z++) {
-        const key = bin(x, z)
-        if (!grid.has(key)) grid.set(key, [])
-        grid.get(key).push(tri)
-      }
-  }
-  return (p) => {
-    up.origin.set(p.x, 0, p.z)
-    let h = -Infinity
-    for (const [a, b, c] of grid.get(bin(cell(p.x), cell(p.z))) || [])
-      if (up.intersectTriangle(a, b, c, false, hit)) h = Math.max(h, hit.y)
-    return h
-  }
-}
 const values = []
 let total = 0,
   joins = 0
@@ -80,7 +52,7 @@ for (const [i, d] of actors.slice(6).entries()) {
     plantSoles(b, look.tall, 0)
     lapHands(b, look, i, phase, emphasis, false)
     mesh.updateMatrixWorld(true)
-    const top = topOfLegs(mesh, legs, at)
+    const top = topSurface(mesh, legs, at, 0.115)
     for (const hand of hands) {
       let gap = Infinity
       for (const index of hand) {
