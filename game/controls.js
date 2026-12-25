@@ -264,6 +264,7 @@ export class Controls {
       if (G.mode === 'stretch') {
         if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'joinCast'
         if (code === 'KeyV') act = 'castView'
+        if (code === 'KeyG') act = 'castFollow'
         if (code === 'KeyF') act = 'castPhoto'
       }
       if (G.mode === 'lunch') {

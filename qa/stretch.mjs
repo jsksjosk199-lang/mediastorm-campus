@@ -270,6 +270,58 @@ await s.execute(async (t) => {
   await click('KeyE', 'joinCast')
   await t.tick(5.54)
   assert((await inspect()).cast.every((a) => a.tilt > 0.25))
+  // The window seat walk is over. Let the camera itself call the cuts.
+  await click('KeyG', 'castFollow')
+  const directed = () => t.eval(() => game.stretch.follow !== undefined)
+  const gotoFrame = async (frame) => {
+    const wait = await t.eval((f) => game.stretch.start + game.stretch.follow + f / 60 - game.t, frame)
+    assert(wait > 0)
+    await t.tick(wait)
+    const v = await inspect()
+    assert(v.fits)
+    return v.shot
+  }
+  assert(await directed())
+  for (const [frame, lens] of [
+    [109, 1],
+    [110, 2],
+    [491, 2],
+    [492, 0],
+    [651, 0],
+    [652, 2],
+    [883, 2],
+    [884, 3],
+    [987, 3],
+    [988, 3],
+  ]) {
+    assert.equal(await gotoFrame(frame), lens)
+    if (frame === 110 || frame === 651) assert((await inspect()).cast.every((a) => a.tilt < -0.25))
+    if (frame === 492) {
+      await click('KeyE', 'joinCast')
+      const paused = await position()
+      await t.tick(8.36)
+      assert.deepEqual(await position(), paused)
+      assert(await directed())
+      await click('KeyE', 'joinCast')
+    }
+  }
+  assert(!(await directed()))
+  await click('KeyG', 'castFollow')
+  assert.equal(await gotoFrame(183), 2)
+  await click('KeyE', 'joinCast')
+  const held = (await inspect()).cast.map((a) => a.tilt)
+  await click('KeyV', 'castView')
+  assert(!(await directed()))
+  assert.deepEqual(
+    (await inspect()).cast.map((a) => a.tilt),
+    held,
+  )
+  await click('KeyG', 'castFollow')
+  assert((await directed()) && !(await inspect()).paused)
+  await click('KeyG', 'castFollow')
+  assert(!(await directed()))
+  console.log('988-frame live camera, manual interruptions and hold passed')
+
   await click('Escape', 'close')
   const out = async () => {
     const v = await t.eval(() => {
@@ -292,6 +344,7 @@ await s.execute(async (t) => {
   for (let role = 0; role < (device.hasTouch ? 1 : 6); role++) {
     if (!device.hasTouch) await t.hit('Digit' + (role + 1))
     assert.equal(await click('KeyE', '#interact'), 'stretch')
+    assert.equal(await t.page.locator('[data-act=castFollow]:visible').count(), 0)
     await click('KeyE', 'joinCast')
     assert((await inspect()).cast.every((o) => o.visible && o.tilt < -0.25))
     await click('KeyE', 'joinCast')

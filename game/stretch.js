@@ -5,16 +5,13 @@ import { beatAt, bar, stretchPose, delay } from './stretch-pose.js'
 import { radiansPerMetre } from './stride.js'
 import { tracksuit } from './gym-kit.js'
 import { watchPractice } from './passers.js'
+import { rehearsal, elapsed, dropFollow } from './follow-take.js'
 import { gymFrame, shots } from './stretch-frame.js'
 import { $, kicker, tool, btn } from './hud.js'
 
 const approach = 2.236
 const ease = T.MathUtils.smoothstep
-function now(g) {
-  const l = g.stretch
-  return l.quiet ? l.still : (l.pause ?? g.t) - l.start
-}
-function place(actor, slot, time, mix = 1) {
+function place(actor, slot, time, live, mix = 1) {
   const m = marks[slot]
   actor.group.visible = true
   actor.group.position.set(m.x, FLOOR + soles, m.z)
@@ -23,7 +20,7 @@ function place(actor, slot, time, mix = 1) {
   if (pose.up) pose.up *= mix
   pose.lift *= mix
   pose.lean *= mix
-  stretchPose(actor, time + 14.7, pose)
+  stretchPose(actor, live + 14.7, pose)
 }
 function enter(actor, dt) {
   // Cross the free side of both mats, then turn towards the camera.
@@ -80,18 +77,30 @@ export const Stretch = {
     el.hidden = false
     el.innerHTML = `<div class="watchTop">${kicker('role', '三号楼　/　工间操合照')}${tool('close', 'x', '离开健身区', 'Esc')}</div>
    <section class="restActions" role="dialog" aria-label="工间操合照">
-    <span aria-live="polite">${shots[l.shot]}</span>
+    <span id="castCaption" aria-live="polite">${shots[l.shot]}</span>
     ${btn('castView', '换机位', 'outline', 'view', 'V')}
+    ${l.quiet ? '' : btn('castFollow', l.follow === undefined ? '跟拍' : '手动', 'outline', l.follow === undefined ? 'play' : 'view', 'G')}
     ${btn('castPhoto', '拍照', 'outline', 'camera', 'F')}
     ${btn('joinCast', action, 'primary', icon, 'E')}
    </section>`
     this.redraw = true
   },
   stretchView() {
+    const l = this.stretch,
+      cut = rehearsal(this)
+    if (l.shot !== cut.shot) {
+      l.shot = cut.shot
+      const title = $('castCaption')
+      if (title) title.textContent = shots[l.shot]
+    }
+    if (cut.finished) {
+      dropFollow(this)
+      this.stretchPage()
+    }
     this.focus = gymFrame(
       this.stretch.shot,
       this.camera.aspect,
-      beatAt(now(this)).up,
+      beatAt(cut.time).up,
       this.stretch.player.look.tall * 1.782,
     )
     const fov = this.focus.fov
@@ -102,23 +111,23 @@ export const Stretch = {
     const l = this.stretch
     l.player.group.visible = l.join !== undefined
     if (!l.player.group.visible) return
-    const clock = now(this)
-    const dt = clock - l.join
+    const live = elapsed(this)
+    const dt = live - l.join
     if (dt < approach) enter(l.player, dt)
-    else place(l.player, 1, clock, ease(dt, approach, approach + 0.765))
+    else place(l.player, 1, rehearsal(this).time, live, ease(dt, approach, approach + 0.765))
   },
   stretchCast() {
     const l = this.stretch,
-      time = now(this)
+      time = rehearsal(this).time
     for (const o of this.staff) o.actor.group.visible = false
-    for (let i = 0; i < 3; i++) place(l.members[i].actor, [0, 2, 3][i], time)
+    for (let i = 0; i < 3; i++) place(l.members[i].actor, [0, 2, 3][i], time, elapsed(this))
     for (let i = 0; i < 2; i++) watchPractice(l.guests[i].actor, i, time)
   },
   stretchAction(key) {
     if (this.mode !== 'stretch' || key === 'fullscreen') return false
     const l = this.stretch
     if (key === 'joinCast') {
-      if (l.join === undefined) l.join = l.quiet ? -100 : now(this)
+      if (l.join === undefined) l.join = l.quiet ? -100 : elapsed(this)
       else if (l.quiet) l.still = l.still > bar ? l.still - bar : l.still + bar
       else if (l.pause === undefined) l.pause = this.t
       else {
@@ -128,7 +137,21 @@ export const Stretch = {
       this.stretchPage()
       this.cameraPose(0, true)
     }
+    if (key === 'castFollow' && !l.quiet) {
+      if (l.follow !== undefined) dropFollow(this)
+      else {
+        if (l.pause !== undefined) {
+          l.start += this.t - l.pause
+          l.pause = undefined
+        }
+        l.follow = elapsed(this)
+        l.shot = 1
+      }
+      this.stretchPage()
+      this.cameraPose(0, true)
+    }
     if (key === 'castView') {
+      dropFollow(this)
       l.shot = (l.shot + 1) % shots.length
       this.stretchPage()
       this.cameraPose(0, true)
@@ -138,10 +161,10 @@ export const Stretch = {
       this.draw(0)
       const item = this.gallery.take()
       if (item) {
-        const time = now(this)
+        const time = rehearsal(this).time
         const sync =
           l.join !== undefined &&
-          time - l.join > approach + 0.73 &&
+          elapsed(this) - l.join > approach + 0.73 &&
           delay.every((offset) => beatAt(time + offset).lean > 0.93)
         this.hud.flash()
         this.hud.hint(sync ? '四个人，刚好同一拍！已存到相册' : '照片已存到相册', 'camera', 1650)
