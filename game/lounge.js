@@ -1,3 +1,4 @@
+import { cordials } from './stillroom.js'
 import { registerSurface } from './footing.js'
 import { T, V, Batch, PI, TAU, txt, en, paint, texture, canvas, random } from './kit.js'
 import {
@@ -20,7 +21,7 @@ import {
   wallLights,
   studioType,
 } from './materials.js'
-import { cafeSeat, table, cabinet, bottle, cup, notebook } from './interior.js'
+import { cafeSeat, table, cabinet, cup, notebook } from './interior.js'
 import { pot } from './foliage.js'
 import { quiltedSeat } from './upholstery.js'
 
@@ -130,11 +131,11 @@ function footstool(b, S, x, z) {
   S.add(x, z, 0.538, 0.547, 0.52, -0.39)
 }
 function loungeGroup(b, S, far) {
-  const x = far ? -22.888 : -16.272,
-    z = far ? 39.944 : 37.781
-  const rx = x + (far ? 0.052 : -0.114),
+  const x = far ? -22.888 : -16.147,
+    z = far ? 39.944 : 37.753
+  const rx = x + (far ? 0.052 : -0.227),
     w = far ? 3.535 : 4.392,
-    d = far ? 4.491 : 3.557
+    d = far ? 4.491 : 4.194
   registerSurface(b, rx, -0.379, z, w, d)
   b.plane(rx, -0.379, z, w, d, 0, -HALF, surface('woven', 1, 1, far ? 0xded7ce : 0xe1dcd5))
   for (const j of [-1, 1]) {
@@ -144,7 +145,7 @@ function loungeGroup(b, S, far) {
   }
   if (far) {
     // The rear sofa faces the screen, with space to watch from the side.
-    const backZ = 40.442
+    const backZ = 40.343
     quiltedSeat(b, x, backZ, -HALF, 3, 1, false)
     S.add(x, backZ, 1.112, 3.046, 0.972, -0.39)
     footstool(b, S, -21.681, 41.031)
@@ -175,41 +176,69 @@ function loungeGroup(b, S, far) {
     S.add(x - 0.212, z, 1.159, 1.192, 0.529, -0.39)
   }
 }
-function suspended(b, x, z) {
-  const rail = 0x898480
+// Two asymmetric tensile shades at the screening end of the room. A
+// curved ridge leans towards the screen and holds four fabric gores.
+function suspended(b, x, z, side) {
   b.at(x, 0, z, 0, () => {
-    const top = 3.972
-    const p = V(0, 1.012, 0),
-      r = V(0, top, 0)
-    for (let i = 0; i < 4; i++) {
-      const a = (i * PI) / 2,
-        c = V(Math.sin(a) * 0.603, 2.739, Math.cos(a) * 0.603)
-      b.rod(...p.toArray(), ...c.toArray(), 0.019, rail)
-      b.rod(...c.toArray(), ...r.toArray(), 0.02, rail)
-      const D = V(Math.sin(a + HALF) * 0.603, 2.739, Math.cos(a + HALF) * 0.603)
-      b.rod(...c.toArray(), ...D.toArray(), 0.019, rail)
-      const g = new T.BufferGeometry()
-      g.setAttribute(
-        'position',
-        new T.Float32BufferAttribute([...c.toArray(), ...p.toArray(), ...D.toArray(), ...r.toArray()], 3),
+    const rail = 0x87827d,
+      vertices = [],
+      index = []
+    const point = (i, t) => {
+      const a = i * HALF
+      const bend = Math.max(t - 0.51, 0) / 0.49
+      const w = t < 0.51 ? t / 0.51 : Math.cos(bend * HALF)
+      return V(
+        Math.sin(a) * 0.61 * w + 0.042 * bend,
+        1.031 + 3.012 * t + 0.116 * w + 0.033 * Math.cos(a) * w,
+        Math.cos(a) * 0.639 * w - side * (0.116 * w + 0.668 * bend * bend),
       )
-      g.setIndex([0, 1, 2, 0, 2, 3])
-      g.computeVertexNormals()
-      b.mesh(g, sail, false)
     }
-    b.pole(0, 0.54, 0, 0.049, 1.063, 0.049, steel)
-    b.cyl(0, 0.03, 0, 0.573, 0.027, 0.573, 0x989997)
+    const push = (p) => {
+      vertices.push(p.x, p.y, p.z)
+    }
+    const stations = [0, 0.17, 0.34, 0.51, 0.581, 0.652, 0.719, 0.789, 0.858, 0.926, 1]
+    for (let i = 0; i < 4; i++) {
+      const seam = point(i, 0.51)
+      b.rod(...seam.toArray(), ...point(i + 1, 0.51).toArray(), 0.012, rail)
+      b.ball(seam.x, seam.y, seam.z, 0.052, 0.052, 0.052, steel)
+      for (let j = 0; j < stations.length; j++) {
+        const t = stations[j],
+          p = point(i, t),
+          q = point(i + 1, t)
+        if (j) b.rod(...point(i, stations[j - 1]).toArray(), ...p.toArray(), 0.013, rail)
+        // A slightly recessed span between the two ribs.
+        for (let k = 0; k < 5; k++) {
+          const u = k * 0.25
+          const m = p.clone().lerp(q, u)
+          const a = Math.sin(PI * u) * Math.sin(PI * t) * 0.048
+          m.x *= 1 - a
+          m.z *= 1 - a
+          const id = vertices.length / 3
+          if (j && k) index.push(id - 6, id - 1, id, id - 6, id, id - 5)
+          push(m)
+        }
+      }
+    }
+    const g = new T.BufferGeometry()
+    g.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+    g.setIndex(index)
+    g.computeVertexNormals()
+    b.mesh(g, sail, false)
+    for (const s of [-1, 1]) b.pole(s * 0.027, 0.548, 0, 0.026, 1.069, 0.026, steel)
+    b.pole(0, 0.992, 0, 0.09, 0.132, 0.09, aluminium)
+    b.cyl(0, 0.016, 0, 0.384, 0.032, 0.384, 0x999995)
+    b.cyl(0, 0.036, 0, 0.295, 0.009, 0.295, steel)
   })
 }
-const sail = glazing(0xe0ded4, 0.394, 0.171)
+const sail = glazing(0xe7e7e4, 0.593, 0.074)
 function screenWall(W, b) {
   const S = W.space
   strip(b, S, -28.684, 0, 39.211, 0.33, 9.044, 4.29, 0xc9bf9c)
   strip(b, S, -28.748, 0, 32.349, 0.229, 5.786, 4.246, white)
   b.at(-28.465, 0, 39.242, HALF, () => {
     b.box(0, 1.988, -0.054, 4.866, 3.821, 0.157, 0xd2cba9)
-    b.box(0, 1.754, 0.091, 4.021, 2.273, 0.145, 0xefe7db)
-    b.box(0, 1.754, 0.192, 3.783, 2.151, 0.131, black)
+    b.box(0, 1.591, 0.091, 3.677, 2.122, 0.145, 0xefe7db)
+    b.box(0, 1.591, 0.192, 3.465, 1.956, 0.131, black)
     const cv = canvas(1024, 576, (g, w, h) => {
       paint('#10151b')(g, w, h)
       const rnd = random(75)
@@ -240,7 +269,7 @@ function screenWall(W, b) {
       g.restore()
     })
     const mat = new T.MeshBasicMaterial({ map: texture(cv), toneMapped: false })
-    b.plane(0, 1.754, 0.261, 3.717, 2.091, 0, 0, mat)
+    b.plane(0, 1.591, 0.261, 3.397, 1.911, 0, 0, mat)
     W.screen = { mat, home: mat.map }
     for (let i of [-1, 1]) {
       const x = i * 3.329
@@ -314,7 +343,7 @@ export function lounge(W) {
   b.box(cx, 4.132, cz, 18.609, 0.158, 9.864, white)
   for (let j = 0; j < 10; j++) {
     const x = -27.96 + j * 1.89
-    b.box(x, 3.944, cz, 0.144, 0.196, 9.626, white)
+    b.box(x, 3.944, cz, 0.15, 0.221, 9.626, white)
     for (let i = -3; i <= 3; i++) b.box(x + 0.948, 4.051, cz + i * 1.273, 1.763, 0.016, 0.009, 0xd0d1ce)
     b.lit(x, 3.844, cz, 0.143, 0.009, 9.615, 0xd7d8d6)
     for (const a of [-1, 1]) {
@@ -334,14 +363,14 @@ export function lounge(W) {
     }
     b.box(-19.47, 3.911, z, 18.397, 0.571, 0.519, white)
     b.lit(-19.464, 3.912, z - i * 0.333, 18.373, 0.071, 0.157, glowWhite)
-    suspended(b, -25.129, 39.196 + i * 4.747)
-    S.add(-25.129, 39.196 + i * 4.747, 0.794, 0.782, 3.83)
+    suspended(b, -26.854, cz + i * 3.497, i)
+    S.add(-26.854, cz + i * 3.497, 0.44, 0.43, 3.83)
   }
   for (const i of [-1, 1]) {
     const x = -22.171 + i * 0.217,
       z = 40.061 + i * 0.644,
       h = 3.366 + i * 0.014,
-      d = 0.685 + i * 0.059
+      d = 0.648 + i * 0.059
     b.cyl(x, 3.99, z, 0.149, 0.078, 0.148, white)
     b.pole(x, (4 + h) * 0.5, z, 0.012, 4 - h, 0.012, aluminium)
     b.put('ball', x, h, z, d, d, d, 0xffbf04, 0, 0, 0, true)
@@ -368,53 +397,58 @@ export function lounge(W) {
     b.lit(-18.434, 3.386, z, 12.679, 0.026, 0.047, 0xfff8ef)
   }
   wallLights(b, -19.41, 4.19, 44.718, 17.831, 10)
-  pot(b, -27.288, 0.008, 42.776, 1.673, bone, 25)
-  pot(b, -27.282, 0.006, 35.796, 1.544, white, 11)
+  pot(b, -27.715, 0.008, 43.173, 1.673, bone, 25)
+  pot(b, -27.715, 0.006, 35.361, 1.544, white, 11)
   W.reflectOmit.push(b.finish())
 }
-function letters(W, S) {
-  const b = new Batch(W.scene, '吧台 · 卷帘'),
-    span = 12.681 / 9
+const run = 11.426,
+  span = run / 9,
+  midpoint = -19.138
+function letters(W) {
+  const b = new Batch(W.scene, '吧台 · 卷帘')
   for (let j = 0; j < 9; j++) {
     const glyph = 'STORMBASE'[j]
-    const x = -18.439 + (j - 4) * span
-    b.box(x, -1.156, 0, span - 0.052, 2.317, 0.066, 0xa5a7a4)
+    const x = midpoint + (j - 4) * span
+    b.box(x, -1.156, 0, span - 0.014, 2.317, 0.066, 0xa5a7a4)
     b.sign(
       x,
       -1.158,
       0.041,
-      span - 0.071,
+      span - 0.022,
       2.319,
       0,
       (g, w, h) => {
-        const grad = g.createLinearGradient(0, 0, w, h)
-        grad.addColorStop(0, '#cbcecc')
-        grad.addColorStop(0.51, '#9a9e9a')
-        grad.addColorStop(1, '#b2b6b4')
+        const grad = g.createLinearGradient(0, 0, 0, h)
+        grad.addColorStop(0, '#cfd7d6')
+        grad.addColorStop(0.082, '#adbbba')
+        grad.addColorStop(0.317, '#9caaa9')
+        grad.addColorStop(0.741, '#858c8a')
+        grad.addColorStop(0.922, '#8b9391')
+        grad.addColorStop(1, '#b4bcb6')
         g.fillStyle = grad
         g.fillRect(0, 0, w, h)
         txt(
           g,
           glyph,
           w * 0.5,
-          h * 0.509,
-          h * 0.463,
+          h * 0.551,
+          h * 0.407,
           '#0c1111',
           'center',
           '"Arial Black",Arial',
           900,
-          w * 0.703,
+          w * (glyph === 'M' ? 0.66 : 0.501),
         )
         for (let k = 0; k < 113; k++) {
-          g.fillStyle = '#15151969'
+          g.fillStyle = '#15151962'
           g.fillRect(0, (k * h) / 113, w, h / 362)
-          g.fillStyle = '#eaf1eb74'
+          g.fillStyle = '#eaf1eb51'
           g.fillRect(0, (k * h) / 113 + h / 346, w, h / 343)
         }
       },
       { res: 182, basic: false, alpha: false },
     )
-    b.box(x, -2.328, 0, span - 0.042, 0.032, 0.079, concrete)
+    b.box(x, -2.328, 0, span - 0.017, 0.032, 0.079, concrete)
   }
   const mesh = b.finish()
   mesh.position.set(0, 3.827, 30.28)
@@ -426,14 +460,14 @@ export function serviceBar(W) {
   const b = new Batch(W.scene, '3号楼 · 吧台'),
     S = W.space
   const jade = 0x153f31
-  const bottleColors = [0x683821, 0x294343, 0x25378c, 0x9a5b28, 0x6e1a25, 0x9f8345, 0xd8e1dc]
-  const gin = solid(0xb8c5bf, { metalness: 0.476, roughness: 0.112, envMapIntensity: 0.809 })
+
   b.box(-18.438, 2.128, 29.757, 13.124, 4.246, 0.248, jade)
+  b.box(-12.643, 2.391, 30.297, 1.556, 3.727, 0.131, 0x24473c)
   S.wall(-18.438, 29.757, 13.124, 0.248, 4.246)
   b.box(-18.438, 3.948, 30.279, 13.065, 0.228, 0.736, 0x889992)
   for (let j = 0; j < 10; j++) {
-    const x = -24.801 + j * 1.416
-    b.box(x, 2.635, 30.302, 0.061, 2.439, 0.138, aluminium)
+    const x = midpoint + (j - 4.5) * span
+    b.box(x, 2.635, 30.302, 0.046, 2.439, 0.108, aluminium)
     b.lit(x, 3.819, 30.401, 0.067, 0.031, 0.056, glowWhite)
   }
   // Pendant track set a little forward of the backlit letters.
@@ -454,62 +488,55 @@ export function serviceBar(W) {
     const y = 1.057 + j * 0.677
     b.box(-18.438, y, 30.019, 12.92, 0.059, 0.431, 0x325746)
     b.lit(-18.438, y - 0.049, 30.16, 12.879, 0.026, 0.024, glowWarm)
-    for (let i = 0; i < 28; i++) {
-      if ((i + j) % 5 === 3) continue
-      const x = -24.381 + i * 0.437
-      bottle(
-        b,
-        x,
-        y + 0.036,
-        30.049,
-        bottleColors[(i + 3 * j) % 7],
-        false,
-        0.279 + 0.069 * Math.cos(i * 6.85),
-      )
-    }
   }
   cabinet(b, -18.441, 30.174, 12.919, 0.877, 0, jade, 0.797, 16)
   S.add(-18.441, 30.17, 12.92, 0.857, 1.066)
+  // A milk-glass diffuser with the slight falloff at the top and bottom
+  // of the LED box. The moving shutter panels have independent geometry.
+  const diffuser = new T.MeshBasicMaterial({
+    toneMapped: false,
+    color: new T.Color(1.17, 1.23, 1.245),
+    map: texture(
+      canvas(32, 128, (ctx, w, h) => {
+        const a = ctx.createLinearGradient(0, 0, 0, h)
+        for (const [t, v] of [
+          [0, '#b0bbb9'],
+          [0.033, '#dde9e5'],
+          [0.28, '#eef8f8'],
+          [0.71, '#f7fbfb'],
+          [0.95, '#ecf0f0'],
+          [1, '#d5dddf'],
+        ])
+          a.addColorStop(t, v)
+        ctx.fillStyle = a
+        ctx.fillRect(0, 0, w, h)
+      }),
+    ),
+  })
   // Counter cladding is green, with a backlit translucent lower front.
   for (let [x, len] of [
     [-21.757, 6.47],
-    [-14.938, 6.368],
+    [-15.773, 4.698],
   ]) {
     b.box(x, 0.558, 33.015, len, 1.116, 0.929, jade)
-    b.box(x, 1.112, 33.017, len, 0.071, 0.977, brass)
-    b.box(x, 1.159, 33.012, len, 0.032, 1.014, 0x2b634b)
-    b.box(x, 0.129, 33.481, len, 0.258, 0.128, steel)
-    b.lit(x, 0.616, 33.503, len - 0.032, 0.748, 0.037, 0xe5fcf9)
+    b.box(x, 1.127, 33.017, len, 0.041, 0.977, 0xb69a68)
+    b.box(x, 1.159, 33.012, len, 0.032, 1.014, 0x225b42)
+    b.box(x, 0.227, 33.481, len, 0.454, 0.128, 0xadafae)
+    b.box(x, 0.714, 33.503, len - 0.032, 0.527, 0.038, 0x9facac)
+    b.plane(x, 0.717, 33.532, len - 0.04, 0.511, 0, 0, diffuser)
+    b.box(x, 0.473, 33.529, len, 0.017, 0.025, 0xcfd4d3)
     b.box(x, 1.018, 33.518, len, 0.091, 0.066, 0x214f3d)
     for (let j = 0; j < 95; j++)
-      b.box(x + (j / 95 - 0.5) * len, 0.132, 33.547, 0.014, 0.203, 0.021, 0x626965)
+      b.box(x + (j / 95 - 0.5) * len, 0.223, 33.547, 0.012, 0.406, 0.021, 0x858987)
     S.add(x, 33.017, len, 1.016, 1.178)
   }
-  strip(b, S, -18.286, 0, 33.068, 0.421, 1.141, 4.167, concrete)
-  for (let x of [-25.192, -11.579]) strip(b, S, x, 0, 33.049, 0.384, 1.103, 4.216, jade)
-  for (let i = 0; i < 14; i++) {
-    const x = -23.226 + i * 0.159
-    bottle(
-      b,
-      x,
-      1.182,
-      32.919 + 0.127 * Math.sin(i * 7),
-      bottleColors[(i + 3) % 7],
-      false,
-      0.292 + 0.152 * Math.sin(i * 8.823),
-    )
-  }
-  for (let j = 0; j < 3; j++)
-    for (let i = 0; i < 7; i++) {
-      const x = -20.573 + 0.124 * i,
-        z = 32.754 + 0.173 * j
-      b.finishAs(gin, () => {
-        b.pole(x, 1.189, z, 0.094, 0.008, 0.094, white)
-        b.pole(x, 1.238, z, 0.012, 0.102, 0.012, aluminium)
-        b.cone(x, 1.322, z, 0.115, 0.094, 0.115, bone, 0, PI)
-      })
-    }
-  for (let x of [-17.491, -16.838]) {
+  strip(b, S, -18.286, 0, 33.068, 0.517, 1.141, 4.167, concrete)
+  const stone = surface('cement', 1.006, 3.283, 0xb9b9b6)
+  b.plane(-18.286, 2.074, 33.64, 0.517, 4.148, 0, 0, stone)
+  for (const s of [-1, 1]) b.plane(-18.286 + s * 0.26, 2.076, 33.068, 1.141, 4.152, s * HALF, 0, stone)
+  for (let x of [-25.192, -13.328]) strip(b, S, x, 0, 33.049, 0.384, 1.103, 4.216, jade)
+  cordials(b)
+  for (let x of [-16.748]) {
     b.cyl(x, 1.433, 32.96, 0.407, 0.493, 0.407, 0xb8b6a2)
     b.cyl(x, 1.689, 32.96, 0.413, 0.036, 0.413, steel)
     b.pole(x, 1.726, 32.96, 0.074, 0.042, 0.074, black)
@@ -522,7 +549,7 @@ export function serviceBar(W) {
   }
   // Espresso machines, a steaming wand, warming tray and the order screen.
   for (const offset of [0, 0.768]) {
-    const x = -15.484 + offset
+    const x = -15.727 + offset
     b.at(x, 1.178, 33.037, 0, () => {
       b.round(0, 0.023, 0, 0.615, 0.038, 0.502, graphite)
       b.round(0, 0.249, -0.087, 0.612, 0.431, 0.313, 0x525556)
@@ -544,9 +571,9 @@ export function serviceBar(W) {
       b.rod(-0.256, 0.257, 0.152, -0.287, 0.119, 0.276, 0.015, steel)
     })
   }
-  b.round(-13.243, 1.436, 32.97, 0.723, 0.535, 0.638, graphite)
-  for (let j = 0; j < 3; j++) cup(b, -13.434 + j * 0.223, 1.729, 32.901, porcelain)
-  b.at(-13.243, 1.438, 33.288, 0, () => {
+  b.round(-14.113, 1.436, 32.97, 0.723, 0.535, 0.638, graphite)
+  for (let j = 0; j < 3; j++) cup(b, -14.304 + j * 0.223, 1.729, 32.901, porcelain)
+  b.at(-14.113, 1.438, 33.288, 0, () => {
     b.box(0, 0, 0, 0.611, 0.39, 0.018, 0x151e20)
     b.lit(0, 0, 0.012, 0.542, 0.342, 0.006, 0x819985)
     for (let i = 0; i < 7; i++) {
@@ -554,8 +581,8 @@ export function serviceBar(W) {
       b.box(0.189, 0.133 - i * 0.044, 0.019, 0.064, 0.011, 0.005, 0x365545)
     }
   })
-  pot(b, -18.757, 1.177, 33.159, 0.593, 0x884735, 541)
-  pot(b, -12.269, 1.18, 33.04, 0.781, white, 245)
+  pot(b, -18.766, 1.177, 32.807, 0.481, 0x884735, 541)
+  pot(b, -17.645, 1.18, 33.101, 0.571, 0x764232, 245)
   for (let i = 0; i < 6; i++) {
     const x = -23.581 + i * 2.118
     b.rod(x, 4.21, 31.352, x, 3.84, 31.352, 0.013, steel)
@@ -565,5 +592,5 @@ export function serviceBar(W) {
   cabinet(b, -26.811, 30.695, 2.623, 0.887, 0, wood)
   S.add(-26.811, 30.691, 2.621, 0.571, 0.894)
   W.reflectOmit.push(b.finish())
-  letters(W, S)
+  letters(W)
 }

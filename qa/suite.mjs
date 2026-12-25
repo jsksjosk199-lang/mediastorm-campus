@@ -17,6 +17,7 @@ const tests = {
   aerial: {},
   show: {},
   sound: {},
+  salon: {},
   'unit-touch': mobile,
   studies: {},
   'studies:touch': mobile,
