@@ -4,22 +4,55 @@ import assert from 'node:assert/strict'
 import { castSource } from './trace/source.mjs'
 import { shotOffset, trickSetup } from '../game/trick-ball.js'
 import { cloth } from '../game/billiards.js'
-const { V, createActor, actors, gymKit, stowKit, breakFoot, baize, cueAt, cuePose, contactTime } =
-  await castSource('bake/cue-fit', true)
+const {
+  T,
+  visitTable,
+  V,
+  createActor,
+  actors,
+  gymKit,
+  stowKit,
+  breakFoot,
+  baize,
+  cueAt,
+  cuePose,
+  contactTime,
+} = await castSource('bake/cue-fit', true)
 const actor = createActor(actors.find((d) => d.id === 'ke'))
 stowKit(actor, true)
 const restore = gymKit(actor, 6)
 const { mesh, group } = actor
-const g = mesh.geometry
-const { skinIndex, skinWeight } = g.attributes
-const parts = [
-  ...new Set(g.index.array.subarray(g.drawRange.start, g.drawRange.start + g.drawRange.count)),
-].map((i) => {
-  let j = i * 4
-  for (let k = j + 1; k < i * 4 + 4; k++) if (skinWeight.array[k] > skinWeight.array[j]) j = k
-  const name = mesh.skeleton.bones[skinIndex.array[j]].name
-  return { i, hand: /hand|digit/.test(name) ? (name.includes('-1') ? 'grip' : 'bridge') : 'shaft' }
-})
+function cueRadius(d) {
+  if ([1.478, 1.468, 1.111, 1.083, 0.812].some((x) => d >= x && d <= x + 0.006)) return 0.0177
+  return d >= 1.043
+    ? 0.017
+    : d >= 0.679 && d <= 0.821
+      ? 0.0166
+      : d >= 0.741
+        ? 0.014
+        : d >= 0.33
+          ? 0.011
+          : d < 0.006
+            ? 0.0087
+            : 0.008
+}
+function sampleSkin(mesh) {
+  const g = mesh.geometry
+  const { skinIndex, skinWeight } = g.attributes
+  return [...new Set(g.index.array.subarray(g.drawRange.start, g.drawRange.start + g.drawRange.count))].map(
+    (i) => {
+      let j = i * 4
+      for (let k = j + 1; k < i * 4 + 4; k++) if (skinWeight.array[k] > skinWeight.array[j]) j = k
+      const name = mesh.skeleton.bones[skinIndex.array[j]].name
+      return {
+        i,
+        name,
+        hand: /hand|digit/.test(name) ? (name.includes('-1') ? 'grip' : 'bridge') : 'shaft',
+      }
+    },
+  )
+}
+const parts = sampleSkin(mesh)
 const ball = trickSetup().state.balls[0],
   contact = cueAt(contactTime)
 assert(Math.abs(-ball.x - cloth.r - contact.z) < 1e-7)
@@ -43,7 +76,7 @@ for (let frame = 0; frame <= frames; frame++) {
     const d = (c.z - z) * co + (y - c.y) * sn
     if (d > 0.003 && d < 1.491) {
       const dy = (y - c.y) * co - (c.z - z) * sn
-      const r = d > 1.052 ? 0.017 : d > 0.749 ? 0.014 : d > 0.335 ? 0.011 : 0.008
+      const r = cueRadius(d)
       best[hand] = Math.min(best[hand], Math.hypot(x - c.x, dy) - r)
     }
     best.floor = Math.min(best.floor, y)
@@ -68,3 +101,35 @@ for (const k of ['table', 'bridge', 'grip', 'rail']) {
 }
 assert(best.shaft > 0.009 && best.forearm > 0.002 && best.spare > 0.004)
 assert(best.floor > -0.005 && best.floor < 0.036, 'shoe soles')
+
+// After impact the visitor closes the gap. Measure in the moving cue's
+// local space so that the same test covers the stride, turn and re-grip.
+const visitor = createActor(actors.find((p) => p.id === 'zhi'))
+stowKit(visitor, true)
+const change = gymKit(visitor, 4)
+const rod = new T.Group()
+visitor.b.spine.add(rod)
+const skin = sampleSkin(visitor.mesh),
+  inv = new T.Matrix4()
+const closest = { body: 99, grip: 99, reach: 99 }
+for (let frame = 0; frame < 390; frame++) {
+  const reach = visitTable(visitor, rod, frame / 60)
+  visitor.group.updateMatrixWorld(true)
+  inv.copy(rod.matrixWorld).invert().multiply(visitor.mesh.matrixWorld)
+  closest.reach = Math.min(closest.reach, 0.562 - reach)
+  for (const { i, name } of skin) {
+    visitor.mesh.getVertexPosition(i, point)
+    point.applyMatrix4(inv)
+    const d = -point.x
+    if (d < 0 || d > 1.491) continue
+    const area = /digit1|hand1/.test(name) ? 'grip' : 'body'
+    closest[area] = Math.min(closest[area], Math.hypot(point.y, point.z) - cueRadius(d))
+  }
+}
+change()
+console.log(
+  'Spare cue: 390 poses, closest distances in mm',
+  Object.fromEntries(Object.entries(closest).map(([k, v]) => [k, +(v * 1000).toFixed(2)])),
+)
+assert(closest.body > 0.009 && closest.reach > 0.01)
+assert(closest.grip > 0.0001 && closest.grip < 0.0015)

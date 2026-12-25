@@ -36,10 +36,16 @@ export function cueAt(time) {
     t,
     rise,
     d,
-    angle: tilt - 0.207 * rise,
-    x: -0.071 * rise,
-    z: -white - r - Math.cos(tilt) * d - 0.044 * rise,
-    y: baize + r + Math.sin(tilt) * d + 0.007 + 0.261 * smooth(t, 0.281, 1.624),
+    angle: tilt + 0.092 * rise,
+    x: -0.031 * smooth(t, 0.439, 1.051),
+    z: -white - r - Math.cos(tilt) * d + 0.231 * rise,
+    y:
+      baize +
+      r +
+      Math.sin(tilt) * d +
+      0.007 +
+      0.088 * smooth(t, 0.281, 1.243) -
+      0.121 * smooth(t, 1.18, 1.931),
   }
 }
 
@@ -164,3 +170,25 @@ const butt = [
   1.00918, -0.00365, -0.00847, 0.13618, 0.4773, 0.25191, 0.52501, 0.00774, -0.08865, -0.63253, 0.08523,
   -0.01947, -1.10718, -0.01044, 0.06811, -0.92831, 0.04412, 0.11152, -0.45214,
 ]
+
+// A second player carries the cue with the opposite hand. The shaft and
+// grip both live in spine space, so taking a step cannot slip the fingers.
+const leftHand = butt.map((v, i) => (i === 0 || (i >= 3 && i % 3 !== 0) ? -v : v))
+const rodToZ = new T.Quaternion().setFromAxisAngle(top, -Math.PI * 0.5)
+export function carryCue(actor, rod, t, turn) {
+  const { b } = actor
+  const [ox, oy, oz, rx, ry, rz] = leftHand
+  const lift = 0.017 * Math.sin(t * 4.83) + 0.021 * turn
+  const q = bend.setFromEuler(
+    rotation.set(-0.229 - 0.046 * turn + 0.028 * Math.cos(6 * t), -0.136 + 0.062 * turn, 0, 'YXZ'),
+  )
+  const center = rod.position.set(0.277, 0.047 + lift, 0.252)
+  goal.set(ox, oy, oz).applyQuaternion(q).add(center)
+  const d = b.arm1.position.distanceTo(goal)
+  const hand = world.setFromEuler(rotation.set(rx, ry, rz, 'XYZ')).premultiply(q)
+  meetWrist(b, 1, goal, hand, line.set(0.714, -1.361, -0.811))
+  fitDigits(b, 1, leftHand)
+  center.add(line.set(0, 0, 0.751).applyQuaternion(q))
+  rod.quaternion.copy(q).multiply(rodToZ)
+  return d
+}
