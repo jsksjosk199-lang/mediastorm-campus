@@ -41,7 +41,7 @@ function cord() {
     return tex
   }
   textile = new T.MeshStandardMaterial({
-    color: 0xcfc7ba,
+    color: 0xb8afa2,
     vertexColors: true,
     map: weave(dye),
     normalMap: weave(bump),

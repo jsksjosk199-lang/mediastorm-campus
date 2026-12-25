@@ -28,7 +28,7 @@
   height: 43px;
   padding: 0 13px;
 }
-@media (max-width: 635px), (max-height: 468px) {
+@media (max-width: 762px), (max-height: 468px) {
   .restActions span,
   .restActions kbd {
     display: none;
@@ -44,6 +44,14 @@
     font-size: 13px;
     gap: 6px;
     height: 42px;
+  }
+}
+@media (max-width: 436px) {
+  .restActions button svg {
+    display: none;
+  }
+  .restActions button {
+    padding: 0 10px;
   }
 }
 @media (max-width: 356px) {
@@ -791,6 +799,14 @@
   }
   .tourOpen kbd {
     display: none;
+  }
+}
+@media (max-width: 436px) {
+  .restActions button svg {
+    display: none;
+  }
+  .restActions button {
+    padding: 0 10px;
   }
 }
 @media (max-width: 356px) {

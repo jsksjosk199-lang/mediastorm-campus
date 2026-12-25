@@ -1,5 +1,5 @@
 import { PI, V, clamp } from './kit.js'
-import { FLOOR } from './data.js'
+import { FLOOR, spots } from './data.js'
 import { quietSeat } from './quiet-corner.js'
 import { sink, pausePose } from './rest-pose.js'
 import { stowKit } from './detail-level.js'
@@ -60,7 +60,8 @@ export const Rest = {
        <span aria-live="polite">${shots[l.shot]}</span>
        ${btn('restView', '换机位', 'outline', 'view', 'V')}
        ${btn('restPhoto', '拍照', 'outline', 'camera', 'F')}
-       ${btn('restRise', '起身', 'primary', 'walk', 'E')}
+       ${btn('restRise', '起身', 'outline', 'walk', 'E')}
+       ${btn('restGym', '去健身区', 'primary', 'pin', 'G')}
      </section>`
     this.redraw = true
   },
@@ -72,7 +73,7 @@ export const Rest = {
       : this.p.settings.reduce
         ? 1
         : clamp((this.t - l.at) / 1.336, 0, 1)
-    if (leaving && l.u === 0) return this.close()
+    if (leaving && l.u === 0) return this.finishRise()
     l.pose = sink(l.u, l.player.look.tall, leaving && l.from === 1)
     const h = this.world.windowSeat.morphTargetInfluences
     if (!leaving && l.pose.load > 0.18 && h[0] <= 0.18) this.sound.play('bump', 0.079, 0.837)
@@ -107,8 +108,9 @@ export const Rest = {
         this.hud.hint('照片已存到相册', 'camera', 1350)
       }
     }
-    if (key === 'restRise') {
-      if (this.p.settings.reduce || l.u === 0) this.close()
+    if (key === 'restRise' || key === 'restGym') {
+      l.gym = key === 'restGym'
+      if (this.p.settings.reduce || l.u === 0) this.finishRise()
       else {
         l.from = l.u
         l.rise = this.t
@@ -116,6 +118,16 @@ export const Rest = {
       }
     }
     return true
+  },
+  finishRise() {
+    const follow = this.rest.gym
+    this.close()
+    if (!follow) return
+    const mark = spots.find((p) => p.action === 'stretch')
+    const ok = this.routeTo({ ...mark, pace: 2.138, yaw: PI * 0.565, pitch: 0.156 }, () =>
+      this.openStretch(),
+    )
+    this.hud.hint(ok ? '去找正在做工间操的同事' : '沿长廊走到尽头，再从移门进去', 'walk', 1900)
   },
   leaveWindow() {
     const l = this.rest

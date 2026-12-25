@@ -271,7 +271,7 @@ function keepSupport(a, ground, clearance) {
     return
   }
 }
-export function stepCycle(b, a, feet, gait, speed, lead, run, clearance, weight, ground = null) {
+export function stepCycle(b, a, feet, gait, speed, lead, run, clearance, weight, ground = null, stance) {
   if (weight <= 0) return
   const walk = smooth(speed / 0.94)
   const climb = ground?.mix || 0
@@ -297,7 +297,7 @@ export function stepCycle(b, a, feet, gait, speed, lead, run, clearance, weight,
       ? length * (2 * smooth(q) - 1) - (q * (q - 1) * (2 * q - 1) * 2 * (PI - half)) / factor
       : -phase / factor
     const idle = s * lead * (s * lead > 0 ? 0.852 : 0.606)
-    const flatX = s * lerp(0.125 * a.broad + 0.012, 0.085 + 0.012 * pivot, walk)
+    const flatX = s * lerp(stance ?? 0.125 * a.broad + 0.012, 0.085 + 0.012 * pivot, walk)
     let x = lerp(flatX, s * 0.105, climb)
     if (climb) ground.plant(goal, i, x, a.tall)
     let reach = climb ? lerp(idle + forward * walk, goal.reach, climb) : idle + forward * walk

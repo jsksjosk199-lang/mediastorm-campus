@@ -660,6 +660,7 @@ export const spots = [
   // inside the room interactive, and let a visitor enter from the hall.
   ['board', '进门试穿工作服', 18.471, -15.579, FLOOR, 'role'],
   ['rest', '靠窗坐一会儿', -22.117, 31.36, FLOOR, 'coffee'],
+  ['stretch', '来张工间操合照', -33.85, 38.52, FLOOR, 'camera'],
 ].map(([action, name, x, z, y, icon], i) => ({ action, name, x, z, y, icon, id: 's' + i }))
 export const elevators = [
   { index: 1, x: -28.86, z: 17.47, yaw: 2.83, id: 'base' },

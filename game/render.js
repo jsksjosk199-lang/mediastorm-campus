@@ -476,7 +476,10 @@ export class Stage {
         a.yaw = aim(a.yaw, yaw, 1 - Math.exp(-dt * 6.37))
         a.pitch = math(a.pitch, clamp(Math.atan2(a.y - (goal.y || 0), d) * 0.6 + 0.114, -0.26, 0.53), dt, 5)
       }
-      const step = Math.min(dt * this.world.footing.pace(a, this.boost > 0 ? 5.53 : 4.177), d)
+      const step = Math.min(
+        dt * this.world.footing.pace(a, p.target.pace ?? (this.boost > 0 ? 5.53 : 4.177)),
+        d,
+      )
       space.move(a, dx * step, dz * step)
       p.blocked = dist(a, { x: prevX, z: prevZ }) < step * 0.42 ? p.blocked + dt : 0
       if (p.blocked > 0.44) {
@@ -632,6 +635,7 @@ export class Stage {
     if (this.mode === 'epMedia') this.issuing?.update(dt)
     if (this.mode === 'meeting') this.meetingFrame()
     if (this.mode === 'rest') this.restView()
+    if (this.mode === 'stretch') this.stretchView()
     if (this.mode === 'lunch') this.lunchFrame()
     let rise = 0
     if (this.editShot) this.editShot.compose()
@@ -742,6 +746,10 @@ export class Stage {
             this.quality === 2 &&
             this.world.displayCasts?.some((o) => o.center.distanceToSquared(cam.position) < 45)))
       if (!o.group.visible && !o.silhouette) continue
+      if (this.mode === 'stretch') {
+        this.joinPose()
+        continue
+      }
       if (this.mode === 'rest') {
         this.restPose()
         continue
@@ -892,6 +900,7 @@ export class Stage {
       this.clearSet = cleared
     }
     if (this.mode === 'lunch') this.lunchPose(false)
+    if (this.mode === 'stretch') this.stretchCast()
     if (this.mode === 'meeting') this.meetingActors()
     if (this.unit?.house?.active) this.unit.house.seat()
     if (!__DEV__ || !this.disablePrune) castVisibility(this)

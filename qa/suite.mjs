@@ -57,6 +57,8 @@ const tests = {
   lunch: {},
   'window-break': {},
   'window-break:touch': mobile,
+  stretch: {},
+  'stretch:touch': mobile,
   prints: {},
   table: {},
   slides: {},

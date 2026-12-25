@@ -219,7 +219,19 @@ export function* dressActor(actor) {
       feet[i].visible = !air && (!sit || plant > 0.67)
     }
     if (!opts.rider) {
-      stepCycle(b, look, feet, gait, speed, lead, run, clearance, (1 - sit) * (1 - air), contact)
+      stepCycle(
+        b,
+        look,
+        feet,
+        gait,
+        speed,
+        lead,
+        run,
+        clearance,
+        (1 - sit) * (1 - air),
+        contact,
+        opts.stance,
+      )
       shadow.position.y = contact ? contact.center + 0.004 - clearance - contact.jump : 0.015
     }
     settle?.(t, gait, walk, run, air, sit, !!(opts.rider || opts.portrait))

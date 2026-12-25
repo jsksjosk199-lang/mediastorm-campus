@@ -52,7 +52,7 @@ function applyTier(g, data, tier) {
   data.tier = tier
   const { stowed, packedCounts, ranges } = data
   const [near, middle] = ranges
-  const count = stowed && packedCounts ? packedCounts[tier] : ranges[tier]
+  const count = data.court?.[tier] ?? (stowed && packedCounts ? packedCounts[tier] : ranges[tier])
   g.setDrawRange(tier === 0 ? 0 : tier === 1 ? near : near + middle, count)
 }
 // A participant can be off camera or hidden in first person when lunch ends.

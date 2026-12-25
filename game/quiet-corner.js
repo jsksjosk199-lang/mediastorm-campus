@@ -2,8 +2,8 @@ import { softChair } from './soft-chair.js'
 import { FLOOR } from './data.js'
 
 export const quietSeat = { x: -22.273, z: 30.424, deck: 0.139, angle: 0.824 }
-const velvet = 0x927596,
-  ash = 0xd0b497,
+const velvet = 0x604565,
+  ash = 0xab8b71,
   dark = 0x241c28,
   wing = 0xc5c7c5
 
@@ -20,14 +20,14 @@ export function quietCorner(W, b) {
   const half = 0.816
   const stepY = 0.133
   const foot = quietSeat.deck
-  const edge = 0xe1c9a2,
-    cap = 0xa48ba2
+  const edge = 0xbba686,
+    cap = 0x876f84
   b.box((lo + hi) / 2, 0.053, mid, length, 0.08, near - far - 0.105, dark)
   for (let i = 0; i < 7; i++) {
     const w = length / 7,
       x = lo + (i + 0.5) * w
     b.box(x, 0.097, mid, w - 0.004, 0.074, near - far, velvet)
-    b.box(x, foot - 0.004, mid, w - 0.008, 0.008, near - far, 0xb099b3)
+    b.box(x, foot - 0.004, mid, w - 0.008, 0.008, near - far, 0x755779)
     b.box(x, foot - 0.014, near, w - 0.005, 0.012, 0.008, edge)
     b.box(x, 0.063, near, w - 0.002, 0.008, 0.011, ash)
     for (let j = 0; j < 6; j++) {
@@ -45,7 +45,7 @@ export function quietCorner(W, b) {
       width = (right - left) / n
     for (let j = 0; j < n; j++) {
       const x = left + (j + 0.5) * width
-      b.box(x, 0.337, back - 0.173, width - 0.005, 0.399, 0.346, 0x6e5572)
+      b.box(x, 0.337, back - 0.173, width - 0.005, 0.399, 0.346, 0x442e4c)
       b.box(x, 0.542, back - 0.174, width - 0.004, 0.017, 0.364, cap)
       b.box(x, 0.534, back + 0.008, width - 0.003, 0.01, 0.007, ash)
       b.box(x + width * 0.5 - 0.014, 0.34, back + 0.002, 0.019, 0.368, 0.007, 0x877577)

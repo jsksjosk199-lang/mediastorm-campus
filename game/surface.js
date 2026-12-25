@@ -177,7 +177,10 @@ if(part==8.){
     float band=smoothstep(1220.,1450.,mm.y);
     dye=mix(dye,.947,mix(.348,.57,band));
   }
-  vec3 tint=(texel-mean)*.26;
+  // Compress contrast on the light exercise fabrics. The material ID
+  // still rounds to cloth, including its fine normal map and edge fuzz.
+  if(vSurface.w<.858)dye=.965+.314*(dye-1.);
+  vec3 tint=(texel-mean)*(vSurface.w<.858?.15:.26);
   diffuseColor.rgb*=dye*dye*(1.+tint+grain*.12);
   ${cotton}
  } else if(part==0. && vSurface.z>.916) {

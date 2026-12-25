@@ -19,6 +19,7 @@ import { Prints } from './keepsakes.js'
 import { Pool } from './pool.js'
 import { Lunch } from './lunch.js'
 import { Rest } from './rest.js'
+import { Stretch } from './stretch.js'
 import { Companions } from './companion.js'
 import { Match } from './focus-game.js'
 import { Saves } from './archives.js'
@@ -139,6 +140,7 @@ export class Game extends Stage {
     if (this.mode === 'groupPhoto') this.leavePair()
     if (this.mode === 'meeting') this.leaveMeeting()
     if (this.mode === 'rest') this.leaveWindow()
+    if (this.mode === 'stretch') this.leaveStretch()
     if (this.mode === 'lunch') this.leaveLunch()
     if (this.mode === 'pool') {
       this.world.billiards.reset()
@@ -226,6 +228,7 @@ export class Game extends Stage {
       this.mode === 'pool' ||
       this.mode === 'meeting' ||
       this.mode === 'rest' ||
+      this.mode === 'stretch' ||
       this.mode === 'lunch' ||
       this.mode === 'groupPhoto' ||
       this.mode === 'chat' ||
@@ -387,6 +390,8 @@ export class Game extends Stage {
         return this.playPool()
       case 'rest':
         return this.sitByWindow()
+      case 'stretch':
+        return this.openStretch()
       case 'lunch':
         return this.sitForLunch()
       case 'rack':
@@ -619,6 +624,7 @@ export class Game extends Stage {
       if (this.printAction(key, n)) return
       if (this.poolAction(key, n)) return
       if (this.restAction(key)) return
+      if (this.stretchAction(key)) return
       if (this.lunchAction(key, n)) return
       if (this.companionAction(key, n, arg)) return
       if (key === 'focusShot' && m === 'focusGame') return this.focusShot()
@@ -750,6 +756,7 @@ Object.assign(
   Saves,
   Companions,
   Rest,
+  Stretch,
   Lunch,
   Pool,
   Prints,

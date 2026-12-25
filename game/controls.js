@@ -259,6 +259,12 @@ export class Controls {
         if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'restRise'
         if (code === 'KeyV') act = 'restView'
         if (code === 'KeyF') act = 'restPhoto'
+        if (code === 'KeyG') act = 'restGym'
+      }
+      if (G.mode === 'stretch') {
+        if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'joinCast'
+        if (code === 'KeyV') act = 'castView'
+        if (code === 'KeyF') act = 'castPhoto'
       }
       if (G.mode === 'lunch') {
         if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'mealNext'
