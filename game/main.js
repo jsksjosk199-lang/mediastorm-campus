@@ -7,6 +7,7 @@ import { PortraitSet } from './portrait-set.js'
 import { acceptFilms } from './ep-invite.js'
 import { Episode } from './episode.js'
 import { syncLibrary } from './issuer.js'
+import { EditShot } from './edit-shot.js'
 import { LocationSound } from './location-sound.js'
 import { Drive } from './drive.js'
 import { setCrewTier } from './detail-level.js'
@@ -108,6 +109,7 @@ export class Game extends Stage {
   }
   open(name) {
     this.booth?.dispose()
+    this.editShot?.dispose()
     this.leaveEpisode()
     this.glass?.dispose()
     document.body.classList.remove('stillBare')
@@ -214,6 +216,7 @@ export class Game extends Stage {
       this.mode === 'groupPhoto' ||
       this.mode === 'chat' ||
       this.mode === 'deskChat' ||
+      this.mode === 'desk' ||
       this.mode === 'arcade' ||
       this.mode === 'focusGame' ||
       this.mode === 'film' ||
@@ -518,6 +521,7 @@ export class Game extends Stage {
           ? '当前浏览器不支持音效'
           : '已开启音效  ·  0 静音'
       this.keep()
+      this.editShot?.sound()
       if (this.unit?.soundButton) this.unit.soundButton.innerHTML = icon(on ? 'volume' : 'mute')
       if (this.drive) {
         this.drive.panel.controls()
@@ -534,8 +538,13 @@ export class Game extends Stage {
       return
     }
     try {
+      if (this.editShot && key !== 'fullscreen') return this.editShot.command(key, arg)
+      if (key === 'desk' && ['play', 'help', 'map'].includes(m) && !this.flight) return new EditShot(this)
       if (this.booth && key !== 'fullscreen') return this.booth.command(key, arg)
-      if (key === 'headshot' && (m === 'chat' || m === 'deskChat' || (m === 'play' && !this.flight))) {
+      if (
+        key === 'headshot' &&
+        (m === 'chat' || m === 'deskChat' || ((m === 'play' || m === 'help') && !this.flight))
+      ) {
         const subject = m === 'chat' ? this.speaker : m === 'deskChat' ? this.deskMate : null
         return new BadgeRoom(this, firstPose(subjectIndex(subject)), subject)
       }
@@ -770,6 +779,7 @@ export async function boot() {
       if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }
     acceptFilms(game)
+    if (location.hash === '#desk') new EditShot(game)
     const portrait = readPose(location.hash)
     if (portrait) new BadgeRoom(game, portrait)
     document.body.dataset.ok = '1'

@@ -15,7 +15,7 @@ const profiles = [
   [4, 3, -2, -1, -1.7, 0.9, 1.2, 1.7, 2.7, 0.9, 0.18],
   [3, -2, 3, 2, -1.2, 0.3, -1.5, 1.6, 1.8, 0.4, -0.35],
   [2.3, 3, -2.5, 2, -2.2, 1.1, -1.2, 1.8, 2.8, 0.8, -0.32], // 小伍
-  [-5, 1, 3, -2, 1.4, -0.9, 1.9, -1.6, -2.1, -0.8, 0.45], // 齐远
+  [3.4, 2.6, -2.85, -1.45, 1.2, -0.9, 1.8, 1.6, 1.8, -0.8, 0.45], // 齐远
 ]
 function fields(index, female) {
   const [jaw, cheek, length, chin, bridge, nose, arch, lips, temples, orbital, cant] = profiles[index]
@@ -39,6 +39,51 @@ function fields(index, female) {
   add(0, mouth - 28, front - 13, 68, 50, 76, 0, -length, chin)
   add(0, -39, front + 13, 22, 43, 44, 0, 0.18 * bridge, bridge)
   return nodes
+}
+// One nearby performer changes expression while filmed. Interpolate only
+// the affected coordinates and normals before skinning. All the sampler
+// slots on a 16-unit mobile renderer are already used by this material.
+export function liveCheeks(g, look) {
+  const p = g.attributes.position,
+    n = g.attributes.normal
+  const position = p.clone(),
+    normal = n.clone()
+  smileSculpt({ attributes: { position, normal, textile: g.attributes.textile } }, look)
+  const points = []
+  for (let i = 0; i < p.array.length; i++) {
+    if (position.array[i] !== p.array[i] || normal.array[i] !== n.array[i]) points.push(i)
+  }
+  const first = points[0],
+    count = points[points.length - 1] - first + 1
+  const indices = new Uint32Array(points)
+  const patch = (a, b) => {
+    const rest = new Float32Array(indices.length),
+      motion = new Float32Array(indices.length)
+    for (let k = 0; k < indices.length; k++) {
+      const i = indices[k]
+      rest[k] = a.array[i]
+      motion[k] = b.array[i] - rest[k]
+    }
+    return (u) => {
+      for (let k = 0; k < indices.length; k++) a.array[indices[k]] = rest[k] + motion[k] * u
+      a.clearUpdateRanges()
+      a.addUpdateRange(first, count)
+      a.needsUpdate = true
+    }
+  }
+  const shape = patch(p, position),
+    lighting = patch(n, normal)
+  let last = 0
+  return (smile) => {
+    const was = last
+    const weight = Math.round(Math.max(0, Math.min(1, smile)) * 256) / 256
+    if (weight !== last && indices.length) {
+      last = weight
+      shape(weight)
+      lighting(weight)
+    }
+    return was
+  }
 }
 // The normal transforms by the inverse transpose of the field Jacobian.
 // Preserve the carefully smoothed hair, optical and neck normals; do not

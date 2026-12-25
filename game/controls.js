@@ -195,6 +195,12 @@ export class Controls {
         if (!e.repeat) action('sound')
         return
       }
+      if (G.editShot) return G.editShot.keydown(e)
+      if (code === 'F3' && G.mode === 'play' && !G.flight) {
+        e.preventDefault()
+        if (!e.repeat) action('desk')
+        return
+      }
       if (G.booth) return G.booth.keydown(e)
       if (G.mode === 'drive') return G.drive.keydown(e)
       let act = keyActions[code]

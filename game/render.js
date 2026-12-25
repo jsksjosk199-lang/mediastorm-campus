@@ -1,3 +1,4 @@
+import { observe } from './work-sight.js'
 import { prepareFoliage } from './botany.js'
 import { trackingCar } from './coupe.js'
 import { district } from './district.js'
@@ -504,7 +505,9 @@ export class Stage {
     this.world.headlights.visible = !!this.p.lightOn
     const subject = ((this.mode === 'stops' || this.mode === 'tourIndex') && this.focus) || a
     for (let d of this.world.doors) d.sync(subject.x, subject.z, subject.y, dt)
+    this.editShot?.update(dt)
     this.cameraPose(dt)
+    observe(this, dt)
   }
   project(x, y, z) {
     const p = u.set(x, y, z).applyMatrix4(this.camera.matrixWorldInverse)
@@ -594,6 +597,7 @@ export class Stage {
     if (this.mode === 'meeting') this.meetingFrame()
     if (this.mode === 'lunch') this.lunchFrame()
     let rise = 0
+    if (this.editShot) this.editShot.compose()
     const special = this.scriptView || this.trip?.view || this.focus
     if (special) {
       pos.set(special.x, special.y, special.z)
@@ -818,6 +822,7 @@ export class Stage {
     W.moveStreet?.(this.t, eye, indoor)
     W.updateRushes?.(this)
     W.updateCuts?.(this)
+    W.updateBay?.(this)
     W.updatePrints?.(this)
     this.population.display(
       this.t,
@@ -829,7 +834,12 @@ export class Stage {
       this.mode === 'meeting',
       this.mode === 'lunch' ? this.lunch.o : null,
     )
-    if (this.mode === 'stops' || this.mode === 'tourIndex')
+    if (W.lighting && eye.x > 23 && eye.z < -8.77 && eye.z > -16.51 && h < 4.57) {
+      const person = this.population.seated[12]
+      if (person?.actor.group.visible) person.padProbes?.(W.lighting.uniforms.handPads.value)
+    }
+    this.editShot?.brackets()
+    if (this.mode === 'stops' || this.mode === 'tourIndex' || this.editShot)
       for (const token of this.population.tokens) token.visible = false
     const cleared = !!(this.focus?.compare || this.presetEye?.compare || this.scriptView?.cleanSet)
     if (cleared || this.clearSet) {
@@ -860,6 +870,18 @@ export class Stage {
   composite() {
     const r = this.renderer
     const view = this.filmScene ?? this.drive?.scene ?? this.scene
+    if (this.editShot && this.quality > 0 && !this.portraitFallback) {
+      try {
+        const model = this.editShot.focusModel()
+        if (!this.depthPass) this.depthPass = optics(r)
+        return this.depthPass.render(this, model)
+      } catch (e) {
+        r.setRenderTarget(null)
+        this.closeOptics()
+        this.portraitFallback = true
+        if (__DEV__) console.warn('Desk depth unavailable', e.message)
+      }
+    }
     const pitch = this.meet?.pitch
     const house = this.unit?.house
     const screening = house?.focusSubject()

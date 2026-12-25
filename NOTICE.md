@@ -9,7 +9,7 @@
 - 人物以 [MakeHuman Community](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482) 的基础网格和 [官方素材包的 CC0 版](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html) 为起点，按 [CC0 1.0](licenses/CC0.md) 使用。素材涉及头、手、肤色底图、发型、衣裤和鞋。项目对它们重新裁剪、拟合、绑定、着色和量化，结果保存在 `game/art/` 的 `crew`、`dermis`、`fibres`、`crown` 和 `textiles` 等数据文件中。`wrists.json` 记录了同一拓扑上手部与前臂共用的顶点，供拼合腕部使用。[许可说明](https://static.makehumancommunity.org/about/license.html)
 - `pigment`、`nuances` 和 `ensemble` 保存了用 AI 生成的虚构成年角色面部纹理。游戏按三维顶点投射肤色，眼球、镜框和动作由程序控制。工牌照片从着装后的游戏角色渲染。
 - 离线制作低面数网格使用 [meshoptimizer](https://github.com/zeux/meshoptimizer)（MIT）。开发时用 [pypinyin](https://github.com/mozillazg/python-pinyin) 归类台词口形，结果只记录发音动作分类。游玩时无需连接这两项工具，也不需要麦克风。
-- `game/art/light.json` 来自场景几何的离线照明计算。`game/art/env.json`、`intro.webp` 和 `tour.webp` 从实机画面生成。相框、屏幕及内置相册示例均来自游戏自身。
+- `game/art/light.json` 来自场景几何的离线照明计算。`game/art/env.json`、`intro.webp` 和 `tour.webp` 从实机画面生成。相框、屏幕及内置相册示例均来自游戏自身。`game/art/takes.webp` 是用 3D 场景渲染的 144 帧剪辑代理画面，`game/art/badges.json` 是游戏内头像。原片图像和人物肖像均未嵌入。
 - 开源许可不授予第三方的商标、名称、视频、配音或个人肖像权。分发演示视频与游戏源码分开处理，演示中的旁白基于创作者本人授权的音色由 AI 合成。代码仓库没有声音参考文件或语音模型。
 
 ## 江岸外景与植被
@@ -35,7 +35,7 @@
 
 ## 游戏内音效
 
-`game/art/foley.json` 中的 22 段环境音、车辆声和动作声使用 OpenAI 的 Sound 工具为本项目生成，经人工选段、均衡、循环接缝和电平处理，以 MP3 内嵌。音效为模拟创作，不是实地收音，不包括人物声音或歌曲。项目按本仓库许可分发这些音效。游戏通过 Web Audio 播放，无需授权麦克风，首次操作后可用 0 静音。
+`game/art/foley.json` 中的 27 段环境音、车辆声和动作声使用 OpenAI 的 Sound 工具为本项目生成，经人工选段、均衡、循环接缝和电平处理，以 MP3 内嵌。其中 5 段用于剪辑室的轻敲、空格键停片和续播。这些拟音为模拟创作，未采集现场录音、人物声音或歌曲。项目按本仓库许可分发这些音效。游戏通过 Web Audio 播放，无需授权麦克风，首次操作后可用 0 静音。
 
 ## 创作者手记
 

@@ -3,7 +3,7 @@ import { writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { castSource } from './source.mjs'
 const dir = path.resolve(process.argv[2] || 'bake/people')
-const { createActor, actors } = await castSource(dir)
+const { createActor, costumes: actors } = await castSource(dir)
 const ids = process.argv.slice(3)
 for (const desc of actors) {
   const id = desc.en || desc.id

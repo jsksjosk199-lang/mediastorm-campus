@@ -128,10 +128,12 @@ export class PortraitSet {
     this.mesh = clone(orig)
     const m = this.mesh
     const data = orig.userData
+    const prior = orig.setCheeks?.(0)
     m.geometry = nearFace(
       orig.geometry,
       data.packedCounts?.[0] ?? data.ranges?.[0] ?? orig.geometry.index.count,
     )
+    orig.setCheeks?.(prior)
     if (smile) smileSculpt(m.geometry, person.actor.look)
     m.scale.setScalar(1)
     m.position.set(0, 0, 0)

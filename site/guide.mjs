@@ -174,11 +174,20 @@ for (const en of [false, true]) {
   <div class="intro">
    <div class="studio">${tr('影视飓风　/　非官方 3D 园区漫游', 'MEDIASTORM　/　FAN GAME')}</div>
    <h1>${tr('开机日', 'Open Film Campus')}</h1>
-   <p>${tr('从主楼二层滑下来，去器材柜挑一支镜头。<br>今天，你想跟剧组拍点什么？', 'Ride a slide, pick a lens and shoot a short film with the crew. What’s your first shot?')}</p>
-   <div class="action"><a href="../">${icon('walk')}${tr('进入园区', 'Play now')}</a><a href="../#spot-39">${icon('play')}${tr('先坐滑梯', 'Ride the slide')}</a></div>
+   <p>${tr('推近镜头，抓拍剪辑师回头的那一眼。<br>摇回双屏，看看他把片子停在了哪一帧。', 'Catch the moment the editor looks up. Pan back to the timeline. Which frame did he pause on?')}</p>
+   <div class="action"><a href="../#desk">${icon('camera')}${tr('去抓拍', 'Take a shot')}</a><a href="../">${icon('walk')}${tr('进入园区', 'Explore')}</a></div>
    <small>${tr('浏览器本地运行　·　演示旁白使用创作者本人授权音色，由 AI 合成', 'Chinese game UI. English subtitles in the demo. AI narration uses the creator’s own authorized voice.')}</small>
   </div>
  </section>
+ <details id="workmates">
+  <summary>${icon('camera')}${tr('给同事拍照', 'Crew portraits')}<span>${tr('5 号楼抓拍和布光台', 'Candids and studio portraits')}</span></summary>
+  <p>${tr('<b>剪辑室</b>　点「齐远」或按 D。等他发现你，按快门或空格。选「存相册并上屏」，照片就会出现在右屏。按 A 看双屏，W 看全景。手机可双指变焦。<br><b>布光台</b>　从 25 位同事中挑一位，拖动主灯，试试眼镜反光随灯位移动。按 E 拍照。灯位链接只记录人物编号和拍摄设置。', '<b>The edit bay</b>　Choose 齐远 or press D. Press Space when the editor looks up. The gold save button puts the shot on his right monitor. A returns to the screens and W shows the room. Pinch to zoom.<br><b>The portrait set</b>　Pick a crew member, drag the key light and press E. A shared setup only carries the character ID and lighting and pose settings.')}</p>
+  <div class="otherPaths matchViews">
+   <a href="../#desk"><i>F3</i>${tr('剪辑室抓拍', 'Catch his eye')}<b>↗</b></a>
+   <a href="../#pass"><i>F2</i>${tr('同事布光台', 'Portrait set')}<b>↗</b></a>
+   <a href="../#pass-0o160q0g01"><i>25</i>${tr('给齐远布光', 'Light the editor')}<b>↗</b></a>
+  </div>
+ </details>
  <details id="episode">
   <summary>${icon('clap')}${tr('新片场 · 拍一期', 'Film studio · 1.3')}<span>${tr('把摩天轮装进镜头里', 'A lens becomes a Ferris wheel')}</span></summary>
   <p>${tr('<b>先试剪</b>　A 硬切或 B 叠化，按 E 定稿。到 3 号楼点「坐中间」，Z 看左边摄影，X 看右边剪辑，先听你选的那个人点评。按 R 重剪，D 导出或复制链接。<br><b>逐帧看</b>　放映时按 M，点一下画面圈出细节，按 C 复制带帧号和坐标的链接。按 H 切换新旧轮毂。<br><b>自己拍</b>　在园区按 I 开会，拿 37 号卡，拍四镜，再去 5 号楼剪辑。江岸与摩天轮是虚构外景。', '<b>Try a cut</b>　A for a hard cut, B for a dissolve. E to screen. Take the middle seat with V. Z turns left to the camera operator and X right to the editor. The person you choose comments first. R to recut, D to export or copy a link.<br><b>Mark a frame</b>　Press M during playback and tap a detail. C copies a link to the frame and the point you marked. Press H to compare wheel designs.<br><b>Shoot your own</b>　Press I on campus. Pick up card 37, film four shots and edit in Building 5. The waterfront and Ferris wheel are fictional.')}</p>

@@ -1,11 +1,11 @@
 import { castSource } from './trace/source.mjs'
 import { Vector3 } from 'three'
 import assert from 'node:assert/strict'
-const { actors, createActor, keyboardHands } = await castSource('bake/keys')
+const { actors, editorLook, createActor, keyboardHands } = await castSource('bake/keys')
 const pt = new Vector3()
 const rows = []
 const stats = []
-for (const desc of actors.slice(6).concat(actors[3])) {
+for (const desc of actors.slice(6).concat(editorLook)) {
   const a = createActor(desc)
   const { mesh, b } = a
   const t = a.look.tall

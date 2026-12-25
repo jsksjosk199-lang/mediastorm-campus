@@ -97,6 +97,9 @@ function photo(item) {
           ...(item.rig === 5 && index(item.subject, 7) ? { subject: item.subject } : {}),
         }
       : {}),
+    ...(index(item.editFrame, 144) && area === 7 && brief < 0
+      ? { editFrame: item.editFrame, caught: item.caught === true }
+      : {}),
     ...(index(item.scout, 40) ? { scout: item.scout } : {}),
     ...([1.4, 2.8, 5.6, 11].includes(item.iris) ? { iris: item.iris } : {}),
     ...(pair && brief < 0

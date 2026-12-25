@@ -3,11 +3,14 @@
 import { T, V, clamp, dist, wrap, lerp } from './kit.js'
 import { followThrough } from './follow-through.js'
 import { expression, mouthCue } from './expression.js'
-import { keyboardHands } from './hands.js'
+import { mousePass } from './attention.js'
+import { keyboardHands, padProbes } from './hands.js'
 import { deskProfiles, setFace } from './complexion.js'
-import { shareLevels } from './detail-level.js'
+import { shareLevels, detailLevels } from './detail-level.js'
+import { createActor } from './actors.js'
+import { editorLook } from './data.js'
 import { deskStyle, hiddenPart, noGlasses } from './desk-style.js'
-import { sculptDesk } from './likeness.js'
+import { sculptDesk, liveCheeks } from './likeness.js'
 import { plantSoles } from './seating.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
@@ -178,18 +181,17 @@ const desks = [
     0,
     -12,
     12,
-    0x5f6468,
+    editorLook.coat,
     '齐远',
     '剪辑',
-    '一张全景、一张近景、再来一张有人的画面。只有三个镜头，也能把今天的经历讲清楚。',
-    '看相册',
-    'album',
+    '想补一个剪辑室的花絮？从双屏摇过来，试试抓到我刚发现镜头的那一眼。',
+    '试试抓拍',
+    'desk',
   ],
 ]
 // Leave the camera, apron, radio and field straps off a seated body.
-// Each desk has a different wardrobe and head silhouette. The last one
-// uses the lighting rig, built before any changes to the player's jacket.
-export const deskWardrobes = desks.map((d) => (d[3] === 12 ? 3 : d[3] + 6))
+// The editor wears the last costume in the bake table.
+export const deskWardrobes = desks.map((d) => (d[3] === 12 ? 18 : d[3] + 6))
 
 // Filter each LOD separately; the base remains read-only for the standing rig.
 function deskIndex(mesh, source, person) {
@@ -236,6 +238,10 @@ function sharedModel(actor, tint, index) {
   const fibre = 0.94 + 0.292 * Math.cos(seed * 0.71)
   const head = mesh.skeleton.bones.find((b) => b.name === 'head')
   head.scale.set(1 + 0.038 * Math.cos(seed), 1 + 0.042 * Math.sin(seed * 1.648), 1 + 0.014 * Math.sin(seed))
+  if (actor.look.editingJacket) {
+    head.scale.set(1.113, 1.048, 1.08)
+    mesh.setCheeks = liveCheeks(g, actor.look)
+  }
   const textile = g.attributes.textile
   const a = g.attributes.color,
     c = new T.Color(actor.desc.coat),
@@ -270,7 +276,9 @@ function sharedModel(actor, tint, index) {
 }
 export function occupants(scene, staff, root, player) {
   const chairs = []
-  const wardrobe = [...player, ...staff.map((person) => person.actor)]
+  const editor = createActor(editorLook)
+  detailLevels(editor)
+  const wardrobe = [...player, ...staff.map((person) => person.actor), editor]
   scene.traverse((o) => chairs.push(...(o.userData.workSeats || [])))
   const seated = []
   for (let i = 0; i < desks.length; i++) {
@@ -324,34 +332,81 @@ export function occupants(scene, staff, root, player) {
     b.root.rotation.set(0.039, 0, 0)
     plantSoles(b, tall, -0.006)
     const settle = followThrough(b, i + 17)
+    if (chair.keys.editing) info.padProbes = (out) => padProbes(b, out)
+    const fixation = V()
+    const loop = chair.keys.editing ? {} : null
     info.pose = (t, looking, dt, player) => {
       const phase = t + 1.937 * i,
         breath = 0.009 * Math.sin(phase * 2.13)
-      const a = wrap(Math.atan2(player.x - info.x, player.z - info.z) - info.yaw)
-      const target = looking ? clamp(a, -1.477, 1.477) : Math.sin(phase * 0.717) * 0.079
+      const take = info.take
+      const camera = !!take && take.stage !== 'work' && !looking
+      const f = camera ? take.turn : 0
+      const eyes = camera ? take.gaze : 0
+      const arm = camera ? take.fingers : 0
+      const shoulders = camera ? take.shoulder : 0
+      const talk = looking ? 1 : 0
+      const dx = player.x - info.x,
+        dz = player.z - info.z
+      const a = wrap(Math.atan2(dx, dz) - info.yaw)
+      const lock = camera ? clamp(a, -1.843, 1.843) : 0
+      const handMove = loop ? take?.mouse || mousePass((t * 24) % 144, loop) : null
+      const screen = chair.keys.editing
+        ? -0.031 + 0.19 * Math.sin(phase * 0.827) + 0.11 * Math.sin(phase * 1.878)
+        : Math.sin(phase * 0.717) * 0.079
+      const target = looking ? clamp(a, -1.477, 1.477) : screen
       info.turn = lerp(info.turn, target, 1 - Math.exp(-dt * 5.5))
-      const turn = info.turn
-      info.attention = lerp(info.attention, Number(looking), 1 - Math.exp(-dt * 8.1))
+      info.attention = lerp(info.attention, talk, 1 - Math.exp(-dt * 8.1))
       const focus = info.attention
+      const engage = Math.max(f, focus)
+      const hands = Math.max(arm, focus)
+      const cycle = phase * 1.37
       const typing =
-        (chair.keys.paper ? 0 : 1) * (1 - focus) * clamp((Math.sin(phase * 1.37) + 0.096) * 3.45, 0, 1)
-      const thinking = (1 - focus) * (1 - typing) * (0.5 + 0.5 * Math.sin(phase * 1.73))
-      b.spine.rotation.set(
-        lerp(0.104 + breath - 0.027 * thinking, 0.015, focus),
-        turn * 0.285,
-        -0.017 * Math.sin(phase * 1.1),
-      )
+        (chair.keys.paper ? 0 : 1) * (1 - hands) * clamp((Math.sin(cycle) + 0.096) * 3.45, 0, 1)
+      const thinking = (1 - hands) * (1 - typing) * (0.5 + 0.5 * Math.sin(phase * 1.73))
+      const rest = chair.keys.editing ? 0.059 : 0.104
+      const weight = lerp(rest + breath - 0.027 * thinking, 0.009, Math.max(focus, shoulders))
+      const neck = lerp(info.turn * 0.72, lock * 0.708, f)
+      const chest = lerp(info.turn * 0.285, lock * 0.292, shoulders)
+      const grin = camera ? take.grin || 0 : 0
+      const slant = 0.025 * Math.sin(phase * 0.872) + (camera ? take.answer * 0.035 : 0) - grin * 0.116
+      b.spine.rotation.set(weight, chest, -0.017 * Math.sin(phase * 1.1))
+      const nod =
+        clamp(Math.atan2(info.y + info.actor.eyes - player.y, Math.hypot(dx, dz)), -0.566, 0.521) - 0.053
+      const downward = -0.017 + 0.082 * Math.sin(phase * 0.753) + 0.081 * typing
       b.head.rotation.set(
-        lerp(
-          -0.017 + 0.082 * Math.sin(phase * 0.753) + 0.081 * typing,
-          -0.158 + 0.021 * Math.sin(t * 5),
-          focus,
-        ),
-        turn * 0.72,
-        0.025 * Math.sin(phase * 0.872),
+        lerp(lerp(downward, -0.158 + 0.021 * Math.sin(t * 5), focus), nod, f),
+        neck,
+        slant,
       )
-      expression(b, t, phase, focus, 0, turn * 0.13, { cue: mouthCue(info, t, looking) })
-      keyboardHands(b, tall, chair.keys, phase, typing, thinking, focus)
+      const track = lerp(info.turn * 0.13, clamp((lock - neck - chest) * 2.41, -1, 1), eyes)
+      expression(b, t, phase, focus, 0, track, {
+        cue: mouthCue(info, t, looking),
+        focus: engage,
+        grin: grin * 1.09,
+        clearEyes: camera ? take.clearEyes : 0,
+      })
+      mesh.setCheeks?.(grin)
+      if (camera) {
+        const brow = take.answer * 0.0032
+        b.brow1.position.y += brow
+        b['brow-1'].position.y += brow * 0.677
+        // Resolve the lens in head space. A moving camera keeps the
+        // fixation point after the shoulders have caught up with the eyes.
+        b.head.worldToLocal(fixation.copy(player))
+        fixation.y -= 0.057
+        fixation.z -= 0.116
+        fixation.normalize()
+        const travel = (v) => clamp(v * 0.0111, -0.00241, 0.00241)
+        b.iris.position.x = lerp(b.iris.position.x, travel(fixation.x), eyes * 0.946)
+        b.iris.position.y = lerp(b.iris.position.y, 0.057 + travel(fixation.y), eyes * 0.862)
+        b.jaw.rotation.x += 0.025 * grin * grin + 0.024 * take.answer
+        const skew = 0.00182 * grin
+        b.corner1.position.y += skew
+        b.bottom1.position.y += skew
+        b.squint.position.y += grin * 0.00066
+        b.lid.position.y += 0.00086 * take.answer
+      }
+      keyboardHands(b, tall, chair.keys, phase, typing, thinking, hands, take?.press || 0, handMove)
       settle?.(t, 0, 0, 0, 0, 1)
     }
     info.pose(0, false, 0, info)
@@ -365,7 +420,12 @@ export function occupants(scene, staff, root, player) {
       if (!o.actor.group.visible) continue
       if (d > 13 && t - o.time < 0.164) continue
       const speaking = chatId === o.id
-      o.pose(t, speaking, clamp(t - o.time, 0, 0.14), speaking ? camera.position : player)
+      o.pose(
+        t,
+        speaking,
+        clamp(t - o.time, 0, 0.14),
+        speaking || (o.take?.stage && o.take.stage !== 'work') ? camera.position : player,
+      )
       o.time = t
     }
   }

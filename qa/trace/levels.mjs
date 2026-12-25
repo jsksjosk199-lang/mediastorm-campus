@@ -4,7 +4,7 @@ import { MeshoptSimplifier as simplify } from 'meshoptimizer'
 import { writeFile } from 'node:fs/promises'
 import { castSource } from './source.mjs'
 import { strict as assert } from 'node:assert'
-const { actors, createActor } = await castSource('bake/levels')
+const { costumes: actors, createActor } = await castSource('bake/levels')
 await simplify.ready
 const pack = {}
 function delta(tris) {

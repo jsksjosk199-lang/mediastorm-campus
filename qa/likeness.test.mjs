@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { castSource } from './trace/source.mjs'
 import { nearFace } from '../game/near-face.js'
-import { sculptDesk, smileSculpt } from '../game/likeness.js'
+import { sculptDesk, smileSculpt, liveCheeks } from '../game/likeness.js'
 test('each seated head has distinct shape, an invertible local warp and intact body anchors', async () => {
-  const { actors, createActor, deskWardrobes } = await castSource('bake/desk-shapes')
+  const { costumes: actors, createActor, deskWardrobes } = await castSource('bake/desk-shapes')
   assert.equal(deskWardrobes.length, 13)
   assert.equal(new Set(deskWardrobes).size, 13)
   let elapsed = 0,
@@ -55,6 +55,29 @@ test('each seated head has distinct shape, an invertible local warp and intact b
     assert.ok(diag.min > 0.4 && diag.max < 1.85)
     assert.ok(drift < 0.0001)
     assert.ok(largest > 2.1 && moved > 450 && changed > 600)
+    if (i === 12) {
+      const neutral = p.array.slice(),
+        surface = n.array.slice()
+      const apply = liveCheeks(g, a.look)
+      assert.equal(apply(0.731), 0)
+      assert.notDeepEqual(p.array, neutral)
+      assert.notDeepEqual(n.array, surface)
+      const x = p.array.slice(),
+        y = n.array.slice(),
+        stamp = p.version
+      apply(0.731)
+      assert.equal(p.version, stamp)
+      for (let j = 0; j < 60; j++) apply((Math.sin(7 * j) + 1) / 2)
+      apply(0.731)
+      assert.deepEqual(p.array, x)
+      assert.deepEqual(n.array, y)
+      assert.equal(p.updateRanges.length, 1)
+      assert.equal(n.updateRanges.length, 1)
+      console.log('smile buffer', p.updateRanges[0].count, p.array.length)
+      apply(0)
+      assert.deepEqual(p.array, neutral)
+      assert.deepEqual(n.array, surface)
+    }
     const smile = smileSculpt(g, a.look)
     console.log('cheeks', i, smile)
     assert.ok(smile.min > 0.4 && smile.max < 1.85 && smile.changed > 200 && smile.reach > 0.0003)
@@ -64,7 +87,7 @@ test('each seated head has distinct shape, an invertible local warp and intact b
 })
 
 test('close-up edge splits preserve skin bindings, UV layers and source geometry', async () => {
-  const { actors, createActor } = await castSource('bake/near-shapes')
+  const { costumes: actors, createActor } = await castSource('bake/near-shapes')
   let added = 0,
     extra = 0,
     weak = 0

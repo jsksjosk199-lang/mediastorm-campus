@@ -35,6 +35,7 @@ import { roundMirror } from './convex.js'
 import { displayVehicle } from './cars.js'
 import { productFloor } from './products.js'
 import { cutStation } from './cutroom.js'
+import { editingBay } from './edit-desk.js'
 
 const HALF = PI / 2,
   lemon = 0xeed281
@@ -359,14 +360,22 @@ function editSuite(W, b, S, x, z, rot, w, d, index) {
       b.box(-sx + 0.562 + (j * (w - 1.121)) / 3, 3.85, 0, 0.086, 0.062, d, white)
     }
     b.lit(0, 3.776, 0, 3.086, 0.041, 1.745, glowWhite)
-    table(b, -0.44, -sz + 0.933, 2.113, 0.885, 0.756, 0, white, white)
-    if (index === 3) cutStation(W, b, sz)
+    if (index !== 4) table(b, -0.44, -sz + 0.933, 2.113, 0.885, 0.756, 0, white, white)
+    if (index === 4) editingBay(W, b, sz)
+    else if (index === 3) cutStation(W, b, sz)
     else {
       monitor(b, -0.926, 0.759, -sz + 0.827, 0.183, index % 3, 0.494)
       monitor(b, -0.054, 0.759, -sz + 0.886, -0.175, (index + 2) % 3, 0.455)
     }
     cup(b, 0.45, 0.761, -sz + 1.189, bone)
-    swivel(b, -0.198, -sz + 1.645, PI - 0.081, 0, true)
+    swivel(
+      b,
+      -0.198,
+      -sz + 1.645,
+      PI - 0.081,
+      0,
+      index === 4 ? { x: 0, y: 0.7695, z: 0.52, mouse: 1, wide: true, editing: true } : true,
+    )
     b.box(-0.48, 0.116, -sz + 1.388, 0.412, 0.06, 0.283, concrete, 0, -0.247)
     b.box(-0.48, 0.079, -sz + 1.388, 0.321, 0.11, 0.224, aluminium)
     b.roll(

@@ -81,6 +81,9 @@ export const roles = [
     skill: '打开剪辑台',
   },
 ]
+// A separate garment and bind pose keep the editor's sleeves on his
+// wrists when the player changes the wardrobe at the fitting room.
+export const editorLook = { ...roles[3], en: 'EDIT04', editingJacket: true, height: 1.754, coat: 0x29292e }
 export const buildings = [
   { id: 'base', num: 6, x0: -32, x1: -9, z0: -26, z1: 22, h: 12.32 },
   { id: 'crew', num: 5, x0: 9, x1: 30, z0: -26, z1: 22, h: 13.12 },

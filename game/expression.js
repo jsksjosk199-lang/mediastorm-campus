@@ -12,16 +12,17 @@ export function expression(b, t, phase, chat, wave, turn, opts = {}, features = 
   const pressed = (opts.cue?.press || 0) * chat
   const accent = (opts.cue?.accent || 0) * chat
   const smile =
+    (opts.grin || 0) +
     (features.liftScale ?? 1) *
-    (photo
-      ? 0.89 + 0.107 * Math.sin((features.seed ?? 0) * 0.0231)
-      : 0.096 + 0.126 * Math.sin(phase * 0.827) + wave * 0.617 + chat * 0.259 - 0.179 * round)
+      (photo
+        ? 0.89 + 0.107 * Math.sin((features.seed ?? 0) * 0.0231)
+        : 0.096 + 0.126 * Math.sin(phase * 0.827) + wave * 0.617 + chat * 0.259 - 0.179 * round)
   // Blinks close fast, with a slower return. The lower lid lifts slightly as
   // the cheek tightens. Keep the eyes clear during an actual shutter press.
   const tick = (phase + 0.225 * Math.sin(phase * 0.41) + 0.162 * Math.sin(0.912 * phase)) % 9.289
   const d = tick < 4.11 ? tick - 1.923 : tick - 6.214
   const drop = clamp(1 - (d < 0 ? -d / 0.076 : d / 0.153), 0, 1)
-  const blink = photo ? 0 : drop * drop * (3 - 2 * drop)
+  const blink = photo ? 0 : drop * drop * (3 - 2 * drop) * (1 - (opts.clearEyes || 0))
   const focus = photo ? 1 : Math.max(chat, opts.focus || 0)
   const inclination = photo ? 0 : opts.pitch || 0
   // Eyes lead a change in direction. The head catches up more slowly.

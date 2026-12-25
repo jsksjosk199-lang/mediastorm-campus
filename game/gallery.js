@@ -209,14 +209,19 @@ export class Gallery {
       photo.area = 8
     } else if (partner?.crew) photo.crew = true
     else if (partner) photo.pair = partner.id
-    this.pending.set(id, full)
     G.sound?.play('expose', 0.457)
+    return this.archive(photo, full, cap)
+  }
+  archive(photo, full, cap = null) {
+    const { G, p } = this,
+      id = photo.id
+    this.pending.set(id, full)
     p.album.unshift(photo)
     if (cap) {
       p.shots[cap.i] = id
       p.cut = null
     }
-    G.store.save(G.drive?.walkState ?? a)
+    G.store.save(G.drive?.walkState ?? G.state)
     this.tx('put', id, full).then((ok) => {
       this.pending.delete(id)
       if (!ok && this.find(id)) {
@@ -226,7 +231,36 @@ export class Gallery {
     })
     return { photo, cap }
   }
+  deskPhoto(shot) {
+    const { G, p } = this
+    if (p.album.length >= 48) return null
+    const id = Math.max(Date.now(), p.stamp + 1)
+    const { frame, lens, stamp, hit } = shot
+    const thumb = canvas(304, 171, (g, w, h) => g.drawImage(frame, 0, 0, w, h)).toDataURL(
+      'image/jpeg',
+      0.803,
+    )
+    const full = frame.toDataURL('image/jpeg', 0.951)
+    if (full.length < 1400) throw Error('empty image')
+    const photo = {
+      id,
+      thumb,
+      day: G.state.day,
+      lens,
+      area: 7,
+      role: G.state.role,
+      brief: -1,
+      target: -1,
+      editFrame: stamp,
+      caught: !!hit,
+    }
+    p.stamp = id
+    this.archive(photo, full)
+    return photo
+  }
   title(photo) {
+    if (Number.isInteger(photo.editFrame))
+      return photo.caught ? '5 号楼 · 齐远的第一眼' : '5 号楼 · 剪辑室花絮'
     if (photo.rig === 5 && nightShots[photo.gala]) return '天鲸夜航 · ' + nightShots[photo.gala].name
     if (photo.rig === 5) return '江面航拍 · ' + (airNames[photo.subject] || '自由航拍')
     if (unitSets[photo.unit])

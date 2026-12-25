@@ -39,6 +39,7 @@ const css = (
       'cut',
       'cinema',
       'id-room',
+      'edit-shot',
     ]
       .map((s) => read('game/' + s + '.css'))
       .join('\n'),
@@ -64,6 +65,11 @@ const html = read('game/shell.html')
   .replace('/*__CSS__*/', () => css)
   .replace('/*__TOUR__*/', () =>
     fs.existsSync('game/art/tour.webp') ? fs.readFileSync('game/art/tour.webp').toString('base64') : '',
+  )
+  .replace('/*__TAKES__*/', () =>
+    fs.existsSync('game/art/takes.webp')
+      ? 'data:image/webp;base64,' + fs.readFileSync('game/art/takes.webp').toString('base64')
+      : '',
   )
   .replace('/*__STILL__*/', () =>
     fs.existsSync('game/art/intro.webp')

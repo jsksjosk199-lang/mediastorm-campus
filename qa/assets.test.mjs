@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync as read } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
-import { people, roles, places, briefs } from '../game/data.js'
+import { people, roles, places, briefs, editorLook } from '../game/data.js'
 import { stops, archive, comparison } from '../game/stops.js'
 
 const asset = (k) => JSON.parse(read('game/art/' + k + '.json'))
@@ -35,7 +35,7 @@ test('The ambient, diffuse and light direction volumes decompress to aligned wor
   assert.deepEqual(light.origin, ao.origin)
 })
 test('Preview images and all cached reflections are valid WebP containers', () => {
-  for (let file of ['intro', 'tour']) webp(read('game/art/' + file + '.webp'))
+  for (let file of ['intro', 'tour', 'takes']) webp(read('game/art/' + file + '.webp'))
   const { maps } = asset('env')
   const rooms = [
     'room',
@@ -119,7 +119,12 @@ test('Outer hair guides cover the crown and avoid out-of-scale spikes', () => {
 test('Contact counts and both reduced index streams match every actor', () => {
   const models = asset('levels'),
     shading = asset('contacts')
-  const ids = roles.map((a) => a.en).concat(people.map((a) => a.id))
+  const ids = roles
+    .map((a) => a.en)
+    .concat(
+      people.map((a) => a.id),
+      editorLook.en,
+    )
   assert.equal(Object.keys(models).length, ids.length)
   for (const id of ids) {
     const [n, full, mid, far, a, b] = models[id]

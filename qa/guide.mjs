@@ -86,6 +86,18 @@ try {
       else assert.equal(ref, null)
     }
     assert.equal(await page.locator('.ref').count(), 32)
+    assert.equal(
+      await page
+        .locator('.intro .action a')
+        .first()
+        .evaluate((a) => a.href),
+      new URL(gameRoot + '#desk', base).href,
+    )
+    const friends = await page.locator('#workmates a').evaluateAll((items) => items.map((a) => a.href))
+    assert.deepEqual(
+      friends,
+      ['#desk', '#pass', '#pass-0o160q0g01'].map((hash) => new URL(gameRoot + hash, base).href),
+    )
     const filming = await page.locator('#episode a').evaluateAll((items) => items.map((a) => a.href))
     assert.deepEqual(
       filming,

@@ -1,3 +1,4 @@
+import { knitHood, easeJacket } from './edit-jacket.js'
 import { soleShape } from './stride.js'
 import { T, clamp, lerp } from './kit.js'
 import { color, bytes } from './rig.js'
@@ -41,7 +42,7 @@ function wear(m, a, pattern) {
   const bones = cuts.bones.map((n) => m.b[n].userData.index)
   const dye = [
     style === 7 ? 0xe9ddc8 : a.coat,
-    jeans[style],
+    a.editingJacket ? 0x455263 : jeans[style],
     style === 2 ? 0x8d8077 : 0x716e69,
     style === 1 ? 0x817c72 : 0xd5d0c4,
     a.skin,
@@ -89,6 +90,7 @@ function wear(m, a, pattern) {
       const trunk = t01((186 - u) / 67) * t01((y - 910) / 79)
       const accent = f ? 0.927 : 1
       x *= broad * (1 + trunk * (accent - 1) * 0.5)
+      if (a.editingJacket && pattern === 0) [x, z] = easeJacket(x, y, z, arm, broad)
       if (f && panel !== 3) {
         const curved = Math.exp(-Math.pow((y - 1282) / 117, 2))
         z *= 1 - trunk * 0.079 + 0.08 * curved * trunk * t01(z / 68)
@@ -407,13 +409,14 @@ export function costume(m, a) {
     m.bone('elbow' + s, 'arm' + s, y, 1116, -3)
     m.bone('hand' + s, 'elbow' + s, y, 863, 1)
   }
-  const cut = outfits[a.id] ?? kit[a.style] ?? 0
+  const cut = a.editingJacket ? 0 : (outfits[a.id] ?? kit[a.style] ?? 0)
   const sex = a.f ? 'f' : 'm'
   wear(m, a, cut)
   jacket(m)
   wear(m, a, 4)
   m.use('spine')
   collar(m, a, cut)
+  if (a.editingJacket) knitHood(m, a)
   if (cut === 3) wear(m, a, 'sleeve' + sex)
   for (const s of [-1, 1]) {
     const x = s * 197 * a.broad
@@ -467,7 +470,9 @@ export function costume(m, a) {
     }
   }
   const start = m.n
-  props(m, a)
-  accessories(m, a)
+  if (!a.editingJacket) {
+    props(m, a)
+    accessories(m, a)
+  }
   m.surfaces.push([start, m.n, 5])
 }

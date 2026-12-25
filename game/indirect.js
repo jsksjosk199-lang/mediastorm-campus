@@ -36,6 +36,25 @@ const fragment = `
  // Four independently metered parts of the film image. One is used
  // as an enable for the room pass, the negative itself is never relit.
  uniform vec3 projectionLamps[4];
+ uniform vec3 editLamp;
+ uniform vec3 handPads[14];
+ float contactUnderHands(vec3 p){
+   // Project the two palms and fingertip pads onto the receiving surface.
+   // Elevation widens the penumbra and attenuates the contact term.
+   float integral=0.;
+   for (int i=0;i<14;i++){
+     vec3 d=handPads[i]-p;
+     bool palm=(i<2||i==7||i==8);
+     float core=palm?.044:.0117;
+     float h=clamp(d.y,0.,.2);
+     float r=core+h*.68;
+     vec2 q=(d.xz+h*vec2(-.273,-.183))/r;
+     float a=core/r;
+     float base=palm?.489:.843;
+     integral+=base*a*a*exp2(-dot(q,q)*1.43)*smoothstep(-.006,.007,d.y);
+   }
+   return exp2(-min(1.94,integral*1.81));
+ }
  vec3 bouncedScreen(vec3 source, vec3 p, vec3 n, vec3 radiance) {
    vec3 ray=source-p;
    float d2=dot(ray,ray);
@@ -114,6 +133,42 @@ const modulation = `
     reflectedLight.directDiffuse+=diffuseColor.rgb*L*(1.523*lounge);
   }
  }
+ // Suite 04. Treat the two monitors as small diffusers instead of
+ // increasing the exposure everywhere. The right screen is metered per
+ // cut-frame in linear space, the left stays at the level of the NLE.
+ if(probePosition.x>25.2&&probePosition.y<3.99&&probePosition.z< -9.4){
+   vec3 bounds=abs(probePosition-vec3(27.37,1.978,-12.358))-vec3(1.966,1.94,2.857);
+   float room=1.-smoothstep(-.106,.051,max(bounds.x,max(bounds.y,bounds.z)));
+   if(room>0.){
+      if(probePosition.y>=.754&&probePosition.y<.791&&
+           abs(probePosition.x-28.2)<.229&&abs(probePosition.z+12.487)<.408){
+        float cta=contactUnderHands(probePosition);
+        shade*=cta;
+        reflectedLight.directDiffuse*=cta;
+        reflectedLight.directSpecular*=cta;
+      }
+      vec3 key=vec3(26.44,2.597,-13.98)-probePosition;
+      float c=clamp(dot(wsNormal,normalize(key))*.449+.59,.16,1.);
+      float white=room*(.68+.42*c);
+      vec3 area=mix(vec3(1.08,1.07,1.053),vec3(1.74,1.51,1.36),c*c);
+      illumination*=mix(vec3(1.),area,room);
+      illumination+=vec3(.177,.149,.122)*white;
+      vec3 gap=probePosition-vec3(28.593,1.111,-12.722);
+      float reach=max(0.,-gap.x);
+      float outside=1.-smoothstep(1.13,1.404,length(gap));
+      if(reach>0.&&outside>0.){
+        vec3 a=vec3(28.588,1.115,-13.105)-probePosition;
+        vec3 b=vec3(28.601,1.115,-12.396)-probePosition;
+        float m=max(0.,.263+.737*dot(wsNormal,normalize(a)))*reach/(.266+dot(a,a));
+        float n=max(0.,.254+.746*dot(wsNormal,normalize(b)))*reach/(.258+dot(b,b));
+        vec3 light=m*vec3(.084,.104,.133)+n*editLamp;
+        reflectedLight.directDiffuse+=diffuseColor.rgb*light*outside;
+        vec3 viewDir=normalize(cameraPosition-probePosition);
+        float sheen=pow(max(0.,dot(wsNormal,normalize(viewDir+normalize(b)))),19.);
+        reflectedLight.directSpecular+=outside*n*editLamp*sheen*.024;
+      }
+   }
+ }
  // Each additional diffuse reflection retains only a fraction of the
  // incoming energy. This geometric series limits crushed corners on
  // white paint, while charcoal fabric absorbs nearly the whole return.
@@ -145,6 +200,8 @@ export async function prepareLighting() {
       indoorTint: { value: V(1, 1, 1) },
       ambientScale: { value: V(1, 1, 1) },
       exposureField: { value: 1 },
+      handPads: { value: Array.from({ length: 14 }, () => V()) },
+      editLamp: { value: V(0.194, 0.219, 0.264) },
       projectionLamps: { value: Array.from({ length: 4 }, () => V(-1, 0, 0)) },
     }
     let shadowInput = '',

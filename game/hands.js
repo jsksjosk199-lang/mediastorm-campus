@@ -1,4 +1,5 @@
 import { T, V, clamp, lerp } from './kit.js'
+import { padArrival, capTravel } from './attention.js'
 import { color, bytes } from './rig.js'
 import data from './art/crew.json'
 
@@ -421,20 +422,53 @@ function solveArm(b, s, weight, spread = 0.588) {
 }
 // Typing fixes each wrist to the table while the shoulders turn. The
 // fingertips follow alternating short keypresses against a shared key plane.
+// Local offsets fitted to the curved right-handed shell on the white desk.
+// The index has a little remaining travel. The middle finger already rests.
+const shellGrip = [
+  [0.045, 0.08],
+  [0.15, -0.06],
+  [-0.085, -0.06],
+  [-0.15, 0.16],
+  [-0.25, 0.27],
+]
 const spineFromSeat = new T.Matrix4()
 const tiltFromSeat = new T.Quaternion()
-export function keyboardHands(b, tall, keys, t, typing, thinking, attention) {
+export function keyboardHands(
+  b,
+  tall,
+  keys,
+  t,
+  typing,
+  thinking,
+  attention,
+  transport = 0,
+  pointer = null,
+) {
   b.root.updateMatrix()
   b.spine.updateMatrix()
   spineFromSeat.multiplyMatrices(b.root.matrix, b.spine.matrix).invert()
   tiltFromSeat.setFromRotationMatrix(spineFromSeat)
   for (const s of [-1, 1]) {
-    const mouse = s === -1 ? thinking * keys.mouse : 0
-    const tap = Math.cos(t * (16.9 + 1.338 * s) + 2.72 * s) * typing
+    const grip = s === -1 && pointer
+    const mouse = grip ? grip.grip : s === -1 ? thinking * keys.mouse : 0
+    const pressBar = s === 1 && keys.editing ? transport : 0
+    const arrive = padArrival(pressBar)
+    const type = typing * (1 - mouse) * (1 - arrive)
+    const tap = Math.cos(t * (16.9 + 1.338 * s) + 2.72 * s) * type
     const anchor = keys.x + (keys.wide ? 0.105 : 0.091) * s
     const lift = 0.0235 + 0.033 * (tall - 1) + 0.005 * mouse + 0.0016 * tap + 0.0015 * attention
-    const wrist = keys.z - (0.154 * tall + 0.008) + 0.008 * Math.cos(t * 1.94 + s)
-    w.set(anchor - 0.145 * mouse, keys.y + lift, wrist - 0.02 * attention)
+    const wrist = keys.z - (0.154 * tall + 0.008) + 0.008 * (1 - attention) * Math.cos(t * 1.94 + s)
+    const reach = wrist - 0.02 * attention
+    const surf = grip?.lift || 0
+    const dx = grip ? 0.99672 * grip.x + 0.08091 * grip.z : 0
+    const dz = grip ? 0.08091 * grip.x - 0.99672 * grip.z : 0
+    w.set(
+      anchor - (grip ? 0.17303 + dx : 0.145) * mouse,
+      keys.y +
+        lerp(grip ? lerp(lift, 0.0185, mouse) + 0.027 * surf : lift, 0.02964, arrive) -
+        capTravel(pressBar),
+      lerp(lerp(reach, 0.35896 + dz, grip ? mouse : 0), 0.32335, arrive),
+    )
       .multiplyScalar(1 / tall)
       .applyMatrix4(spineFromSeat)
       .add(b.spine.userData.base)
@@ -442,13 +476,49 @@ export function keyboardHands(b, tall, keys, t, typing, thinking, attention) {
       tiltFromSeat,
     )
     solveArm(b, s, 1)
-    fingers(b, s, 0.369 + 0.032 * mouse, 0, null, 0, 0, true)
+    fingers(b, s, 0.369 + (grip ? 0.085 : 0.032) * mouse, 0, null, 0, 0, true)
     b[digit(s, 0, 0)].rotation.z += 0.191 * s
     b[digit(s, 0, 0)].rotation.y += 0.081 * s
+    if (arrive > 0) {
+      // Keep the thenar pad clear; only the last phalanx depresses Space.
+      const base = b[digit(s, 0, 0)].rotation
+      base.x -= 0.1 * arrive
+      base.z -= 0.14 * arrive
+      b[digit(s, 0, 1)].rotation.z -= 0.0504 * arrive
+    }
+    if (grip && mouse > 0) {
+      for (let i = 0; i < 5; i++) {
+        const [splay, curl] = shellGrip[i]
+        const base = b[digit(s, i, 0)].rotation
+        base.x += (splay - (i ? (i - 2.4) * 0.071 : 0)) * mouse
+        base.z += (curl + (i === 1 ? 0.066 : i === 2 ? 0.057 : 0)) * mouse
+        b[digit(s, i, 1)].rotation.z += curl * 0.37 * mouse
+      }
+      b[digit(s, 1, 0)].rotation.z += 0.024 * grip.click
+    }
     for (let i = 1; i <= 4; i++) {
-      const press = typing * Math.max(0, Math.cos(t * (13 + i * 0.883) + i * 2.2 + s * 1.71)) ** 4
+      const press = type * Math.max(0, Math.cos(t * (13 + i * 0.883) + i * 2.2 + s * 1.71)) ** 4
       b[digit(s, i, 1)].rotation.z -= s * press * 0.089
       b[digit(s, i, 0)].rotation.z -= s * ((i === 4 ? 0.024 : 0.168) + press * 0.041)
+    }
+  }
+}
+// Positions are sampled after the same IK update used for the visible
+// wrists. No additional light, shadow map or texture unit is needed.
+export function padProbes(b, out) {
+  b.root.updateWorldMatrix(true, true)
+  let j = 0
+  for (const s of [-1, 1]) {
+    const hand = b['hand' + s]
+    out[j++].set(0, -0.058, 0.001).applyMatrix4(hand.matrixWorld)
+    out[j++].set(0, -0.099, 0.001).applyMatrix4(hand.matrixWorld)
+    for (let i = 0; i < 5; i++) {
+      const a = joints.male[i][2],
+        z = joints.male[i][3]
+      out[j++]
+        .set((z[0] - a[0]) * s, z[1] - a[1], z[2] - a[2])
+        .multiplyScalar(0.000648)
+        .applyMatrix4(b[digit(s, i, 2)].matrixWorld)
     }
   }
 }

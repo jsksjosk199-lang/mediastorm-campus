@@ -130,7 +130,7 @@ export const Menus = {
       html,
       'mapPage',
       'map',
-      `<div class="mapNote"><b>${o.name} <small>${paths.length ? '步行约 ' + Math.round(length) + ' 米' : '可以直接前往'}</small></b><p>${o.tip}</p></div>${btn('mapWalk', '步行带路', 'outline', 'walk')}${btn('mapGo', '直接前往', 'primary', 'forward')}`,
+      `<div class="mapNote"><b>${o.name} <small>${paths.length ? '步行约 ' + Math.round(length) + ' 米' : '可以直接前往'}</small></b><p>${o.tip}</p></div>${id === 7 && !this.flight ? btn('desk', '抓拍', 'outline', 'camera') : ''}${btn('mapWalk', '步行带路', 'outline', 'walk')}${btn('mapGo', '直接前往', 'primary', 'forward')}`,
     )
     const cv = $('atlas')
     mapDraw(cv, this, this.p, g, true, id, l)
@@ -224,6 +224,8 @@ export const Menus = {
       )
     const html = `<div class="settingsGrid"><div class="settingSection"><h3>自由探索</h3>
    ${menuButton('ep:book', '立项、出外景、剪片与交付', '拍一期', 'clap', 'I')}
+   ${menuButton('desk', '5 号楼 · 齐远发现镜头的瞬间', '抓拍第一眼', 'focus', 'F3')}
+   ${menuButton('headshot', '换灯、换表情、换工牌照片', '人像台', 'camera', 'F2')}
    ${menuButton('stations', '沿着实拍视角游览和对照', '视频机位', 'focus', 'T')}
    ${menuButton('map', '步行带路或直接前往', '园区地图', 'map', 'M')}
    ${menuButton('people', '到同事身边开始一段对话', '剧组通讯录', 'talk', 'K')}
@@ -266,6 +268,7 @@ export const Menus = {
       ['看片 D / R', '保存短片、复制链接或回去重剪'],
       ['R / 1 到 6', '切换身份'],
       ['Q', '当前岗位的工具'],
+      ['F2 / F3', '人像台 / 去 5 号楼抓拍剪辑师'],
       ['M / Z', '打开地图或为通告带路'],
       ['B / K', '通告和通讯录'],
       ['Y', '和同行的同事合影，方向键换角度，V 挥手'],

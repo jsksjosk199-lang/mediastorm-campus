@@ -1,6 +1,6 @@
 {
   "name": "mediastorm-campus",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,10 +9,11 @@
     "portable": "npm run build && npm run guide && node site/portable.mjs",
     "test:guide": "npm run guide && node qa/guide.mjs",
     "build:dev": "node build.mjs --dev",
-    "test": "node --test qa/physics.test.mjs qa/assets.test.mjs qa/chassis.test.mjs qa/riverway.test.mjs qa/airspace.test.mjs qa/gala.test.mjs qa/field-bytes.test.mjs qa/episode.test.mjs qa/moves.test.mjs qa/splice.test.mjs qa/reel.test.mjs qa/rim.test.mjs qa/face-order.test.mjs qa/iris.test.mjs qa/likeness.test.mjs qa/sitting.test.mjs && node qa/nav.mjs --all && npm run test:cast",
+    "test": "node --test qa/physics.test.mjs qa/assets.test.mjs qa/chassis.test.mjs qa/riverway.test.mjs qa/airspace.test.mjs qa/gala.test.mjs qa/field-bytes.test.mjs qa/episode.test.mjs qa/moves.test.mjs qa/splice.test.mjs qa/reel.test.mjs qa/rim.test.mjs qa/face-order.test.mjs qa/iris.test.mjs qa/likeness.test.mjs qa/sitting.test.mjs qa/attention.test.mjs qa/desk-contact.test.mjs && node qa/nav.mjs --all && npm run test:cast",
     "test:cast": "node qa/eyelids.mjs && node qa/articulation.mjs && node qa/stride.mjs && node qa/keyboard.mjs && node qa/follow-through.mjs && node qa/groom.mjs && npm run test:contacts",
     "test:contacts": "node qa/grips.mjs && node qa/lap.mjs && node qa/tray.mjs && node qa/footing.mjs && node qa/stairs.mjs",
     "test:stairs": "node qa/stairs.mjs --all && node qa/footing.mjs --all",
+    "test:desk": "npm run build:dev && node qa/suite.mjs edit-shot edit-shot:touch id-room id-room:touch",
     "test:film": "npm run build:dev && node qa/suite.mjs field-monitor premiere remix markers",
     "test:drive": "npm run build:dev && node qa/unit.mjs && node qa/unit-touch.mjs && node qa/rain.mjs && node qa/aerial.mjs && node qa/show.mjs && node qa/sound.mjs",
     "test:browser": "npm run build:dev && node qa/journey.mjs && node qa/presets.mjs",
@@ -24,6 +25,7 @@
     "bake:levels": "node qa/trace/levels.mjs",
     "bake:mesh": "node qa/trace/export.mjs bake",
     "bake:reflections": "npm run build:dev && node qa/pack-env.mjs",
+    "bake:takes": "npm run build:dev && node qa/pack-takes.mjs",
     "bake:tour": "npm run build:dev && node qa/index-views.mjs"
   },
   "dependencies": {

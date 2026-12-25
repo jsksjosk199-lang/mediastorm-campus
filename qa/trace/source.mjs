@@ -35,7 +35,7 @@ export async function castSource(folder, includeScene = false) {
         "export {deskWardrobes} from './game/office.js'",
         "export {keyboardHands,lapHands} from './game/hands.js'",
         "export {plantSoles} from './game/seating.js'",
-        "export {roles,people} from './game/data.js'",
+        "export {roles,people,editorLook} from './game/data.js'",
         "export {Rig} from './game/rig.js'",
         "export {cameraBody,transmitter} from './game/gearbox.js'",
         includeScene ? "export {campus} from './game/campus.js'" : '',
@@ -54,5 +54,5 @@ export async function castSource(folder, includeScene = false) {
   const model = await import(pathToFileURL(out))
   const actors = [...model.roles, ...model.people.map((p, i) => ({ ...p, seed: i, f: !!p.f }))]
 
-  return { ...model, actors }
+  return { ...model, actors, costumes: [...actors, model.editorLook] }
 }

@@ -2,32 +2,25 @@
 
 **[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
 
-**[直接试剪](https://jsksjosk199-lang.github.io/mediastorm-campus/#match)　·　[从领卡开拍](https://jsksjosk199-lang.github.io/mediastorm-campus/#episode)　·　[和剧组看片](https://jsksjosk199-lang.github.io/mediastorm-campus/#seat)　·　[开车出外景](https://jsksjosk199-lang.github.io/mediastorm-campus/#drive)　·　[江上夜航](https://jsksjosk199-lang.github.io/mediastorm-campus/#show)**
+## 在 5 号楼，拍到剪辑师回头的那一眼
 
-## 你会在第几帧看出这是摩天轮？
+[**打开剪辑室**](https://jsksjosk199-lang.github.io/mediastorm-campus/#desk)　·　[给齐远拍肖像](https://jsksjosk199-lang.github.io/mediastorm-campus/#pass-0o160q0g01)　·　[看房间参考视频的 04:15](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=255)
 
-先看镜头里的光圈，再看江上的轮轴。在[试剪台](https://jsksjosk199-lang.github.io/mediastorm-campus/#match)按 **A** 硬切，按 **B** 看六帧叠化。哪一刀能让你晚一点认出来？
+按 **D**，或者点「齐远」。他会先瞥一眼镜头，按下空格键，才转过身来。等眼神对上，按 **空格**。点「存相册并上屏」，你刚才拍到的照片会出现在他右边那块屏幕上。
 
-<a href="https://jsksjosk199-lang.github.io/mediastorm-campus/#match">
+<a href="https://jsksjosk199-lang.github.io/mediastorm-campus/#desk">
   <picture>
-    <source media="(prefers-reduced-motion: reduce)" srcset="docs/pics/hub.webp">
-    <img src="docs/pics/iris.webp" width="100%" alt="光圈转到摩天轮，点图进入试剪台。">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/pics/edit-bay.webp">
+    <img src="docs/pics/eye-contact.webp" width="100%" alt="剪辑室实机。镜头从时间线摇向齐远，他停下来看了一眼。点图进去抓拍。">
   </picture>
 </a>
 
-**[拖动光圈找接缝](https://jsksjosk199-lang.github.io/mediastorm-campus/iris/)**　先看 5 点 40 分方向，再把旧轮毂换成新轮毂。这里用的是同一段实机短片的相邻两帧，手机打开只需约 0.9 MB。点「带回放映室」进入完整的 3D 游戏，标记留在同一处。直接[进新版放映室](https://jsksjosk199-lang.github.io/mediastorm-campus/#iris)也可以按 **H** 切换轮毂。
+按 **A** 回到监视器，看他从暂停的那一帧继续剪。按 **W** 看全景，再按 **D** 看他第二次发现镜头的反应。手机能左右拖动和双指变焦。点右上角行人图标，走进房间，用 **E** 和他聊聊。游戏里用的是虚拟相机。
 
-**[在切点停一下](https://jsksjosk199-lang.github.io/mediastorm-campus/#frame)**　左右键逐帧看。点一下画面圈出最先看出来的地方，按 **C** 复制带标记的链接，贴进回复。朋友点开会停在同一帧，按 **R** 就能从这里重剪。
+**[试试人像布光](https://jsksjosk199-lang.github.io/mediastorm-campus/#pass)**　给 25 位虚构同事拍照。拖动主灯，再转动人物，看看眼镜上的反光。按 **E** 拍照，保存照片，或者换成对话里的新头像。分享灯位链接，朋友可以接着调。
 
-回到试剪台按 **E** 定稿，去 3 号楼点「坐中间」。按 **Z** 看左边摄影，按 **X** 看右边剪辑。你选的那位先点评。按 **R** 回去重剪，按 **D** 复制链接，把自己的版本发给朋友。他可以直接改这一刀，原来的存档仍在。欢迎把链接和你选的那一帧贴到[作品交流区](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)。
+你第一次是按早了，还是按晚了？欢迎在[作品交流区](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)贴照片，带上相机报的秒数。也可以说说哪个动作让你出戏。
 
-| 想做什么 | 从这里开始 |
-| --- | --- |
-| 自己拍四个镜头 | 在园区按 **I** 开策划会。到器材区借 37 号卡，拍下主楼、光圈、轮轴和舱内江景。在 5 号楼剪片，到 3 号楼看首映。 |
-| 坐进外景车 | 按 **J** 上车，按 **P** 切换巡航，按 **V** 换机位，按 **G** 起飞。夜里按 **L** 可以看江面光阵。 |
-| 边听边改 | 导出时可以选 720p 或 1080p，支持 H.264 和 AAC 的浏览器可以在本机生成带声 MP4。若浏览器只能编码画面，还可以单独保存混音 WAV。 |
-
-江岸、摩天轮、外景车与夜航是游戏原创的片场。打开分享链接时，浏览器按四条运镜和剪辑参数重建镜头。链接不包含存档、相册或音频文件。发布后若光照或模型更新，重放的画面也可能改变。想留住原版请下载 MP4。
 
 ## 在三栋楼里走一天
 
@@ -90,6 +83,33 @@
 
 初次进入会在本机建立场景。需要支持 WebGL 2 的现代浏览器。下载单文件后可离线打开，游戏资源都在 HTML 内。相册和进度保存在浏览器本地，换设备、换网址或清除浏览数据前，请在「设置 → 我的存档」导出。在线版和离线版不自动同步。
 
+## 下班前剪一条片子
+
+**[直接试剪](https://jsksjosk199-lang.github.io/mediastorm-campus/#match)　·　[从领卡开拍](https://jsksjosk199-lang.github.io/mediastorm-campus/#episode)　·　[和剧组看片](https://jsksjosk199-lang.github.io/mediastorm-campus/#seat)　·　[开车出外景](https://jsksjosk199-lang.github.io/mediastorm-campus/#drive)　·　[江上夜航](https://jsksjosk199-lang.github.io/mediastorm-campus/#show)**
+
+先看镜头里的光圈，再看江上的轮轴。在[试剪台](https://jsksjosk199-lang.github.io/mediastorm-campus/#match)按 **A** 硬切，按 **B** 看六帧叠化。哪一刀能让你晚一点认出来？
+
+<a href="https://jsksjosk199-lang.github.io/mediastorm-campus/#match">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/pics/hub.webp">
+    <img src="docs/pics/iris.webp" width="100%" alt="光圈转到摩天轮，点图进入试剪台。">
+  </picture>
+</a>
+
+**[拖动光圈找接缝](https://jsksjosk199-lang.github.io/mediastorm-campus/iris/)**　先看 5 点 40 分方向，再把旧轮毂换成新轮毂。这里用的是同一段实机短片的相邻两帧，手机打开只需约 0.9 MB。点「带回放映室」进入完整的 3D 游戏，标记留在同一处。直接[进新版放映室](https://jsksjosk199-lang.github.io/mediastorm-campus/#iris)也可以按 **H** 切换轮毂。
+
+**[在切点停一下](https://jsksjosk199-lang.github.io/mediastorm-campus/#frame)**　左右键逐帧看。点一下画面圈出最先看出来的地方，按 **C** 复制带标记的链接，贴进回复。朋友点开会停在同一帧，按 **R** 就能从这里重剪。
+
+回到试剪台按 **E** 定稿，去 3 号楼点「坐中间」。按 **Z** 看左边摄影，按 **X** 看右边剪辑。你选的那位先点评。按 **R** 回去重剪，按 **D** 复制链接，把自己的版本发给朋友。他可以直接改这一刀，原来的存档仍在。欢迎把链接和你选的那一帧贴到[作品交流区](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)。
+
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 自己拍四个镜头 | 在园区按 **I** 开策划会。到器材区借 37 号卡，拍下主楼、光圈、轮轴和舱内江景。在 5 号楼剪片，到 3 号楼看首映。 |
+| 坐进外景车 | 按 **J** 上车，按 **P** 切换巡航，按 **V** 换机位，按 **G** 起飞。夜里按 **L** 可以看江面光阵。 |
+| 边听边改 | 导出时可以选 720p 或 1080p，支持 H.264 和 AAC 的浏览器可以在本机生成带声 MP4。若浏览器只能编码画面，还可以单独保存混音 WAV。 |
+
+江岸、摩天轮、外景车与夜航是游戏原创的片场。打开分享链接时，浏览器按四条运镜和剪辑参数重建镜头。链接不包含存档、相册或音频文件。发布后若光照或模型更新，重放的画面也可能改变。想留住原版请下载 MP4。
+
 ## 运行源码
 
 需要 Node.js 20 或更新版本。在仓库根目录执行以下命令。
@@ -120,6 +140,7 @@ npm run build
 ```sh
 npm test
 npm run test:stairs
+npm run test:desk
 npm run test:film
 npm run test:iris
 npm run test:drive
@@ -127,7 +148,9 @@ npm run test:production
 npm run test:extended
 ```
 
-`npm test` 检查模型数据、桌球物理、园区路线、眨眼、口形、步态、握持、坐姿和指尖落键。`npm run test:stairs` 让 6 个可玩身份和 12 位同事逐一走过三段楼梯，包括上下楼、急停、横移和转身。`npm run test:film` 覆盖取卡、补拍、剪辑、放映、导出取消和访客存档隔离。`npm run test:drive` 检查驾驶、触屏、雨夜、航拍、光阵和音效。后四条需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
+`npm test` 检查模型数据、桌球物理、园区路线、眨眼、口形、步态、握持、坐姿和指尖落键。`npm run test:stairs` 让 6 个可玩身份和 12 位同事逐一走过三段楼梯，包括上下楼、急停、横移和转身。`npm run test:desk` 覆盖抓拍、相册、布光、工牌和触屏。`npm run test:film` 覆盖取卡、补拍、剪辑、放映、导出取消和访客存档隔离。`npm run test:drive` 检查驾驶、触屏、雨夜、航拍、光阵和音效。浏览器用例需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
+
+剪辑室的[动作时钟](game/attention.js)把眼神、手、屏幕和声音接在一起。[接触测试](qa/desk-contact.test.mjs)会用蒙皮后的顶点测量指尖和鼠标、键帽的距离。改动工位人物后用 `npm run bake:badges` 重拍缩略图，`npm run bake:takes` 从实机场景重录屏幕上的素材。
 
 更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
 
@@ -142,6 +165,8 @@ npm run test:extended
 An unofficial, single-player Three.js game inspired by public tours of MediaStorm’s film studio. Explore three connected buildings, slide down from the mezzanine, change jobs, invite a crewmate to lunch, or shoot a three-shot film and screen it in the lounge. The characters are fictional and the layout is an approximation.
 
 **[Play in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/)** or **[start at the slide](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)** and press **E** twice. Move with **WASD**, drag to look, press **R** to change roles, **T** then **I** to browse viewpoints, **F** for the camera, **Space** for the shutter and **P** for your album. The UI is in Simplified Chinese. WebGL 2 is required. You can run the self-contained HTML offline.
+
+[Catch the editor looking up](https://jsksjosk199-lang.github.io/mediastorm-campus/#desk). Press **D** and wait for eye contact, then hit **Space**. Save your photo with the gold button to see it on the right monitor. Pan back with **A**, wait for the edit to resume and try a second take. On a phone, swipe sideways and pinch to zoom. You can also [light a portrait](https://jsksjosk199-lang.github.io/mediastorm-campus/#pass) and share the setup.
 
 [Edit a cut](https://jsksjosk199-lang.github.io/mediastorm-campus/#match) in your browser. Press **A** for a hard cut or **B** for a six-frame dissolve. Press **E** to screen it. Take the middle seat with **V**, turn left with **Z** or right with **X** and the person you choose will comment first. **R** takes you back to the edit. **D** lets you export locally or copy a remix link. The link holds four camera moves and editing choices. Your save stays on your device.
 
