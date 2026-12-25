@@ -38,9 +38,24 @@ import { cutStation } from './cutroom.js'
 
 const HALF = PI / 2,
   lemon = 0xeed281
-function gridded(b, x, z, w, n, rot) {
+const displayGlass = glazing(0x739697, 0.204, 0.665)
+function gridded(b, x, z, w, n, rot, clear = false) {
   b.at(x, 0, z, rot, () => {
-    windowWall(b, 0, 0.048, 0, w, 8.38, 0, n, graphite, windowGlass, 0.529, 0.075, 0.127)
+    windowWall(
+      b,
+      0,
+      0.048,
+      0,
+      w,
+      8.38,
+      0,
+      n,
+      graphite,
+      clear ? displayGlass : windowGlass,
+      0.529,
+      0.075,
+      0.127,
+    )
     for (let j = 0; j <= n; j++) b.box(w * (j / n - 0.5), 4.274, -0.102, 0.086, 8.54, 0.079, white)
     for (let y of [0, 3.081, 4.285, 4.846, 6.993, 8.481]) {
       b.box(0, y, -0.102, w, 0.098, 0.096, white)
@@ -119,7 +134,7 @@ function exterior(W) {
     )
   }
   r.box(19.498, eaves + rise - 0.149, -2, 0.155, 0.155, length, 0xebebe9)
-  gridded(b, 19.511, 21.935, 20.938, 16, 0)
+  gridded(b, 19.511, 21.935, 20.938, 16, 0, true)
   S.wall(19.511, 21.919, 21.008, 0.309, 8.542, 0, { glass: true })
   gable(r, 19.498, 21.932, eaves, 21.098, rise, 0, dark, windowGlass)
   illuminated(b, 23.717, 8.639, 22.115, 3.93, 2.179, 0, 'base')
@@ -129,7 +144,7 @@ function exterior(W) {
   gridded(b, 29.937, -2, 47.939, 33, HALF)
   S.wall(29.927, -2, 0.363, 48, 9, 0, { glass: true })
   gridded(b, 9.071, -8.741, 34.435, 24, -HALF)
-  gridded(b, 9.071, 19.329, 5.275, 4, -HALF)
+  gridded(b, 9.071, 19.329, 5.275, 4, -HALF, true)
   windowWall(b, 9.067, 4.328, 12.599, 8.553, 4.215, -HALF, 6, white, glass, 0.68, 0.103, 0.148)
   b.box(9.078, 4.308, 12.58, 0.421, 0.246, 8.741, white)
   S.wall(9.095, -8.742, 0.31, 34.439, 8.546, 0, { glass: true })
@@ -255,27 +270,27 @@ function lobby(W) {
   }
   b.lit(9.207, 3.124, 12.609, 0.017, 0.026, 4.753, 0xfff9e8)
   b.lit(9.22, 4.244, 12.602, 0.029, 0.049, 8.45, 0xfff8e9)
-  displayVehicle(W, true, 14.201, 17.915, 2.477)
+  displayVehicle(W, true, 13.591, 17.793, 2.233)
   // Rounded proxy assembled from multiple bounds follows the oblique parking angle.
   for (let j = -2; j <= 2; j++) {
     const u = j * 1.038
-    S.add(14.201 + Math.sin(2.477) * u, 17.915 + Math.cos(2.477) * u, 2.079, 2.017, 1.671)
+    S.add(13.591 + Math.sin(2.233) * u, 17.793 + Math.cos(2.233) * u, 2.079, 2.017, 1.788)
   }
   const mirrorRed = 0xbe132a
   b.at(9.631, 0, 15.933, 2.231, () => {
     b.shade(0, 0, 0.902, 0.85)
     b.cyl(0, 0.032, 0, 0.42, 0.042, 0.42, mirrorRed)
-    b.pole(0, 0.857, 0, 0.043, 1.685, 0.043, mirrorRed)
+    b.pole(0, 0.901, 0, 0.043, 1.773, 0.043, mirrorRed)
     const edgeM = solid(mirrorRed, { roughness: 0.32, metalness: 0.313 })
     const ring = b.mesh(new T.CylinderGeometry(0.311, 0.311, 0.067, 88), edgeM)
-    ring.geometry.rotateX(HALF).translate(0, 1.587, 0.034)
-    b.cyl(0, 1.588, 0.068, 0.597, 0.022, 0.597, aluminium, 0, HALF)
+    ring.geometry.rotateX(HALF).translate(0, 1.704, 0.034)
+    b.cyl(0, 1.705, 0.068, 0.597, 0.022, 0.597, aluminium, 0, HALF)
     const hood = new T.CylinderGeometry(0.319, 0.314, 0.174, 40, 1, true, PI - 0.89, 1.78)
-    hood.rotateX(HALF).translate(0, 1.59, 0.108)
+    hood.rotateX(HALF).translate(0, 1.707, 0.108)
     b.mesh(hood, solid(0xb51d33, { side: T.DoubleSide, metalness: 0.21, roughness: 0.361 }))
   })
   roundMirror(W, 9.631, 15.933, 2.231)
-  S.add(9.631, 15.933, 0.383, 0.383, 1.898)
+  S.add(9.631, 15.933, 0.383, 0.383, 2.015)
   crane(b, 16.324, 9.006, 0.881)
   S.add(16.304, 9.046, 1.763, 1.697, 2.401)
   S.add(17.644, 7.408, 0.678, 1.995, 1.651)

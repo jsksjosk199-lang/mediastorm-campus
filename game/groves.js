@@ -231,6 +231,31 @@ export function buildGroves(W) {
     [32.98, 12.11, 1.433, 6.351, 0.611, 2],
     [33.229, 35.263, 2.618, 10.271, 1.414, 0],
   ])
+  // Beds between the public walk and the showroom, clear of both ends of
+  // the arcade. Their leaves shade the ground and return in the steel probe.
+  const beds = [
+    [11.357, 24.381, 3.762, 1.115, 0.579, 1],
+    [15.463, 24.082, 2.921, 1.097, 0.663, 2],
+    [18.852, 23.975, 2.397, 1.169, 0.554, 0],
+    [22.317, 24.472, 3.062, 1.163, 0.63, 1],
+  ]
+  belt(
+    '展厅花园',
+    [
+      [10.563, 24.378, 6.176, 1],
+      [12.469, 24.539, 4.418, 2],
+      [15.158, 24.014, 5.723, 0],
+      [18.926, 24.165, 4.914, 1],
+      [22.923, 24.42, 6.075, 2],
+    ],
+    beds,
+  )
+  for (const [x, z, w, d] of beds) {
+    for (const s of [-1, 1]) {
+      middle.box(x, 0.085, z + s * (d * 0.5 + 0.057), w + 0.212, 0.203, 0.102, 0xb6b1a7)
+      middle.box(x + s * (w * 0.5 + 0.055), 0.085, z, 0.102, 0.203, d + 0.02, 0xb6b1a7)
+    }
+  }
   let fringe = []
   for (let i = 0; i < 16; i++) {
     fringe.push([-49.466 + i * 6.151, -37.519 - r() * 1.334, 6.231 + r() * 3.681, i % 3])

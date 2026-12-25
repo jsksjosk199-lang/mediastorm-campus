@@ -62,7 +62,7 @@ export const stops = [
     source: 1,
     time: 80,
     pl: 6,
-    view: { x: 15.433, z: 12.185, yaw: 2.708, pitch: 0.153, eye: 1.63, fov: 52.63 },
+    view: { x: 15.778, z: 12.147, yaw: 2.63918, pitch: 0.1134, eye: 1.637, fov: 42.89 },
   },
   {
     name: '五号楼产品部',

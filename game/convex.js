@@ -4,7 +4,7 @@ import { T, V, PI, clamp } from './kit.js'
 export function roundMirror(W, px, pz, heading) {
   const n = V(Math.sin(heading), 0, Math.cos(heading))
   const u = V(-n.z, 0, n.x)
-  const center = V(px, 1.588, pz).addScaledVector(n, 0.081)
+  const center = V(px, 1.705, pz).addScaledVector(n, 0.081)
   const aperture = 0.289,
     curve = 0.675
   const angle = Math.asin(aperture / curve)

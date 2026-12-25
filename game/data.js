@@ -583,9 +583,9 @@ export const briefs = [
     power: 56,
     targets: [
       {
-        x: 14.201,
+        x: 13.591,
         y: 1.042,
-        z: 17.915,
+        z: 17.793,
         r: 15,
         zone: 'five',
         view: { x: 14.846, z: 11.693, yaw: 2.85, pitch: 0.146, pl: 6 },

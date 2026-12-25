@@ -304,7 +304,7 @@ export class Game extends Stage {
       case 'mirror':
         return this.go(o, 'walk', () => {
           this.state.mode = 1
-          this.pointAt({ x: 9.631, z: 15.933 }, 1.558)
+          this.pointAt({ x: 9.631, z: 15.933 }, 1.675)
           this.photo(28)
           this.hud.hint('圆镜里的自己 · 按快门留张纪念', 'camera')
         })

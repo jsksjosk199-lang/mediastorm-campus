@@ -688,7 +688,14 @@ export class Stage {
       // In first person the body stays out of the main camera but the
       // head, backpack and held camera can still interrupt the sun.
       o.silhouette =
-        !show && i === a.role && !special && this.mode === 'play' && this.quality > 0 && a.day !== 2
+        !show &&
+        i === a.role &&
+        !special &&
+        this.quality > 0 &&
+        ((this.mode === 'play' && a.day !== 2) ||
+          ((this.mode === 'play' || this.mode === 'photo') &&
+            this.quality === 2 &&
+            this.world.displayCasts?.some((o) => o.center.distanceToSquared(cam.position) < 45)))
       if (!o.group.visible && !o.silhouette) continue
       if (this.mode === 'lunch') {
         this.lunchPose(true)
@@ -833,6 +840,7 @@ export class Stage {
     light.update(this.t, cam)
     this.actorShadows?.draw(this)
     if (!first && h < 10.64) for (const probe of W.autos) probe(this)
+    if (!first && W.displayCasts) for (const probe of W.displayCasts) probe.draw(this)
     if (h < 7 && eye.x > 1 && eye.z > 6) W.mirror?.(this)
     this.district.update(this, indoor)
     try {

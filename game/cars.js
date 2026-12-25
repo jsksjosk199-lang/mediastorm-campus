@@ -1,5 +1,7 @@
 import { T, V, Batch, PI, TAU, lerp } from './kit.js'
-import { solid, black, graphite, aluminium, steel } from './materials.js'
+import { displayCast } from './display-cast.js'
+import { pickup } from './exhibit.js'
+import { solid, black, steel } from './materials.js'
 const HALF = PI * 0.5
 function hull(b, quads, mat, smooth = false) {
   const pts = [],
@@ -77,6 +79,7 @@ export function displayVehicle(W, truck, x, z, angle) {
   }
   const center = V(x, truck ? 1.353 : 1.198, z),
     bounds = new T.Sphere(center, truck ? 3.236 : 2.474)
+  if (truck) displayCast(W, group, center, bounds)
   const probeName = truck ? 'pickup' : 'red'
   let current = -1
   W.autos ??= []
@@ -93,7 +96,13 @@ export function displayVehicle(W, truck, x, z, angle) {
         center.distanceToSquared(camera.position) > 478
       )
         return
-      const omit = [group, world.pond, world.headlights, G.population.root, ...world.groves]
+      const omit = [
+        group,
+        world.pond,
+        world.headlights,
+        G.population.root,
+        ...world.groves.filter((o) => !o.name.includes('展厅花园')),
+      ]
       // Even the automatic doors get reflected, but omit animated characters.
       const remember = omit.map((o) => o.visible)
       const shadows = light.sun.shadow.needsUpdate
@@ -121,154 +130,12 @@ export function displayVehicle(W, truck, x, z, angle) {
     current = k
     for (const m of materials) {
       m.envMap = target.texture
-      m.envMapIntensity = (truck ? 1.187 : 1.052) * (m.transparent ? 0.878 : 1)
+      m.envMapIntensity = (truck ? 1.966 : 1.052) * (m.transparent ? 0.878 : 1)
       m.needsUpdate = true
     }
   })
 }
 
-function pickup(b, x, z, yaw = 2.84) {
-  const steel = solid(0xb3b4b1, {
-    side: T.DoubleSide,
-    roughness: 0.157,
-    metalness: 0.838,
-    envMapIntensity: 0.832,
-  })
-  const glass = solid(0x687978, {
-    side: T.DoubleSide,
-    roughness: 0.084,
-    metalness: 0.672,
-    envMapIntensity: 0.51,
-    transparent: true,
-    opacity: 0.557,
-    depthWrite: false,
-  })
-  glass.forceSinglePass = true
-  b.at(x, 0.012, z, yaw, () => {
-    b.shade(0, 0.02, 3.942, 8.102, 0.014)
-    b.shade(0, 0, 3.386, 6.275, 0.017)
-    b.shade(0, 0, 2.85, 6.32, 0.021)
-    b.box(0, 0.598, 0, 1.784, 0.644, 5.383, black)
-    b.box(0, 0.611, -0.161, 2.01, 0.524, 2.314, graphite)
-    b.box(0, 0.935, -0.211, 2.033, 0.427, 4.875, aluminium)
-    // Recessed cab, two seat rows, dash, and a small steering yoke.
-    b.box(0, 1.089, 0.105, 1.713, 0.143, 2.775, 0x283130)
-    b.box(0, 1.208, 1.294, 1.776, 0.153, 0.622, 0x2c3333, 0, 0.058)
-    b.round(0, 1.358, 1.131, 0.453, 0.242, 0.036, 0x0c1215, 0, -0.214)
-    b.box(0, 1.368, 1.102, 0.407, 0.201, 0.025, 0x344047, 0, -0.214)
-    for (let i of [-1, 1]) {
-      for (let j of [0, -1]) {
-        const p = j * 0.891 + 0.055
-        b.roll(0.411 * i, 1.227, p, 0.577, 0.547, 0.185, 0x353635, 0, -0.157)
-        b.roll(0.41 * i, 1.474 + j * 0.071, p - 0.083, 0.324, 0.187, 0.16, 0x3b4242, 0, -0.163)
-      }
-    }
-    b.put('ring', 0.481, 1.224, 1.041, 0.364, 0.291, 0.276, 0x171b1d, 0, 0.478)
-    b.box(0.48, 1.225, 1.039, 0.321, 0.077, 0.095, 0x2e3533, 0, 0.478)
-    b.box(0, 1.621, 0.366, 0.25, 0.069, 0.046, 0x213031)
-    const surface = [],
-      windows = []
-    for (const i of [-1, 1]) {
-      const A = [i * 0.902, 1.026, 2.791],
-        B = [i * 1, 1.201, 1.695],
-        C = [i * 0.786, 1.801, -0.249],
-        D = [i * 0.966, 1.308, -2.773]
-      surface.push([[0, 1.013, 2.994], A, B, [0, 1.209, 1.858]])
-      surface.push([[i * 0.768, 1.766, -0.273], D, [i * 0.996, 1.29, -1.419]])
-      surface.push([[i * 0.966, 1.308, -2.773], [0, 1.29, -2.773], [0, 1.809, -0.25], C])
-      surface.push([
-        [i * 0.85, 0.53, 2.789],
-        [0, 0.57, 2.994],
-        [0, 0.966, 2.995],
-        [i * 0.903, 0.978, 2.791],
-      ])
-      windows.push([[0, 1.225, 1.854], B, C, [0, 1.817, -0.25]])
-      windows.push([
-        [i * 0.995, 1.174, 1.776],
-        [i * 0.801, 1.754, -0.24],
-        [i * 0.893, 1.471, -1.535],
-        [i * 1.021, 1.195, -1.5],
-      ])
-      b.rod(i * 0.993, 1.194, 1.772, i * 0.791, 1.819, -0.249, 0.036, aluminium)
-      b.rod(i * 0.812, 1.755, -0.295, i * 0.962, 1.315, -2.769, 0.043, aluminium)
-      b.rod(i * 0.807, 1.716, -0.396, i * 1.016, 1.18, -0.383, 0.035, black)
-      b.rod(i * 0.901, 0.994, 2.807, 0, 0.983, 3.001, 0.029, 0xe9efef, 'pole', true)
-      b.rod(i * 0.903, 0.955, 2.812, 0, 0.947, 3.005, 0.017, black)
-      b.rod(i * 0.894, 0.485, 2.794, 0, 0.477, 2.99, 0.083, black)
-      const arch = [
-        [-2.831, 0.54],
-        [-2.387, 0.364],
-        [-2.146, 0.924],
-        [-1.282, 0.939],
-        [-1.02, 0.325],
-        [0.996, 0.326],
-        [1.252, 0.939],
-        [2.198, 0.924],
-        [2.48, 0.372],
-        [2.786, 0.49],
-      ]
-      for (let j = 0; j < arch.length - 1; j++) {
-        const [a, h] = arch[j],
-          [d, y] = arch[j + 1]
-        const width = (k) => 1.024 - 0.176 * Math.max(0, Math.abs(k) - 2.197)
-        const height = (k) => (k > 1.737 ? 1.18 - 0.149 * (k - 1.737) : 1.249 - 0.038 * k)
-        surface.push([
-          [i * width(a), h, a],
-          [i * width(d), y, d],
-          [i * width(d), height(d), d],
-          [i * width(a), height(a), a],
-        ])
-      }
-      for (const j of [-1, 1]) {
-        const Z = j * 1.721
-        tyre(b, 0.951 * i, Z, 0.451, true)
-        b.box(i * 0.86, 0.727, Z, 0.063, 0.466, 1.04, 0x161819)
-        b.box(i * 0.861, 0.587, Z, 0.071, 0.343, 1.292, 0x19191a)
-        const A = [
-          [-0.735, 0.276],
-          [-0.456, 0.997],
-          [0.456, 0.997],
-          [0.711, 0.338],
-        ]
-        for (let k = 0; k < 3; k++) {
-          const [d, t] = A[k],
-            [e, u] = A[k + 1]
-          const ang = Math.atan2(t - u, e - d)
-          b.box(
-            i * 1.058,
-            (t + u) / 2,
-            Z + (d + e) / 2,
-            0.174,
-            0.109,
-            Math.hypot(d - e, t - u) + 0.07,
-            0x252829,
-            0,
-            ang,
-          )
-        }
-      }
-      b.box(i * 1.031, 0.324, -0.04, 0.169, 0.127, 2.151, 0x191c1f)
-      for (const j of [-1, 1])
-        b.box(i * 1.027, 0.798, j === 1 ? 0.938 : -0.962, 0.007, 0.86, 0.012, 0x3c4345)
-      b.box(i * 1.03, 0.788, -0.217, 0.009, 0.904, 0.012, 0x3b4141)
-      b.rod(i * 0.992, 1.203, 0.604, i * 1.207, 1.29, 0.632, 0.033, black)
-      b.round(i * 1.222, 1.302, 0.634, 0.308, 0.163, 0.188, 0x253034, 0, 0, i * 0.173)
-      b.box(i * 1.225, 1.302, 0.529, 0.248, 0.128, 0.018, 0x617275, 0, 0, i * 0.173)
-      b.rod(i * 0.958, 0.523, -2.811, i * 0.963, 0.978, -2.803, 0.045, black)
-      b.box(i * 0.618, 0.78, -2.782, 0.606, 0.349, 0.034, 0x9a9e9a)
-    }
-    hull(b, surface, steel)
-    hull(b, windows, glass)
-    b.rod(-0.915, 1.232, 1.633, -0.789, 1.734, 0.007, 0.029, black)
-    b.rod(-0.471, 1.116, -2.845, 0.471, 1.116, -2.845, 0.043, 0xc91e12, 'pole', true)
-    b.box(0, 0.377, 2.731, 1.976, 0.197, 0.392, black)
-    b.round(0, 0.372, 2.949, 0.656, 0.176, 0.052, 0x141b1d)
-    b.box(0, 0.461, 2.914, 1.591, 0.027, 0.023, graphite)
-    b.box(0, 0.486, -2.752, 2.056, 0.334, 0.206, black)
-    b.text(0, 0.375, 2.988, 0.593, 0.124, 0, 'STORMCREW', '#fcfcf6', '#22282a', { res: 193 })
-    b.text(0, 0.557, -2.872, 0.614, 0.169, PI, 'STORMCREW', '#fcfcf6', '#22282a', { res: 193 })
-  })
-}
 // Cross sections lofted along a local longitudinal axis. Smooth normals preserve fender reflections.
 function loft(b, rows, mat, signed = true) {
   const p = [],

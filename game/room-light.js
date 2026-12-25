@@ -56,9 +56,22 @@ function corrected(source, room) {
   } else {
     result.envMapIntensity *= 1.061
   }
+  return projectRoom(result, room[2], lo, hi, first, cache)
+}
+
+// Painted panels and glass use their own boxed probe, with the same ray
+// correction as nearby furniture. Leave the surface shader in place.
+export function projectRoom(
+  result,
+  origin,
+  lo,
+  hi,
+  first = result.onBeforeCompile,
+  cache = result.customProgramCacheKey(),
+) {
   result.onBeforeCompile = function (s, r) {
     first.call(this, s, r)
-    s.uniforms.captureOrigin = { value: V(...room[2]) }
+    s.uniforms.captureOrigin = { value: V(...origin) }
     s.uniforms.boxLo = { value: V(...lo) }
     s.uniforms.boxHi = { value: V(...hi) }
     s.vertexShader =
