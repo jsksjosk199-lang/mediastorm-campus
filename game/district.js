@@ -1,3 +1,4 @@
+import { roadcars } from './roadcars.js'
 import { dayprint } from './dayprint.js'
 import { T } from './kit.js'
 import { construction, Flashes } from './fixtures.js'
@@ -38,6 +39,7 @@ export function district(g) {
   const trees = boulevard(reflectSet, W, route)
   ground(plots, trees.sites)
   shade.sync(reflectSet, trees, scene.children)
+  const traffic = roadcars(reflectSet, U, route, street)
   stats.trees = trees.count
   W.reflectOmit.push(parent)
   return {
@@ -46,6 +48,7 @@ export function district(g) {
     stats,
     water,
     waves,
+    traffic,
     sparks,
     reflectSet,
     street,
@@ -58,6 +61,9 @@ export function district(g) {
         outside && (g.camera.position.z > 46 || g.mode === 'drive' || g.camera.position.y > 12),
       )
       trees.update(g)
+      traffic.update(g, !outside)
+      g.vehicle?.probe.refresh(g)
+      g.vehicle?.driverRig.reverse.render()
       street.update(g)
       water.update(g, outside && (g.camera.position.y > 13 || g.camera.position.z > 117))
     },

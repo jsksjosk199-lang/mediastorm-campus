@@ -1,4 +1,4 @@
-import { T, PI, Batch, canvas, texture, mark } from './kit.js'
+import { T, PI, canvas, texture, mark } from './kit.js'
 import { floor, surface, concrete, aluminium, graphite } from './materials.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -129,87 +129,19 @@ function flags(W, b) {
   }
 }
 
-// Low-poly visual traffic remains outside the walkable kerb. No player vehicles.
-function smallCar(b, body = 0xb6b7b7, van = false) {
-  const rubber = 0x191b1e,
-    window = 0x253139
-  b.box(0, 0.439, 0, 4.331, 0.348, 1.784, body)
-  b.box(0, 0.757, 0, 4.226, 0.357, 1.751, body)
-  b.box(-0.13, 1.123, 0, van ? 3.491 : 2.369, 0.577, 1.573, window)
-  b.box(-0.179, 1.457, 0, van ? 3.638 : 2.318, 0.126, 1.604, body)
-  if (!van)
-    for (let s of [-1, 1]) {
-      b.box(s * 1.369 - 0.145, 1.167, 0, 0.637, 0.14, 1.598, window, 0, 0, -s * 0.948)
-      b.box(s * 1.461 - 0.145, 1.012, 0, 0.333, 0.192, 1.519, window)
-    }
-  for (let s of [-1, 1]) {
-    b.box(-0.22, 1.147, 0.805 * s, 0.116, 0.577, 0.047, rubber)
-    if (van) b.box(-0.901, 1.149, 0.806 * s, 1.717, 0.569, 0.039, body)
-    for (let i of [-1, 1]) {
-      b.cyl(i * 1.363, 0.323, 0.865 * s, 0.649, 0.206, 0.649, rubber, 0, PI / 2)
-      b.cyl(i * 1.363, 0.322, 0.96 * s, 0.401, 0.041, 0.401, 0x93999c, 0, PI / 2)
-    }
-    b.lit(2.114, 0.812, 0.563 * s, 0.035, 0.158, 0.444, 0xf9edcc)
-    b.lit(-2.122, 0.787, 0.622 * s, 0.049, 0.199, 0.43, 0xc82320)
-  }
-  b.box(2.125, 0.681, 0, 0.055, 0.164, 0.722, window)
-  b.shade(0, 0, 6.789, 3.382, 0.021)
-}
-
-function traffic(W, b) {
-  const palette = [0xdadede, 0x393d3d, 0x3a4a58, 0xc2bfc1, 0xb74238, 0x959482, 0x34403b]
-  const rows = [
-    [-59.28, 3, PI],
-    [-58.683, 13, PI],
-    [-58.742, 16, PI],
-    [-58.4, 23, PI],
-    [-58.662, 27, PI],
-    [-78.546, 1, 0],
-    [-78.651, 7, 0],
-    [-77.825, 12, 0],
-    [-77.908, 18, 0],
-    [-77.981, 19, 0],
-    [-78.31, 25, 0],
-  ]
-  rows.forEach(([x, i, yaw], k) =>
-    b.at(x, -0.046, -51.941 + i * 3.274, yaw, () =>
-      smallCar(b, palette[(k + 3) % palette.length], k === 8),
-    ),
-  )
-  const mobile = []
-  for (const [i, lane, offset] of [
-    [0, 0, 48],
-    [1, 0, 141],
-    [2, 0, 176],
-    [0, 1, 116],
-    [2, 1, 170],
-    [3, 2, 118],
-    [5, 2, 145],
-    [0, 2, 233],
-    [6, 3, 136],
-    [1, 3, 37],
-  ]) {
-    const q = new Batch(W.scene, '园区外 · 过路车辆', true)
-    const side = lane < 2 ? 1 : -1
-    smallCar(q, palette[i], i === 5)
-    const body = q.finish()
-    body.traverse((m) => {
-      m.castShadow = false
-    })
-    body.userData.noBake = true
-    body.rotation.y = side > 0 ? 0 : PI
-    body.position.set(0, -0.017, 75.264 + side * (2.178 + (lane % 2) * 4.368))
-    mobile.push({ body, speed: [12.523, 9.587, 11.211, 8.944][lane], side, offset })
-    W.reflectOmit.push(body)
-  }
-  return (t, eye, interior) => {
-    const show = !interior && (eye.z >= 9 || eye.y > 9)
-    for (const { body, speed, side, offset } of mobile) {
-      body.visible = show
-      if (show) body.position.x = side * (((speed * t + offset) % 260) - 130)
-    }
-  }
-}
+export const parkedCars = [
+  [-59.28, 3, PI],
+  [-58.683, 13, PI],
+  [-58.742, 16, PI],
+  [-58.4, 23, PI],
+  [-58.662, 27, PI],
+  [-78.546, 1, 0],
+  [-78.651, 7, 0],
+  [-77.825, 12, 0],
+  [-77.908, 18, 0],
+  [-77.981, 19, 0],
+  [-78.31, 25, 0],
+]
 
 export function southGarden(W, b) {
   const S = W.space
@@ -259,10 +191,6 @@ export function southGarden(W, b) {
     if (i % 2 === 0) b.box(x - 0.532, 0.093, 51.426, 0.217, 0.212, 0.394, graphite)
   }
   S.add(-21.241, 51.433, 8.091, 0.471, 0.435)
-  const wind = flags(W, b),
-    flow = traffic(W, b)
-  W.moveStreet = (t, eye, interior) => {
-    wind(t)
-    flow(t, eye, interior)
-  }
+  W.moveStreet = flags(W, b)
+  for (const [x, i] of parkedCars) b.shade(x, -51.941 + i * 3.274, 6.048, 3.016, 0.013)
 }
