@@ -1,4 +1,5 @@
 // Verify the actual mix bus even when the automation browser mutes its speakers.
+import { readFileSync } from 'node:fs'
 import { strict as assert } from 'node:assert'
 import { Session, dims, base } from './session.mjs'
 
@@ -48,11 +49,14 @@ await s.execute(async (t) => {
     const a = game.sound
     return [
       a.errors,
-      Object.keys(a.samples).length,
+      Object.keys(a.samples).sort(),
       Object.values(a.samples).every((s) => s.end - s.head > 0.018),
     ]
   })
-  assert.deepEqual(samples, [[], 22, true])
+  const sounds = JSON.parse(readFileSync(new URL('../game/art/foley.json', import.meta.url), 'utf8'))
+  assert.deepEqual(samples, [[], Object.keys(sounds).sort(), true])
+  for (const name of ['softA', 'softB', 'softC', 'stopKey', 'rollKey'])
+    assert.ok(samples[1].includes(name), name)
   await meter(0)
   const wet = await meter()
   assert.ok(
@@ -100,6 +104,39 @@ await s.execute(async (t) => {
     studio.on && studio.layers.city > 0 && !studio.layers.water && studio.rms > 0.0005,
     JSON.stringify(studio),
   )
+  assert.equal(await t.hit('F3'), 'desk')
+  const bay = await meter()
+  assert.ok(
+    bay.layers.inside > 0 && !bay.layers.city && bay.rms > 0.0001 && bay.peak < 1,
+    JSON.stringify(bay),
+  )
+  // Record successful source starts on the real mix bus. A turn should
+  // trigger exactly one key down, and one more when playback resumes.
+  const changes = await t.eval(async () => {
+    const audio = game.sound
+    const play = audio.play
+    const seen = []
+    audio.play = function (name, ...rest) {
+      const source = play.call(this, name, ...rest)
+      if (source && (name === 'stopKey' || name === 'rollKey'))
+        seen.push([name, game.editShot.take.hold, source.buffer === this.samples[name].buffer])
+      return source
+    }
+    try {
+      await game.action('pan:1')
+      game.frame(0.75)
+      await game.action('pan:-1')
+      game.frame(1.02)
+    } finally {
+      audio.play = play
+    }
+    return seen
+  })
+  assert.deepEqual(changes, [
+    ['stopKey', true, true],
+    ['rollKey', false, true],
+  ])
+  assert.equal(await t.hit('Escape'), 'play')
   await t.eval(() => window.dispatchEvent(new Event('pagehide')))
   await page.waitForFunction(() => game.sound.ctx.state === 'suspended')
   await t.hit('j')
@@ -112,8 +149,10 @@ await s.execute(async (t) => {
   assert.deepEqual(await t.eval(() => [game.sound.enabled, !!game.sound.ctx]), [false, false])
   await t.tap('unit:sound')
   await wait()
-  console.log(JSON.stringify({ wet, inside, outside, stopped, silent, night, studio }, null, 2))
   console.log(
-    'Gesture, MP3 trims, cabin, tunnel, RPM, shutter, pause, night, campus, pagehide, mute restore passed',
+    JSON.stringify({ wet, inside, outside, stopped, silent, night, studio, bay, changes }, null, 2),
+  )
+  console.log(
+    'Gesture, MP3 trims, cabin, tunnel, RPM, shutter, pause, night, campus, edit bay, pagehide, mute restore passed',
   )
 })
