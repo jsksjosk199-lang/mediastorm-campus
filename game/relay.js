@@ -18,6 +18,7 @@ import {
 import { MediaBench } from './media-props.js'
 import { PI, canvas, V } from './kit.js'
 import { syncLibrary } from './issuer.js'
+import { showSheet } from './drop-sheet.js'
 
 const slots = ['A1', 'A2', 'A3']
 const contexts = ['中庭一楼', '中庭二楼', '5 号楼']
@@ -94,7 +95,7 @@ function overview(frames, order) {
 }
 
 export class Relay {
-  constructor(g) {
+  constructor(g, delivery = null) {
     g.open('relay')
     this.g = g
     this.origin = { role: g.state.role }
@@ -117,10 +118,31 @@ export class Relay {
     this.track = $('sTrack')
     this.bind()
     this.sound()
-    this.restart(0)
+    this.restart(delivery?.slot ?? 0)
     g.cameraPose(0, true)
+    if (delivery) this.receive(delivery)
+  }
+  receive(ticket) {
+    const f = this.run
+    // Film all three plates before the desk comes up. The editor receives
+    // exactly one set, including when the sample is reviewed a second time.
+    this.frames = renderRoll(this.g, this)
+    if (!f.receive(ticket)) return this.restart(0)
+    this.received = true
+    this.photo = this.frames[f.slot]
+    this.day = this.g.state.day
+    this.stage()
+    this.g.cameraPose(0, true)
+    showSheet(this, false)
+  }
+  dismissNote() {
+    if (this.dialog?.open) this.dialog.close()
+    this.dialog?.remove()
+    this.dialog = null
   }
   restart(slot) {
+    this.dismissNote()
+    this.received = false
     this.cancel()
     this.mark = null
     this.closeUp = false
@@ -297,6 +319,14 @@ export class Relay {
         (f.tries === 1 ? '一次找对' : '第 ' + f.tries + ' 次找对'),
     ]
     $('sHint').textContent = tips[i]
+    if (this.received && k === 'find') {
+      if (!wrong) {
+        $('sTitle').textContent = '哪一张是交给你的？'
+        $('sHint').textContent = '点一张素材，或按 1、2、3。'
+      } else {
+        $('sHint').textContent = '顺序没变，重看样片，留意机位和背景。'
+      }
+    }
     const deck = $('sRoll')
     deck.hidden = k !== 'find'
     if (k === 'find') {
@@ -324,7 +354,19 @@ export class Relay {
       'sPrime',
     )
     const alternate = btn('angle', this.closeUp ? '看全景' : '看屏幕', 'V', 'focus')
-    const redo = btn('again', '重拍', 'R', 'refresh')
+    const redo = btn(
+      'again',
+      this.received ? (k === 'find' ? '重看样片' : '换我拍') : '重拍',
+      'R',
+      'refresh',
+    )
+    const pass = btn('share', '交给朋友', 'C', 'link', 'passShift')
+    const bar = this.el.querySelector('#sRig header')
+    if (k === 'done' && !bar.querySelector('.passShift')) {
+      bar
+        .querySelector('.sSound')
+        .insertAdjacentHTML('beforebegin', tool('relay:share', 'link', '分享接班题', '', 'passShift'))
+    } else if (k !== 'done') bar.querySelector('.passShift')?.remove()
     const save = this.saved ? btn('album', '看相册', 'F', 'album') : btn('save', '存相册', 'F', 'album')
     $('sButtons').innerHTML =
       k === 'photo'
@@ -332,7 +374,7 @@ export class Relay {
         : f.physical
           ? redo + go
           : k === 'find'
-            ? redo + alternate
+            ? redo + alternate + pass
             : redo + alternate + save + go
     this.meter()
     g.redraw = true
@@ -395,7 +437,9 @@ export class Relay {
     this.stage()
   }
   keydown(e) {
+    if (this.dialog?.open) return
     const key = {
+      KeyC: 'share',
       ArrowLeft: 'left',
       KeyA: 'left',
       ArrowRight: 'right',
@@ -419,8 +463,11 @@ export class Relay {
     const g = this.g,
       f = this.run,
       k = f.key
+    if (this.dialog?.open) return
     if (key === 'close') return g.close()
     if (key !== 'relay') return
+    if (arg === 'share') return showSheet(this, true)
+    if (arg === 'again' && this.received && k === 'find') return showSheet(this, false)
     if (arg === 'again') return this.restart(f.slot)
     if (this.drag != null || f.play) return
     if (arg === 'left' || arg === 'right') {
@@ -473,6 +520,7 @@ export class Relay {
     f.advance()
   }
   dispose() {
+    this.dismissNote()
     this.cancel()
     this.bench.clear()
     this.frames = this.sheet = this.photo = this.clip = null

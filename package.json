@@ -1,6 +1,6 @@
 {
   "name": "mediastorm-campus",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -18,6 +18,8 @@
     "test:drive": "npm run build:dev && node qa/unit.mjs && node qa/unit-touch.mjs && node qa/rain.mjs && node qa/aerial.mjs && node qa/show.mjs && node qa/sound.mjs",
     "test:booths": "npm run build:dev && node qa/suite.mjs entrance entrance:touch fitting",
     "test:browser": "npm run build:dev && node qa/journey.mjs && node qa/presets.mjs",
+    "test:pair": "npm run build && node qa/shift-pair.mjs",
+    "test:handover": "npm run build:dev && node qa/suite.mjs handover handover:touch",
     "test:visit": "npm run build:dev && node qa/suite.mjs visit visit:touch && npm run build && node qa/visit-embed.mjs",
     "test:online": "npm run build && node qa/online.mjs",
     "test:production": "npm run build && node qa/live.mjs && node qa/fieldtrip.mjs && node qa/theatre.mjs",

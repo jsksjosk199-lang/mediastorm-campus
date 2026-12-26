@@ -12,6 +12,49 @@ export function progress(t, a, b) {
 export const lensIds = [2, 16, 7]
 export const wrapIndex = (i) => ((i % 3) + 3) % 3
 
+// A public link identifies one of 18 camera/order combinations. It never
+// serializes a frame, an album, personal settings, or a local file name.
+function cameraOrder(k) {
+  return [0, 1, 2].map((i) => wrapIndex((k % 3) + (k >= 3 ? -i : i)))
+}
+
+export function relayHash(run) {
+  if (
+    !run ||
+    !Number.isInteger(run.slot) ||
+    run.slot < 0 ||
+    run.slot > 2 ||
+    !Array.isArray(run.order) ||
+    run.order.length !== 3
+  )
+    return ''
+  for (let i = 0; i < 6; i++) {
+    if (cameraOrder(i).every((shot, j) => shot === run.order[j])) {
+      return '#relay-' + String(1 + i * 3 + run.slot).padStart(2, '0')
+    }
+  }
+  return ''
+}
+
+export function readRelay(hash) {
+  if (typeof hash !== 'string' || hash.length !== 9 || !/^#relay-(0[1-9]|1[0-8])$/.test(hash)) return null
+  const id = Number(hash.slice(7)) - 1
+  return { slot: id % 3, order: cameraOrder(Math.floor(id / 3)) }
+}
+
+export function shiftAddress(hash, here) {
+  if (!readRelay(hash)) return ''
+  // Opening the offline file must not put its path on the clipboard.
+  const base =
+    /^https?:$/.test(here?.protocol) &&
+    typeof here.origin === 'string' &&
+    typeof here.pathname === 'string' &&
+    here.origin !== 'null'
+      ? here.origin + here.pathname
+      : 'https://jsksjosk199-lang.github.io/mediastorm-campus/play/'
+  return base + hash
+}
+
 export class CardRun {
   constructor(lens = 0) {
     this.slot = wrapIndex(lens)
@@ -35,10 +78,18 @@ export class CardRun {
   capture(v) {
     if (this.index !== 0 || !(v >= 0 && v < 1)) return false
     const k = Math.floor(v * 6)
-    this.order = [0, 1, 2].map((i) => wrapIndex((k % 3) + (k >= 3 ? -i : i)))
+    this.order = cameraOrder(k)
     this.index = 1
     this.pick = -1
     this.selected = -1
+    return true
+  }
+  // Only a fresh photographer can receive a new challenge. Once the
+  // editor has seen the contact sheet, retries must keep its order.
+  receive(ticket) {
+    if (this.index !== 0 || !relayHash(ticket) || this.slot !== ticket.slot) return false
+    this.order = ticket.order.slice()
+    this.index = stages.indexOf('find')
     return true
   }
   turn(dir) {

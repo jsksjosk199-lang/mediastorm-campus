@@ -1,7 +1,18 @@
 // Exercise the transitions independently of the GPU, event rate and active language.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { CardRun, stages, seconds, cameraRole, editRole, trayPose, lensIds } from '../game/turnover.js'
+import {
+  CardRun,
+  stages,
+  seconds,
+  cameraRole,
+  editRole,
+  trayPose,
+  lensIds,
+  readRelay,
+  relayHash,
+  shiftAddress,
+} from '../game/turnover.js'
 
 test('one press is one operation, including a long frame or reduced motion', () => {
   for (const fps of [20, 24, 30, 50, 60, 72, 90, 120, 144, 165, 240, 1000]) {
@@ -104,4 +115,82 @@ test('door fully opens before the case enters, remains open until the case clear
     angle = a
     offset = b
   }
+})
+
+test('all eighteen handovers retain the shuffled order and start at the editor', () => {
+  const unique = new Set()
+  for (let slot = 0; slot < 3; slot++)
+    for (let row = 0; row < 6; row++) {
+      const camera = new CardRun(slot)
+      assert.equal(relayHash(camera), '')
+      camera.capture((row + 0.5) / 6)
+      const hash = relayHash(camera)
+      assert.match(hash, /^#relay-[01][0-9]$/)
+      unique.add(hash)
+      const t = readRelay(hash)
+      assert.deepEqual(t, { slot, order: camera.order })
+      const f = new CardRun(t.slot)
+      assert.ok(f.receive(t))
+      assert.equal(f.role, editRole)
+      assert.equal(f.key, 'find')
+      assert.equal(f.tries, 0)
+      assert.equal(f.pick, -1)
+      assert.equal(f.selected, -1)
+      t.order.reverse()
+      assert.deepEqual(f.order, camera.order)
+      const right = f.order.indexOf(slot)
+      assert.equal(f.identify((right + 1) % 3), false)
+      assert.equal(f.receive(readRelay(hash)), false)
+      assert.equal(f.identify(right), true)
+      assert.equal(f.tries, 2)
+      assert.equal(f.key, 'done')
+      assert.equal(relayHash(f), hash)
+    }
+  assert.equal(unique.size, 18)
+})
+test('only a catalog number travels in a handover URL, even when the game is saved offline', () => {
+  for (const s of [
+    null,
+    undefined,
+    52,
+    '#relay-2',
+    '#relay-00',
+    '#relay-19',
+    '#relay-03x',
+    '#relay-010',
+    '#relay-05?more',
+    '#relay-01\n',
+    '#relay',
+    '/#relay-01',
+    '#relay-0a',
+  ]) {
+    assert.equal(readRelay(s), null)
+    assert.equal(shiftAddress(s, null), '')
+  }
+  const run = new CardRun()
+  for (const b of [
+    null,
+    { slot: 2, order: [0, 2, 1] },
+    { slot: 0, order: [2, 1, 2] },
+    { slot: 0, order: [] },
+    { slot: 0, order: '021' },
+    { slot: 0, order: [0, 1, 3] },
+    { slot: 0.2, order: [0, 1, 2] },
+  ])
+    assert.equal(run.receive(b), false)
+  assert.equal(run.key, 'photo')
+  assert.equal(
+    shiftAddress('#relay-09', { protocol: 'file:', origin: 'null', pathname: '/example/local.html' }),
+    'https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay-09',
+  )
+  assert.equal(
+    shiftAddress('#relay-17', {
+      protocol: 'https:',
+      origin: 'https://example.org',
+      pathname: '/v/',
+      search: '?preview=1',
+      hash: '#old',
+    }),
+    'https://example.org/v/#relay-17',
+  )
 })

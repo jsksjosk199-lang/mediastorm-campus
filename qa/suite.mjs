@@ -82,6 +82,8 @@ const tests = {
   pool: {},
   visit: {},
   'visit:touch': mobile,
+  handover: {},
+  'handover:touch': mobile,
   'card-run': {},
   'card-run:touch': mobile,
   rally: {},

@@ -52,6 +52,9 @@
 #sRig header > b svg {
   color: var(--tape);
 }
+#sRig header .tool kbd {
+  display: none;
+}
 #sRig header button {
   min-width: var(--hit);
   height: var(--hit);
@@ -436,5 +439,333 @@
 @media (prefers-reduced-motion: reduce) {
   #sRig * {
     transition: none;
+  }
+}
+
+/* From one member of the crew to the next. */
+#sRig #sButtons .passShift,
+#sRig header .passShift {
+  background: #2d312f;
+  color: var(--tape);
+  border-color: #ffda749d;
+}
+#sRig #sButtons .passShift:hover,
+#sRig header .passShift:hover {
+  background: var(--tape);
+  color: #131717;
+}
+dialog.handoverSheet {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(624px, 94vw, 91dvh);
+  max-width: calc(100vw - 20px);
+  max-height: 94dvh;
+  background: #f7f3e9;
+  color: #212421;
+  border: 1px solid #fffc;
+  padding: 0;
+  border-radius: 17px;
+  box-shadow: 0 22px 66px #0008;
+  text-align: left;
+  touch-action: pan-y;
+  user-select: auto;
+  overscroll-behavior: contain;
+  overflow: auto;
+  font-family: inherit;
+  line-height: 1.42;
+}
+.handoverSheet::backdrop {
+  background: #07131ce0;
+  backdrop-filter: blur(12px);
+}
+.handoverSheet .ticketHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.015em;
+  background: #ffd777;
+  color: #25251d;
+  padding: 10px 22px;
+}
+.ticketHead b {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+}
+.ticketHead i {
+  font-style: normal;
+  opacity: 0.65;
+}
+.ticketHead span {
+  font:
+    700 16px Consolas,
+    monospace;
+  letter-spacing: 0.1em;
+}
+.handoverSheet .ticketFilm {
+  position: relative;
+  background: #111718;
+  padding-block: 13px;
+}
+.handoverSheet .ticketFilm:before,
+.handoverSheet .ticketFilm:after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 4px;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, #7c8079 0 10px, transparent 10px 18px);
+}
+.handoverSheet .ticketFilm:after {
+  top: auto;
+  bottom: 4px;
+}
+.handoverSheet canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+}
+.handoverSheet .ticketFilm span {
+  position: absolute;
+  left: 14px;
+  top: 25px;
+  background: #101517cc;
+  border-radius: 5px;
+  color: #faf8f2;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1;
+  padding: 8px 11px;
+}
+.ticketCopy {
+  padding: 19px 24px 24px;
+}
+.ticketCopy h2 {
+  font-size: clamp(20px, 3.36dvh, 29px);
+  font-weight: 760;
+  margin: 0;
+  letter-spacing: 0;
+  color: #1b211e;
+}
+.ticketCopy p {
+  font-size: 15px;
+  margin: 7px 0 15px;
+  line-height: 1.6;
+  color: #45504b;
+}
+.ticketCopy label {
+  display: block;
+  font-size: 12px;
+  color: #3b423d;
+  font-weight: 690;
+}
+.ticketCopy input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #888c7f;
+  border-radius: 7px;
+  margin: 5px 0 0;
+  background: #fffdf9;
+  line-height: 1.3;
+  color: #193f37;
+  padding: 10px 11px;
+  user-select: text;
+  touch-action: manipulation;
+  pointer-events: auto;
+  font:
+    15px Consolas,
+    monospace;
+  outline-offset: 3px;
+  text-overflow: ellipsis;
+}
+.ticketResult {
+  display: block;
+  font-size: 13px;
+  margin: 7px 0 0;
+  line-height: 1.5;
+  color: #4c5a54;
+}
+.ticketActions {
+  display: flex;
+  gap: 10px;
+  min-height: 46px;
+  margin-top: 16px;
+}
+.handoverSheet .ticketActions button {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1 1 0;
+  min-width: 0;
+  border: 1px solid #bebeb2;
+  line-height: 1.1;
+  font-weight: 700;
+  font-size: 15px;
+  white-space: nowrap;
+  border-radius: 9px;
+  padding: 12px;
+  color: #303932;
+  background: #f6f5ec;
+  touch-action: manipulation;
+}
+.handoverSheet button.ticketBack {
+  flex: 0 0 29%;
+}
+.handoverSheet button.ticketGo {
+  color: #fffaf1;
+  background: #1b332f;
+  border-color: #1b332f;
+}
+.handoverSheet button.ticketGo svg {
+  color: #ffdc8c;
+}
+.handoverSheet button.ticketGo:hover {
+  background: #284842;
+}
+.handoverSheet button:focus-visible,
+.handoverSheet input:focus-visible {
+  outline: 3px solid #1366b5;
+  outline-offset: 3px;
+}
+@media (max-width: 610px) {
+  dialog.handoverSheet {
+    width: min(92vw, 530px);
+  }
+  .ticketCopy {
+    padding: 17px 16px 18px;
+  }
+  .handoverSheet .ticketHead {
+    padding: 9px 16px;
+    font-size: 13px;
+  }
+  .ticketCopy p {
+    font-size: 14px;
+  }
+  .ticketCopy input {
+    font-size: 16px;
+  }
+  #sRig header > .passShift {
+    margin-left: auto;
+  }
+}
+@media (max-height: 810px) and (min-width: 506px) and (min-aspect-ratio: 5/4) {
+  dialog.handoverSheet {
+    width: min(93vw, 986px);
+  }
+  .handoverSheet section {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .handoverSheet .ticketHead {
+    grid-column: 1/-1;
+    padding-block: 7px;
+  }
+  .handoverSheet .ticketFilm {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+  }
+  .ticketCopy {
+    align-self: center;
+    padding: 18px;
+  }
+  .ticketCopy h2 {
+    font-size: 24px;
+  }
+  .ticketCopy p {
+    font-size: 14px;
+    margin: 6px 0 11px;
+  }
+  .ticketActions {
+    margin-top: 13px;
+  }
+}
+@media (max-height: 510px) {
+  .handoverSheet .ticketHead {
+    padding-block: 6px;
+    font-size: 12px;
+  }
+  .handoverSheet .ticketFilm span {
+    font-size: 11px;
+    padding: 6px 8px;
+  }
+  .ticketCopy {
+    padding: 9px 14px 13px;
+  }
+  .ticketCopy h2 {
+    font-size: 19px;
+  }
+  .ticketCopy p {
+    font-size: 13px;
+    line-height: 1.44;
+    margin: 5px 0 8px;
+  }
+  .ticketResult {
+    font-size: 12px;
+    line-height: 1.3;
+    margin: 6px 0 0;
+  }
+  .ticketActions {
+    margin-top: 8px;
+    min-height: 41px;
+  }
+  .handoverSheet .ticketActions button {
+    min-height: 41px;
+    padding: 8px 10px;
+  }
+}
+@media (max-height: 510px) and (max-width: 610px) {
+  .handoverSheet.handoverSend .ticketFilm {
+    display: none;
+  }
+  .handoverSheet.handoverSend section {
+    display: block;
+  }
+  .handoverSheet.handoverSend .ticketCopy {
+    padding: 12px 14px;
+  }
+  .handoverSheet .ticketFilm canvas {
+    height: 34dvh;
+    object-fit: contain;
+  }
+}
+@media (max-width: 505px) and (max-height: 630px) {
+  .handoverSheet .ticketHead {
+    padding: 7px 16px;
+  }
+  .ticketCopy {
+    padding: 12px 15px;
+  }
+  .ticketCopy p {
+    margin: 5px 0 7px;
+    line-height: 1.4;
+  }
+  .ticketActions {
+    margin-top: 9px;
+  }
+  .ticketResult {
+    line-height: 1.35;
+  }
+}
+@media (max-width: 375px) {
+  #sRig[data-stage='find'] #sButtons button {
+    font-size: 12.5px;
+    padding: 4px 8px;
+  }
+  #sRig[data-stage='done'] header > b {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  #sRig[data-stage='done'] header > b svg {
+    display: none;
   }
 }

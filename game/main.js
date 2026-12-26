@@ -10,6 +10,7 @@ import { Episode } from './episode.js'
 import { syncLibrary } from './issuer.js'
 import { EditShot } from './edit-shot.js'
 import { Relay } from './relay.js'
+import { readRelay } from './turnover.js'
 import { LocationSound } from './location-sound.js'
 import { Drive } from './drive.js'
 import { setCrewTier } from './detail-level.js'
@@ -840,7 +841,8 @@ export async function boot() {
       if (location.hash === '#episode') game.episodeBook()
       const viewChoice = visitLink(location.hash)
       if (viewChoice) enterOverview(game, viewChoice)
-      if (location.hash === '#relay') new Relay(game)
+      const delivery = readRelay(location.hash)
+      if (location.hash === '#relay' || delivery) new Relay(game, delivery)
 
       const motor = location.hash.match(/^#drive(?:-(day|sunset|rain|cabin))?$/)
       if (motor)
