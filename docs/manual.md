@@ -17,7 +17,7 @@
 | 坐滑梯 | [快速滑梯 39](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39) 或 [弯道 40](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-40) | **E** 走进去，再按 **E** 出发。中途按 **V** 切换视角 |
 | 逛器材区 | [镜头与机身 04](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-4) | 靠近柜门，按 **G** 看镜头。左右换焦段，**V** 看拆装 |
 | 调焦 | [镜筒刻度 36](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-36) 或 [门前人像 37](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-37) | 按 **F** 沿用机位。点画面锁定焦点，按 **Q** 恢复自动对焦，空格拍照 |
-| 约同事 | **K** 打开通讯录 | 找到对方，在对话中选「一起走走」。**Y** 合影，方向键换角度，**V** 挥手 |
+| 约同事 | **K** 打开通讯录 | 找到对方，在对话中选「一起走走」。**Y** 合影，左右换角度，**G** 换构图，**V** 换姿势 |
 | 看片会 | [木凳与看片会 32](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-32) | 走进去按 **E** 开会。**Q** 追问，**V** 看大屏，**F** 拍全员合影 |
 | 逛产品部 | [天窗下的树 08](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-8) 或 [试衣间 38](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-38) | **R → 试穿工作服**，拖动人物转身，**F** 留照，**E** 穿上 |
 | 到三号楼休息 | [下沉客厅 10](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-10) 或 [餐桌 24](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-24) | 去吧台开卷帘，或带同事吃顿午餐 |
@@ -26,6 +26,17 @@
 | 挂作品 | [旧手机旁的相框 30](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-30) | 在相册里选照片，点「挂相框」。可更换、取下 |
 
 以上链接先打开游戏里的一张机位卡，按 **Esc** 就能回原处。离线玩家用 **T → I** 选同一编号。左右键在机位间切换，链条按钮只分享机位，不分享位置进度或相册。部分机位下方可以跳到对应的 B 站视频片段。
+
+## 从主楼跟阿禾走到 5 号楼
+
+[连廊下的主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1)　·　[原片里的门禁 00:34](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=34)　·　[皮卡旁的合影 01:35](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=95)
+
+1. 点「走进去」，找制片阿禾，点她的名字或走近按 **E**。选「一起走走」和「继续逛」。阿禾是游戏里的虚构同事。
+2. 走到对面的红色连廊下，向 5 号楼跑两步，突然停下。打开游戏声音，听她追上来的脚步。转一下镜头，声音也会换方向。走近玻璃门，等它滑开。
+3. 进前厅以后向右走。把银色皮卡和红色圆镜都摆在眼前，按 **Y** 或点同行头像再选「合影」。用左右键换方向。按 **G** 或点机位数字下的按钮，让人物居中、靠右或靠左。相机从同一处拍，人物脚下的位置不变。
+4. 按 **V** 挥手，再按一次看向对方。想拍到只有一个人举起手的瞬间，可以在同事还没跟上时按空格。手机点「挥挥手」和白色快门。照片按取景框里的横幅保存在本机相册。
+
+如果只是想找地方，点同行头像打开「步行带路」。这里显示的是这位同事想去的地点。去别的楼也可以一起走。
 
 ## 3 号楼 · 从球台走到健身区
 

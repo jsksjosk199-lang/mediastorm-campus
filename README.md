@@ -1,14 +1,24 @@
 # 开机日 · 影视飓风园区漫游
 
-**[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
+点一下就能进影视飓风园区。去主楼借镜头，找同事拍照，或者直接坐滑梯下楼。这个 Three.js 单机游戏参考了公开参观视频，人物和对白为虚构，属于非官方同人作品。
 
-## 5 号楼 · 从眼镜里拍到右屏
+**[走进主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1)　·　[直接试玩](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[看原片对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[操作手册](docs/manual.md)　·　[English](#open-film-campus)**
 
-[**打开镜片微距**](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint)　·　[看真实剪辑室 04:15](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=255)　·　[看反射是怎么算的](game/screen-reflection.js)
+| [找阿禾去 5 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1) | [拍下眼镜里的第三块屏](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint) |
+| --- | --- |
+| [![游戏实机，阿禾和玩家在 5 号楼皮卡旁合影，窗框的倒影落在前挡风玻璃上。](docs/pics/pickup-pair.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1) | [![实机回放，三支镜头映在眼镜里，按下快门后照片回到右屏。](docs/pics/third-screen.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint) |
+| 点「走进去」，找阿禾选「一起走走」，再点「继续逛」。跑过红色连廊，停下来听听她的脚步。到了皮卡旁按 **Y** 合影，**G** 给车留位置，**V** 换姿势。 | 等监视器切到一排镜头，左右挪一下，试着把三支都拍进眼镜。按 **空格** 或点快门，再按 **V** 对照右屏的原帧。 |
 
-留意齐远的眼镜。等右屏切到一排镜头，左右挪动，直到左上角的三支小镜头全亮。按 **空格** 或点快门。按 **V** 或点小图，核对右屏当时放的是哪一帧。再点「存相册并上屏」。再按一次 **V** 回头看他的眼镜。屏幕里的照片又映回了镜片。
+[原片里的人怎么站？](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=95) 要是你来拍，会把人放左边还是右边？[晒一张你的机位](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)。喜欢这个项目，欢迎点个 **Star**。
 
-**G** 在工位和微距间切换，**L** 开关顶灯。键盘用 **A、D** 横移，**W** 居中。手机上左右划，双指变焦。想重新拍，按 **R**。
+<details>
+<summary>怎样把刚拍的照片再映回眼镜？</summary>
+
+按回车或点「存相册并上屏」，再按一次 **V** 回头看眼镜。**G** 在工位和微距间切换，**L** 开关顶灯。键盘用 **A、D** 横移，**W** 居中。手机左右划，双指变焦。按 **R** 再拍一张。
+
+[看真实剪辑室 04:15](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=255)　·　[反射计算](game/screen-reflection.js)　·　[两人怎样对视](game/sight-line.js)
+
+</details>
 
 ## 5 号楼，左起第三间是你的
 
@@ -44,8 +54,6 @@
 到了以后，按 **E** 站进空位，或留在镜头后按 **G** 看一遍跟拍。试试等四个人同时歪头，按 **F**。如果你拍准了，相册会收下这张照片。屏幕上会出现「四个人，刚好同一拍！已存到相册」的提示。
 
 手机直接点画面下方的按钮。
-
-这是参考公开参观视频制作的非官方单机游戏。游戏里的人物和对白为虚构，以上画面均来自实机。[对照方法与键位](docs/manual.md)　·　[告诉我哪里还差一点](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)
 
 ## 在 5 号楼，拍到剪辑师回头的那一眼
 
@@ -119,7 +127,7 @@
 - **进门**　按 **WASD** 走，拖动看四周，靠近同事或设备按 **E**。打开 **M** 看地图，按 **Z** 为当前通告带路。触屏用左摇杆和右侧滑动，建议横屏。
 - **看同一个角度**　按 **T → I** 浏览 40 个机位。其中 32 个附公开参观视频的时间链接。按 **E** 走入镜头，按 **F** 从这个角度开始拍。右上角链条按钮可以复制试玩链接。
 - **换岗**　按 **R** 换工作或试穿工作服。数字 **1–6** 分别是实习生、导演、摄影师、灯光师、飞手和剪辑师，**Q** 使用岗位工具。按 **5 → Q → O** 就能从空中环绕三栋楼。
-- **找同事**　有 12 位能同行的同事和 13 位可在工位交谈的同事。按 **K** 找人，约对方去拍一张合影或一起吃午饭。还可以到三号楼打台球、接球或坐下玩合焦挑战。
+- **找同事**　按 **K** 打开通讯录。12 位同事可以同行、合影或共进午餐，另有 13 位同事可以在工位交谈。
 - **拍完带走**　**G** 打开镜头工作台。取景时按 **V** 换光圈，点击画面锁焦，空格拍照。**P** 打开相册，挑三张剪成 9 秒无声短片。浏览器支持时可以下载视频。
 
 [![摄影机与镜头工作台](docs/pics/camera.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-36)
@@ -212,6 +220,8 @@ npm run test:extended
 欢迎提交 [场景对照和玩法问题](https://github.com/jsksjosk199-lang/mediastorm-campus/issues/new/choose)。一条公开链接、一个时间点、一个游戏机位号，就可以帮忙对齐一个细节。[贡献说明](CONTRIBUTING.md)
 
 ## Open Film Campus
+
+[Start in the courtyard](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1), click **走进去** and meet Ahe. Choose **一起走走**, then **继续逛**. Cross the red walkway together. Near the pickup, press **Y** for a portrait, **G** to place both people on a third, and **V** to wave or turn towards each other.
 
 [Walk with the crew](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) in Building 3. Click **走进去** to leave the camera mark. Press **E** to sit, then **G** to walk to the gym. Step onto the mat with **E** or stay behind the camera. **G** follows the exercise with five shots, **V** switches to manual framing and **F** saves a photo. [Compare with the studio tour at 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610).
 

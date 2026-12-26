@@ -34,7 +34,13 @@ await s.execute(async (t) => {
           p.behind,
         ]
       })
-      return { a, faces, view: [c.position.x, c.position.y, c.position.z] }
+      const heads =
+        g.mode === 'groupPhoto'
+          ? [g.population.player[g.state.role], g.buddy.actor].flatMap((actor) =>
+              actor.b.head.quaternion.toArray(),
+            )
+          : []
+      return { a, faces, heads, time: g.t, view: [c.position.x, c.position.y, c.position.z] }
     }
     const draw = g.composite.bind(g)
     window.pairRenders = []
@@ -124,6 +130,31 @@ await s.execute(async (t) => {
     ),
   )
   await stage(2, 'together')
+  await t.eval(() => {
+    pairRenders.length = 0
+  })
+  assert.equal(await action('pairShot', 'Space'), 'groupPhoto')
+  const held = await t.eval(async () => {
+    const top = game.p.album[0]
+    const img = new Image()
+    img.src = await game.gallery.imageUrl(top.id)
+    await img.decode()
+    return {
+      file: img.src,
+      photos: game.p.album.length,
+      frames: pairRenders.filter((f) => f.time === pairRenders[0].time),
+    }
+  })
+  assert.equal(held.photos, 2)
+  assert.ok(held.frames.length >= 3)
+  assert.ok(held.frames.some((f) => f.a === 16 / 9))
+  for (const r of held.frames) {
+    assert.equal(r.heads.length, 8)
+    for (let i = 0; i < 8; i++)
+      assert.ok(Math.abs(r.heads[i] - held.frames[0].heads[i]) < 1e-6, 'repeat shutter pose')
+  }
+  if (held.file.startsWith('data:image/jpeg'))
+    writeFileSync('visuals/' + s.prefix + '-held.jpg', Buffer.from(held.file.split(',')[1], 'base64'))
   if (mobile) {
     await t.page.setViewportSize({ width: 844, height: 390 })
     await t.page.waitForTimeout(370)
