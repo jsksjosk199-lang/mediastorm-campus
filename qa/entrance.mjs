@@ -172,7 +172,12 @@ await s.execute(async (t) => {
       decoded.naturalHeight,
     ]
   })
-  assert.ok(Math.abs(pic.lens - 39.79) < 0.2, JSON.stringify(pic))
+  // At the front mark a full-frame 36 mm negative covers 6.711 m of
+  // curtain, 8.05 m away, regardless of the shape of the viewfinder.
+  const distance = await g(() => game.camera.position.z + 23.476)
+  assert.ok(Math.abs(distance - 8.05) < 0.001, 'the camera must stay on its front mark')
+  const fieldWidth = (36 * distance) / pic.lens
+  assert.ok(Math.abs(fieldWidth - 6.711) < 0.001, JSON.stringify({ pic, distance, fieldWidth }))
   assert.equal(pic.entrance, '#four-21A149')
   assert.equal(pic.area, 8)
   assert.equal(pic.role, 1)
