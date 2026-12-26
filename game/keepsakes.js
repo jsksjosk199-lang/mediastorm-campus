@@ -1,80 +1,13 @@
 import { T, V, PI, TAU, canvas, texture, txt, cn, en } from './kit.js'
 import { porcelain, white, steel, aluminium, black, graphite, oak } from './materials.js'
+import { pocketWall } from './pocket-phones.js'
+import { wallX, wallZ } from './archive-wall.js'
 import { $, kicker, btn, tool } from './hud.js'
 
 const H = PI / 2,
   gilt = 0xcaa569,
   navy = 0x182942
-const origin = { x: -9.534, z: -12.205 }
-function phone(b, x, y, kind, m, shade) {
-  const w = (m === 0 ? 0.074 : m === 1 ? 0.082 : 0.089) * 1.1,
-    h = w * (1.72 + kind * 0.029)
-  b.at(
-    x,
-    y,
-    0.087,
-    0,
-    () => {
-      const rim = m === 1 ? 0xc5c0b4 : steel
-      b.round(0, h * 0.5, 0, w, h, 0.014, rim)
-      b.gloss(() => b.round(0, h * 0.5, 0.006, w - 0.004, h - 0.005, 0.009, shade))
-      const light = shade > 0x886666
-      if (!m) {
-        b.box(0, 0.02, 0.012, w - 0.003, 0.029, 0.004, 0x191a1d)
-        b.cyl(-0.025, h - 0.019, 0.014, 0.013, 0.011, 0.013, steel, 0, H)
-        b.cyl(-0.025, h - 0.019, 0.021, 0.008, 0.004, 0.008, black, 0, H)
-      } else if (m === 1) {
-        for (let s of [-1, 1])
-          b.box(
-            0,
-            h * 0.5 + s * (h * 0.5 - 0.017),
-            0.013,
-            w - 0.008,
-            0.0015,
-            0.001,
-            light ? 0x979796 : 0xa8aba9,
-          )
-        b.cyl(-0.025, h - 0.01, 0.013, 0.016, 0.009, 0.016, graphite, 0, H)
-        b.cyl(-0.025, h - 0.01, 0.018, 0.01, 0.004, 0.01, 0x172133, 0, H)
-        b.cyl(-0.009, h - 0.01, 0.015, 0.005, 0.005, 0.005, white, 0, H)
-      } else {
-        b.round(-0.017, h - 0.03, 0.016, 0.049, 0.048, 0.011, light ? 0xb7b0a6 : 0x32363a)
-        for (let k = 0; k < 3; k++) {
-          const X = k === 2 ? -0.009 : -0.028,
-            Y = h - (k === 2 ? 0.03 : 0.019 + k * 0.021)
-          b.cyl(X, Y, 0.025, 0.02, 0.012, 0.02, steel, 0, H)
-          b.cyl(X, Y, 0.032, 0.016, 0.004, 0.016, black, 0, H)
-          b.cyl(X, Y, 0.035, 0.012, 0.002, 0.012, 0x152230, 0, H)
-          b.cyl(X - 0.002, Y + 0.003, 0.037, 0.003, 0.002, 0.003, white, 0, H)
-        }
-      }
-      b.box(w * 0.491, h * 0.663, 0.001, 0.004, 0.026, 0.004, steel)
-      b.box(0, h * 0.456, 0.012, 0.019, 0.004, 0.001, light ? steel : 0xa1a09d)
-      b.box(0, h * 0.481, 0.012, 0.004, 0.005, 0.001, light ? steel : 0xa1a09d)
-    },
-    1,
-    -0.149,
-  )
-}
-function phoneRack(b, x, y, width, k) {
-  b.at(x, y, 0.021, 0, () => {
-    b.box(0, 0.132, 0, width, 0.291, 0.022, k === 1 ? 0xb1b4b3 : 0xc2c4c4)
-    b.box(0, 0.002, 0.067, width + 0.016, 0.02, 0.147, steel)
-    b.cyl(0, 0.017, 0.137, 0.021, width + 0.019, 0.021, aluminium, 0, 0, H)
-    for (let s of [-1, 1]) {
-      b.rod((width * 0.5 - 0.047) * s, 0.265, 0.001, (width * 0.5 + 0.058) * s, 0.265, 0.001, 0.008, steel)
-      b.cyl((width * 0.5 - 0.028) * s, 0.266, 0.012, 0.027, 0.023, 0.027, steel, 0, H)
-    }
-    const palette = [
-      [0xe1e0db, 0x151718, 0x191c1f, 0x21252a, 0x4b4d52, 0xe4e4df, 0xebb6b5],
-      [0xe3c492, 0xcdcecb, 0x44a6d2, 0xccaf85, 0x72757b, 0x1d2021, 0xc6dd8c, 0xded2c8],
-      [0x0d0d0e, 0x252b2e, 0xedece2, 0xdcd2bd, 0x916c5c, 0xa1ced1, 0xe2e1dd, 0xb291bf],
-    ][k]
-    palette.forEach((v, i) =>
-      phone(b, ((i + 0.5 - palette.length * 0.5) * (width - 0.098)) / palette.length, 0.014, i, k, v),
-    )
-  })
-}
+const origin = { x: wallX, z: wallZ }
 function chroma(g, w, h, i) {
   // Three original prints stand in until the player chooses photographs.
   const colors = [
@@ -196,18 +129,12 @@ export function keepsakes(W, b) {
     b.box(0, 1.896, -0.049, 2.974, 3.789, 0.122, 0xe6e6e3)
     b.lit(0, 2.417, 0.087, 2.819, 0.031, 0.04, 0xfffcf2)
     b.box(0, 2.456, 0.071, 2.931, 0.067, 0.16, aluminium)
-    for (let i = 0; i < 3; i++) {
-      phoneRack(b, -0.778, 1.823 - i * 0.538, 1.114, i)
-      phoneRack(b, 0.716, 1.823 - i * 0.538, 1.101, 2 - i)
-      prints.push(print(b, (i - 1) * 0.887, i))
-    }
-    b.text(0, 2.272, 0.024, 1.189, 0.066, 0, 'CAMERAS     /     IN OUR POCKETS', '#51555b', null, {
-      res: 483,
-    })
+    pocketWall(b)
+    for (let i = 0; i < 3; i++) prints.push(print(b, (i - 1) * 0.887, i))
     b.shade(0, 0.122, 2.812, 0.646, 0.019)
   })
   W.space.wall(origin.x - 0.054, origin.z, 0.304, 2.961, 3.782)
-  b.at(-10.151, 0, -13.517, 0.109, () => {
+  b.at(-10.151, 0, -14.474, 0.109, () => {
     for (let j = 0; j < 5; j++) {
       b.box(0, 0.308, 0.033 * j, 0.482, 0.597, 0.031, gilt, 0, -0.081)
       b.box(0, 0.308, 0.033 * j + 0.019, 0.436, 0.556, 0.011, navy, 0, -0.081)
@@ -219,7 +146,7 @@ export function keepsakes(W, b) {
     b.box(0.061, 0.599, 0.12, 0.271, 0.067, 0.111, 0xb83331, 0, 0, -0.137)
     b.box(0.182, 0.468, 0.166, 0.07, 0.265, 0.024, 0xaf3124, 0.056, 0, -0.18)
   })
-  b.at(-10.497, 0, -13.222, -0.162, () => {
+  b.at(-10.497, 0, -14.179, -0.162, () => {
     // A pile of orange fabric props and a visitors' note.
     b.shade(0, 0, 1.122, 1.21)
     b.ball(0, 0.223, 0, 0.532, 0.452, 0.51, 0xe6792d)
@@ -252,7 +179,7 @@ export function keepsakes(W, b) {
       { rx: -0.217, res: 208, basic: false },
     )
   })
-  W.space.add(-10.438, -13.34, 0.81, 0.575, 0.764)
+  W.space.add(-10.438, -14.297, 0.885, 0.827, 0.842)
   W.updatePrints = (G) => {
     const { x, y, z } = G.camera.position
     if (x < -23 || z < -19 || z > 0 || y > 5) return

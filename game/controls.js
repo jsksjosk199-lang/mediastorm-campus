@@ -288,6 +288,10 @@ export class Controls {
       if (G.mode === 'tourIndex' && ['KeyI', 'KeyT'].includes(code)) act = 'close'
       if (G.mode === 'stops') {
         if (G.breakShot && !G.p.settings.reduce && code === 'KeyV') act = 'rerack'
+        if (G.focus?.handset !== undefined) {
+          if (code === 'KeyV') act = 'shelf:' + ((G.focus.handset + 1) % 8)
+          if (/^(?:Digit|Numpad)[1-7]$/.test(code)) act = 'shelf:' + code.at(-1)
+        }
         if (code === 'KeyI') act = 'tourIndex'
         if (['ArrowRight', 'KeyD'].includes(code)) act = 'stopNext'
         if (['ArrowLeft', 'KeyA'].includes(code)) act = 'stopPrev'

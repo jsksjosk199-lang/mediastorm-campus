@@ -1,4 +1,5 @@
 import { playAtTable } from './table-match.js'
+import { inspector, shelfStrip, browsePhone } from './phone-view.js'
 import { breakShot } from './opening-shot.js'
 import { clamp, dist } from './kit.js'
 import { roles, people, places, spots, reels, briefs } from './data.js'
@@ -396,17 +397,19 @@ export const Menus = {
           order
         ]
       : card.tip
-    this.focus = {
-      x: s.x,
-      y: (s.y || 0) + (s.eye ?? 1.61),
-      z: s.z,
-      pitch: s.pitch,
-      yaw: s.yaw,
-      fov: s.fov,
-      rise: s.rise,
-      phonePan: card.phonePan,
-      compare,
-    }
+    this.focus = card.phones
+      ? inspector(s)
+      : {
+          x: s.x,
+          y: (s.y || 0) + (s.eye ?? 1.61),
+          z: s.z,
+          pitch: s.pitch,
+          yaw: s.yaw,
+          fov: s.fov,
+          rise: s.rise,
+          phonePan: card.phonePan,
+          compare,
+        }
     for (const d of this.world.doors) d.sync(s.x, s.z, s.y || 0, 0, true)
     const link = archive[card.source]
     const desc = link
@@ -415,8 +418,8 @@ export const Menus = {
     const el = $('overlay')
     el.className = 'stopsback'
     el.hidden = false
-    el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : card.rack ? ' withRack' : ''}">${kicker('focus', marker)}${toggles}${card.rack && !this.p.settings.reduce ? btn('rerack', '换一杆', 'rackNext', 'refresh', 'V') : ''}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
-  <footer><div><h2>${card.name}</h2><p>${hint}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
+    el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : card.rack ? ' withRack' : card.phones ? ' caseHead' : ''}">${kicker('focus', marker)}${toggles}${card.rack && !this.p.settings.reduce ? btn('rerack', '换一杆', 'rackNext', 'refresh', 'V') : ''}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
+  ${card.phones ? shelfStrip() : ''}<footer><div><h2>${card.name}</h2><p>${hint}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
     this.cameraPose(0, true)
   },
   cycleView(delta) {
@@ -463,7 +466,9 @@ export const Menus = {
     if (this.mode !== 'stops') return
     const card = stops[this.stopNo],
       rackView = this.breakShot?.camera() || this.tableMatch?.entrance?.camera(),
-      v = rackView ? { ...rackView, y: card.view.y, eye: rackView.y - card.view.y } : card.view
+      v = rackView
+        ? { ...rackView, y: card.view.y, eye: rackView.y - card.view.y }
+        : this.focus?.view || card.view
     const compare = this.focus?.compare
     const hold = this.tableMatch?.entrance?.exposure()
     this.stepIn(true, v)
@@ -597,6 +602,9 @@ export const Menus = {
         break
       case 'compareMode':
         this.stop(this.stopNo, !this.focus?.compare)
+        break
+      case 'shelf':
+        browsePhone(this, stops[this.stopNo], n, $('overlay'))
         break
       case 'rerack':
         if (this.breakShot && !this.p.settings.reduce) {

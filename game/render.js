@@ -617,6 +617,7 @@ export class Stage {
     this.world.curtains?.update(this, dt)
     this.relay?.update(dt)
     this.editShot?.update(dt)
+    if (this.focus?.advance?.(dt)) this.redraw = true
     this.breakShot?.step()
     this.tableMatch?.entrance?.step()
     if (this.mode === 'rest') this.restTick()
@@ -723,7 +724,7 @@ export class Stage {
       pitch = special.pitch
       fov = special.fov ?? fov
       roll = special.roll || 0
-      if (this.glass && this.mode === 'stops') {
+      if ((this.glass || special.handset !== undefined) && this.mode === 'stops') {
         // Match the vertical extent of the centered 16:9 frame even on a phone.
         fov = (360 / PI) * Math.atan(Math.tan((fov * PI) / 360) * Math.max(1, 16 / 9 / this.camera.aspect))
       } else if (small && this.mode === 'stops' && special !== rackView) {
