@@ -2,6 +2,7 @@
 // The MP3 bank contains short, independently edited Sound effects.
 import bank from './art/foley.json'
 import { inside } from './space.js'
+import { CompanionSteps } from './companion-steps.js'
 
 const ramps = new WeakMap()
 const clip = (x, low = 0, high = 1) => Math.min(high, Math.max(low, x))
@@ -32,6 +33,7 @@ export class LocationSound {
     this.lastHorn = -60
     this.lastHit = -1
     this.lastStep = 0
+    this.companion = new CompanionSteps()
     this.started = false
     this.blocked = false
     this.disabled = false
@@ -64,6 +66,7 @@ export class LocationSound {
     return this.enabled
   }
   hush() {
+    this.companion.reset()
     if (!this.ctx || !this.gate) return
     const ctx = this.ctx
     this.cut = true
@@ -227,6 +230,7 @@ export class LocationSound {
     const quiet = !d && !editing && !['play', 'photo', 'deskChat', 'chat', 'desk'].includes(g.mode)
     set(this.gate.gain, muted ? 0 : quiet ? 0.311 : 0.696, this.ctx.currentTime, muted ? 0.015 : 0.089)
     this.cycle++
+    if (muted || d || editing || g.mode !== 'play' || g.flight || g.trip) this.companion.reset()
     if (!muted) {
       if (d) this.road(d)
       else if (g.mode === 'desk') {
@@ -347,6 +351,8 @@ export class LocationSound {
       }
       this.jumping = g.jump > 0.04
       this.lastStep = step
+      const shoe = this.companion.advance(g.buddy, state, g.camera.rotation.y)
+      if (shoe) this.play(shoe.name, shoe.volume, shoe.rate, shoe.pan)
     }
   }
 }

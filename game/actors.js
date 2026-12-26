@@ -1,6 +1,6 @@
 import { GroundFrame } from './footing.js'
 import { followThrough } from './follow-through.js'
-import { stepCycle } from './stride.js'
+import { stepCycle, runAmount } from './stride.js'
 import { expression } from './expression.js'
 import { T, V, PI, lerp, clamp, blob } from './kit.js'
 import { finishSkin } from './surface.js'
@@ -66,7 +66,7 @@ export function* dressActor(actor) {
     const beat = onStairs ? contact.dir * (contact.phase + 1) * PI : gait
     const cycle = (lag = 0) => lerp(Math.sin(gait - lag), Math.sin(beat - lag), onStairs)
     const walk = clamp(speed / (1.55 - 0.64 * onStairs), 0, 1),
-      run = clamp((speed - 2.64) / 2.5, 0, 1)
+      run = runAmount(speed)
     const wave = opts.wave || 0,
       air = opts.air || 0,
       sit = opts.sit || 0

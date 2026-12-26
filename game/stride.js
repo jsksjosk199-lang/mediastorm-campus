@@ -38,6 +38,12 @@ export function soleShape(m, a, first) {
   a.treads = [...bands.values()]
   a.profile = { 1: new Float32Array(hull[1]), '-1': new Float32Array(hull[-1]) }
 }
+export function runAmount(speed) {
+  return clamp((speed - 2.64) / 2.5, 0, 1)
+}
+export function contactHalf(run) {
+  return PI * 0.5 - run * 0.551
+}
 export function radiansPerMetre(speed) {
   return speed > 3.82 ? 3.873 : 4.738
 }
@@ -278,7 +284,7 @@ export function stepCycle(b, a, feet, gait, speed, lead, run, clearance, weight,
   const brace = ground?.brace || 0
   const side = ground?.side || 0
   const factor = radiansPerMetre(speed) * a.tall
-  const half = PI * 0.5 - run * 0.551
+  const half = contactHalf(run)
   const length = half / factor
   let ceiling = 1.1,
     rise = 0
