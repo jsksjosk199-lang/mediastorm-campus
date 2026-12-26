@@ -1,0 +1,207 @@
+/* The initial page knows only the loading screen, recovery actions and
+   preview. Verified full UI rules replace this stylesheet at startup. */
+:root {
+  color-scheme: dark;
+  --font: 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif;
+  --num: Bahnschrift, Arial, sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: #141e24;
+  color: #fffbf0;
+  font: 14px var(--font);
+  overflow: hidden;
+  margin: 0;
+}
+#game,
+#ui,
+[hidden] {
+  display: none !important;
+}
+button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+}
+#boot {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100vh;
+  height: 100dvh;
+  --gutter: clamp(22px, 5vw, 96px);
+  padding: clamp(23px, 6vh, 72px) var(--gutter);
+  gap: 12px;
+  background: #141d22 center/cover no-repeat;
+}
+#boot:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(0deg, #0b131af2, #0d141a9a 16%, transparent 48%),
+    linear-gradient(90deg, #0c151bc9, transparent 69%);
+}
+.bootrow,
+.bootMark {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.bootMark {
+  font: 650 13px var(--num);
+  letter-spacing: 0.19em;
+  color: white;
+}
+.bootMark i {
+  height: 11px;
+  width: 11px;
+  background: #ff7846;
+  border-radius: 50%;
+  box-shadow: 0 1px 13px #fe864a87;
+}
+.bootrow small {
+  font-size: 12px;
+  color: #fffe;
+}
+.sceneIntro {
+  width: max-content;
+  max-width: 100%;
+  margin-top: auto;
+  margin-bottom: max(4.6vh, 24px);
+}
+.sceneIntro b {
+  display: block;
+  font-size: clamp(17px, 1.78vw, 35px);
+  letter-spacing: 0.09em;
+}
+#boot strong {
+  display: block;
+  font-size: clamp(64px, 9.1vw, 176px);
+  letter-spacing: 0.035em;
+  line-height: 1.24;
+  margin-left: -0.035em;
+  font-weight: 900;
+  text-shadow: 0 0.02em 0.34em #1c15102a;
+}
+.sceneIntro small {
+  display: block;
+  font-size: clamp(13px, 1.13vw, 22px);
+  margin-top: clamp(6px, 1.2vw, 19px);
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+}
+#load {
+  color: #e5e8e8;
+  max-width: 72%;
+  line-height: 1.8;
+  text-align: left;
+}
+.loader {
+  position: relative;
+  background: #ffffff2e;
+  height: 4px;
+  width: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border-radius: 9px;
+}
+.loader:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #ff955e;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0.035));
+  transition: transform 0.32s;
+}
+.bootGuide {
+  color: #fff9ec;
+  font-size: 14px;
+}
+.bootGuide i {
+  font-style: normal;
+}
+.touchGuide {
+  display: none;
+}
+@media (orientation: portrait) {
+  #boot {
+    background-position: 58% center;
+  }
+  #boot::before {
+    background: linear-gradient(0deg, #0e171af5 1%, #0e161985 28%, transparent 61%, #0c151b78);
+  }
+  .bootrow small,
+  .bootMark {
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+  }
+  .readyline {
+    flex-direction: column-reverse;
+    gap: 13px;
+    align-items: flex-start;
+  }
+  .sceneIntro {
+    margin-bottom: clamp(14px, 4.2vh, 38px);
+  }
+  #load {
+    max-width: 100%;
+    font-size: 12px;
+  }
+  .bootGuide {
+    font-size: 12px;
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .desktopGuide {
+    display: none;
+  }
+  .touchGuide {
+    display: inline;
+  }
+}
+@media (max-height: 449px) {
+  .sceneIntro {
+    margin-bottom: 8px;
+  }
+  #load,
+  .bootGuide {
+    font-size: 12px;
+  }
+  #boot strong {
+    font-size: 50px;
+  }
+  .sceneIntro small {
+    margin-top: 2px;
+    font-size: 12px;
+  }
+}
+@media (max-height: 370px) and (orientation: landscape) {
+  .bootGuide {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  .bootMark {
+    font-size: 9px;
+    letter-spacing: 0.045em;
+    gap: 6px;
+  }
+  .bootrow small {
+    font-size: 9px;
+  }
+}

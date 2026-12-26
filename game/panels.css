@@ -1101,3 +1101,63 @@ input[type='range']::-moz-range-thumb {
     background-color: #c449392b;
   }
 }
+
+/* Optional angles at stop 07. Keep all three shortcuts above the action bar. */
+.station .truckStops {
+  position: absolute;
+  top: calc(var(--pad) + 63px);
+  left: var(--pad);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  gap: 3px;
+  background: #111c23db;
+  border: var(--line);
+  border-radius: 11px;
+  backdrop-filter: blur(10px);
+}
+.station .truckStops button {
+  min-width: 61px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font: 600 14px var(--font);
+  color: #f3f6f8;
+}
+.station .truckStops button:is(:hover, :focus-visible) {
+  background: #cbd5db3d;
+}
+.station .truckStops button[aria-pressed='true'] {
+  color: #211911;
+  background: #ffb07a;
+}
+@media (min-width: 944px) {
+  .station .truckStops {
+    top: var(--pad);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+@media (orientation: portrait) and (max-width: 715px) {
+  .station .truckStops {
+    top: calc(var(--pad) + 55px);
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .station .truckStops button {
+    min-width: 73px;
+    min-height: 44px;
+  }
+}
+@media (max-height: 405px) and (orientation: landscape) {
+  .station .truckStops {
+    padding: 2px;
+    top: calc(var(--pad) + 49px);
+  }
+  .station .truckStops button {
+    min-width: 51px;
+    min-height: 34px;
+    font-size: 13px;
+    padding: 0 8px;
+  }
+}

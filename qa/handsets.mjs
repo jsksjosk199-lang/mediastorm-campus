@@ -20,7 +20,27 @@ await new Session({ url: base + '?manual#spot-29' }).execute(async (t) => {
       ]
     })
   const snap = async (name) => {
-    const s = await t.eval(() => game.el.toDataURL('image/jpeg', 0.989))
+    // The renderer discards the drawing buffer after composition. Read
+    // the pixels on the same turn as the draw, just like the actual shutter.
+    const s = await t.eval(() => {
+      game.draw(0)
+      const probe = document.createElement('canvas')
+      probe.width = 96
+      probe.height = 54
+      const context = probe.getContext('2d')
+      context.drawImage(game.el, 0, 0, 96, 54)
+      const data = context.getImageData(0, 0, 96, 54).data
+      let low = 255,
+        high = 0
+      for (let j = 0; j < data.length; j += 4) {
+        const y = 0.2126 * data[j] + 0.7152 * data[j + 1] + 0.0722 * data[j + 2]
+        low = Math.min(low, y)
+        high = Math.max(high, y)
+      }
+      if (high - low < 48) throw Error('Missing handset frame')
+      return game.el.toDataURL('image/jpeg', 0.989)
+    })
+    assert.ok(s.length > 15000, 'blank handset capture ' + name)
     fs.writeFileSync('visuals/' + t.prefix + '-' + name + '.jpg', Buffer.from(s.split(',')[1], 'base64'))
   }
   const active = () =>
@@ -92,7 +112,73 @@ await new Session({ url: base + '?manual#spot-29' }).execute(async (t) => {
   assert.deepEqual(await active(), ['stops', 28, 2, 'shelf:2'])
   await choose(0)
   assert.deepEqual(await pose(), home)
+  const lookAt = async () => {
+    if (touch) await tap('shelf:8')
+    else await t.hit('g')
+  }
+  const motion = () =>
+    t.eval(() => {
+      game.draw(0)
+      const o = game.staff.find((v) => v.id === 'gao')
+      const light = game.world.shelfLight
+      return {
+        index: game.focus?.handset,
+        guide: game.focus?.guide,
+        mark: game.focus?.stroke?.at.toArray(),
+        patch: light.patch.visible,
+        shade: light.uniforms.hasGuide.value,
+        pad: light.uniforms.guideTip.value.toArray(),
+        visible: o.actor.group.visible,
+        walking: [o.x, o.z, o.angle],
+        where: o.actor.group.position.toArray(),
+        order: o.actor.b.head.rotation.order,
+        action: document.querySelector('.shelfPoint')?.getAttribute('aria-pressed'),
+      }
+    })
+  const start = await motion()
+  await lookAt()
+  await t.tick(0.92)
+  const angle = await pose()
+  for (const n of [1, 7, 3, 4, 6, 5, 2]) {
+    if (n !== 1) await choose(n)
+    const m = await motion()
+    assert.equal(n, m.index)
+    assert.ok(m.guide && m.visible && m.patch && m.shade && m.action === 'true')
+    assert.ok(Math.max(...m.pad.map((v, i) => Math.abs(v - m.mark[i]))) < 0.0002)
+    assert.deepEqual(m.walking.slice(0, 2), start.walking.slice(0, 2), 'street route changed')
+    assert.deepEqual(await pose(), angle, 'a change of handset moved the guide camera')
+    if ([1, 4, 7].includes(n)) {
+      await t.shot('point-' + n)
+      await snap('pad-' + n)
+    }
+  }
+  await tap('shelf:6')
+  await t.tick(0.148)
+  await tap('shelf:1')
+  await t.tick(0.117)
+  await lookAt()
+  await t.tick(0.9)
+  const after = await motion()
+  assert.ok(!after.guide && !after.patch && !after.shade && after.action === 'false')
+  assert.equal(after.order, start.order)
+  assert.ok(Math.abs(after.where[0] - after.walking[0]) < 0.005)
+  assert.equal(after.index, 1)
+  await choose(0)
+  assert.deepEqual(await pose(), home)
   await t.eval(() => (game.p.settings.reduce = true))
+  await lookAt()
+  const firstPoint = await motion()
+  assert.equal(firstPoint.index, 1)
+  assert.ok(firstPoint.guide && firstPoint.shade && firstPoint.mark)
+  const instantPoint = await pose()
+  await t.tick(0.51)
+  const steady = await motion()
+  assert.deepEqual(firstPoint.pad, steady.pad)
+  assert.deepEqual(await pose(), instantPoint)
+  await tap('shelf:0')
+  assert.equal((await motion()).shade, false)
+  assert.deepEqual(await pose(), home)
+
   await tap('shelf:7')
   const instant = await pose()
   await t.tick(0.83)

@@ -167,7 +167,11 @@ async function play() {
   if (cursor !== bytes.byteLength) throw Error('Incomplete game')
   if (bytes.byteLength !== manifest.decoded || (await digest(bytes)) !== manifest.hash)
     throw Error('Wrong game build')
-  const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  const decoder = new TextDecoder('utf-8', { fatal: true })
+  const themeStart = bytes.length - manifest.themeLength
+  if (themeStart <= 0 || manifest.themeLength < 1000) throw Error('Missing stylesheet')
+  const text = decoder.decode(bytes.subarray(0, themeStart))
+  const theme = decoder.decode(bytes.subarray(themeStart))
   const first = text.indexOf('\n'),
     second = text.indexOf('\n', first + 1)
   if (first < 1 || second < first + 2) throw Error('No footage')
@@ -177,6 +181,7 @@ async function play() {
   if (tour.decode) await tour.decode()
   saved.fill(null)
   trimParts().catch(() => {})
+  document.getElementById('foyer').textContent = theme
   tools.remove()
   hint.hidden = false
   boot.removeAttribute('data-phase')
@@ -220,6 +225,87 @@ async function begin() {
     solo()
   }
 }
+// Three camera positions from one playable lap. A hash changes the
+// starting composition only. The game handles walking and saves on entry.
+function viewPickup() {
+  const poses = [
+    ['#spot-7', '车头', '红色小圆镜在右侧。沿这一边走，可以绕到车尾。'],
+    ['#pickup-side', '车侧', '侧窗里透出前厅。走近看看车门和轮胎。'],
+    ['#pickup-rear', '车尾', '车尾正对黄墙，玻璃电梯在画面右侧。'],
+  ]
+  const opening = poses.findIndex((a) => a[0] === location.hash)
+  if (opening < 0) return
+  const films = __PICKUP_VIEWS__
+  const intro = boot.querySelector('.sceneIntro')
+  const tray = document.createElement('div')
+  tray.className = 'pickupBoard'
+  intro.before(tray)
+  const holder = document.createElement('figure')
+  const img = document.createElement('img')
+  img.alt = '银色展车'
+  img.width = 960
+  img.height = 540
+  img.draggable = false
+  const badge = document.createElement('figcaption')
+  badge.textContent = '实机预览'
+  holder.append(img, badge)
+  tray.append(holder, intro)
+  intro.querySelector('b').textContent = '开机日　／　5 号楼'
+  intro.querySelector('strong').textContent = '银色皮卡'
+  const labels = document.createElement('nav')
+  labels.setAttribute('aria-label', '切换展车机位')
+  const note = document.createElement('p')
+  note.className = 'pickupNext'
+  note.textContent = '载入后从选中的机位开始。'
+  subtitle.after(labels, note)
+  const buttons = poses.map((v, k) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = v[1]
+    b.addEventListener('click', () => select(k, true))
+    b.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+      e.preventDefault()
+      const next = (k + (e.key === 'ArrowRight' ? 1 : 2)) % 3
+      buttons[next].focus()
+      select(next, true)
+    })
+    labels.appendChild(b)
+    return b
+  })
+  function select(index, update) {
+    const [hash, desc, tip] = poses[index]
+    if (boot.classList.contains('ready')) return
+    if (update && hash !== location.hash) {
+      const next = new URL(location.href)
+      next.hash = hash
+      history.replaceState(history.state, '', next)
+      route.hash = hash
+      fallback.href = route.href
+    }
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
+    img.alt = '5 号楼银色皮卡 · ' + desc + '实机预览'
+    img.src = 'data:image/webp;base64,' + films[index]
+    subtitle.textContent = tip
+    boot.dataset.pickup = String(index)
+  }
+  select(opening, false)
+  const hints = hint.querySelectorAll('i')
+  hints[0].textContent = '点选机位　　E 走进去'
+  hints[1].textContent = '选好机位，再点「走进去」'
+  boot.style.backgroundImage = 'none'
+  boot.classList.add('pickupView')
+  // If another link in this document takes over, never keep a stale view.
+  window.addEventListener('hashchange', () => {
+    if (!boot.isConnected) return
+    const k = poses.findIndex((a) => a[0] === location.hash)
+    if (k < 0) return
+    route.hash = location.hash
+    fallback.href = route.href
+    select(k, false)
+  })
+}
+
 if (
   !window.isSecureContext ||
   !window.crypto?.subtle ||
@@ -298,6 +384,7 @@ if (
     a.textContent = invitation[1]
     b.textContent = invitation[2]
   }
+  viewPickup()
   retry.onclick = begin
   begin()
 }

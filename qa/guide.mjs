@@ -93,6 +93,13 @@ try {
         .evaluate((a) => a.href),
       new URL(gameRoot + '#desk', base).href,
     )
+    const transfer = await page.locator('#handover a').evaluateAll((links) => links.map((a) => a.href))
+    assert.deepEqual(
+      transfer,
+      ['#relay', '#spot-29', '#spot-7', '#pickup-side', '#pickup-rear'].map(
+        (hash) => new URL(gameRoot + hash, base).href,
+      ),
+    )
     const friends = await page.locator('#workmates a').evaluateAll((items) => items.map((a) => a.href))
     assert.deepEqual(
       friends,
@@ -143,6 +150,9 @@ try {
       assert.equal(bounds.cols, width <= 705 ? 2 : width <= 1080 ? 3 : 4)
       if (height >= 540) assert.ok(bounds.cta < height, JSON.stringify(bounds))
       await page.locator('header a[href="#how"]').click()
+      await page.locator('#handover summary').click()
+      assert.ok(await page.locator('#handover').evaluate((n) => n.open))
+      await page.locator('#handover summary').click()
       await page.locator('#locations summary').click()
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
       await page.locator('#locations summary').click()

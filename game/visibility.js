@@ -26,6 +26,7 @@ export function castVisibility(g) {
     const house = g.unit?.house
     const active =
       g.mode === 'meeting' ||
+      (g.focus?.stroke && person.id === 'gao') ||
       g.stretch?.members.includes(person) ||
       g.stretch?.guests.includes(person) ||
       g.stroll?.guest === person ||

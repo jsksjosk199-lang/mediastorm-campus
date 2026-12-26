@@ -384,3 +384,194 @@
     display: none;
   }
 }
+
+.station .shelfStrip {
+  width: min(524px, calc(100vw - 2 * var(--pad)));
+}
+.station .shelfStrip .shelfPoint {
+  flex: 1.83;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #ffda78;
+}
+.station .shelfStrip .shelfPoint[aria-pressed='true'] {
+  background: #e1ecf4;
+  color: #13212c;
+}
+@media (max-width: 1050px) {
+  .station .shelfPoint kbd {
+    display: none;
+  }
+}
+@media (max-width: 403px) {
+  .station .shelfStrip .shelfPoint {
+    font-size: 11px;
+    flex: 1.45;
+  }
+  .station .shelfStrip button i {
+    max-width: 12px;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .station .shelfStrip {
+    width: min(400px, 57vw);
+  }
+  .station .shelfPoint kbd {
+    display: none;
+  }
+}
+
+/* Only these two stops contain a guide. Keep the source link and both
+   actions reachable without covering the subject or the address buttons. */
+.station .exhibitLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.station .exhibitLine small {
+  margin: 0 4px 0 0;
+}
+.exhibitLine button,
+.lineOptions button {
+  border-radius: 9px;
+  border: 1px solid #dbe8f133;
+  min-height: 34px;
+  padding: 5px 10px;
+  background: #d8ecff0e;
+  color: #e6f2fc;
+  font-size: 13px;
+  font-weight: 560;
+}
+.exhibitLine button:hover,
+.lineOptions button:hover {
+  background: #d8ecff2b;
+}
+.exhibitLine button:focus-visible,
+.lineOptions button:focus-visible {
+  outline: 3px solid #ffdf73;
+  outline-offset: 2px;
+}
+.exhibitLine .sayLine[aria-pressed='true'],
+dialog.guideSound .lineOptions button.tryLine,
+dialog.guideSound .lineOptions button.tryLine:is(:hover, :focus, :active) {
+  background: #ffdc84;
+  color: #25201a;
+}
+.chooseLine[data-recorded='true']::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8ce7bc;
+  vertical-align: 1px;
+  margin-right: 4px;
+}
+.srLine {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+}
+dialog.guideSound {
+  margin: auto;
+  position: fixed;
+  inset: 0;
+  color: #f4f6f5;
+  background: #17242c;
+  max-height: calc(100dvh - 25px);
+  overflow: auto;
+  width: min(470px, calc(100vw - 30px));
+  padding: 24px;
+  border-radius: 20px;
+  border: 1px solid #aac8d447;
+  box-shadow: 0 24px 68px #01060b69;
+}
+.guideSound::backdrop {
+  background: #08131db3;
+  backdrop-filter: blur(5px);
+}
+.guideSound h2 {
+  font-size: 22px;
+  font-weight: 650;
+  margin: 0 0 15px;
+}
+.guideSound p {
+  max-width: none;
+  margin: 9px 0;
+  line-height: 1.65;
+  color: #ecf1f2;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.guideSound .scopeLine {
+  color: #b7c5cb;
+  font-size: 13px;
+}
+.guideSound .guideState {
+  color: #ffda85;
+  border-top: 1px solid #abc1cc35;
+  padding-top: 11px;
+  font-size: 14px;
+}
+.guideSound .lineOptions {
+  margin-top: 14px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lineOptions button {
+  min-height: 44px;
+  padding: 8px 13px;
+}
+.lineOptions button:disabled {
+  opacity: 0.51;
+  cursor: default;
+}
+.guideSound .finishLine {
+  margin-left: auto;
+}
+@media (max-width: 660px) {
+  .station .exhibitLine {
+    gap: 4px;
+  }
+  .station .exhibitLine small {
+    font-size: 11px;
+  }
+  .station .exhibitLine button {
+    font-size: 12px;
+    min-height: 37px;
+    padding: 4px 8px;
+  }
+  dialog.guideSound {
+    padding: 18px;
+  }
+  .lineOptions button {
+    flex: 1 0 39%;
+  }
+}
+@media (max-height: 485px) and (orientation: landscape) {
+  .station .exhibitLine {
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .station .exhibitLine button {
+    min-height: 30px;
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+  .guideSound p {
+    margin: 4px 0;
+  }
+  .guideSound .lineOptions {
+    flex-wrap: nowrap;
+  }
+  .lineOptions button {
+    flex: 1 1 auto;
+    padding: 6px;
+  }
+}

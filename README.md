@@ -4,12 +4,23 @@
 
 **[走进主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1)　·　[直接试玩](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[看原片对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[操作手册](docs/manual.md)　·　[English](#open-film-campus)**
 
+| [交一张卡，换个工种](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay) | [请老高指给你看](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) |
+| --- | --- |
+| [![实机画面，一张有场记签的 512 GB 存储卡装进透明盒，准备归还 037 号柜。](docs/pics/card-handoff.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay) | [![游戏里的器材管理员老高指向第一台手机背面的黑色下沿。](docs/pics/shelf-guide.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) |
+| 当摄影师选一个机位，按**空格**拍下。退卡、贴签、装盒，送回 037 号柜。到了 5 号楼你是剪辑师，能从三张素材里找出刚才那一张吗？ | 看第一排的七台手机。点「指一指」或按 **G**，选一台让老高讲。再点同一台看特写。按 **F** 接手相机，试着拍下弧面机背里的窗光。 |
+
+**换一段自己的讲解。** 在手机墙和皮卡旁点「听讲解」。点「换录音」选择本机文件，再点「试听」。换台手机、换个车位，就能听对应那一段。支持浏览器能解码的音频，没有录音时可用设备上的中文声音。录音只在当前标签页使用，刷新后清空。
+
+[车头](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-7)　·　[车侧](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-side)　·　[车尾](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-rear)　从同一辆皮卡的三个方向进园区。切换机位后点「走进去」，从刚才站的位置起步。把链接发给朋友，看看他会从哪一边绕车。
+
+喜欢这个项目，欢迎点个 **Star**。如果你用过架上的手机，[告诉我是哪一台](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)，也欢迎附上游戏里拍的照片。
+
 | [找阿禾去 5 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1) | [拍下眼镜里的第三块屏](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint) |
 | --- | --- |
 | [![游戏实机，阿禾和玩家在 5 号楼皮卡旁合影，窗框的倒影落在前挡风玻璃上。](docs/pics/pickup-pair.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1) | [![实机回放，三支镜头映在眼镜里，按下快门后照片回到右屏。](docs/pics/third-screen.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint) |
 | 点「走进去」，找阿禾选「一起走走」，再点「继续逛」。跑过红色连廊，停下来听听她的脚步。到了皮卡旁按 **Y** 合影，**G** 给车留位置，**V** 换姿势。 | 等监视器切到一排镜头，左右挪一下，试着把三支都拍进眼镜。按 **空格** 或点快门，再按 **V** 对照右屏的原帧。 |
 
-[原片里的人怎么站？](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=95) 要是你来拍，会把人放左边还是右边？[晒一张你的机位](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)。喜欢这个项目，欢迎点个 **Star**。
+[原片里的人怎么站？](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=95) 要是你来拍，会把人放左边还是右边？[晒一张你的机位](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)。
 
 <details>
 <summary>怎样把刚拍的照片再映回眼镜？</summary>
@@ -163,6 +174,12 @@
 
 江岸、摩天轮、外景车与夜航是游戏原创的片场。打开分享链接时，浏览器按四条运镜和剪辑参数重建镜头。链接不包含存档、相册或音频文件。发布后若光照或模型更新，重放的画面也可能改变。想留住原版请下载 MP4。
 
+## 手是怎么指准的
+
+[先看原来的陈列架](https://www.bilibili.com/video/BV18qHL6UEtJ/?t=538)。第一台下方是黑的，最后一台是粉色的，第二、三台背后的倒影会拐弯。每台机身在[清单](game/archive-wall.js)里都有自己的厚度和倾角。[机背](game/pocket-phones.js)用一组独立的表面法线处理弧度，长边和圆角接在一起时，反光也能连起来。
+
+点一台手机，[相机](game/phone-view.js)从机背取一个落点。指尖会停在这个点和镜头之间，和玻璃留出一掌的距离。[手臂](game/shelf-guide.js)把蜷起的手指和手腕一起计算，再根据肩膀、肘和手腕的位置弯曲。[反光](game/shelf-light.js)每帧跟着四个关节更新。用 `node qa/pointing.mjs` 可以在所有切换方向检查腕部角度、手和托架的距离。
+
 ## 运行源码
 
 需要 Node.js 20 或更新版本。在仓库根目录执行以下命令。
@@ -179,6 +196,7 @@ npm run build
 | 想了解的部分 | 从这里开始 |
 | --- | --- |
 | 园区和楼层 | [场景入口](game/campus.js)、[主楼](game/base.js)、[五号楼](game/crew.js)、[三号楼](game/club.js) |
+| 存储卡交接 | [场次和工种](game/turnover.js)、[取景与上屏](game/relay.js)、[卡盒与滑块](game/media-props.js) |
 | 给每件东西建模 | [材质](game/materials.js)、[批量绘制](game/kit.js)、[镜头刻度](game/primes.js)、[衣架和打样桌](game/products.js) |
 | 乒乓球 | [入场和拿拍](game/table-arrival.js)、[手指和握柄](game/rubber-grip.js)、[两边的击球姿势](game/paddle-pose.js)、[桌面反光](game/court-light.js)、[接球和慢放](game/rally.js) |
 | 3 号楼二层 | [两人同行](game/hall-walk.js)、[球台演示](game/opening-shot.js)、[伸展动作](game/stretch-pose.js)、[跟拍时间表](game/follow-take.js) |
@@ -221,7 +239,13 @@ npm run test:extended
 
 ## Open Film Campus
 
+[Pass a card from camera to edit](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay). Pick one of three angles and press **Space**. Eject, label and case the card, then return it to locker 037. At the edit desk, press **1**, **2** or **3** to find your shot. **F** saves it to the in-game album.
+
+[Visit the phone shelf](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) and press **G**. Pick one of seven handsets for Gao to point out. Choose it again for a close-up. Or start at the [front](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-7), [side](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-side) or [rear](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-rear) of the silver pickup.
+
 [Start in the courtyard](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1), click **走进去** and meet Ahe. Choose **一起走走**, then **继续逛**. Cross the red walkway together. Near the pickup, press **Y** for a portrait, **G** to place both people on a third, and **V** to wave or turn towards each other.
+
+To try the audio guide, press **L** at the shelf or pickup. The browser needs a local Chinese voice for the default lines. Choose **换录音** to load a recording, then **试听** to play it. Each item keeps a separate clip until you reload. The game never uploads your recordings.
 
 [Walk with the crew](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) in Building 3. Click **走进去** to leave the camera mark. Press **E** to sit, then **G** to walk to the gym. Step onto the mat with **E** or stay behind the camera. **G** follows the exercise with five shots, **V** switches to manual framing and **F** saves a photo. [Compare with the studio tour at 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610).
 

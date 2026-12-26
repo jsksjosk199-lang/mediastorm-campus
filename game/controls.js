@@ -287,8 +287,12 @@ export class Controls {
       }
       if (G.mode === 'tourIndex' && ['KeyI', 'KeyT'].includes(code)) act = 'close'
       if (G.mode === 'stops') {
+        if (G.exhibitGuide && code === 'KeyL') act = 'sayLine'
+        if (G.focus?.pickup !== undefined && code === 'KeyV')
+          act = 'truckView:' + ((G.focus.pickup + 1) % 3)
         if (G.breakShot && !G.p.settings.reduce && code === 'KeyV') act = 'rerack'
         if (G.focus?.handset !== undefined) {
+          if (code === 'KeyG') act = 'shelf:8'
           if (code === 'KeyV') act = 'shelf:' + ((G.focus.handset + 1) % 8)
           if (/^(?:Digit|Numpad)[1-7]$/.test(code)) act = 'shelf:' + code.at(-1)
         }

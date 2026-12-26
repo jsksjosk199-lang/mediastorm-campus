@@ -32,7 +32,12 @@ export function split(html) {
     .replace('data-src="' + all[0] + '"', 'data-src=""')
     .replace('src="' + all[1] + '"', '')
   const end = html.slice(b + 9)
-  const body = Buffer.from(all[0] + '\n' + all[1] + '\n' + app)
+  // Keep only the small loading shell on the initial response. The
+  // full stylesheet belongs to the verified stream alongside the game.
+  const theme = first.match(/<style>([\s\S]+?)<\/style>/)?.[1]
+  assert(theme && theme.length > 1000)
+  const themeLength = Buffer.byteLength(theme)
+  const body = Buffer.from(all[0] + '\n' + all[1] + '\n' + app + theme)
   // Keep the program and encoded assets in separate parts. A physics or
   // translation change should not make a returning player fetch the sky,
   // skin textures, recorded takes and every light probe all over again.
@@ -90,32 +95,43 @@ export function split(html) {
     end,
     body,
     files,
-    manifest: { length, decoded: body.length, hash: hash(body), map, plan },
+    manifest: { length, decoded: body.length, hash: hash(body), map, plan, themeLength },
   }
 }
 export async function packageOnline() {
   const source = fs.readFileSync(from, 'utf8')
   const { first, end, files, manifest } = split(source)
   const code = fs.readFileSync(path.join(here, 'entry.js'), 'utf8')
+  const webp = (name) => fs.readFileSync(path.join(here, 'preview', name + '.webp')).toString('base64')
+  const photos = ['front', 'side', 'rear'].map(webp)
+  const shellStyles = fs.readFileSync(path.join(here, 'launch.css'), 'utf8')
+  const critical = (await transform(shellStyles, { loader: 'css', minify: true })).code
   const start = await transform(code, {
     minify: true,
     target: 'es2021',
     charset: 'utf8',
     format: 'iife',
-    define: { __PARTS__: JSON.stringify(manifest) },
+    define: { __PARTS__: JSON.stringify(manifest), __PICKUP_VIEWS__: JSON.stringify(photos) },
   })
   const style = (
     await transform(fs.readFileSync(path.join(here, 'entry.css'), 'utf8'), { minify: true, loader: 'css' })
   ).code
   const html =
     first
-      .replace('</style>', '\n' + style + '</style>')
+      .replace(
+        /<style>[\s\S]*?<\/style>/,
+        () => '<style id="foyer">' + critical + '</style><style>' + style + '</style>',
+      )
+      .replace(
+        /background-image:url\(data:image\/webp;base64,[A-Za-z0-9+/=]+\)/,
+        () => 'background-image:url(data:image/webp;base64,' + webp('aerial') + ')',
+      )
       .replace('<div id="boot"', '<div data-phase="network" id="boot"') +
     '<script>' +
     start.code.replace(/<\/script/gi, '<\\/script') +
     '</script>' +
     end
-  assert(html.length < 1600000 && html.includes(manifest.hash))
+  assert(Buffer.byteLength(html) < 308000 && html.includes(manifest.hash))
   fs.mkdirSync(out, { recursive: true })
   for (const [key, bytes] of files) fs.writeFileSync(path.join(out, key), bytes)
   fs.writeFileSync(path.join(out, 'index.html'), html)

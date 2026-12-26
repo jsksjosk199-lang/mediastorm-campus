@@ -179,6 +179,17 @@ for (const en of [false, true]) {
    <small>${tr('浏览器本地运行　·　演示旁白使用创作者本人授权音色，由 AI 合成', 'Chinese game UI. English subtitles in the demo. AI narration uses the creator’s own authorized voice.')}</small>
   </div>
  </section>
+ <details id="handover">
+  <summary>${icon('camera')}${tr('一张卡换个工种','Pass the card')}<span>${tr('037 号柜、旧手机和皮卡','Locker 037, phones and pickup')}</span></summary>
+  <p>${tr('<b>交卡</b>　摄影师选机位，按空格拍照。拖动滑块或按 E 退卡、贴签、装盒，扫码后还到 037 号柜。到 5 号楼做剪辑师，找回那张照片。按 F 存相册。<br><b>指一指</b>　按 G 请老高帮忙。点上方机身或按 1 至 7，老高会指向那台。再点一次看特写。<br><b>绕车</b>　按 V 换车头、车侧或车尾。点「走进去」，从眼前的地方出发。<br><b>听讲解</b>　手机墙和皮卡旁按 L 用本机中文朗读。点「换录音」给这一件配音，点「试听」开始。刷新后清空。','<b>Hand over a shot</b>　Pick a view, press Space and remember the shot. Drag the slider or press E to eject, label and box the card. Scan it and return it to locker 037. In Building 5, find your own take as the editor. Press F to save it.<br><b>The phone shelf</b>　Press G for Gao. Tap a handset or press 1 to 7 to have him point it out. Tap it again for a close-up.<br><b>The pickup</b>　Press V to move around the truck. Choose 走进去 to start walking from that angle.<br><b>Audio guide</b>　Press L to use a local Chinese voice. Choose 换录音 to attach your own clip to the selected item. Press 试听 to listen. Reloading clears your recordings.')}</p>
+  <div class="otherPaths">
+   <a href="../#relay"><i>037</i>${tr('摄影师交卡','Pass the card')}<b>↗</b></a>
+   <a href="../#spot-29"><i>29</i>${tr('旧手机陈列架','Phone shelf')}<b>↗</b></a>
+   <a href="../#spot-7"><i>07</i>${tr('车头','Front')}<b>↗</b></a>
+   <a href="../#pickup-side"><i>V</i>${tr('车侧','Side')}<b>↗</b></a>
+   <a href="../#pickup-rear"><i>V</i>${tr('车尾','Rear')}<b>↗</b></a>
+  </div>
+ </details>
  <details id="workmates">
   <summary>${icon('camera')}${tr('给同事拍照', 'Crew portraits')}<span>${tr('5 号楼抓拍和布光台', 'Candids and studio portraits')}</span></summary>
   <p>${tr('<b>剪辑室</b>　点「齐远」或按 D。等他发现你，按快门或空格。选「存相册并上屏」，照片就会出现在右屏。按 A 看双屏，W 看全景。手机可双指变焦。<br><b>拍倒影</b>　按 G 看眼镜。左右划动，或按 W 居中。L 开关顶灯，看到 3 / 3 按快门。<br><b>布光台</b>　从 25 位同事中挑一位，拖动主灯，试试眼镜反光随灯位移动。按 E 拍照。灯位链接只记录人物编号和拍摄设置。', '<b>The edit bay</b>　Choose 齐远 or press D. Press Space when the editor looks up. The gold save button puts the shot on his right monitor. A returns to the screens and W shows the room. Pinch to zoom.<br><b>Reflections</b>　Press G for a close-up of his glasses. Slide sideways or press W to center the shot. L switches the light. Shoot at 3 / 3.<br><b>The portrait set</b>　Pick a crew member, drag the key light and press E. A shared setup only carries the character ID and lighting and pose settings.')}</p>

@@ -39,6 +39,7 @@ import { storage, times, zone, zones, unique, projectGoal, visit, shotPlace, cap
 import { Menus } from './menus.js'
 import { Studio } from './studio.js'
 import { Pastimes } from './pastimes.js'
+import { readTruckView, switchTruck } from './vehicle-view.js'
 import { stops, comparison } from './stops.js'
 
 const waitDraw = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
@@ -128,6 +129,8 @@ export class Game extends Stage {
     this.lastSave = this.t
   }
   open(name) {
+    this.exhibitGuide?.dispose()
+    this.exhibitGuide = null
     this.stroll?.release()
     this.breakShot?.leave()
     // The lens bench is a detour from the finder. Keep the same exposure
@@ -813,6 +816,12 @@ export async function boot() {
       game.stop(+spot[1] - 1)
       game.draw(0)
     } else {
+      const truck = readTruckView(location.hash)
+      if (truck > 0) {
+        game.stop(6)
+        switchTruck(game, truck, stops[6].view)
+        game.draw(0)
+      }
       const empty = location.hash.match(/^#compare(?:-([1-3]))?$/)
       if (empty) {
         game.stop(comparison[Number(empty[1] || 1) - 1], true)

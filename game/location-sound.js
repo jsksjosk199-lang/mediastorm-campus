@@ -66,6 +66,7 @@ export class LocationSound {
     return this.enabled
   }
   hush() {
+    this.g.exhibitGuide?.stop()
     this.companion.reset()
     if (!this.ctx || !this.gate) return
     const ctx = this.ctx

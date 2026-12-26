@@ -73,6 +73,38 @@ test('each phone is a closed, consistently wound shell with finite normals and f
   for (const id of edges)
     assert.ok(edges.has((id % position.count) * position.count + Math.floor(id / position.count)))
 })
+
+test('a level window stays straight on each glass panel, including both ends of the rounded rectangle', () => {
+  const geometry = handsetGeometry()
+  const normals = geometry.getAttribute('normal')
+  const points = geometry.getAttribute('position')
+  for (const [i, p] of display.entries()) {
+    const { first, count } = geometry.userData.ranges[i]
+    const last = first + count - 1
+    const M = new T.Matrix4().makeRotationFromEuler(new T.Euler(-p.lean, p.yaw, 0, 'YXZ')).invert()
+    const panel = V().fromBufferAttribute(points, last)
+    const v = V(),
+      q = V()
+    let vertices = 0
+    for (let k = first; k <= last; k++) {
+      q.fromBufferAttribute(points, k).sub(panel).applyMatrix4(M)
+      v.fromBufferAttribute(normals, k).transformDirection(M)
+      if (Math.abs(q.z) > 1e-6) continue
+      vertices++
+      if (p.style === 'convex' || p.style === 'twoTone') {
+        assert.ok(Math.abs(v.x / v.z - 1.73 * q.x) < 0.000001)
+        assert.ok(Math.abs(v.y / v.z - 0.593 * q.y) < 0.000001)
+      } else {
+        assert.ok(
+          v.z > 0.99999999 && Math.hypot(v.x, v.y) < 1e-6,
+          'flat shell ' + p.serial + ' normal ' + k,
+        )
+      }
+    }
+    assert.ok(vertices >= (p.serial <= 7 ? 33 : 17), 'entire cover sampled ' + p.serial)
+  }
+})
+
 test('case trim, camera apertures, inscriptions and the custom enamel buffer agree in world space', () => {
   const root = new T.Group()
   const rack = new Batch(root, 'museum')
@@ -108,6 +140,7 @@ test('case trim, camera apertures, inscriptions and the custom enamel buffer agr
   assert.ok(caps.length > 0)
   assert.ok(caps.every((p) => Math.abs(p.z - (wallZ + originalSet[0].x * 0.001)) < 0.002))
   const shader = {
+    uniforms: {},
     vertexShader: T.ShaderLib.standard.vertexShader,
     fragmentShader: T.ShaderLib.standard.fragmentShader,
   }

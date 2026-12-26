@@ -1,4 +1,5 @@
 import { observe } from './work-sight.js'
+import { showCase } from './shelf-guide.js'
 import { pairProjection } from './group-frame.js'
 import { meetEyes } from './sight-line.js'
 import { prepareFoliage } from './botany.js'
@@ -724,7 +725,10 @@ export class Stage {
       pitch = special.pitch
       fov = special.fov ?? fov
       roll = special.roll || 0
-      if ((this.glass || special.handset !== undefined) && this.mode === 'stops') {
+      if (
+        (this.glass || special.handset !== undefined || special.pickup !== undefined) &&
+        this.mode === 'stops'
+      ) {
         // Match the vertical extent of the centered 16:9 frame even on a phone.
         fov = (360 / PI) * Math.atan(Math.tan((fov * PI) / 360) * Math.max(1, 16 / 9 / this.camera.aspect))
       } else if (small && this.mode === 'stops' && special !== rackView) {
@@ -1030,6 +1034,11 @@ export class Stage {
       this.stroll?.guest,
     )
     this.stroll?.drawGuest()
+    if (this.mode === 'stops' && this.focus?.stroke && this.focus?.handset !== undefined) {
+      const person = this.staff.find((o) => o.id === 'gao')
+      showCase(person.actor, this.focus.stroke, this.t, this.p.settings.reduce)
+      W.shelfLight?.update(person.actor)
+    } else W.shelfLight?.update(null)
     if (this.mode === 'groupPhoto') meetEyes(this.population.player[this.state.role], this.buddy?.actor)
     if (W.lighting && eye.x > 23 && eye.z < -8.77 && eye.z > -16.51 && h < 4.57) {
       const person = this.population.seated[12]

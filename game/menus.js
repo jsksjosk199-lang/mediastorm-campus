@@ -1,3 +1,5 @@
+import { ExhibitGuide } from './exhibit-guide.js'
+import { mountTruck, switchTruck, truckViews } from './vehicle-view.js'
 import { playAtTable } from './table-match.js'
 import { inspector, shelfStrip, browsePhone } from './phone-view.js'
 import { breakShot } from './opening-shot.js'
@@ -420,6 +422,8 @@ export const Menus = {
     el.hidden = false
     el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : card.rack ? ' withRack' : card.phones ? ' caseHead' : ''}">${kicker('focus', marker)}${toggles}${card.rack && !this.p.settings.reduce ? btn('rerack', '换一杆', 'rackNext', 'refresh', 'V') : ''}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
   ${card.phones ? shelfStrip() : ''}<footer><div><h2>${card.name}</h2><p>${hint}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
+    if (this.stopNo === 6) mountTruck(this, el, s)
+    if (this.stopNo === 6 || card.phones) this.exhibitGuide = new ExhibitGuide(this, el)
     this.cameraPose(0, true)
   },
   cycleView(delta) {
@@ -437,9 +441,11 @@ export const Menus = {
         : 'https://jsksjosk199-lang.github.io/mediastorm-campus/'
     const url =
       root +
-      (this.focus?.compare
-        ? '#compare-' + (comparison.indexOf(this.stopNo) + 1)
-        : '#spot-' + (this.stopNo + 1))
+      (this.focus?.pickup !== undefined
+        ? truckViews[this.focus.pickup].url
+        : this.focus?.compare
+          ? '#compare-' + (comparison.indexOf(this.stopNo) + 1)
+          : '#spot-' + (this.stopNo + 1))
     const prev = station.querySelector('.stopUrl')
     if (prev) {
       prev.remove()
@@ -490,7 +496,7 @@ export const Menus = {
       this.showIris()
     }
     this.cameraPose(0, true)
-    this.rememberAngle(this.stopNo)
+    if (this.stopNo !== 6 || v === card.view) this.rememberAngle(this.stopNo)
     this.photoFrame()
     this.hud.hint(
       hold
@@ -504,7 +510,7 @@ export const Menus = {
   },
   stepIn(mark = false, source = null) {
     const card = stops[this.stopNo],
-      view = source || card.view
+      view = source || (this.focus?.pickup !== undefined && this.focus.view) || card.view
     this.close()
     if (card.sky) {
       this.flight = { x: view.x, y: view.eye, z: view.z, yaw: view.yaw, pitch: view.pitch }
@@ -519,6 +525,9 @@ export const Menus = {
     const entry = !mark && card.enterFacing ? { ...eye, ...card.enterFacing } : eye
     if (!this.warp(entry)) this.warp(places[card.pl])
     this.hud.sync()
+    // The visitor explicitly stepped in. A reload before the six-second
+    // autosave should return to that mark and not the previous room.
+    this.keep()
   },
   async menuAction(key, n, arg, extra, event) {
     switch (key) {
@@ -603,6 +612,9 @@ export const Menus = {
       case 'compareMode':
         this.stop(this.stopNo, !this.focus?.compare)
         break
+      case 'sayLine':
+        this.exhibitGuide?.toggle()
+        break
       case 'shelf':
         browsePhone(this, stops[this.stopNo], n, $('overlay'))
         break
@@ -619,6 +631,9 @@ export const Menus = {
         break
       case 'stopPrev':
         this.cycleView(-1)
+        break
+      case 'truckView':
+        switchTruck(this, n, stops[6].view)
         break
       case 'stopEnter':
         this.stepIn()

@@ -124,16 +124,20 @@ function print(b, x, k) {
   }
 }
 export function keepsakes(W, b) {
+  // In the wide view the plaster continues past the second-row outlet.
+  // Use one interval for both the visible wall and the collision hull.
+  const extra = 0.523,
+    length = 2.974 + extra
   const prints = []
   b.at(origin.x, 0, origin.z, -H, () => {
-    b.box(0, 1.896, -0.049, 2.974, 3.789, 0.122, 0xe6e6e3)
+    b.box(-extra / 2, 1.896, -0.049, length, 3.789, 0.122, 0xc3c7c7)
     b.lit(0, 2.417, 0.087, 2.819, 0.031, 0.04, 0xfffcf2)
     b.box(0, 2.456, 0.071, 2.931, 0.067, 0.16, aluminium)
-    pocketWall(b)
+    W.shelfLight = pocketWall(b)
     for (let i = 0; i < 3; i++) prints.push(print(b, (i - 1) * 0.887, i))
     b.shade(0, 0.122, 2.812, 0.646, 0.019)
   })
-  W.space.wall(origin.x - 0.054, origin.z, 0.304, 2.961, 3.782)
+  W.space.wall(origin.x - 0.054, origin.z - extra / 2, 0.304, length - 0.013, 3.782)
   b.at(-10.151, 0, -14.474, 0.109, () => {
     for (let j = 0; j < 5; j++) {
       b.box(0, 0.308, 0.033 * j, 0.482, 0.597, 0.031, gilt, 0, -0.081)

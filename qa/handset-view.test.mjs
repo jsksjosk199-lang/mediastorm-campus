@@ -77,3 +77,48 @@ test('seeking among cases is continuous, rate independent and cancellable', () =
   a.advance(1)
   assert.deepEqual(fields(a), initial)
 })
+
+test('a guide points across one uninterrupted view, changes direction and withdraws', () => {
+  const a = inspector(base),
+    b = inspector(base)
+  const vec = (v) => v.toArray()
+  const compare = (left, right) => {
+    for (const [i, v] of left.entries()) assert.ok(Math.abs(v - right[i]) < 1e-9)
+  }
+  for (const slot of [1, 3, 7, 5, 4, 6, 2]) {
+    const from = a.stroke?.at.clone()
+    a.select(slot, false, true)
+    b.select(slot, false, true)
+    if (from) compare(vec(a.stroke.at), vec(from))
+    for (let k = 0; k < 12; k++) a.advance(1 / 60)
+    for (let k = 0; k < 6; k++) b.advance(1 / 30)
+    compare(vec(a.stroke.at), vec(b.stroke.at))
+    compare(vec(a.stroke.gaze), vec(b.stroke.gaze))
+  }
+  a.advance(1)
+  b.advance(1)
+  compare(vec(a.stroke.at), vec(a.stroke.gaze))
+  assert.equal(a.guide, true)
+  assert.equal(a.stroke.strength, 1)
+  assert.equal(a.advance(0.1), false)
+  a.select(0)
+  assert.ok(!a.guide && a.stroke)
+  a.advance(1)
+  assert.ok(!a.stroke)
+  assert.equal(a.view, base)
+  b.select(7, true, true)
+  assert.ok(b.guide && b.stroke.strength === 1)
+  b.select(7, true, false)
+  assert.equal(b.stroke, null)
+  assert.deepEqual(b.view, phoneView(base, 7))
+})
+test('the fingertip is on the viewing ray for all seven cases', () => {
+  const c = inspector(base)
+  for (let i = 1; i <= 7; i++) {
+    c.select(i, true, true)
+    const z = originalSet[i - 1]
+    assert.ok(Math.abs(c.stroke.at.x - z.x * 0.001) < 0.033)
+    assert.ok(c.stroke.at.y > z.y * 0.001 && c.stroke.at.y < (z.y + z.h) * 0.001)
+    assert.ok(c.stroke.at.z > 0.12 && c.stroke.at.z < 0.165)
+  }
+})
