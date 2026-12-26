@@ -105,7 +105,7 @@ export class Issuer {
     const el = $('overlay')
     el.hidden = false
     el.className = 'epMedia'
-    el.innerHTML = `<header class="epStamp">${icon('logo', 25)}<b>主楼  /  器材区</b><i></i><span>存储卡借还</span>${tool('close', 'x', '离开')}</header>
+    el.innerHTML = `<header class="epStamp">${icon('logo', 25)}<b>主楼  /  器材区</b><i></i><span>存储卡借还</span>${inMotion ? '' : btn('cardRun', '跟一张卡', 'epFollow')}${tool('close', 'x', '离开')}</header>
     <section class="epTicket" role="dialog" aria-label="存储卡借还">
      <div class="epTop"><span>CAM &nbsp; A</span><i>${badge}</i></div>
      <div class="epIdent">037<small><b>512</b> GB</small></div>

@@ -781,5 +781,5 @@ export function cardLibrary(W) {
     led.material.color.setHex([0xffdb51, 0x63cefe, 0xf79a42, 0x81e4c3][mode]).multiplyScalar(2.31)
   }
   pose()
-  return (W.cardLibrary = { root, pose })
+  return (W.cardLibrary = { root, pose, item: cf })
 }

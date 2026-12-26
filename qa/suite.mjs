@@ -72,6 +72,8 @@ const tests = {
   slides: {},
   office: {},
   pool: {},
+  'card-run': {},
+  'card-run:touch': mobile,
   rally: {},
   'rally:touch': mobile,
   'hold-table': {},

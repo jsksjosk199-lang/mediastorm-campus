@@ -9,6 +9,7 @@ import { acceptFilms } from './ep-invite.js'
 import { Episode } from './episode.js'
 import { syncLibrary } from './issuer.js'
 import { EditShot } from './edit-shot.js'
+import { Relay } from './relay.js'
 import { LocationSound } from './location-sound.js'
 import { Drive } from './drive.js'
 import { setCrewTier } from './detail-level.js'
@@ -94,6 +95,7 @@ export class Game extends Stage {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.input.clear()
+        this.relay?.cancel()
         this.keep()
       } else {
         this.prev = 0
@@ -114,7 +116,11 @@ export class Game extends Stage {
     else this.hud.hint('浏览器存储受限，进度可能只在本次游玩中有效', 'album', 4600)
   }
   keep() {
-    const player = this.pairScene ? { ...this.state, ...this.pairScene.origin } : this.state
+    const player = this.relay
+      ? { ...this.state, ...this.relay.origin }
+      : this.pairScene
+        ? { ...this.state, ...this.pairScene.origin }
+        : this.state
     if (!this.store.save(this.unit?.walk ?? this.drive?.walkState ?? player) && !this.warned) {
       this.warned = true
       this.hud?.hint('本地空间不足，请下载珍贵照片并清理相册', 'album', 5000)
@@ -135,6 +141,7 @@ export class Game extends Stage {
       while (this.dressing || this.exteriorTask) this.prepareNextGroup()
       this.editShot.dispose()
     }
+    this.relay?.dispose()
     this.leaveEpisode()
     this.glass?.dispose()
     document.body.classList.remove('stillBare')
@@ -250,6 +257,7 @@ export class Game extends Stage {
       this.mode === 'chat' ||
       this.mode === 'deskChat' ||
       this.mode === 'desk' ||
+      this.mode === 'relay' ||
       this.mode === 'arcade' ||
       this.mode === 'focusGame' ||
       this.mode === 'film' ||
@@ -559,6 +567,7 @@ export class Game extends Stage {
           ? '当前浏览器不支持音效'
           : '已开启音效  ·  0 静音'
       this.keep()
+      this.relay?.sound()
       this.editShot?.sound()
       if (this.unit?.soundButton) this.unit.soundButton.innerHTML = icon(on ? 'volume' : 'mute')
       if (this.drive) {
@@ -576,6 +585,14 @@ export class Game extends Stage {
       return
     }
     try {
+      if (this.relay && key !== 'fullscreen') return this.relay.command(key, arg)
+      if (
+        key === 'cardRun' &&
+        ['play', 'help', 'epMedia'].includes(m) &&
+        !this.flight &&
+        ![1, 3].includes(this.issuing?.n)
+      )
+        return new Relay(this)
       if (this.editShot && key !== 'fullscreen') return this.editShot.command(key, arg)
       if (key === 'desk' && ['play', 'help', 'map'].includes(m) && !this.flight) return new EditShot(this)
       if (this.booth && key !== 'fullscreen') return this.booth.command(key, arg)
@@ -803,6 +820,7 @@ export async function boot() {
       }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       if (location.hash === '#episode') game.episodeBook()
+      if (location.hash === '#relay') new Relay(game)
 
       const motor = location.hash.match(/^#drive(?:-(day|sunset|rain|cabin))?$/)
       if (motor)

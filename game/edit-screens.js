@@ -307,7 +307,7 @@ export function cuttingScreens(W) {
   const layout = texture(edit)
   const slate = canvas(272, 45)
   const tc = liveMap(slate)
-  const item = liveMap(null)
+  let item = liveMap(null)
   const shared = {
     panels: { value: layout },
     slate: { value: tc },
@@ -397,9 +397,15 @@ export function cuttingScreens(W) {
     shared.pointer.value.set(motion.cursorX, motion.cursorY, motion.selected ? 1 : 0, motion.click)
     if (W.spaceKey) W.spaceKey.position.y = W.spaceKey.userData.high - capTravel(info?.press || 0)
     const frame = info ? info.frame : Math.floor(G.t * 24) % frames
-    if (info?.clip !== last) {
-      last = info?.clip
-      if (last) {
+    const clip = G.relay?.clip ?? info?.clip
+    if (clip !== last) {
+      last = clip
+      // WebGL2 texture storage is immutable. The roll, saved still and live
+      // screen can have three different resolutions, including after a turn.
+      if (!last || (item.image && (last.width !== item.image.width || last.height !== item.image.height))) {
+        item.dispose()
+        shared.clip.value = item = liveMap(last)
+      } else {
         item.image = last
         item.needsUpdate = true
       }

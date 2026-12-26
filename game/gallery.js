@@ -233,7 +233,8 @@ export class Gallery {
       p.shots[cap.i] = id
       p.cut = null
     }
-    G.store.save(G.drive?.walkState ?? G.state)
+    if (G.relay) G.keep()
+    else G.store.save(G.drive?.walkState ?? G.state)
     this.tx('put', id, full).then((ok) => {
       this.pending.delete(id)
       if (!ok && this.find(id)) {

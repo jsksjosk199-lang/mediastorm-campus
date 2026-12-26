@@ -615,6 +615,7 @@ export class Stage {
     const subject = ((this.mode === 'stops' || this.mode === 'tourIndex') && this.focus) || a
     for (let d of this.world.doors) d.sync(subject.x, subject.z, subject.y, dt)
     this.world.curtains?.update(this, dt)
+    this.relay?.update(dt)
     this.editShot?.update(dt)
     this.breakShot?.step()
     this.tableMatch?.entrance?.step()
@@ -712,6 +713,7 @@ export class Stage {
     if (this.mode === 'stretch') this.stretchView()
     if (this.mode === 'lunch') this.lunchFrame()
     let rise = 0
+    if (this.relay) this.relay.compose()
     if (this.editShot) this.editShot.compose()
     const rackView = this.breakShot?.camera() || this.tableMatch?.entrance?.camera()
     const special = this.scriptView || this.trip?.view || rackView || this.focus || this.stroll?.camera()
@@ -832,6 +834,10 @@ export class Stage {
             this.quality === 2 &&
             this.world.displayCasts?.some((o) => o.center.distanceToSquared(cam.position) < 45)))
       if (!o.group.visible && !o.silhouette) continue
+      if (this.relay && special?.approach != null) {
+        this.relay.bench.walk(o, special.approach)
+        continue
+      }
       if (this.mode === 'stretch') {
         this.joinPose()
         continue
@@ -1033,6 +1039,7 @@ export class Stage {
       this.mode === 'stops' ||
       this.mode === 'tourIndex' ||
       this.editShot ||
+      this.relay ||
       this.stroll ||
       this.stretch ||
       this.tableMatch
@@ -1071,16 +1078,16 @@ export class Stage {
   composite() {
     const r = this.renderer
     const view = this.filmScene ?? this.drive?.scene ?? this.scene
-    if (this.editShot && this.quality > 0 && !this.portraitFallback) {
+    if ((this.editShot || this.relay?.run.physical) && this.quality > 0 && !this.portraitFallback) {
       try {
-        const model = this.editShot.focusModel()
+        const model = (this.editShot || this.relay).focusModel()
         if (!this.depthPass) this.depthPass = optics(r)
         return this.depthPass.render(this, model)
       } catch (e) {
         r.setRenderTarget(null)
         this.closeOptics()
         this.portraitFallback = true
-        if (__DEV__) console.warn('Desk depth unavailable', e.message)
+        if (__DEV__) console.warn('Close-up depth unavailable', e.message)
       }
     }
     const pitch = this.meet?.pitch
