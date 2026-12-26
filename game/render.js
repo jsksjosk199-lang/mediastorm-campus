@@ -934,16 +934,26 @@ export class Stage {
   async primeView() {
     const r = this.renderer
     if (!r.extensions.has('KHR_parallel_shader_compile')) return
+    // The vertical desk view can hide both edges of a landscape still.
+    // Include those materials in the same warm-up. No second render, no
+    // change to the live camera and no need to compile the entire campus.
+    let still
+    if (this.editShot) {
+      const negative = this.camera.clone(false)
+      negative.aspect = 16 / 9
+      negative.fov = T.MathUtils.radToDeg(2 * Math.atan(10.125 / this.editShot.lens))
+      negative.updateProjectionMatrix()
+      still = new T.Frustum().setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(negative.projectionMatrix, this.camera.matrixWorldInverse),
+      )
+    }
+    const visible = (f, o) => (o.isSprite ? f.intersectsSprite(o) : f.intersectsObject(o))
     const view = new T.Group()
     this.scene.updateMatrixWorld()
     this.scene.traverseVisible((o) => {
       if (!o.material || (!o.isMesh && !o.isLine && !o.isPoints && !o.isSprite)) return
       if (!o.layers.test(this.camera.layers) || o.material.visible === false) return
-      if (
-        o.frustumCulled &&
-        !(o.isSprite ? this.frustum.intersectsSprite(o) : this.frustum.intersectsObject(o))
-      )
-        return
+      if (o.frustumCulled && !visible(this.frustum, o) && (!still || !visible(still, o))) return
       view.children.push(o)
     })
     const saved = r.getRenderTarget()

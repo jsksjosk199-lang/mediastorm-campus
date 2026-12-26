@@ -37,8 +37,50 @@ await q.execute(async (t) => {
   const home = await at()
   await check('open')
   assert.equal(await t.eval(() => game.editShot.take.count), 0)
+  // Observe canvas dimensions during a real shutter press. The full photo
+  // must never be expanded again at the phone's display pixel ratio.
+  await t.eval(() => {
+    const original = game.gallery.frame
+    game.gallery.frame = function (...args) {
+      this.frame = original
+      const el = game.el,
+        rect = () => [el.width, el.height, game.renderer.getPixelRatio()]
+      const programs = new Set(game.renderer.info.programs)
+      const before = rect(),
+        watch = new MutationObserver(() => {})
+      watch.observe(el, { attributes: true, attributeOldValue: true, attributeFilter: ['width', 'height'] })
+      const start = performance.now()
+      try {
+        const image = original.apply(this, args)
+        const attributes = watch.takeRecords().map((r) => [r.attributeName, Number(r.oldValue)])
+        window.shutterSize = {
+          before,
+          after: rect(),
+          warm: !!game.renderer.extensions.has('KHR_parallel_shader_compile'),
+          compiled: game.renderer.info.programs
+            .filter((p) => !programs.has(p))
+            .map((p) => p.name || p.type),
+          attributes,
+          width: image.width,
+          height: image.height,
+          ms: Math.round(performance.now() - start),
+        }
+        return image
+      } finally {
+        watch.disconnect()
+      }
+    }
+  })
   await tap('shoot')
   assert.equal(await t.eval(() => game.editShot.proof?.hit), false)
+  const measure = await t.eval(() => window.shutterSize)
+  assert.deepEqual(measure.before, measure.after)
+  if (measure.warm) assert.deepEqual(measure.compiled, [], 'unexpected cold shutter material')
+  assert.ok(measure.width >= 1280 && measure.width * 9 === measure.height * 16)
+  assert.ok(measure.attributes.length <= 4, JSON.stringify(measure))
+  for (const [k, v] of measure.attributes)
+    assert.ok(v <= Math.max(measure[k], measure.before[k === 'width' ? 0 : 1]))
+  console.log('Shutter and display', JSON.stringify(measure))
   assert.deepEqual(await feed(), [])
   await tap('retry')
   await wait(() => game.editShot.progress < -0.774)

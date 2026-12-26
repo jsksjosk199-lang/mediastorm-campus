@@ -131,13 +131,21 @@ export class Gallery {
     const G = this.G,
       R = G.renderer,
       c = G.camera
-    const old = { fov: c.fov, aspect: c.aspect, pixelRatio: R.getPixelRatio() }
+    const old = {
+      fov: c.fov,
+      aspect: c.aspect,
+      pixelRatio: R.getPixelRatio(),
+      size: R.getSize(new T.Vector2()),
+    }
     const width = [1280, 1600, 1920][G.quality],
       height = (width * 9) / 16
     const frame = canvas(width, height)
+    // Changing pixel ratio alone resizes the whole buffer. Restoring a phone
+    // at its display density would also magnify the photo buffer.
+    // Restore dimensions and pixel ratio together in one allocation.
+    const resize = old.size.x !== width || old.size.y !== height || old.pixelRatio !== 1
     try {
-      R.setPixelRatio(1)
-      R.setSize(width, height, false)
+      if (resize) R.setDrawingBufferSize(width, height, 1)
       c.aspect = 16 / 9
       c.fov = focal
         ? T.MathUtils.radToDeg(2 * Math.atan(20.25 / (2 * focal)))
@@ -147,8 +155,7 @@ export class Gallery {
       else G.composite()
       frame.getContext('2d').drawImage(G.el, 0, 0)
     } finally {
-      R.setPixelRatio(old.pixelRatio)
-      R.setSize(innerWidth, innerHeight, false)
+      if (resize) R.setDrawingBufferSize(old.size.x, old.size.y, old.pixelRatio)
       c.aspect = old.aspect
       c.fov = old.fov
       c.updateProjectionMatrix()
