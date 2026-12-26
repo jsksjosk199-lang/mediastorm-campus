@@ -1,4 +1,7 @@
-import { T, Batch, PI } from './kit.js'
+import { T, Batch, PI, blob } from './kit.js'
+import { satinTable } from './court-light.js'
+import { radius } from './rally.js'
+import { restPaddles } from './paddle-pose.js'
 import { mats } from './stretch-set.js'
 import { quietCorner } from './quiet-corner.js'
 import { FLOOR } from './data.js'
@@ -24,24 +27,60 @@ import { surgicalLight } from './building-kit.js'
 const HALF = PI / 2,
   amethyst = 0x937fac
 export const ping = { x: -16.382, z: 35.025, y: FLOOR + 0.778 }
+// The cast clamp grips the narrow apron from underneath. The cord,
+// tensioner and winding screw stay outside the ball's playable span.
+function netClamp(b, side) {
+  const edge = 0.824 * side
+  b.box(0, 0.841, edge, 0.026, 0.276, 0.031, black)
+  b.box(0, 0.764, 0.785 * side, 0.053, 0.014, 0.106, 0x272c2d)
+  b.box(0, 0.648, 0.82 * side, 0.036, 0.138, 0.032, black)
+  b.box(0, 0.584, 0.762 * side, 0.043, 0.019, 0.147, 0x32383a)
+  b.cyl(0, 0.808, edge, 0.045, 0.081, 0.045, 0x232729)
+  b.cyl(0, 0.976, edge, 0.036, 0.013, 0.036, black)
+  b.cyl(0, 0.503, 0.706 * side, 0.029, 0.057, 0.029, graphite)
+  b.metal(() => {
+    b.cyl(0, 0.58, 0.706 * side, 0.012, 0.118, 0.012, aluminium)
+    b.cyl(0, 0.633, 0.706 * side, 0.042, 0.012, 0.042, steel)
+    b.cyl(0, 0.849, edge, 0.046, 0.008, 0.046, steel)
+    b.cyl(0, 0.95, edge, 0.036, 0.018, 0.036, aluminium)
+    b.rod(0, 0.939, edge, 0, 0.854, 0.864 * side, 0.003, steel)
+    b.rod(0, 0.854, 0.864 * side, 0, 0.813, edge, 0.003, steel)
+    b.rod(-0.039, 0.491, 0.706 * side, 0.039, 0.491, 0.706 * side, 0.006, steel)
+    for (const direction of [-1, 1]) {
+      b.cyl(0.018 * direction, 0.738, edge, 0.011, 0.013, 0.011, aluminium, 0, 0, HALF)
+      b.cyl(0.018 * direction, 0.604, edge, 0.01, 0.009, 0.01, steel, 0, 0, HALF)
+    }
+  })
+}
 function pingTable(b, W) {
   const { x, y, z } = ping
-  b.at(x, FLOOR, z, 0, () => {
+  // The net runs from the aisle to the sliding partition.
+  b.at(x, FLOOR, z, HALF, () => {
     b.shade(0, 0, 4.214, 2.386)
-    b.box(0, 0.737, 0, 2.74, 0.048, 1.525, 0x686f71)
+    b.box(0, 0.735, 0, 2.74, 0.044, 1.525, 0x505658)
+    b.box(0, 0.759, 0, 0.003, 0.012, 1.524, 0x2c3438)
     b.box(0, 0.761, 0, 2.739, 0.006, 0.011, porcelain)
     for (let s of [-1, 1]) {
       b.box(0, 0.763, 0.752 * s, 2.741, 0.004, 0.021, porcelain)
       b.box(1.362 * s, 0.762, 0, 0.018, 0.005, 1.523, porcelain)
-      b.box(0, 0.675, 0.717 * s, 2.708, 0.072, 0.039, 0x24282a)
-      b.box(0, 0.841, 0.824 * s, 0.026, 0.276, 0.031, black)
+      b.box(0, 0.675, 0.717 * s, 2.708, 0.072, 0.039, 0xc0c4c5)
+      b.box(0, 0.714, 0.728 * s, 2.714, 0.006, 0.049, 0x30383c)
+      b.box(0, 0.642, 0.73 * s, 2.707, 0.007, 0.016, 0x889092)
+      b.box(1.32 * s, 0.674, 0, 0.042, 0.072, 1.409, 0xb4b9ba)
+      b.metal(() => {
+        for (const dx of [-1.3, -0.66, -0.28, 0.28, 0.66, 1.3]) {
+          b.cyl(dx, 0.68, 0.737 * s, 0.012, 0.005, 0.012, steel, 0, HALF)
+        }
+      })
+      netClamp(b, s)
       archLeg(b, s)
-      b.box(0, 0.658, 0.546 * s, 1.364, 0.082, 0.042, 0x353b40)
+      b.box(0, 0.658, 0.546 * s, 1.364, 0.082, 0.042, 0x9ca4a6)
       b.box(-0.949 * s, 0.682, 0.741 * s, 0.308, 0.071, 0.025, 0xb14236)
       for (let j = 0; j < 4; j++)
         b.box((-0.861 - j * 0.047) * s, 0.682, 0.756 * s, 0.021, 0.032, 0.011, white, 0, 0, 0.337)
     }
-    b.box(0, 0.934, 0, 0.021, 0.012, 1.679, porcelain)
+    b.box(0, 0.934, 0, 0.009, 0.013, 1.651, porcelain)
+    b.box(0, 0.773, 0, 0.007, 0.011, 1.651, 0x2a302f)
     b.sign(
       0,
       0.848,
@@ -50,7 +89,7 @@ function pingTable(b, W) {
       0.172,
       HALF,
       (g, w, h) => {
-        g.fillStyle = '#1c272a57'
+        g.fillStyle = '#171e236e'
         g.fillRect(0, 0, w, h)
         g.fillStyle = '#162126'
         for (let x = 2; x < w; x += 4) g.fillRect(x, 0, 1, h)
@@ -59,22 +98,34 @@ function pingTable(b, W) {
       { alpha: true, double: true, res: 478 },
     )
   })
-  const ball = new T.Mesh(new T.SphereGeometry(0.031, 18, 12), solid(0xffc66d))
-  ball.position.set(x + 0.943, y + 0.022, z - 0.091)
+  const ball = new T.Mesh(new T.SphereGeometry(radius, 24, 16), solid(0xffb44d))
+  ball.name = '训练球'
   W.scene.add(ball)
+  const shade = blob(0.081, 0.068)
+  shade.material = shade.material.clone()
+  W.scene.add(shade)
   const pads = []
   for (let i of [-1, 1]) {
     const p = new Batch(W.scene, '球拍', true)
-    p.cyl(0, 0, 0, 0.208, 0.024, 0.214, 0xd39d72)
-    p.cyl(0, 0.016, 0, 0.205, 0.013, 0.211, i > 0 ? 0xa2241e : graphite)
-    p.cyl(0, -0.016, 0, 0.205, 0.013, 0.211, i > 0 ? graphite : 0xa2241e)
-    p.round(0.142 * i, 0, 0, 0.167, 0.028, 0.048, 0xa37b5b)
-    const g = p.finish()
-    g.position.set(x + 1.119 * i, y + 0.016, z - 0.237 * i)
-    pads.push(g)
+    // The origin is the blade centre. Local +Z runs from the handle
+    // towards the tip and -Y points through the forehand rubber.
+    const red = 0xb62522
+    p.cyl(0, 0, 0, 0.157, 0.0069, 0.169, 0xe6b87d)
+    p.cyl(0, 0.00515, 0, 0.1564, 0.0034, 0.1683, i < 0 ? red : graphite)
+    p.cyl(0, -0.00515, 0, 0.1564, 0.0034, 0.1683, i > 0 ? red : graphite)
+    p.cyl(0, 0, -0.1315, 0.033, 0.139, 0.0276, 0xae8057, 0, HALF)
+    p.cyl(0, 0, -0.199, 0.0333, 0.004, 0.0279, 0x19222a, 0, HALF)
+    for (const side of [-1, 1]) {
+      p.round(0, side * 0.01365, -0.1315, 0.009, 0.0011, 0.13, 0x354451)
+      p.round(0, side * 0.01432, -0.1315, 0.00215, 0.00045, 0.125, 0xe1c386)
+      p.round(0, side * 0.01463, -0.18, 0.012, 0.00043, 0.016, 0xd1ad86)
+    }
+    pads.push(p.finish())
   }
-  W.ping = { pads, ball, ...ping }
-  W.space.add(x, z, 2.754, 1.608, 0.893, FLOOR)
+  b.at(x, FLOOR, z, HALF, () => satinTable(b, W, ball, pads, z))
+  W.ping = { pads, ball, shade, ...ping }
+  restPaddles(W.ping)
+  W.space.add(x, z, 1.608, 2.754, 0.893, FLOOR)
 }
 function treadmill(b, x, z, rot) {
   b.at(x, 0, z, rot, () => {
@@ -345,9 +396,9 @@ function archLeg(b, sign) {
   b.mesh(
     frame,
     new T.MeshStandardMaterial({
-      color: 0xc6ced0,
-      roughness: 0.303,
-      metalness: 0.377,
+      color: 0xe4e8e9,
+      roughness: 0.4,
+      metalness: 0.264,
       envMapIntensity: 0.82,
       side: T.DoubleSide,
     }),

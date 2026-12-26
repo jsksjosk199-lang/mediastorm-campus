@@ -123,6 +123,7 @@ export class Game extends Stage {
   open(name) {
     this.stroll?.release()
     this.breakShot?.leave()
+    if (this.tableMatch?.entrance) this.tableMatch.leave()
     this.booth?.dispose()
     if (this.editShot) {
       while (this.dressing || this.exteriorTask) this.prepareNextGroup()
@@ -232,6 +233,7 @@ export class Game extends Stage {
       this.mode === 'board' ||
       this.mode === 'pool' ||
       this.breakShot?.running ||
+      this.tableMatch?.entrance?.running ||
       this.mode === 'meeting' ||
       this.mode === 'rest' ||
       this.mode === 'stretch' ||

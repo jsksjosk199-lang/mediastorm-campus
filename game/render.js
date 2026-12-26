@@ -611,6 +611,7 @@ export class Stage {
     for (let d of this.world.doors) d.sync(subject.x, subject.z, subject.y, dt)
     this.editShot?.update(dt)
     this.breakShot?.step()
+    this.tableMatch?.entrance?.step()
     if (this.mode === 'rest') this.restTick()
     this.cameraPose(dt)
     observe(this, dt)
@@ -706,7 +707,7 @@ export class Stage {
     if (this.mode === 'lunch') this.lunchFrame()
     let rise = 0
     if (this.editShot) this.editShot.compose()
-    const rackView = this.breakShot?.camera()
+    const rackView = this.breakShot?.camera() || this.tableMatch?.entrance?.camera()
     const special = this.scriptView || this.trip?.view || rackView || this.focus || this.stroll?.camera()
     if (special) {
       pos.set(special.x, special.y, special.z)
@@ -988,7 +989,7 @@ export class Stage {
       this.p,
       this.chatId,
       this.catLove,
-      this.mode === 'meeting' || this.mode === 'stretch' || !!this.breakShot,
+      this.mode === 'meeting' || this.mode === 'stretch' || !!this.breakShot || !!this.tableMatch,
       this.mode === 'lunch' ? this.lunch.o : null,
       this.editShot?.person,
       this.stroll?.guest,
@@ -999,7 +1000,14 @@ export class Stage {
       if (person?.actor.group.visible) person.padProbes?.(W.lighting.uniforms.handPads.value)
     }
     this.editShot?.brackets()
-    if (this.mode === 'stops' || this.mode === 'tourIndex' || this.editShot || this.stroll || this.stretch)
+    if (
+      this.mode === 'stops' ||
+      this.mode === 'tourIndex' ||
+      this.editShot ||
+      this.stroll ||
+      this.stretch ||
+      this.tableMatch
+    )
       for (const token of this.population.tokens) token.visible = false
     const cleared = !!(this.focus?.compare || this.presetEye?.compare || this.scriptView?.cleanSet)
     if (cleared || this.clearSet) {
@@ -1011,6 +1019,7 @@ export class Stage {
     if (this.mode === 'lunch') this.lunchPose(false)
     if (this.mode === 'stretch') this.stretchCast()
     this.breakShot?.draw()
+    this.tableMatch?.draw()
     if (this.mode === 'meeting') this.meetingActors()
     if (this.unit?.house?.active) this.unit.house.seat()
     if (!__DEV__ || !this.disablePrune) castVisibility(this)

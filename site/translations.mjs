@@ -28,7 +28,7 @@ export const translations = [
   ['Booth seating', 'Three brown cushions held in place with blue straps.'],
   ['Lunch by the window', 'Four lunch boxes sit beside the table lamp.'],
   ['Serving counter', 'Find the heat lamps, cabinets and two rows of round vents.'],
-  ['Table tennis', 'Zhima is waiting at the table with curved legs.'],
+  ['Table tennis', 'Step in and press E. Can you return all three shots as they get faster?'],
   ['Pool hall', 'Watch the cue ball hit a ping-pong ball. Press V for a full break.'],
   ['Upstairs corridor', 'Walk in, sit with E and follow a crewmate to the gym with G.'],
   ['Retired phones', 'Generations of phones on a narrow metal shelf.'],

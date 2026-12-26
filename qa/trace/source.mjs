@@ -54,6 +54,8 @@ export async function castSource(folder, includeScene = false) {
         "export {passAt} from './game/passers.js'",
         "export {explain} from './game/explain.js'",
         "export {followAt} from './game/follow-take.js'",
+        "export {rallyPose,restPaddles,onCourt} from './game/paddle-pose.js'",
+        "export {playAtTable} from './game/table-match.js'",
         "export {visitTable} from './game/opening-shot.js'",
         "export {contactTime,cuePose,carryCue,cueAt,baize,breakFoot} from './game/cue-pose.js'",
       ].join(';'),

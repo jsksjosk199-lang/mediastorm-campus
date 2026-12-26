@@ -82,11 +82,11 @@ function reach(b, s, amount, plant = false) {
 
 // A contact point expressed in the actor's spine coordinates. The grip
 // orientation and elbow pole belong to the activity, not the arm solver.
-export function meetWrist(b, s, position, rotation, pole) {
+export function meetWrist(b, s, position, rotation, pole, amount = 1) {
   wrist.copy(position)
   handQ.copy(rotation)
   guide.copy(pole)
-  reach(b, s, 1, true)
+  reach(b, s, amount, true)
 }
 
 // Fitted separately to each side of the nine silhouettes, including

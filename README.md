@@ -2,6 +2,14 @@
 
 **[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
 
+## 第三板，怎么打成了重新开球？
+
+**[到 3 号楼接球](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-26)**　·　[看原片 08:44](https://www.bilibili.com/video/BV115DDBkEvD/?t=524)　·　[看慢放怎么做的](game/rally.js)
+
+[![游戏实机，芝麻和玩家从隔断旁走到桌边对打，第三球从红色拍子下飞过](docs/pics/three-returns.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-26)
+
+点「走进去」，按 **E** 开始。第一次空格开球，再看白点进绿区按空格。每次来球快 0.181 秒，照着第一球的节奏打到第三板，就会错过。试试 **R** 回看最后一球，能看清球从拍子哪一侧飞走。手机点画面里的同名按钮。
+
 ## 3 号楼的工间操，前排空位给你
 
 **[从窗边坐垫出发](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28)**　·　[去隔壁看一杆开球](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-27)　·　[看原片 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610)
@@ -17,7 +25,7 @@
 
 手机直接点画面下方的按钮。
 
-这是参考公开参观视频制作的非官方单机游戏。游戏里的人物和对白为虚构，上面三张图均来自实机。[对照方法与键位](docs/manual.md)　·　[告诉我哪里还差一点](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)
+这是参考公开参观视频制作的非官方单机游戏。游戏里的人物和对白为虚构，以上画面均来自实机。[对照方法与键位](docs/manual.md)　·　[告诉我哪里还差一点](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)
 
 ## 在 5 号楼，拍到剪辑师回头的那一眼
 
@@ -144,6 +152,7 @@ npm run build
 | --- | --- |
 | 园区和楼层 | [场景入口](game/campus.js)、[主楼](game/base.js)、[五号楼](game/crew.js)、[三号楼](game/club.js) |
 | 给每件东西建模 | [材质](game/materials.js)、[批量绘制](game/kit.js)、[镜头刻度](game/primes.js)、[衣架和打样桌](game/products.js) |
+| 乒乓球 | [入场和拿拍](game/table-arrival.js)、[手指和握柄](game/rubber-grip.js)、[两边的击球姿势](game/paddle-pose.js)、[桌面反光](game/court-light.js)、[接球和慢放](game/rally.js) |
 | 3 号楼二层 | [两人同行](game/hall-walk.js)、[球台演示](game/opening-shot.js)、[伸展动作](game/stretch-pose.js)、[跟拍时间表](game/follow-take.js) |
 | 光照、反射和景深 | [间接光](game/indirect.js)、[反射探针](game/radiance.js)、[取景器景深](game/aperture.js)、[计算说明](qa/trace/README.md) |
 | 机位和自由行走 | [机位表](game/stops.js)、[碰撞与寻路](game/space.js)、[滑梯轨迹](game/slides.js) |

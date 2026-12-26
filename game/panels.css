@@ -945,6 +945,67 @@ input[type='range']::-moz-range-thumb {
 .arcPanel button {
   min-width: 158px;
 }
+
+.arcade .matchTools {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.arcade .watchTop .tool {
+  position: relative;
+}
+.matchTools button[hidden],
+.arcade .lastSpin[hidden],
+.arcade #pressMark[hidden] {
+  display: none;
+}
+.lastSpin {
+  position: absolute;
+  bottom: var(--pad);
+  right: var(--pad);
+}
+.lastSpin button {
+  background: #142029ed;
+  backdrop-filter: blur(12px);
+  padding: 12px 15px;
+  border: var(--line);
+}
+.timing #pressMark {
+  position: absolute;
+  top: 50%;
+  width: 3px;
+  height: calc(100% + 15px);
+  translate: -50% -50%;
+  background: var(--gold);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1.5px #10141ac9;
+}
+@media (max-width: 995px) {
+  .lastSpin {
+    bottom: calc(var(--pad) + 191px);
+    right: 50%;
+    transform: translate(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-height: 560px) {
+  .lastSpin {
+    right: var(--pad);
+    bottom: calc(var(--pad) + 85px);
+    transform: none;
+  }
+  .lastSpin button {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 640px) and (max-height: 560px) {
+  .arcade .watchTop .kicker {
+    max-width: 26vw;
+    text-wrap: balance;
+    font-size: 11px;
+  }
+}
 .terminalScreen {
   position: absolute;
   inset: 0;

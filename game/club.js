@@ -11,6 +11,7 @@ import {
   graphite,
   upstairsGlass,
   ventGlass,
+  ventSash,
   glass,
   windowGlass,
   windowWall,
@@ -70,7 +71,7 @@ function corridorWindows(b, z) {
         0,
         () => {
           const wh = hinge - sill - 0.044
-          windowWall(b, 0, -wh, 0, w - 0.078, wh, PI, 1, 0x9d9f9f, ventGlass, 0, 0.024, 0.037)
+          windowWall(b, 0, -wh, 0, w - 0.078, wh, PI, 1, 0x9d9f9f, ventSash, 0, 0.024, 0.037)
           b.box(0, -wh + 0.016, 0.045, 0.146, 0.021, 0.041, 0xb6bbb9)
         },
         1,

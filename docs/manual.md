@@ -28,12 +28,18 @@
 
 ## 3 号楼 · 从球台走到健身区
 
+- **[26 号机位](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-26)** 两人从隔断旁走到球桌边，分别拿起球拍。随时点「走进去」，按 **E** 或点「接球挑战」。穿蓝外套的是你。按一次空格开球，白点进绿区再按。手机点「准备接球」和「挥拍」。
+- **接完或没接住时**，等球离拍，再按 **R** 或点「回看最后一球」。慢放只有正常速度的四分之一，细线标出这一球挥拍的时机。没按就漏掉的球没有按键标记。按 **V** 或点「交换机位」可在正常打球时换边看。按空格或点「再来一局」重新开球。
+- **为什么第三板最容易漏？** 三次来球分别用 1.558、1.377 和 1.196 秒。每次都等 1.3 秒，第三球早就飞过去了。可以试着听球落台后的声音，留给自己的时间一拍比一拍短。
+
+  [![游戏实机，芝麻弯腰拿起乒乓球拍，蓝衣玩家走向球台另一边](pics/at-the-edge.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-26)
+
 - **[27 号机位](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-27)** 打开后先看白球碰上黄色乒乓球。按 **V** 或点「换一杆」，切到正常开球。点「走进去」，按 **E** 开自己的局，刚才的演示不计分。按 **F** 则从机位卡进入同角度拍照。
 - **[28 号机位](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28)** 点「走进去」，按 **E** 或点「靠窗坐一会儿」。坐下后，**V** 换角度，**F** 拍照，**E** 起身。选 **G**「去健身区」会带上已经约好的同事。还没约人时，芝麻会过来陪你走一段。
 - **健身区** 按 **E**「站进空位」。等人站稳，再按 **G**，先看前排两人抬手，接着看四人广角和后排特写。随时按 **V** 可以接管镜头，在五个机位之间切换。入镜后再按 **E** 可定格或继续，**F** 把照片存进相册。不想入镜也能按 **G** 看跟拍。
-- **减少动态效果** 打开后，窗边能直接坐下和起身，长廊沿用普通引路，健身区用 **E** 换方向、**V** 换机位，不自动切镜。手机上点对应的动作名即可。
+- **减少动态效果** 打开后，乒乓球桌旁的两人已经拿好拍子，最后一球用固定角度慢放。窗边能直接坐下和起身，长廊沿用普通引路，健身区用 **E** 换方向、**V** 换机位，不自动切镜。手机上点对应的动作名即可。
 
-[对照球台 09:13](https://www.bilibili.com/video/BV115DDBkEvD/?t=553)　·　[紫色台阶 09:28](https://www.bilibili.com/video/BV115DDBkEvD/?t=568)　·　[长廊 09:52](https://www.bilibili.com/video/BV115DDBkEvD/?t=592)　·　[伸展 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610)
+[乒乓球 08:44](https://www.bilibili.com/video/BV115DDBkEvD/?t=524)　·　[对照球台 09:13](https://www.bilibili.com/video/BV115DDBkEvD/?t=553)　·　[紫色台阶 09:28](https://www.bilibili.com/video/BV115DDBkEvD/?t=568)　·　[长廊 09:52](https://www.bilibili.com/video/BV115DDBkEvD/?t=592)　·　[伸展 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610)
 
 网络不稳定时可以从[分段加载入口](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)进。浏览器能保存已核对的素材时，刷新会接着下，遇到断网可点「继续下载」。想完全离线玩，请下载[单文件游戏](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)。
 

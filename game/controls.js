@@ -214,6 +214,8 @@ export class Controls {
       if (G.mode === 'photo' && ['Minus', 'NumpadSubtract', 'BracketLeft'].includes(code)) act = 'zoom:-1'
       if (G.mode === 'focusGame' && ['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(code))
         act = 'focusShot'
+      if (G.mode === 'arcade' && code === 'KeyV') act = 'rallyReverse'
+      if (G.mode === 'arcade' && code === 'KeyR') act = 'pingReview'
       if (G.mode === 'arcade' && ['Space', 'Enter', 'KeyE'].includes(code)) act = 'returnBall'
       if (G.trip && ['Space', 'Enter', 'KeyE', 'Escape'].includes(code)) act = 'skip'
       if (G.mode === 'film' && ['Space', 'Enter'].includes(code)) act = 'pauseFilm'

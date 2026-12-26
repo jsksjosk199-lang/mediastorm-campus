@@ -30,6 +30,7 @@ export function castVisibility(g) {
       g.stretch?.guests.includes(person) ||
       g.stroll?.guest === person ||
       g.breakShot?.players.includes(person) ||
+      g.tableMatch?.guest === person ||
       person.id === g.chatId ||
       g.buddy === person ||
       (house?.active && house.actors.includes(person))

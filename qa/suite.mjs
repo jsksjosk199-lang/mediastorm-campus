@@ -66,6 +66,8 @@ const tests = {
   slides: {},
   office: {},
   pool: {},
+  rally: {},
+  'rally:touch': mobile,
   break: {},
   'break:touch': mobile,
   match: {},

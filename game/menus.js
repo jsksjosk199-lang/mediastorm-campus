@@ -1,3 +1,4 @@
+import { playAtTable } from './table-match.js'
 import { breakShot } from './opening-shot.js'
 import { clamp, dist } from './kit.js'
 import { roles, people, places, spots, reels, briefs } from './data.js'
@@ -371,6 +372,7 @@ export const Menus = {
     const order = comparison.indexOf(this.stopNo),
       compare = clean && order >= 0
     if (card.rack) this.breakShot = breakShot(this)
+    if (card.rally) this.tableMatch = playAtTable(this, true)
     const marker = compare
       ? '空镜对照　' + (order + 1) + ' / 3'
       : '视频机位　' + pad(this.stopNo + 1) + ' / ' + stops.length
@@ -459,7 +461,7 @@ export const Menus = {
   fromMark() {
     if (this.mode !== 'stops') return
     const card = stops[this.stopNo],
-      rackView = this.breakShot?.camera(),
+      rackView = this.breakShot?.camera() || this.tableMatch?.entrance?.camera(),
       v = rackView ? { ...rackView, y: card.view.y, eye: rackView.y - card.view.y } : card.view
     const compare = this.focus?.compare
     this.stepIn(true, v)

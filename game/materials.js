@@ -145,6 +145,9 @@ export const glass = glazing(0xbacdc9, 0.132, 0.7),
   frost = glazing(0xc3cfcf, 0.78, 0.22)
 export const upstairsGlass = glazing(0x58636d, 0.366, 0.62)
 export const ventGlass = glazing(0xa9bec5, 0.317, 0.57)
+// The hinged lower pane shows the yard at eye level. The fixed pane
+// above catches the brighter sky into the interior exposure.
+export const ventSash = glazing(0xadc1bd, 0.156, 0.469)
 export const southGlass = glazing(0x7ea6ab, 0.397, 0.79)
 // Expose for the room when looking through a window from inside. The film
 // catches more daylight when the view is adapted to a darker interior.
@@ -152,7 +155,8 @@ export const southGlass = glazing(0x7ea6ab, 0.397, 0.79)
 const daylightFilms = [
   [windowGlass, 0.31, 0.16, 0.918],
   [upstairsGlass, 0.366, 0.232, 1.154],
-  [ventGlass, 0.317, 0.413, 1.73],
+  [ventGlass, 0.317, 0.274, 1.452],
+  [ventSash, 0.156, 0.091, 0.548],
   [southGlass, 0.397, 0.048, 0.683],
 ]
 const windowLight = [0xfffdf4, 0xffcf95, 0x99cfff]

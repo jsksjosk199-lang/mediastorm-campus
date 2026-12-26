@@ -217,7 +217,8 @@ export const stops = [
   },
   {
     name: '乒乓球桌',
-    tip: '弧形桌腿旁边，芝麻在等着接球',
+    tip: '走进去，按 E 和芝麻打三板。每一球都来得更快',
+    rally: true,
     source: 2,
     time: 524,
     pl: 11,
