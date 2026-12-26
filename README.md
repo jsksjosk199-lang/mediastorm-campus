@@ -2,6 +2,16 @@
 
 **[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
 
+## 5 号楼，左起第三间是你的
+
+[正面看四个人出场](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#four-21A149)　·　[从侧面看同一帧](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#four-21B149)　·　[看影视飓风原片 13:54](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=834)
+
+[![四间试衣间的帘子依次拉开。左边那位从帘子下面钻出来，另外三位从侧面走出。](docs/pics/four-booths.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#four-21A149)
+
+打开链接先按 **R** 重播。注意看最左边那扇帘子，挂环没动，下摆先被顶了起来。按 **V** 换到侧面，试着按 **F** 拍下四个人同时出镜的第一帧。
+
+想换件衣服？从[试衣间门口](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-38)走进去，按 **E** 试穿，选好颜色后按 **G**。手机点「四人出场」。[操作与机位分享](docs/manual.md#四人出场)
+
 ## 第三板，怎么打成了重新开球？
 
 **[到 3 号楼接球](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-26)**　·　[看原片 08:44](https://www.bilibili.com/video/BV115DDBkEvD/?t=524)　·　[看慢放怎么做的](game/rally.js)

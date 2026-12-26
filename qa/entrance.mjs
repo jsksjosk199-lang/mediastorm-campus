@@ -159,17 +159,25 @@ await s.execute(async (t) => {
   await move(149)
   assert.equal(await p.locator('#fourAddress').isVisible(), false)
   await interact('fitPhoto', 'f')
-  const [pic, im] = await g(async () => {
+  const [pic, im, width, height] = await g(async () => {
     const a = game.p.album[0]
+    const url = await game.gallery.imageUrl(a.id)
+    const decoded = new Image()
+    decoded.src = url
+    await decoded.decode()
     return [
       { lens: a.lens, area: a.area, role: a.role, entrance: a.entrance },
-      (await game.gallery.imageUrl(a.id)).im,
+      url,
+      decoded.naturalWidth,
+      decoded.naturalHeight,
     ]
   })
   assert.ok(Math.abs(pic.lens - 39.79) < 0.2, JSON.stringify(pic))
   assert.equal(pic.entrance, '#four-21A149')
   assert.equal(pic.area, 8)
   assert.equal(pic.role, 1)
+  assert.match(im, /^data:image\/jpeg;base64,/)
+  assert.ok(width >= 1280 && width * 9 === height * 16, 'expected a full-size album photo')
   writeFileSync('visuals/' + t.prefix + '-plate.jpg', Buffer.from(im.split(',')[1], 'base64'))
   await interact('fitGroup', 'Escape')
   assert.equal(await status(), null)
@@ -179,6 +187,50 @@ await s.execute(async (t) => {
     old.map((v, i) => (i === 1 ? costumes[i] : v)),
   )
   await t.hit('Escape')
+  assert.deepEqual(await wardrobe(), old)
+  assert.deepEqual(await g(() => game.p.outfits), before[3])
+  await t.hit('p')
+  const photoID = await g(() => game.p.album[0].id)
+  await interact('still:' + photoID)
+  assert.equal(await g(() => game.mode), 'still')
+  const footerCheck = async () => {
+    const errors = await g(() => {
+      const buttons = [...document.querySelectorAll('.takePlate .panel > footer button')]
+      return [
+        buttons.length,
+        buttons
+          .filter((b) => {
+            const q = b.getBoundingClientRect()
+            return (
+              q.width < 28 ||
+              q.height < 26 ||
+              q.left < 0 ||
+              q.right > innerWidth + 1 ||
+              q.top < 0 ||
+              q.bottom > innerHeight + 1 ||
+              b.scrollWidth > q.width + 2 ||
+              !b.contains(document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2))
+            )
+          })
+          .map((b) => b.dataset.act),
+        document.getElementById('stillPreview').getBoundingClientRect().height > 37,
+      ]
+    })
+    assert.deepEqual(errors, [6, [], true], JSON.stringify({ errors, viewport: p.viewportSize() }))
+  }
+  for (const [width, height] of layouts) {
+    await p.setViewportSize({ width, height })
+    await p.waitForTimeout(135)
+    await t.tick(0.11)
+    await footerCheck()
+    if (width === 320 || width === 480 || width === 1376) await t.shot('return' + width)
+  }
+  await interact('reopenFour:' + photoID)
+  assert.deepEqual(await status(), [[4, 3, 1, 5], 149, true, false, before[3]])
+  assert.deepEqual(await wardrobe(), costumes)
+  assert.equal(await g(() => game.p.album.length), 1)
+  await t.shot('retake')
+  await t.fire('close')
   assert.deepEqual(await wardrobe(), old)
   assert.deepEqual(await g(() => game.p.outfits), before[3])
   await g(() => {
@@ -196,6 +248,9 @@ await s.execute(async (t) => {
   const saved = await g(() => [game.p.outfits, game.state.role, game.p.album.map((a) => a.entrance)])
   assert.equal(saved[2][0], '#four-21A149')
   await p.goto(base + '?manual#four-21B149')
+  await p.waitForFunction(() => game.fit?.take?.side === true, null, { timeout: 4000 })
+  assert.deepEqual(await status(), [[4, 3, 1, 5], 149, true, true, {}])
+  await p.reload({ waitUntil: 'domcontentloaded' })
   await t.ready()
   await t.tick(0.118)
   const again = await status()

@@ -133,6 +133,32 @@ const modulation = `
     reflectedLight.directDiffuse+=diffuseColor.rgb*L*(1.523*lounge);
   }
  }
+ // Afternoon through the high windows above the fitting-room aisle.
+ // Project the mullions in world space so the shafts slide from the
+ // carpet onto moving hems and coats when a performer crosses them.
+ if(probePosition.x>9.0 && probePosition.z< -15.1 && probePosition.y>4.46){
+   vec3 booth=probePosition-vec3(15.404,4.51,-23.24);
+   vec3 extent=abs(booth-vec3(0.,1.48,1.35))-vec3(3.98,1.529,3.59);
+   float room=1.-smoothstep(-.038,.159,max(extent.x,max(extent.y,extent.z)));
+   if(room>0.){
+     // Broad neutral return off the cream ceiling, behind the fascia.
+     float box=room*(1.-smoothstep(-.03,.83,booth.z));
+     illumination+=vec3(.493,.396,.351)*box;
+     vec3 w=vec3(.44,.88,.235);
+     vec2 proj=booth.xz-booth.y*w.xz/w.y;
+     proj=mat2(.998,.171,-.219,1.)*proj;
+     float blur=.067+.022*abs(booth.y-1.);
+     vec2 gate=abs(proj-vec2(.866,1.562))-vec2(2.227,1.379);
+     float fieldMask=1.-smoothstep(-blur,blur,max(gate.x,gate.y));
+     vec2 pane=abs(mod(proj-vec2(.325,.783),vec2(1.12,.764))-vec2(.56,.382));
+     float grid=1.-smoothstep(-blur,blur,max(pane.x-.466,pane.y-.296));
+     float day=1.-smoothstep(1.1,1.47,indoorTint.x);
+     float shaft=room*fieldMask*grid*day;
+     float light=max(0.,dot(wsNormal,normalize(w)));
+     illumination+=vec3(.156,.178,.214)*shaft;
+     reflectedLight.directDiffuse+=diffuseColor.rgb*vec3(1.329,1.255,1.109)*light*shaft*shade;
+   }
+ }
  // Suite 04. Treat the two monitors as small diffusers instead of
  // increasing the exposure everywhere. The right screen is metered per
  // cut-frame in linear space, the left stays at the level of the NLE.
@@ -244,7 +270,7 @@ export async function prepareLighting() {
             '#include <aomap_fragment>\n' + modulation + shadowApply,
           )
       }
-      material.customProgramCacheKey = () => key + '|indirect-5' + (shadowInput ? 'live' : '')
+      material.customProgramCacheKey = () => key + '|indirect-6' + (shadowInput ? 'live' : '')
       material.needsUpdate = true
     }
     function connect(scene) {

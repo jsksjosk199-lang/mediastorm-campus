@@ -3,7 +3,7 @@ import { T, V, clamp } from './kit.js'
 import { $, btn } from './hud.js'
 import { shades } from './sample-room.js'
 import { plateHash, readPlate, takeAddress } from './entrance.js'
-import { lineCast, lastFrame, entranceFrame, centre } from './entrance.js'
+import { lineCast, lastFrame, entranceFrame, centre, front } from './entrance.js'
 
 // This is an outfit preview, not a change to the roster or saved clothes.
 // The four actors already belong to the six playable roles.
@@ -182,10 +182,10 @@ export function groupFrame(g) {
   // The album always exposes a horizontal 16:9 negative, including on a phone.
   const aspect = f.photo ? 16 / 9 : g.camera.aspect
   const tight = s.side
-  const y = FLOOR + (tight ? 1.243 : 1.239)
-  const camera = tight ? V(19.938, y, -15.962) : V(centre, y, -15.426)
-  const look = tight ? V(15.953, FLOOR + 1.192, -22.768) : V(centre, y, -23.476)
-  const width = tight ? 7.294 : 7.283
+  const y = FLOOR + (tight ? 1.243 : 1.247)
+  const camera = tight ? V(19.938, y, -15.962) : V(centre, y, front.z)
+  const look = tight ? V(15.953, FLOOR + 1.192, -22.768) : V(centre, y, front.aim)
+  const width = tight ? 7.294 : front.width
   const span = Math.max(width / aspect, tight ? 3.944 : 3.704)
   const distance = camera.distanceTo(look)
   f.mm = (20.25 * distance) / span

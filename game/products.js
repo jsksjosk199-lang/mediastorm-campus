@@ -139,7 +139,7 @@ function treeIsland(b, S, W) {
 }
 function fitting(b, S) {
   const y = FLOOR
-  rug(b, 15.247, -20.471, 11.78, 10.327, 0x477188)
+  rug(b, 15.247, -20.471, 11.78, 10.327, 0x5a7887)
   // Nearly frameless partitions leave a clear view of the hanging samples.
   const pane = glazing(0xc8d7d4, 0.134, 0.786)
   const a = 13.637,

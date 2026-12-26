@@ -9,6 +9,8 @@ import {
   length,
   pleat,
   hem,
+  hemOffset,
+  shoulderLift,
   fixWidth,
   topY,
   CurtainPull,
@@ -50,6 +52,43 @@ test('all nine runners stay on the rod and the fabric clears the floor and the f
   assert.ok(minGap > 0.018)
   assert.ok(minStep > 0.00075)
   assert.ok(maxWidthError < 1e-6)
+  // Repeat the length check across the shoulder lift, not just the
+  // unweighted folds of a flat panel. The centre and two corners of the
+  // hem have quite different clearances when someone passes underneath.
+  const out = []
+  const q = pleat(0)
+  for (let n = 0; n <= 58; n++) {
+    const amount = (0.821 * n) / 58
+    for (let j = 0; j <= ny; j++) {
+      const head = 3 * j * (nx + 1)
+      for (let i = 0; i <= nx; i++) {
+        const v = hem(q, i, j, 0, out)
+        const [dy, dz] = hemOffset(j, amount * shoulderLift(i), i)
+        v[1] += dy
+        v[2] += dz
+        p.set(v, head + i * 3)
+      }
+      fixWidth(p, j)
+      let arc = 0
+      for (let i = 0; i <= nx; i++) {
+        const k = head + i * 3
+        if (i) arc += Math.hypot(p[k] - p[k - 3], p[k + 1] - p[k - 2], p[k + 2] - p[k - 1])
+        if (!j && i % steps === 0) {
+          assert.ok(Math.abs(p[k + 2]) < 1e-6)
+          assert.ok(Math.abs(p[k + 1] - topY) < 1e-6)
+        }
+        if (j === ny) {
+          const h = p[k + 1]
+          assert.ok(h > 0.018)
+          if (n === 58) {
+            if (i === 0 || i === nx) assert.ok(h < 0.14)
+            if (p[k] > -0.12 && p[k] < 0.28) assert.ok(h > 0.836)
+          }
+        }
+      }
+      assert.ok(Math.abs(arc - length) < 1e-5, String(arc))
+    }
+  }
 })
 test('rings lead the lower edge, settle identically at phone and desktop frame rates and allow reversal', () => {
   const state = []

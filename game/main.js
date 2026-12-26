@@ -823,6 +823,11 @@ export async function boot() {
       if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }
     readGroup(game, location.hash)
+    // Dropping a take link into an existing play tab may only change
+    // the fragment. Never replace a running trip or an open editor.
+    window.addEventListener('hashchange', () => {
+      if (game.mode === 'play' && !game.flight && !game.trip && !game.lost) readGroup(game, location.hash)
+    })
     acceptFilms(game)
     const portrait = readPose(location.hash)
     if (portrait) new BadgeRoom(game, portrait)

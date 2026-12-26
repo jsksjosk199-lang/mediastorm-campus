@@ -1778,6 +1778,49 @@
   }
 }
 
+.takePlate .panel > footer [data-act^='reopenFour:'] {
+  color: #fae5a3;
+  border-color: rgba(244, 203, 109, 0.4);
+}
+@media (max-width: 910px) {
+  .takePlate .panel > footer {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    padding: 8px 11px;
+  }
+  .takePlate .panel > footer .spacer,
+  .takePlate .panel > footer button svg {
+    display: none;
+  }
+  .takePlate .panel > footer button {
+    justify-content: center;
+    min-width: 0;
+    padding: 0 2px;
+    font-size: 13px;
+    height: 37px;
+    min-height: 34px;
+  }
+}
+@media (max-width: 558px) {
+  .takePlate .panel > footer {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .takePlate .panel > footer button {
+    font-size: 13px;
+    min-height: 35px;
+  }
+}
+@media (max-height: 410px) {
+  .takePlate .panel > footer {
+    padding-block: 4px;
+  }
+  .takePlate .panel > footer button {
+    height: 31px;
+    min-height: 29px;
+  }
+}
+
 .fitBar .fitPicture.fitSaved {
   background: #38624d;
   color: #e8ffea;

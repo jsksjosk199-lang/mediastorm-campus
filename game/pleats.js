@@ -8,7 +8,7 @@ export const drop = 2.201
 export const folds = 8,
   steps = 12,
   nx = folds * steps,
-  ny = 22
+  ny = 32
 export const length = 2.43
 const closed = 1.186,
   stack = 0.221,
@@ -98,30 +98,67 @@ export function fixWidth(buffer, j) {
   }
   for (let k = start; k <= end; k += 3) buffer[k + 2] *= scale
 }
-// Gather the hem in short folds above the low entrance. Estimate the
-// forward bend of each fold using the same sampled height as the mesh.
-// Re-solve for amplitude so the centre tape still has the original drop.
-const mass = (j) => 0.5 * (1 - Math.cos(6 * Math.PI * (j / ny) ** 1.27))
-const fullness = (lift) => {
-  let lo = 0,
-    hi = 0.51
-  for (let step = 0; step < 21; step++) {
-    const z = (lo + hi) * 0.5
-    let total = 0
-    for (let j = 1; j <= ny; j++) {
-      const y = -drop / ny + lift * ((j / ny) ** 1.5 - ((j - 1) / ny) ** 1.5)
-      total += Math.hypot(y, z * (mass(j) - mass(j - 1)))
-    }
-    if (total < drop) lo = z
-    else hi = z
+// The middle of the hem rolls up the shoulders. The outer tapes stay
+// near the floor. Each tape stores a different, asymmetrical set of
+// folds so lifting the hem does not crease the full width into bars.
+const bands = 16
+const tapes = Array.from({ length: bands + 1 }, () => null)
+function tapeAt(i) {
+  const k = Math.floor((i * bands) / nx)
+  if (tapes[k]) return tapes[k]
+  const x = k / bands
+  const height = Float64Array.from({ length: ny + 1 }, (_, j) => {
+    const u = j / ny
+    return u * (0.26 + 0.74 * u ** 0.943)
+  })
+  const contour = Float64Array.from({ length: ny + 1 }, (_, j) => {
+    const u = j / ny
+    const warp = (x - 0.56) * 1.113 + 0.206 * Math.sin(6.21 * x + 0.51)
+    const bend =
+      3.879 * u ** 1.672 + warp * Math.sin(Math.PI * u) + 0.105 * Math.sin(Math.PI * 2 * u - 2.29 * x) * u
+    return (0.115 + 0.885 * u ** 1.286) * (0.5 - 0.5 * Math.cos(Math.PI * bend))
+  })
+  const rise = []
+  const delta = []
+  for (let j = 1; j <= ny; j++) {
+    rise.push(height[j] - height[j - 1])
+    delta.push(contour[j] - contour[j - 1])
   }
-  return 0.5 * (lo + hi)
+  const amplitude = Float32Array.from({ length: 129 }, (_, n) => {
+    const lift = (n / 128) ** 2
+    let lo = 0,
+      hi = 1.43
+    for (let loop = 0; loop < 22; loop++) {
+      const a = (hi + lo) * 0.5
+      let length = 0
+      for (let j = 0; j < ny; j++) {
+        const y = -drop / ny + lift * rise[j],
+          z = a * delta[j]
+        length += Math.sqrt(y * y + z * z)
+      }
+      if (length < drop) lo = a
+      else hi = a
+    }
+    return (hi + lo) * 0.5
+  })
+  return (tapes[k] = { height, contour, amplitude })
 }
-const foldTable = Float32Array.from({ length: 129 }, (_, i) => fullness((i / 128) ** 2))
-export function hemOffset(j, lift) {
-  const p = Math.sqrt(lift) * 128
-  const i = Math.min(127, Math.floor(p))
-  return [lift * (j / ny) ** 1.5, (foldTable[i] + (p - i) * (foldTable[i + 1] - foldTable[i])) * mass(j)]
+export function hemOffset(j, lift, i = nx * 0.5) {
+  const a = (i * bands) / nx
+  const u = a - Math.floor(a)
+  const l = tapeAt(i)
+  const r = u > 0 ? tapeAt(Math.min(nx, i + nx / bands)) : l
+  const k = Math.sqrt(lift) * 128
+  const n = Math.min(127, Math.floor(k))
+  const z = ({ amplitude: f, contour: v }) => v[j] * (f[n] + (k - n) * (f[n + 1] - f[n]))
+  return [lift * l.height[j], (1 - u) * z(l) + u * z(r)]
+}
+// The low performer's shoulders lift the centre, not both edges.
+// The room at the bottom is paid for by shallower vertical pleats.
+export function shoulderLift(i) {
+  const dx = start + (i * closed) / nx - 0.084
+  const span = dx < 0 ? 0.677 : 0.509
+  return 1 - 0.935 * smooth((Math.abs(dx) - 0.205) / (span - 0.205))
 }
 // Critically damped response for a step in the target. Each row samples a
 // slightly older pull to keep the bottom from leading the rings.

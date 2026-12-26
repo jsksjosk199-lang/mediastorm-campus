@@ -1,7 +1,7 @@
 import { T } from './kit.js'
 import { FLOOR } from './data.js'
 import { opening, hoist } from './entrance.js'
-import { hemOffset } from './pleats.js'
+import { hemOffset, shoulderLift } from './pleats.js'
 import { solid } from './materials.js'
 import {
   fittingRails,
@@ -41,7 +41,7 @@ function drape(scene, x, id) {
         faces.push(above - 1, k - 1, above, above, k - 1, k)
       }
       const trough = (1 - Math.cos((2 * Math.PI * i) / steps)) * 0.5
-      const fold = 1 - 0.186 * trough - 0.096 * trough ** 3
+      const fold = 1 - 0.057 * trough - 0.021 * trough ** 3
       const welt = j === ny || j === 1 || i === 0 || i === nx ? 0.905 : 1
       const falloff = 0.938 - 0.268 * Math.exp(-0.684 * j) - 0.131 * Math.exp(-0.514 * (ny - j))
       const r = fold * welt * falloff
@@ -51,7 +51,9 @@ function drape(scene, x, id) {
   cloth.setAttribute('position', positions)
   cloth.setAttribute('color', colors)
   cloth.setIndex(faces)
-  const linen = solid(0xe1cec1, {
+  const linen = solid(0xd7c9bf, {
+    emissive: 0x998777,
+    emissiveIntensity: 0.372,
     vertexColors: true,
     side: T.DoubleSide,
     roughness: 0.932,
@@ -73,7 +75,6 @@ function drape(scene, x, id) {
   function sync(lift = 0) {
     for (let j = 0; j <= ny; j++) {
       const shape = pleat(pull.rows[j])
-      const [dy, dz] = lift ? hemOffset(j, lift) : [0, 0]
       if (j === 0)
         for (let i = 0; i <= folds; i++) {
           ringPose.setPosition(start + (i * shape.span) / folds, topY + 0.021, 0)
@@ -81,13 +82,32 @@ function drape(scene, x, id) {
         }
       for (let i = 0; i <= nx; i++) {
         hem(shape, i, j, id, v)
-        positions.setXYZ(j * (nx + 1) + i, v[0], v[1] + dy, v[2] + dz)
+        if (lift) {
+          const [dy, dz] = hemOffset(j, lift * shoulderLift(i), i)
+          v[1] += dy
+          v[2] += dz
+        }
+        positions.setXYZ(j * (nx + 1) + i, v[0], v[1], v[2])
       }
       fixWidth(positions.array, j)
     }
     positions.needsUpdate = true
     rings.instanceMatrix.needsUpdate = true
     cloth.computeVertexNormals()
+    // Each crease contains thousands of fibres. The light-facing normals
+    // average over the weave instead of reading as hard metal louvers.
+    const a = cloth.attributes.normal.array
+    for (let k = 0; k < a.length; k += 3) {
+      const weave = (k / 3) % (nx + 1)
+      const r = a[k] * 0.161,
+        d = a[k + 1] * 0.236,
+        b = Math.max(0.264, a[k + 2]) + 0.192 + 0.016 * Math.sin(weave * 0.43)
+      const n = Math.hypot(r, d, b) || 1
+      a[k] = r / n
+      a[k + 1] = d / n
+      a[k + 2] = b / n
+    }
+    cloth.attributes.normal.needsUpdate = true
   }
   sync()
   scene.add(mesh, rings)

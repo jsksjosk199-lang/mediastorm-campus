@@ -7,6 +7,7 @@ import { $, btn, tool, kicker } from './hud.js'
 import { LENSES, filters, gradeName, downloadUrl, sceneTime, Screening, renderClip } from './gallery.js'
 
 import { Bench } from './camera-kit.js'
+import { readGroup } from './four.js'
 const lensInfo = [
   ['超广角', '退无可退时，让两栋楼和水院一同入画。'],
   ['超广角', '站在主楼门口，留出连廊和水面的倒影。'],
@@ -301,11 +302,12 @@ export const Studio = {
         ' mm' +
         (shot.iris ? ' · ƒ/' + shot.iris : ''),
       `<img id="stillPreview" alt="选择的照片" src="${shot.thumb}">`,
-      'widePanel stillView',
+      shot.entrance ? 'widePanel stillView takePlate' : 'widePanel stillView',
       'camera',
       btn('stills', '相册', 'plain', 'back') +
         (used ? '<small>正在用于拍摄项目</small>' : btn('eraseAsk:' + id, '删除', 'danger')) +
         '<span class="spacer"></span>' +
+        (shot.entrance ? btn('reopenFour:' + id, '回到这帧', 'outline', 'camera') : '') +
         btn('framePrint:' + id, '挂相框', 'outline', 'album') +
         btn('addEdit:' + id, '加入剪辑', 'outline', 'film') +
         btn('saveStill:' + id, '下载原图', 'primary', 'download'),
@@ -514,6 +516,11 @@ export const Studio = {
       case 'still':
         await this.still(n)
         break
+      case 'reopenFour': {
+        const shot = this.gallery.find(n)
+        if (this.mode === 'still' && shot?.entrance) readGroup(this, shot.entrance)
+        break
+      }
       case 'eraseAsk':
         this.open('erase')
         this.hud.modal(

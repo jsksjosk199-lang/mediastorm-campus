@@ -252,7 +252,7 @@ try {
       console.log(name, 'playback, captions and chapter links passed')
     }
     await page.locator('.lang').click()
-    await page.waitForFunction((wanted) => document.documentElement.lang === wanted, en ? 'zh-CN' : 'en')
+    await page.waitForFunction((wanted) => document.documentElement?.lang === wanted, en ? 'zh-CN' : 'en')
     console.log(name, '13 layouts with 40 stops and 32 video references passed')
   }
   assert.deepEqual(errors, [])

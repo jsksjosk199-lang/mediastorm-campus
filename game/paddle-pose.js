@@ -2,6 +2,7 @@ import { V, T, PI, clamp } from './kit.js'
 import { radius, rallySpot, rallyTime, trajectory } from './rally.js'
 import { meetWrist } from './stretch-pose.js'
 import { fingers } from './hands.js'
+import { markFoot } from './stage-step.js'
 import { holdPaddle } from './rubber-grip.js'
 
 const step = T.MathUtils.smoothstep
@@ -52,36 +53,6 @@ export function shadowBall(table, p) {
   shade.scale.set(size, size, 1)
   shade.position.set(ball.position.x + 0.026 * gap, table.y - 0.01, ball.position.z - 0.037 * gap)
   shade.material.opacity = 0.89 / (1 + 9.16 * gap)
-}
-
-// Ankle IK keeps the toes planted as the hips shift through contact.
-function plant(a, s) {
-  const b = a.b,
-    foot = b['ankle' + s],
-    hip = b['hip' + s],
-    knee = b['knee' + s]
-  const dx = 0.133 * s - b.root.position.x
-  const dy = b.root.position.y - 0.093
-  const dz = s === 1 ? 0.101 : -0.142
-  const length = Math.hypot(dx, dy),
-    d = Math.hypot(length, dz)
-  const u = knee.position.length(),
-    v = foot.position.length()
-  const bend1 = Math.acos(clamp((d * d + u * u - v * v) / (2 * u * d), -1, 1))
-  const bend2 = Math.acos(clamp((d * d + v * v - u * u) / (2 * v * d), -1, 1))
-  const offset1 = Math.atan2(knee.position.z, -knee.position.y)
-  const offset2 = Math.atan2(foot.position.z, -foot.position.y)
-  hip.rotation.set(-Math.atan2(dz, length) - bend1 + offset1, 0, Math.atan2(dx, dy), 'ZXY')
-  knee.rotation.set(bend1 + bend2 - offset1 + offset2, 0, 0)
-  foot.quaternion
-    .copy(hip.quaternion)
-    .multiply(knee.quaternion)
-    .invert()
-    .multiply(poseQ.setFromAxisAngle(up, s === 1 ? 0.181 : -0.305))
-  const shadow = a.feet[+(s > 0)]
-  shadow.position.x = (hip.position.x + 0.133 * s) * a.look.tall
-  shadow.position.z = (dz + 0.047) * a.look.tall
-  shadow.scale.set(0.251, 0.43, 1)
 }
 
 export function nearestDrive(s, side, now) {
@@ -183,7 +154,8 @@ function forehand(actor, pad, table, side, s, now, ball) {
     0,
   )
   b.root.rotation.set(0, 0, 0)
-  for (const foot of [-1, 1]) plant(actor, foot)
+  for (const foot of [-1, 1])
+    markFoot(actor, foot, 0.133, foot === 1 ? 0.101 : -0.142, foot === 1 ? 0.181 : -0.305)
   const cross = (drive - 0.5) * wake
   const tilt = 0.147 + 0.29 * wake - 0.086 * finish
   b.spine.rotation.set(tilt, 0.092 + 0.62 * cross - 0.21 * pressUp, -0.096 * pre + 0.084 * finish, 'YXZ')
