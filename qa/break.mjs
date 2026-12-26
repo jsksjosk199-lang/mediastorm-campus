@@ -114,7 +114,7 @@ await s.execute(async (t) => {
         // Use a fresh preview so the footers at different widths can
         // never mask the first bounce or the face of the onlooker.
         await t.eval(() => game.stop(26))
-        await t.tick(3.083)
+        await t.tick(3.18)
         await t.shot('bounce' + width)
         await onScreen()
         await t.eval(() => game.stop(26))

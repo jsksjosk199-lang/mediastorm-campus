@@ -14,6 +14,16 @@ const onset = 0.773
 const span =
   0.719 - startX - Math.sqrt((cloth.r + r) ** 2 - (cloth.r - r) ** 2 - (startZ - shotOffset) ** 2)
 
+// Cross-section under this particular shot, in metres from the cloth.
+// The black pocket lip is 9 mm proud of the apron. The curved apron has a
+// 6 mm bevel. Share the same heights with the projected contact shadow.
+export function trickSurface(x, z) {
+  if (x < -1.553 || z < -0.884) return -0.817 + 0.015
+  if (x >= -1.338) return 0
+  const d = Math.hypot(x + cloth.x + 0.011, z + cloth.z + 0.011)
+  return d >= 0.077 && d < 0.11 ? 0.089 : 0.08
+}
+
 export function trickSetup() {
   const s = startTable(true)
   const b = s.balls[0]
@@ -57,28 +67,33 @@ export function trickSetup() {
     a.vy -= gravity * dt
     if (phase === 1 && a.x <= -1.302) {
       // Glancing off the sloping jaw. This deflection is art-directed.
-      a.vy = 1.439
-      a.vx = -0.927
-      a.vz = -0.306
-      note('jaw', 1.439)
+      // Deflect off the mouth towards the outside of its black lip.
+      // From here on gravity, drag and the two materials do the timing.
+      a.vy = 1.601
+      a.vx = -0.57
+      a.vz = 0.058
+      note('jaw', a.vy)
       phase = 2
     }
-    const floor = -0.817 + 0.015 + r
-    const deck = a.x > -1.552 && a.z > -0.889
-    const base = deck ? 0.08 + r : floor
+    const surface = trickSurface(a.x, a.z)
+    const deck = surface > 0
+    const base = surface + r
     if (phase === 2 && a.h <= base && a.vy < 0) {
       if (-a.vy > 0.293) note(deck ? 'jaw' : 'floorTick', -a.vy)
-      a.h = base + (base - a.h) * 0.644
-      a.vy = -a.vy * (deck ? 0.47 : 0.634)
-      a.vx *= 0.85
-      a.vz *= 0.85
+      const lip = surface > 0.08
+      const tangent = lip ? 0.735 : 0.85
+      const rebound = lip ? 0.672 : deck ? 0.463 : 0.634
+      a.h = base + (base - a.h) * rebound
+      a.vy = -a.vy * rebound
+      a.vx *= tangent
+      a.vz *= tangent
       if (!deck && a.vy < 0.176) {
-        a.h = floor
+        a.h = base
         phase = 3
       }
     }
     if (phase === 3) {
-      a.h = floor
+      a.h = base
       a.vy = 0
       const drag = Math.exp(-dt * 4.414)
       a.vx *= drag

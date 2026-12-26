@@ -1,4 +1,5 @@
 import { T, V, Batch, PI, TAU, clamp, random, texture, canvas, txt, en, blob } from './kit.js'
+import { trickSurface } from './trick-ball.js'
 import { cloth, holes, guide, rack } from './billiards.js'
 import { FLOOR } from './data.js'
 import { porcelain, steel } from './materials.js'
@@ -157,8 +158,15 @@ function trickProps(parent) {
     if (yellow) {
       const { x, z, h } = yellow
       ping.position.set(x, h, z)
-      shadow.position.set(x, x < -1.55 ? -0.794 : 0.003, z)
-      shadow.visible = (h < 0.12 && x >= -1.338) || (x < -1.55 && h < -0.473)
+      const height = trickSurface(x, z)
+      // Keep the dark patch on the actual support. In particular don't
+      // drag the shadow through the open pocket or off the end of the rail.
+      const margin = height > 0 ? Math.min(1, Math.max(0, (1.553 + x) / 0.048)) : 1
+      const fade = 1 - clamp((h - height - 0.02) / (height < 0 ? 0.31 : 0.15), 0, 1)
+      const scale = fade * margin
+      shadow.scale.set(0.11 * scale, 0.093 * scale, 1)
+      shadow.position.set(x, height + (height < 0 ? 0.008 : 0.003), z)
+      shadow.visible = scale > 0.01 && (height <= 0 || x < -1.435)
     }
   }
   show(null)

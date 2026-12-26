@@ -138,7 +138,7 @@ await s.execute(async (t) => {
   ])
   assert.equal(await t.hit('Escape'), 'play')
   // Inspect actual AudioBuffer starts, not requests. The white ball
-  // scratches; the lighter one comes off the jaw twice and bounces
+  // scratches; the lighter one taps the lip and the flat rail, then bounces
   // progressively more quietly, farther left of the 16:9 lens.
   const foley = await t.eval(() => {
     const sound = game.sound,
@@ -162,9 +162,12 @@ await s.execute(async (t) => {
     }
   })
   assert.deepEqual(
-    foley.slice(0, 5).map((e) => e[0]),
-    ['cueTip', 'hollow', 'paddle', 'return', 'paddle'],
+    foley.slice(0, 6).map((e) => e[0]),
+    ['cueTip', 'hollow', 'paddle', 'return', 'paddle', 'paddle'],
   )
+  const taps = foley.filter(([name]) => name === 'paddle')
+  assert.equal(taps.length, 3)
+  assert(taps[0][1] > taps[1][1] && taps[1][1] > taps[2][1])
   const landings = foley.filter((s) => s[0] === 'floorTick')
   assert(landings.length >= 2 && landings[0][1] > landings[1][1] && landings[0][3] < -0.18)
   assert(foley.some((row) => row[0] === 'scatter'))

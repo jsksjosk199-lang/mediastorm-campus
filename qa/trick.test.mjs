@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { trickSetup, shotOffset } from '../game/trick-ball.js'
+import { trickSetup, shotOffset, trickSurface } from '../game/trick-ball.js'
 import { rack } from '../game/billiards.js'
 
 test('shot clock: light ball clears the rim, white scratches without points', () => {
@@ -43,6 +43,30 @@ test('shot clock: light ball clears the rim, white scratches without points', ()
   assert.equal(a.state.balls[0].sunk, true)
   assert.equal(a.state.balls[0].hole, 0)
   assert.equal(rack(true).length, 16)
+})
+test('a distinct tap on the pocket lip, then the flat rail, then the floor', () => {
+  const a = trickSetup()
+  const contacts = []
+  let first = 0
+  for (let n = 0; n <= 240 * 2; n++) {
+    a.run(n / 240)
+    for (const e of a.state.events.splice(0)) {
+      if (e.kind === 'hollow') first = n
+      if (e.kind === 'jaw' || e.kind === 'floorTick')
+        contacts.push({ t: (n - first) / 240, s: trickSurface(e.x, e.z), impact: e.n, x: e.x })
+    }
+  }
+  const [deflect, lip, rail, ground] = contacts
+  assert.equal(contacts.length, 4)
+  assert(deflect.impact > lip.impact && lip.impact > rail.impact)
+  assert.equal(lip.s, 0.089)
+  assert.equal(rail.s, 0.08)
+  assert(ground.s < -0.8 && rail.x > -1.553 && ground.x < -1.553)
+  // Times relative to the white/yellow contact. Reference BV115DDBkEvD,
+  // about 9:14. First floor hit bracketed by the two frame exits.
+  assert(Math.abs(lip.t - 0.32) < 0.018)
+  assert(Math.abs(rail.t - 0.487) < 0.018)
+  assert(ground.t > 0.9 && ground.t < 1.06)
 })
 test('24, 30, 60 and 120 Hz and a delayed frame follow the same flight', () => {
   function observe(fps) {

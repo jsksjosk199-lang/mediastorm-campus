@@ -33,7 +33,8 @@ export function hearTable(g, round) {
     } else if (e.kind === 'hollow') {
       g.sound.play('hollow', 0.469, 1.05, pan)
     } else if (e.kind === 'jaw') {
-      g.sound.play('paddle', 0.316, 0.849, pan)
+      const force = clamp(e.n / 1.601, 0, 1)
+      g.sound.play('paddle', 0.316 * force, 0.815 + 0.086 * (1 - force), pan)
     } else if (e.kind === 'floorTick') {
       g.sound.play('floorTick', 0.559 * Math.sqrt(power), 0.944 + 0.15 * power, pan)
     } else if (e.kind === 'pocket' || e.kind === 'scratch') {
