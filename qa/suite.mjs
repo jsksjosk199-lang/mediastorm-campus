@@ -59,6 +59,8 @@ const tests = {
   'entrance:touch': mobile,
   journey: { EXPORT: '1' },
   companion: {},
+  'two-shot': {},
+  'two-shot:touch': mobile,
   meeting: {},
   lunch: {},
   'window-break': {},

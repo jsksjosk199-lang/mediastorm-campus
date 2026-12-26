@@ -1,4 +1,6 @@
 import { observe } from './work-sight.js'
+import { pairProjection } from './group-frame.js'
+import { meetEyes } from './sight-line.js'
 import { prepareFoliage } from './botany.js'
 import { trackingCar } from './coupe.js'
 import { districtSteps } from './district.js'
@@ -795,6 +797,8 @@ export class Stage {
       if (this.fit.photo || this.fit.take) {
         if (cam.view?.enabled) cam.clearViewOffset()
       } else cam.setViewOffset(...this.fit.shift)
+    } else if (special?.pairShift) {
+      pairProjection(cam, special.pairShift)
     } else if (special?.offset) {
       cam.setViewOffset(cam.aspect, 1, special.offset * cam.aspect, 0, cam.aspect, 1)
     } else if (rise) {
@@ -1019,6 +1023,7 @@ export class Stage {
       this.stroll?.guest,
     )
     this.stroll?.drawGuest()
+    if (this.mode === 'groupPhoto') meetEyes(this.population.player[this.state.role], this.buddy?.actor)
     if (W.lighting && eye.x > 23 && eye.z < -8.77 && eye.z > -16.51 && h < 4.57) {
       const person = this.population.seated[12]
       if (person?.actor.group.visible) person.padProbes?.(W.lighting.uniforms.handPads.value)

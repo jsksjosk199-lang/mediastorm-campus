@@ -67,6 +67,8 @@ export function* dressActor(actor) {
     const cycle = (lag = 0) => lerp(Math.sin(gait - lag), Math.sin(beat - lag), onStairs)
     const walk = clamp(speed / (1.55 - 0.64 * onStairs), 0, 1),
       run = runAmount(speed)
+    const portrait = opts.portrait
+    const waveSide = portrait?.side && look.style !== 2 && look.style !== 4 ? portrait.side : -1
     const wave = opts.wave || 0,
       air = opts.air || 0,
       sit = opts.sit || 0
@@ -75,9 +77,9 @@ export function* dressActor(actor) {
     const breath = Math.sin(phase * 2.09) * 0.0042
     const swing = cycle()
     const rest = (1 - walk) * (1 - sit) * (1 - air)
-    const weight = rest * stance * (0.021 + 0.012 * Math.sin(phase * 0.913))
+    const weight = rest * (stance * (0.021 + 0.012 * Math.sin(phase * 0.913)) + (portrait?.weight || 0))
     const shift = lerp(Math.sin(phase * 0.912) * 0.007, cycle(-PI * 0.5) * 0.022, walk) + weight
-    const lead = angleBias * rest * stance
+    const lead = (angleBias + (portrait?.lead || 0)) * rest * stance
     const r = 1 - sit,
       riding = opts.rider ? sit : 0
     const plant = opts.rider?.plant || 0
@@ -116,7 +118,17 @@ export function* dressActor(actor) {
       b.spine.rotation.x += 0.214 * plant * sit + 0.342 * lean
       b.head.rotation.x -= 0.218 * lean
     }
+    if (portrait?.torso) {
+      b.spine.rotation.y += portrait.torso
+      b.spine.rotation.x += portrait.lean || 0
+      b.spine.rotation.z += portrait.side * (portrait.lean || 0) * 0.41
+    }
     const speaking = expression(b, t, phase, chat, wave, turn, opts, look.features)
+    actor.pairWeight = portrait?.settle || 0
+    if (actor.pairWeight) {
+      actor.pairBase ??= new T.Quaternion()
+      actor.pairBase.copy(b.head.quaternion)
+    }
     for (let i = 0; i < 2; i++) {
       const s = i ? 1 : -1,
         angle = gait + PI * i
@@ -153,7 +165,9 @@ export function* dressActor(actor) {
         joint.rotation.x = lerp(joint.rotation.x, 2 * knee, plant)
         ankle.rotation.x = lerp(ankle.rotation.x, angle - knee, plant)
       }
-      const hand = wave * (i ? 0 : 1)
+      const hand = s === waveSide ? wave : 0
+      const elbow = s === waveSide ? (portrait?.elbow ?? wave) : 0
+      const wrist = s === waveSide ? (portrait?.wrist ?? wave) : 0
       // The raised arm no longer drives the running cycle. Leave the
       // opposite arm free to balance the stride.
       const drive = 1 - T.MathUtils.smoothstep(hand, 0.142, 0.792)
@@ -196,20 +210,38 @@ export function* dressActor(actor) {
           drive * (curl - walk * (0.126 + run * 0.695)) -
           0.024 * Math.sin(phase * 2.13 + i) -
           gesture * 0.92 -
-          1.91 * hand -
+          1.91 * elbow -
           0.176 * sit,
-        -s * (gesture * 0.185 + 0.102 + hand * 0.81),
-        -s * (0.091 + 0.111 * loose + 0.03 * walk - hand * 0.35 + gesture * 0.225),
+        -s * (gesture * 0.185 + 0.102 + elbow * 0.81),
+        -s * (0.091 + 0.111 * loose + 0.03 * walk - elbow * 0.35 + gesture * 0.225),
       )
       b['hand' + s].rotation.set(
         0.089 -
           walk * 0.048 * -s * cycle(0.285 - PI * 0.5) +
           gesture * 0.13 +
-          hand * Math.sin(t * 9.27) * 0.31,
-        -s * (0.186 + 0.303 * wristBias * rest) + hand * 1.39,
+          wrist * (portrait?.still ? 0 : Math.sin(t * 9.27 + (portrait?.phase || 0)) * 0.31),
+        -s * (0.186 + 0.303 * wristBias * rest + wrist * 1.39),
         s * (0.009 + 0.077 * gesture),
       )
-      handle(b, look, s, phase, hand, walk, gesture, opts.handsFree)
+      // Use the free inner hand for a small open question. A pilot or
+      // camera operator keeps the grip fitted by handle() instead.
+      const offer =
+        portrait?.offer && s === -portrait.side && look.style !== 2 && look.style !== 4 ? portrait.offer : 0
+      if (offer) {
+        const arm = b['arm' + s],
+          fore = b['elbow' + s],
+          palm = b['hand' + s]
+        arm.rotation.x = lerp(arm.rotation.x, -0.315, offer)
+        arm.rotation.y = lerp(arm.rotation.y, s * 0.11, offer)
+        arm.rotation.z = lerp(arm.rotation.z, s * 0.16, offer)
+        fore.rotation.x = lerp(fore.rotation.x, -1.536, offer)
+        fore.rotation.y = lerp(fore.rotation.y, s * 0.218, offer)
+        fore.rotation.z = lerp(fore.rotation.z, -s * 0.104, offer)
+        palm.rotation.x = lerp(palm.rotation.x, 0.21, offer)
+        palm.rotation.y = lerp(palm.rotation.y, s * 1.1, offer)
+        palm.rotation.z = lerp(palm.rotation.z, -s * 0.17, offer)
+      }
+      handle(b, look, s, phase, wrist, walk, Math.max(gesture, offer), opts.handsFree)
       const contact = 1 - lift * 0.73 * walk
       feet[i].position.x = 0.118 * s
       feet[i].position.z = (reach + 0.046) * look.tall
@@ -230,7 +262,7 @@ export function* dressActor(actor) {
         clearance,
         (1 - sit) * (1 - air),
         contact,
-        opts.stance,
+        opts.stance ?? portrait?.spread,
       )
       shadow.position.y = contact ? contact.center + 0.004 - clearance - contact.jump : 0.015
     }

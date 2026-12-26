@@ -282,6 +282,7 @@ export class Controls {
         if (['ArrowLeft', 'KeyA', 'BracketLeft'].includes(code)) act = 'pairAngle:-1'
         if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'pairShot'
         if (code === 'KeyV') act = 'pairPose'
+        if (code === 'KeyG') act = 'pairFrame'
       }
       if (G.mode === 'tourIndex' && ['KeyI', 'KeyT'].includes(code)) act = 'close'
       if (G.mode === 'stops') {

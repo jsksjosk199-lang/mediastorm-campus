@@ -1531,8 +1531,79 @@
 body:has(.pairFrame) #joy {
   display: none !important;
 }
-#pairAngle {
-  font-size: 14px;
+.pairFrame ~ .focusBar button {
+  width: 42px;
+  height: 42px;
+}
+.pairFrame ~ .focusBar #pairFrame {
+  position: relative;
+  display: grid;
+  grid-template-columns: 27px auto;
+  grid-template-rows: 1fr 1fr;
+  column-gap: 7px;
+  align-items: center;
+  justify-items: start;
+  width: 138px;
+  padding: 2px 8px;
+  border: 1px solid #ffdd854a;
+  background: #ffda7414;
+  color: #ffdf85;
+  border-radius: 10px;
+}
+#pairFrame::before {
+  content: '';
+  display: block;
+  grid-row: span 2;
+  --subject: 50%;
+  width: 26px;
+  height: 17px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background:
+    radial-gradient(circle at calc(var(--subject) - 3px) 41%, currentColor 1.9px, transparent 2.35px),
+    radial-gradient(circle at calc(var(--subject) + 3px) 41%, currentColor 1.9px, transparent 2.35px),
+    radial-gradient(ellipse 6px 4px at var(--subject) 90%, currentColor 90%, transparent 100%);
+}
+#pairFrame[data-side='1']::before {
+  --subject: 68%;
+}
+#pairFrame[data-side='2']::before {
+  --subject: 32%;
+}
+#pairFrame #pairAngle {
+  color: white;
+  font: 600 13px var(--num);
+  text-align: left;
+  min-width: 0;
+}
+#pairFrame #pairCrop {
+  font:
+    600 12px/1.3 system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.pairFrame ~ .focusBar #pairFrame:is(:hover, :focus-visible) {
+  background-color: #ffda7436;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 780px) and (min-height: 501px) {
+  #pairFrame::after {
+    content: 'G';
+    position: absolute;
+    top: 3px;
+    right: 7px;
+    font: 600 12px var(--num);
+  }
+}
+@media (max-height: 450px) and (orientation: landscape) and (max-width: 860px) {
+  .pairFrame ~ .focusBar {
+    left: 43%;
+    gap: 4px;
+  }
+}
+@media (max-width: 615px) and (orientation: landscape) {
+  .pairFrame ~ .focusBar {
+    left: 50%;
+  }
 }
 @media (max-width: 687px), (hover: none), (pointer: coarse), (max-height: 540px) {
   #buddy {

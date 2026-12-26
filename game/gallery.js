@@ -1,4 +1,6 @@
 import { assignmentTitle } from './assignments.js'
+import { pairProjection } from './group-frame.js'
+import { meetEyes } from './sight-line.js'
 import { T, texture, canvas, clamp, cn, en, txt, mark } from './kit.js'
 import { nightShots } from './gala-book.js'
 import { airNames } from './aircam.js'
@@ -140,6 +142,7 @@ export class Gallery {
     const width = [1280, 1600, 1920][G.quality],
       height = (width * 9) / 16
     const frame = canvas(width, height)
+    const shift = G.mode === 'groupPhoto' ? G.focus?.pairShift : 0
     // Changing pixel ratio alone resizes the whole buffer. Restoring a phone
     // at its display density would also magnify the photo buffer.
     // Restore dimensions and pixel ratio together in one allocation.
@@ -150,7 +153,7 @@ export class Gallery {
       c.fov = focal
         ? T.MathUtils.radToDeg(2 * Math.atan(20.25 / (2 * focal)))
         : (G.drive?.air?.field ?? old.fov)
-      c.updateProjectionMatrix()
+      pairProjection(c, shift)
       if (G.drive) G.drive.draw()
       else G.composite()
       frame.getContext('2d').drawImage(G.el, 0, 0)
@@ -158,7 +161,7 @@ export class Gallery {
       if (resize) R.setDrawingBufferSize(old.size.x, old.size.y, old.pixelRatio)
       c.aspect = old.aspect
       c.fov = old.fov
-      c.updateProjectionMatrix()
+      pairProjection(c, shift)
       if (G.drive) G.drive.draw()
       else G.composite()
     }
@@ -177,6 +180,7 @@ export class Gallery {
     const pt = G.subject
     const driving = G.mode === 'drive' && !!G.drive
     if (!driving) G.cameraPose(0)
+    if (G.mode === 'groupPhoto') meetEyes(G.population.player[G.state.role], G.buddy?.actor)
     const cap = partner || G.mode === 'rest' ? null : captures(p, pt, G.camera, G).find((x) => x.ok)
     const focal = driving
       ? Math.min(135, Math.max(14, G.drive.air?.lens ?? 10.125 / Math.tan((G.camera.fov * Math.PI) / 360)))

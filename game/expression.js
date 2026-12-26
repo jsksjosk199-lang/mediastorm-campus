@@ -78,6 +78,8 @@ export function expression(b, t, phase, chat, wave, turn, opts = {}, features = 
   b.lowerLip.position.z = 0.00572 * round - 0.00134 * wide - 0.00061 * pressed
   b.lowerLip.position.y = 0.00018 * pressed + 0.00028 * wide - 0.00212 * round
   if (opts.portrait) {
+    b.head.rotation.x += opts.portrait.pitch || 0
+    b.iris.position.x = clamp(b.iris.position.x + (opts.portrait.gaze || 0), -0.00236, 0.00236)
     b.head.rotation.y += opts.portrait.yaw
     b.head.rotation.z += opts.portrait.tilt
   }

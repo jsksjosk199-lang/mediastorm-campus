@@ -1,4 +1,6 @@
 import { radiansPerMetre } from './stride.js'
+import { framePair } from './group-frame.js'
+import { PortraitMotion } from './portrait-motion.js'
 import { PI, dist, clamp, wrap } from './kit.js'
 import { places } from './data.js'
 import { zone, unique } from './story.js'
@@ -346,7 +348,8 @@ export const Companions = {
     o.follow = { list: q ? [] : route(this, o, a), anchor: point(a), idle: 0, retry: 0 }
   },
   companionStep(dt) {
-    if (this.trip || this.mode === 'groupPhoto') return
+    if (this.mode === 'groupPhoto' && this.pairScene) return this.pairGesture()
+    if (this.trip) return
     const o = this.buddy
     if (o && o !== this.stroll?.guest) {
       const talk = this.chatId === o.id
@@ -423,6 +426,8 @@ export const Companions = {
       shots: placement.shots,
       index: 0,
       pose: 0,
+      placement: 0,
+      motion: new PortraitMotion(),
     }
     Object.assign(a, placement.mark)
     this.viewY = a.y
@@ -431,7 +436,7 @@ export const Companions = {
     const isWish = zone(a) === this.wish()[0]
     el.innerHTML = `<div class="viewfinder pairFrame"><div class="sensor"><div class="frameMarks"></div></div></div>
    <div class="finderTop">${tool('close', 'x', '退出合影', 'Esc')}<div id="shootInfo" class="${isWish ? 'ready' : ''}">${icon(isWish ? 'star' : 'camera', 17)}与${o.name}合影${isWish ? ' · 约定地点' : ''}</div>${tool('album', 'album', '相册', 'P')}</div>
-   <div class="focusBar"><button class="outline" data-act="pairAngle:-1" title="上一个角度" aria-label="上一个角度">${icon('back', 17)}</button><b id="pairAngle"></b><button class="outline" data-act="pairAngle:1" title="下一个角度" aria-label="下一个角度">${icon('forward', 17)}</button></div>
+   <div class="focusBar"><button class="outline" data-act="pairAngle:-1" title="上一个角度" aria-label="上一个角度">${icon('back', 17)}</button><button id="pairFrame" data-act="pairFrame" title="G · 切换合影构图" aria-label="切换合影构图"><b id="pairAngle"></b><span id="pairCrop" aria-live="polite"></span></button><button class="outline" data-act="pairAngle:1" title="下一个角度" aria-label="下一个角度">${icon('forward', 17)}</button></div>
    <div class="shutterBox"><button id="shutter" data-act="pairShot" aria-label="合影"><i></i></button><small>按空格拍摄</small></div>
    <div class="finderFoot pairFoot">${btn('pairPose', '挥挥手', 'tiny', 'role')}${btn('company', '同行', 'tiny', 'walk')}</div>
    <div id="previewSnap" hidden></div>`
@@ -445,25 +450,35 @@ export const Companions = {
     const a = this.state,
       q = Math.sign((b.x - a.x) * Math.cos(cam.yaw) - (b.z - a.z) * Math.sin(cam.yaw))
     const yaw = q * Math.atan2(0.3715, lens * 0.0691)
-    this.portraitAim = {
-      yaw: yaw * (s.pose === 2 ? 2.55 : 0.57),
-      tilt: -q * (s.pose === 2 ? 0.078 : 0.024),
-    }
-    o.portraitAim = { yaw: -this.portraitAim.yaw, tilt: -this.portraitAim.tilt }
+    s.faceSign = q
+    s.baseTurn = Math.abs(yaw)
+    s.eyeSlope = clamp(Math.atan2(a.y + this.eyeHeight() - b.y - o.actor.eyes, 0.743), -0.236, 0.236)
     this.angle = cam.yaw + yaw * 0.32
     Object.assign(o, b, {
       angle: cam.yaw - yaw * 0.32,
       turn: 0,
       speed: 0,
       chat: 0,
-      poseWave: s.pose === 1 ? 1 : 0,
     })
-    this.poseWave = s.pose === 1 ? 1 : 0
-    this.focus = cam
-    this.photoLens = lens
+    this.pairGesture()
+    const shot = framePair(s.shots[s.index], s.placement)
+    this.focus = shot.cam
+    this.photoLens = shot.lens
+    const label = ['居中', '人在右', '人在左'][s.placement]
+    $('pairCrop').textContent = label + ' · ' + shot.lens + ' mm'
+    $('pairFrame').setAttribute('aria-label', '合影构图，当前' + label + '，点按切换')
+    $('pairFrame').dataset.side = String(s.placement)
     $('pairAngle').textContent = pad(s.index + 1) + ' / ' + pad(s.shots.length)
     this.cameraPose(0, true)
     this.redraw = true
+  },
+  pairGesture() {
+    const s = this.pairScene,
+      o = this.buddy
+    this.portraitAim = s.motion.resolve(this.t, false, s.faceSign, s.baseTurn, s.eyeSlope)
+    o.portraitAim = s.motion.resolve(this.t, true, s.faceSign, s.baseTurn, -s.eyeSlope)
+    this.poseWave = this.portraitAim.wave
+    o.poseWave = o.portraitAim.wave
   },
   leavePair() {
     const s = this.pairScene
@@ -516,9 +531,14 @@ export const Companions = {
     } else if (this.mode === 'groupPhoto') {
       if (key === 'pairAngle') {
         this.pairView(n)
+      } else if (key === 'pairFrame') {
+        const s = this.pairScene
+        s.placement = (s.placement + 1) % 3
+        this.pairView()
       } else if (key === 'pairPose') {
         const s = this.pairScene
         s.pose = (s.pose + 1) % 3
+        s.motion.choose(s.pose, this.t, this.p.settings.reduce)
         this.pairView()
         document.querySelector('[data-act="pairPose"]').innerHTML =
           icon('role', 19) + ['挥挥手', '看对方', '看镜头'][s.pose]
