@@ -214,7 +214,7 @@ await q.execute(async (t) => {
   assert.equal(await t.eval(() => game.world.lighting.uniforms.bayPupil.value), 0)
   assert.equal(await t.eval(() => game.editShot.take.clip === game.editShot.proof.frame), true)
   await check('on-screen')
-  const stored = await t.eval(() => game.p.album.length)
+  const countBeforeReplay = await t.eval(() => game.p.album.length)
   await tap('echo', 'v')
   await wait(
     () =>
@@ -239,7 +239,7 @@ await q.execute(async (t) => {
   await tap('echo', 'v')
   await wait(() => !game.editShot.glass.active)
   assert.deepEqual(await pose(), [true, false, 0, 0, 1, false, false])
-  assert.equal(await t.eval(() => game.p.album.length), stored)
+  assert.equal(await t.eval(() => game.p.album.length), countBeforeReplay)
   await tap('echo', 'v')
   await wait(() => game.editShot.glass.active)
   await tap('nextTake')
