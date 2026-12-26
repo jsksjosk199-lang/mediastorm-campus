@@ -31,7 +31,7 @@ const studio = `<div id="jitRig" role="dialog" aria-label="剪辑室抓拍" aria
       <button id="jitFire" data-act="shoot" aria-label="拍照" title="快门  E / 空格"><i></i></button>
       <label class="jitZoom">${icon('focus', 16)}<input id="jitZoom" min="0" max="100" step="1" value="0" type="range" aria-label="变焦"><b id="jitFocal"></b></label>
     </div>
-    <div id="jitPlay" hidden>${action('nextTake', '再拍一次', 'refresh', 'R')}${action('album', '看相册', 'album')}${action('playback', '继续剪', 'play')}</div>
+    <div id="jitPlay" hidden>${action('nextTake', '再拍一次', 'refresh', 'R')}<button data-act="echo" id="glassEcho" aria-pressed="false" hidden>${icon('focus', 17)}<span>看倒影</span><kbd>V</kbd></button>${action('album', '看相册', 'album')}${action('playback', '继续剪', 'play')}</div>
   </section>
   <div id="jitResult" hidden>
     <div class="jitProof">
@@ -355,6 +355,7 @@ export class EditShot {
       return
     }
     this.wasGlass = !!proof.glass
+    $('glassEcho').hidden = !this.wasGlass
     this.glass?.engage(false)
     this.stage = 'screen'
     this.take.clip = proof.frame
@@ -368,7 +369,32 @@ export class EditShot {
     message(g.warned || g.store.warn ? '已上屏，建议下载保留照片' : '已存相册，你拍的画面在右屏')
     g.sound.play('button', 0.266, 0.921)
   }
+  // One optical return. The right panel contains the original shutter
+  // image, never the current render target. Light can reflect it again
+  // without feeding a texture back into its own render pass.
+  lookAgain(on) {
+    if (!this.wasGlass || this.stage !== 'screen' || !this.glass || !this.take.clip) return
+    const button = $('glassEcho')
+    if (on !== this.glass.active) {
+      this.glass.engage(on)
+      if (on) {
+        this.echoLight = this.glass.dark
+        this.glass.power(true)
+        this.setZoom(0.96)
+        this.lensShift = 0.96
+      } else {
+        this.glass.power(this.echoLight)
+      }
+    }
+    button.setAttribute('aria-pressed', String(on))
+    button.querySelector('span').textContent = on ? '看右屏' : '看倒影'
+    $('jitView').setAttribute('aria-label', on ? '镜片里映着刚存到右屏的照片' : '编辑室双屏')
+    message(on ? '右屏放着刚拍的照片。再数一次。' : '右屏上的照片已存入相册')
+  }
   next(wide = false) {
+    if (this.stage === 'screen' && this.glass?.active) this.lookAgain(false)
+    if (this.stage === 'screen' && this.wasGlass && wide)
+      $('jitView').setAttribute('aria-label', '左右摇镜，双指变焦，点人物或屏幕切换构图')
     this.stage = 'live'
     this.take.clip = null
     this.proof = null
@@ -445,6 +471,7 @@ export class EditShot {
       return
     }
     if (this.stage === 'screen') {
+      if ((k === 'matchGlass' || k === 'echo') && this.wasGlass) return this.lookAgain(!this.glass.active)
       if (k === 'album') {
         this.g.close()
         return this.g.action('album')

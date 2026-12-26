@@ -763,3 +763,28 @@
     font-size: 11px;
   }
 }
+
+#jitPlay #glassEcho[hidden] {
+  display: none;
+}
+#jitPlay #glassEcho[aria-pressed='true'] {
+  background: #c9f1ed;
+  color: #12232b;
+}
+@media (max-width: 570px) {
+  #jitPlay:has(#glassEcho:not([hidden])) {
+    gap: 2px;
+  }
+  #jitPlay:has(#glassEcho:not([hidden])) button {
+    padding-inline: 8px;
+  }
+  #jitPlay:has(#glassEcho:not([hidden])) button :is(svg, kbd) {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  #jitPlay:has(#glassEcho:not([hidden])) button {
+    font-size: 12px;
+    padding-inline: 6px;
+  }
+}

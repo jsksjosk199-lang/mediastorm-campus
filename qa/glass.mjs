@@ -214,6 +214,34 @@ await q.execute(async (t) => {
   assert.equal(await t.eval(() => game.world.lighting.uniforms.bayPupil.value), 0)
   assert.equal(await t.eval(() => game.editShot.take.clip === game.editShot.proof.frame), true)
   await check('on-screen')
+  const stored = await t.eval(() => game.p.album.length)
+  await tap('echo', 'v')
+  await wait(
+    () =>
+      game.editShot.glass.active &&
+      document.querySelector('#glassEcho').getAttribute('aria-pressed') === 'true',
+  )
+  assert.deepEqual(await pose(), [true, true, 1, 1, 1, false, false])
+  assert.ok(
+    await t.eval(() => {
+      const s = game.editShot,
+        u = s.glass.surface.material.uniforms
+      return (
+        s.stage === 'screen' &&
+        s.take.clip === s.proof.frame &&
+        u.clip.value.image === s.proof.frame &&
+        s.glass.active &&
+        !document.querySelector('#glassTools').offsetWidth
+      )
+    }),
+  )
+  await check('glass-in-glass')
+  await tap('echo', 'v')
+  await wait(() => !game.editShot.glass.active)
+  assert.deepEqual(await pose(), [true, false, 0, 0, 1, false, false])
+  assert.equal(await t.eval(() => game.p.album.length), stored)
+  await tap('echo', 'v')
+  await wait(() => game.editShot.glass.active)
   await tap('nextTake')
   await wait(
     () => game.editShot.glass.active && game.editShot.glass.surface.material.uniforms.insert.value === 0,
