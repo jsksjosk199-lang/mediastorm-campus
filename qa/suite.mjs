@@ -36,6 +36,8 @@ const tests = {
   'head-start:touch': mobile,
   'edit-shot': {},
   'edit-shot:touch': mobile,
+  glass: {},
+  'glass:touch': mobile,
   'id-room:touch': mobile,
   'seated-cast': {},
   'seated-cast:touch': { ...mobile, ACTION: '1' },

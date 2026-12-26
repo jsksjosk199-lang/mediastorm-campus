@@ -96,7 +96,7 @@ try {
     const friends = await page.locator('#workmates a').evaluateAll((items) => items.map((a) => a.href))
     assert.deepEqual(
       friends,
-      ['#desk', '#pass', '#pass-0o160q0g01'].map((hash) => new URL(gameRoot + hash, base).href),
+      ['#desk', '#glint', '#pass', '#pass-0o160q0g01'].map((hash) => new URL(gameRoot + hash, base).href),
     )
     const filming = await page.locator('#episode a').evaluateAll((items) => items.map((a) => a.href))
     assert.deepEqual(

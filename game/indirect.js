@@ -37,7 +37,9 @@ const fragment = `
  // as an enable for the room pass, the negative itself is never relit.
  uniform vec3 projectionLamps[4];
  uniform vec3 editLamp;
+ #define EDIT_BAY_LIGHT
  uniform float bayBlackout;
+ uniform float bayPupil;
  uniform vec3 handPads[14];
  float contactUnderHands(vec3 p){
    // Project the two palms and fingertip pads onto the receiving surface.
@@ -194,6 +196,9 @@ const modulation = `
         float m=max(0.,.263+.737*dot(wsNormal,normalize(a)))*reach/(.266+dot(a,a));
         float n=max(0.,.254+.746*dot(wsNormal,normalize(b)))*reach/(.258+dot(b,b));
         vec3 light=m*vec3(.084,.104,.133)+n*editLamp;
+        // When the ceiling cuts out, the displays become the near key.
+        // Preserve their different colour and live cut-to-cut intensity.
+        light*=mix(vec3(1.),vec3(1.65,2.08,2.45),bayBlackout);
         reflectedLight.directDiffuse+=diffuseColor.rgb*light*outside;
         vec3 viewDir=normalize(cameraPosition-probePosition);
         float sheen=pow(max(0.,dot(wsNormal,normalize(viewDir+normalize(b)))),19.);
@@ -234,6 +239,7 @@ export async function prepareLighting() {
       exposureField: { value: 1 },
       handPads: { value: Array.from({ length: 14 }, () => V()) },
       bayBlackout: { value: 0 },
+      bayPupil: { value: 0 },
       editLamp: { value: V(0.194, 0.219, 0.264) },
       projectionLamps: { value: Array.from({ length: 4 }, () => V(-1, 0, 0)) },
     }

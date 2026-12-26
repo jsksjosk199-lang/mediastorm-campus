@@ -21,7 +21,7 @@ const studio = `<div id="jitRig" role="dialog" aria-label="剪辑室抓拍" aria
   <div id="glassTools" hidden>
     <button id="glassSwitch" data-act="glint" title="拍倒影  G" aria-pressed="false">${icon('focus', 17)}拍倒影</button>
     <button id="glassLamp" data-act="deskLamp" title="剪辑室顶灯  L" hidden></button>
-    <output id="glassRead" aria-label="拍进倒影的镜头数量" hidden>0 / 3</output>
+    <output id="glassRead" aria-label="拍进倒影的镜头数量" hidden><span aria-hidden="true"><i></i><i></i><i></i></span><b>0 / 3</b></output>
   </div>
   <div class="jitFocus" id="jitFocus" hidden><i></i><i></i><i></i><i></i></div>
   <section class="jitTail" id="jitTail">
@@ -177,6 +177,7 @@ export class EditShot {
   }
   update(dt) {
     if (this.stage === 'proof') return
+    if (this.glass?.active) this.glass.update(dt)
     const a = this.target - this.progress
     // Pan speed is independent of the machine's refresh rate.
     const k = this.drag ? 22 : this.g.p.settings.reduce ? 25 : 6.8
@@ -314,6 +315,7 @@ export class EditShot {
     $('jitFocus').hidden = true
     $('jitTail').hidden = true
     $('jitStill').replaceChildren(frame)
+    if (reflection) this.glass.compareStill(stamp)
     $('jitGrade').textContent = quality
     $('jitGuide').textContent = guide
     $('jitLabel').textContent = 'TAKE ' + pad(this.serial) + '   /   ' + timeCode(stamp)
@@ -401,6 +403,7 @@ export class EditShot {
       ArrowRight: 'pan:1',
       KeyR: 'retry',
       KeyG: 'glint',
+      KeyV: 'matchGlass',
       KeyL: 'deskLamp',
       KeyE: 'shutter',
       Space: 'shutter',
@@ -438,6 +441,7 @@ export class EditShot {
     if (this.stage === 'proof') {
       if (k === 'screen') return this.screen()
       if (k === 'savePrint') return this.download()
+      if (k === 'matchGlass' && this.proof?.glass) return this.glass.swapStill()
       return
     }
     if (this.stage === 'screen') {

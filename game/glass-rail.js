@@ -1,6 +1,7 @@
 import { $ } from './hud.js'
 import { icon } from './icons.js'
 import { V, PI, T, clamp } from './kit.js'
+import { LightResponse } from './light-response.js'
 import { GlassMeter } from './glass-meter.js'
 import { timeCode } from './attention.js'
 
@@ -20,6 +21,8 @@ export class GlassRail {
     this.center = V().applyMatrix4(this.meter.inverse.clone().invert())
     this.mask = 0
     this.room = shot.g.world.lighting?.uniforms?.bayBlackout
+    this.iris = shot.g.world.lighting?.uniforms?.bayPupil
+    this.response = new LightResponse()
     this.dimmer = surface.material.uniforms.bayBlackout
     this.active = false
   }
@@ -28,10 +31,16 @@ export class GlassRail {
     const setting = Number(this.active && dark)
     if (this.room) this.room.value = setting
     this.dimmer.value = setting
+    if (this.active) this.response.switchTo(dark, this.shot.g.p.settings.reduce)
+    else this.response.reset()
+    this.update(0)
     $('glassLamp').innerHTML =
       icon(dark ? 'sun' : 'moon', 17) + '<span>' + (dark ? '开顶灯' : '关顶灯') + '</span>'
     $('glassLamp').setAttribute('aria-label', dark ? '打开剪辑室顶灯' : '关闭剪辑室顶灯')
     $('glassLamp').setAttribute('aria-pressed', String(!dark))
+  }
+  update(dt) {
+    if (this.iris) this.iris.value = this.response.step(dt)
   }
   engage(on) {
     if (this.active === on) return
@@ -121,7 +130,14 @@ export class GlassRail {
     const lamps = $('glassRead')
     lamps.classList.toggle('acquired', this.lock)
     const text = got + ' / 3'
-    if (lamps.textContent !== text) lamps.textContent = text
+    const seen = live ? this.mask : 0
+    if (this.reading !== seen) {
+      this.reading = seen
+      lamps.lastElementChild.textContent = text
+      // The last lens on the physical display sits on the left in the glass.
+      for (let k = 0; k < 3; k++)
+        lamps.firstElementChild.children[k].classList.toggle('on', !!(seen & (4 >> k)))
+    }
     $('jitFire').classList.toggle('ready', this.lock)
     const prompt = s.drag?.pinch
       ? '变焦  ·  ' + Math.round(s.lens) + ' mm'
@@ -131,11 +147,57 @@ export class GlassRail {
           ? '等他继续剪…'
           : !live
             ? '等三支镜头映进眼镜'
-            : '左右划，让三支镜头都进来'
+            : this.nudge()
     if ($('jitNote').textContent !== prompt) $('jitNote').textContent = prompt
   }
+  nudge() {
+    const left = !(this.mask & 4)
+    const right = !(this.mask & 1)
+    if (left && right) return '按「居中」找回整排镜头'
+    if (right) return '向右移一点，右边还缺一截'
+    if (left) return '向左移一点，左边还缺一截'
+    return '点「居中」收全三支镜头'
+  }
   live(stamp) {
-    return stamp >= 96 && this.surface.material.uniforms.sheetReady.value === 1
+    return stamp >= 96 && stamp < 144 && this.surface.material.uniforms.sheetReady.value === 1
+  }
+  // The LCD and glasses sample the same 12×12 sheet. Retain just the
+  // tile exposed at the shutter, independently of the running desk.
+  compareStill(stamp) {
+    const { rush, sheetReady } = this.surface.material.uniforms
+    const image = rush.value.image
+    if (!sheetReady.value || !image?.naturalWidth || !image.naturalHeight) return
+    const panel = document.createElement('canvas')
+    const w = (panel.width = image.naturalWidth / 12)
+    const h = (panel.height = image.naturalHeight / 12)
+    const ctx = panel.getContext('2d')
+    if (!ctx) return
+    ctx.drawImage(image, (stamp % 12) * w, Math.floor(stamp / 12) * h, w, h, 0, 0, w, h)
+    panel.setAttribute('aria-label', '右屏原帧 ' + timeCode(stamp))
+    const compare = document.createElement('button')
+    compare.id = 'matchGlass'
+    compare.dataset.act = 'matchGlass'
+    compare.setAttribute('aria-pressed', 'false')
+    compare.setAttribute('aria-label', '对照快门时刻的右屏')
+    const caption = document.createElement('span')
+    caption.textContent = '看右屏'
+    compare.append(panel, caption)
+    $('jitStill').append(compare)
+  }
+  swapStill() {
+    const still = $('jitStill')
+    const button = $('matchGlass')
+    if (!button || !still.contains(button)) return
+    const main = still.firstElementChild,
+      other = button.firstElementChild
+    // Keep the original photo as the sole export and album source, even
+    // when the visitor saves while looking at the comparison frame.
+    still.insertBefore(other, main)
+    button.prepend(main)
+    const preview = main === this.shot.proof.frame
+    button.setAttribute('aria-pressed', String(preview))
+    button.setAttribute('aria-label', preview ? '回看镜片照片' : '对照快门时刻的右屏')
+    button.lastElementChild.textContent = preview ? '看镜片' : '看右屏'
   }
   result(stamp) {
     const count = (this.mask & 1) + ((this.mask >> 1) & 1) + (this.mask >> 2)
@@ -151,7 +213,7 @@ export class GlassRail {
       ? '放大看镜片。右屏在 ' + timeCode(stamp) + ' 的画面也在里面。'
       : !this.live(stamp)
         ? '等屏幕切到三支镜头再按快门。'
-        : '点「居中」，看到 3 / 3 再拍。'
-    return { hit, quality, guide, glass: true, mask: this.mask }
+        : this.nudge() + '。'
+    return { hit, quality, guide, glass: true, mask: this.live(stamp) ? this.mask : 0 }
   }
 }

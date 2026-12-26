@@ -181,9 +181,10 @@ for (const en of [false, true]) {
  </section>
  <details id="workmates">
   <summary>${icon('camera')}${tr('给同事拍照', 'Crew portraits')}<span>${tr('5 号楼抓拍和布光台', 'Candids and studio portraits')}</span></summary>
-  <p>${tr('<b>剪辑室</b>　点「齐远」或按 D。等他发现你，按快门或空格。选「存相册并上屏」，照片就会出现在右屏。按 A 看双屏，W 看全景。手机可双指变焦。<br><b>布光台</b>　从 25 位同事中挑一位，拖动主灯，试试眼镜反光随灯位移动。按 E 拍照。灯位链接只记录人物编号和拍摄设置。', '<b>The edit bay</b>　Choose 齐远 or press D. Press Space when the editor looks up. The gold save button puts the shot on his right monitor. A returns to the screens and W shows the room. Pinch to zoom.<br><b>The portrait set</b>　Pick a crew member, drag the key light and press E. A shared setup only carries the character ID and lighting and pose settings.')}</p>
-  <div class="otherPaths matchViews">
+  <p>${tr('<b>剪辑室</b>　点「齐远」或按 D。等他发现你，按快门或空格。选「存相册并上屏」，照片就会出现在右屏。按 A 看双屏，W 看全景。手机可双指变焦。<br><b>拍倒影</b>　按 G 看眼镜。左右划动，或按 W 居中。L 开关顶灯，看到 3 / 3 按快门。<br><b>布光台</b>　从 25 位同事中挑一位，拖动主灯，试试眼镜反光随灯位移动。按 E 拍照。灯位链接只记录人物编号和拍摄设置。', '<b>The edit bay</b>　Choose 齐远 or press D. Press Space when the editor looks up. The gold save button puts the shot on his right monitor. A returns to the screens and W shows the room. Pinch to zoom.<br><b>Reflections</b>　Press G for a close-up of his glasses. Slide sideways or press W to center the shot. L switches the light. Shoot at 3 / 3.<br><b>The portrait set</b>　Pick a crew member, drag the key light and press E. A shared setup only carries the character ID and lighting and pose settings.')}</p>
+  <div class="otherPaths">
    <a href="../#desk"><i>F3</i>${tr('剪辑室抓拍', 'Catch his eye')}<b>↗</b></a>
+   <a href="../#glint"><i>G</i>${tr('拍镜片倒影', 'Lens reflections')}<b>↗</b></a>
    <a href="../#pass"><i>F2</i>${tr('同事布光台', 'Portrait set')}<b>↗</b></a>
    <a href="../#pass-0o160q0g01"><i>25</i>${tr('给齐远布光', 'Light the editor')}<b>↗</b></a>
   </div>

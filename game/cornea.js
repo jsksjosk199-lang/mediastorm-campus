@@ -136,6 +136,16 @@ if(part==3.){
   float radiusAtEdge=r+.006*micro*tissue;
   float iris=1.-smoothstep(.966-feather,1.061+feather,radiusAtEdge);
   float pupil=.49+.05*pigment-.147*day;
+  float shadeEye=0.;
+  #ifdef EDIT_BAY_LIGHT
+    // The crew share a material. Restrict the response to the near desk,
+    // leaving portrait passes and the rest of the campus untouched.
+    vec3 nearDesk=abs(probePosition-vec3(27.7545,1.14,-12.358));
+    if(nearDesk.x<.49&&nearDesk.y<.44&&nearDesk.z<.43&&studioKey.w<.5){
+      shadeEye=bayBlackout;
+      pupil+=.163*bayPupil;
+    }
+  #endif
   float pupilMask=1.-smoothstep(pupil-.013-feather,pupil+.009+feather,r);
   float lace=exp(-pow(abs(r-pupil-.129-.031*sin(spokes*.5))*17.,2.));
   float border=smoothstep(.758,1.028,radiusAtEdge);
@@ -178,9 +188,13 @@ if(part==3.){
   float sky=smoothstep(.05,.74,bounce.y)*(1.-smoothstep(.57,1.045,length(bounce.xy)));
   float coverage=smoothstep(-.1,.68,bounce.z)*(1.-smoothstep(.89,1.21,r));
   vec3 skyColor=mix(vec3(.44,.602,.93),vec3(.836,.947,1.),day);
-  cornealLight=coverage*ocularSheen*(skyColor*(glow+.133*sky)+vec3(.384,.281,.167)*sparkle);
+  // The overhead strip disappears immediately. Keep a cooler, smaller
+  // catchlight at screen height, even during the iris response.
+  vec3 lit=skyColor*(glow+.133*sky)+vec3(.384,.281,.167)*sparkle;
+  vec3 dark=skyColor*(.104*glow+.052*sky)+vec3(.24,.37,.55)*sparkle;
+  cornealLight=coverage*ocularSheen*mix(lit,dark,shadeEye);
   float tear=(1.-smoothstep(.08,.463+.213*spread,abs(vPlate.w-.11)));
   float sparkleLine=.423+.565*sin(socket.x*.78+3.7*lower);
-  cornealLight+=tear*detail*skyColor*(.074+.182*sparkleLine)*(.7+.297*edge);
+  cornealLight+=tear*detail*skyColor*(.074+.182*sparkleLine)*(.7+.297*edge)*(1.-.45*shadeEye);
 }
 `

@@ -2,6 +2,14 @@
 
 **[打开游戏](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[三栋楼同机位对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[直达二楼滑梯](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[看 75 秒实机演示](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　·　[操作手册](docs/manual.md)**
 
+## 5 号楼 · 从眼镜里拍到右屏
+
+[**打开镜片微距**](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint)　·　[看真实剪辑室 04:15](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=255)　·　[看反射是怎么算的](game/screen-reflection.js)
+
+留意齐远的眼镜。等右屏切到一排镜头，左右挪动，直到左上角的三支小镜头全亮。按 **空格** 或点快门。按 **V** 或点小图，核对右屏当时放的是哪一帧。再点「存相册并上屏」。屏幕里现在有一张眼镜的照片，镜片里又藏着刚才那一帧。
+
+**G** 在工位和微距间切换，**L** 开关顶灯。键盘用 **A、D** 横移，**W** 居中。手机上左右划，双指变焦。想重新拍，按 **R**。
+
 ## 5 号楼，左起第三间是你的
 
 [正面看四个人出场](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#four-21A149)　·　[从侧面看同一帧](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#four-21B149)　·　[看影视飓风原片 13:54](https://www.bilibili.com/video/BV1qc6iBfEPT/?t=834)
@@ -191,6 +199,8 @@ npm run test:extended
 
 `npm test` 检查模型数据、桌球物理、园区路线、眨眼、口形、步态、握持、坐姿和指尖落键。`npm run test:stairs` 让 6 个可玩身份和 12 位同事逐一走过三段楼梯，包括上下楼、急停、横移和转身。`npm run test:desk` 覆盖抓拍、相册、布光、工牌和触屏。`npm run test:film` 覆盖取卡、补拍、剪辑、放映、导出取消和访客存档隔离。`npm run test:drive` 检查驾驶、触屏、雨夜、航拍、光阵和音效。浏览器用例需要本机装有 Chrome、Edge 或 Chromium，可用 `CHROME_PATH` 指定程序。浏览器测试自动启动临时环境，截图输出到 `visuals/`。调试场景用 `npm run build:dev`，再打开 `qa/play.html`。
 
+[镜片倒影](game/screen-reflection.js)和双屏共用一条播放时间线。每个片元沿镜片法线求反射方向，与两块屏幕分别求交，取较近的画面。[取景判断](game/glass-meter.js)检查每支镜头的上沿、两侧和底部。[单元测试](qa/glass.test.mjs)还检查镜片曲率、坐标变换和灯光变化后瞳孔的响应。
+
 剪辑室的[动作时钟](game/attention.js)把眼神、手、屏幕和声音接在一起。[接触测试](qa/desk-contact.test.mjs)会用蒙皮后的顶点测量指尖和鼠标、键帽的距离。改动工位人物后用 `npm run bake:badges` 重拍缩略图，`npm run bake:takes` 从实机场景重录屏幕上的素材。
 
 更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
@@ -208,6 +218,8 @@ npm run test:extended
 An unofficial, single-player Three.js game inspired by public tours of MediaStorm’s film studio. Explore three connected buildings, slide down from the mezzanine, change jobs, invite a crewmate to lunch, or shoot a three-shot film and screen it in the lounge. The characters are fictional and the layout is an approximation.
 
 **[Play in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/)** or **[start at the slide](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-39)** and press **E** twice. Move with **WASD**, drag to look, press **R** to change roles, **T** then **I** to browse viewpoints, **F** for the camera, **Space** for the shutter and **P** for your album. The UI is in Simplified Chinese. WebGL 2 is required. You can run the self-contained HTML offline.
+
+[Photograph the reflection](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint). Slide sideways or press **W** to center the shot. When all three lenses appear in the editor’s glasses, press **Space**. Press **V** or tap the inset to compare with the exact frame on his right monitor. Send the photo back to his monitor with the gold button. **G** switches views and **L** toggles the overhead light.
 
 [Catch the editor looking up](https://jsksjosk199-lang.github.io/mediastorm-campus/#desk). Press **D** and wait for eye contact, then hit **Space**. Save your photo with the gold button to see it on the right monitor. Pan back with **A**, wait for the edit to resume and try a second take. On a phone, swipe sideways and pinch to zoom. You can also [light a portrait](https://jsksjosk199-lang.github.io/mediastorm-campus/#pass) and share the setup.
 

@@ -55,9 +55,9 @@ const rays = `
    // Autoexposure when the ceiling lights are out. Compress very bright
    // pixels before converting to the framebuffer colour space. No film
    // specific mask or second texture: the left monitor gets the same gain.
-   vec3 exposed=light*mix(1.,3.75,bayBlackout);
-   exposed*=1./(1.+.6*max(exposed.r,max(exposed.g,exposed.b)));
-   float gain=.202+.195*grazing+.59*bayBlackout;
+   vec3 exposed=light*mix(1.25,8.45,bayBlackout);
+   exposed*=1./(1.+.71*max(exposed.r,max(exposed.g,exposed.b)));
+   float gain=.228+.147*grazing+.641*bayBlackout;
    gl_FragColor=vec4(film*exposed,gain*panel.z);
    #include <colorspace_fragment>
  }

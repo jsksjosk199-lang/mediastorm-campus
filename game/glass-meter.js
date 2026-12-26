@@ -3,10 +3,28 @@ import { T } from './kit.js'
 // Project the program display back through the curved left lens. This uses
 // the same world points, inverse LCD transform and normals as the fragment
 // shader. Coverage tests stay in panel UV space even as the head turns.
+// Top bevel, both sides of the barrel, and foot. These three full
+// lenses are in the live cut on frames 96–143. The sliver of the
+// neighbouring lens at the extreme right never forms a fourth target.
 export const lensTargets = [
-  [0.19, 0.45],
-  [0.49, 0.437],
-  [0.758, 0.412],
+  [
+    [0.19, 0.292],
+    [0.137, 0.46],
+    [0.245, 0.46],
+    [0.19, 0.65],
+  ],
+  [
+    [0.49, 0.269],
+    [0.437, 0.437],
+    [0.542, 0.437],
+    [0.49, 0.607],
+  ],
+  [
+    [0.758, 0.26],
+    [0.71, 0.412],
+    [0.805, 0.412],
+    [0.758, 0.569],
+  ],
 ]
 const edge = (a, b, x, y) => (b.u - a.u) * (y - a.v) - (b.v - a.v) * (x - a.u)
 function covers(a, b, c, x, y) {
@@ -55,6 +73,21 @@ export class GlassMeter {
       if (a && b && c) this.tri.push([a, b, c])
     }
   }
+  inFrame(samples) {
+    for (let k = 0; k < samples.length; k++) {
+      const [x, y] = samples[k]
+      let found = false
+      for (let j = 0; j < this.tri.length; j++) {
+        const [a, b, c] = this.tri[j]
+        if (a.visible && b.visible && c.visible && covers(a, b, c, x, y)) {
+          found = true
+          break
+        }
+      }
+      if (!found) return false
+    }
+    return true
+  }
   read(camera) {
     const { surface, normal, linear, inverse, ray, origin, unit, clip } = this
     surface.updateWorldMatrix(true, false)
@@ -86,14 +119,7 @@ export class GlassMeter {
     this.samples = inside
     let mask = 0
     for (let i = 0; i < this.marks.length; i++) {
-      const [x, y] = this.marks[i]
-      for (let j = 0; j < this.tri.length; j++) {
-        const [a, b, c] = this.tri[j]
-        if (a.visible && b.visible && c.visible && covers(a, b, c, x, y)) {
-          mask |= 1 << i
-          break
-        }
-      }
+      if (this.inFrame(this.marks[i])) mask |= 1 << i
     }
     this.mask = mask
     return mask
