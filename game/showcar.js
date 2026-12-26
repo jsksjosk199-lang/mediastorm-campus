@@ -24,7 +24,13 @@ export class Sheet extends Faces {
   }
   polygon(points, material, n) {
     const p = points.map(asVec)
-    for (let i = 1; i < p.length - 1; i++) this.tri(p[0], p[i], p[i + 1], material, n)
+    for (let i = 1; i < p.length - 1; i++) {
+      // Two consecutive arcs can share an endpoint when a cushion closes.
+      // Omit the zero-area fan triangle, which has no defined surface normal.
+      const normal = n || V().crossVectors(V().subVectors(p[i], p[0]), V().subVectors(p[i + 1], p[0]))
+      if (!n && normal.lengthSq() < 1e-26) continue
+      this.tri(p[0], p[i], p[i + 1], material, n || normal.normalize())
+    }
   }
   // Flat panels reflect the room with a single normal, then roll into
   // a small lip. Shared highlights on the lip reveal the edge thickness.
@@ -81,13 +87,23 @@ export class Sheet extends Faces {
       start = this.size
     const at = (x, y) => asVec(surface(Math.min(1, Math.max(0, x)), Math.min(1, Math.max(0, y))))
     const h = 0.0001
+    const normalAt = (x, y) => {
+      const a = at(x + h, y).sub(at(x - h, y))
+      const b = at(x, y + h).sub(at(x, y - h))
+      return a.cross(b)
+    }
     for (let j = 0; j <= m; j++)
       for (let i = 0; i <= n; i++) {
         const x = i / n,
           y = j / m
-        const a = at(x + h, y).sub(at(x - h, y))
-        const b = at(x, y + h).sub(at(x, y - h))
-        const norm = a.cross(b).normalize()
+        let norm = normalAt(x, y)
+        // At a mirror pole or the end of a grille, one grid direction
+        // collapses to a point. Take the limiting tangent plane a tiny
+        // distance inside the patch, keeping the vertex on its true rim.
+        if (norm.lengthSq() < 1e-34) {
+          norm = normalAt(Math.max(h, Math.min(1 - h, x)), Math.max(h, Math.min(1 - h, y)))
+        }
+        norm.normalize()
         const k = this.vertex(at(x, y), norm, x, y, material)
         if (j && i) this.index.push(k - n - 2, k - n - 1, k, k - n - 2, k, k - 1)
       }

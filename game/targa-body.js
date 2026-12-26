@@ -117,7 +117,10 @@ export function outer(s, z, v, out = 0) {
 // Give the last few degrees of each arch their own vertices. Regular
 // spacings would leave a polygonal gap where the arch meets the rocker.
 const stations = (() => {
-  const z = [rear]
+  // These distances lie on the arch edge, before inversion to body
+  // stations below. The rear overhang sticks out beyond the arch.
+  // Starting at the bumper would collapse several strips to one point.
+  const z = [section(rear).edge]
   const step = (to, n) => {
     const start = z.at(-1)
     for (let i = 1; i <= n; i++) z.push(lerp(start, to, i / n))
