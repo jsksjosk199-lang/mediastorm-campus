@@ -15,6 +15,42 @@ await s.execute(async (t) => {
   const pos = () => g(() => game.staff.map(({ x, z, y }) => [x, z, y]))
   const orig = await pos()
   await t.shot('hall')
+  // Measure the *rendered* signal at the head of each of the twelve
+  // reviewers and the host. Projection and group.visible alone cannot
+  // see the grey track that used to occlude the whole row.
+  const faces = async () => {
+    const sample = await g(() => {
+      const G = game
+      G.draw(0)
+      const frame = document.createElement('canvas')
+      const w = (frame.width = G.el.width)
+      const h = (frame.height = G.el.height)
+      const ctx = frame.getContext('2d', { willReadFrequently: true })
+      ctx.drawImage(G.el, 0, 0)
+      const list = [...G.meet.team.map((o) => o.actor), G.population.player[G.state.role]]
+      const levels = list.map((a) => {
+        const point = a.b.head.getWorldPosition(G.camera.position.clone())
+        point.y += 0.083
+        const view = point.clone().applyMatrix4(G.camera.matrixWorldInverse)
+        const r = Math.max(3, Math.ceil((0.15 * h * G.camera.projectionMatrix.elements[5]) / (-2 * view.z)))
+        const ndc = point.project(G.camera)
+        const x = Math.round((ndc.x + 1) * w * 0.5)
+        const y = Math.round((1 - ndc.y) * h * 0.5)
+        if (x < r || x >= w - r || y < r || y >= h - r) return -1
+        const bytes = ctx.getImageData(x - r, y - r, 2 * r, 2 * r).data
+        const grey = []
+        for (let i = 0; i < bytes.length; i += 4)
+          grey.push((bytes[i] + 2 * bytes[i + 1] + bytes[i + 2]) / 4)
+        grey.sort((a, b) => a - b)
+        return Math.round(grey[Math.floor(0.93 * grey.length)] - grey[Math.floor(0.07 * grey.length)])
+      })
+      return { levels, z: G.camera.position.z, size: [w, h] }
+    })
+    console.log('Head contrast', sample.size, Math.min(...sample.levels), sample.levels)
+    a.ok(sample.levels.length === 13 && sample.levels.every((n) => n >= 14), JSON.stringify(sample))
+    a.ok(sample.z > -14.196 + 0.07, 'live lens behind the rail')
+  }
+  await faces()
   for (let i = 0; i < 12; i++) {
     const result = await g(() => {
       const g = game
@@ -134,6 +170,7 @@ await s.execute(async (t) => {
     for (const action of ['meetNext', 'meetChat', 'meetView', 'meetTab']) {
       a.equal(await t.tap(action), 'meeting')
       await t.shot(width + '-' + action, 71)
+      if (action === 'meetNext') await faces()
       const issues = await g(() =>
         [...document.querySelectorAll('#overlay button')]
           .filter((b) => {

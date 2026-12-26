@@ -2,7 +2,7 @@
 // coordinates stay unchanged and every actor is returned to the same room.
 import { V, PI, clamp } from './kit.js'
 import { pitchFraming } from './ep-board.js'
-import { stools } from './rushes.js'
+import { stools, railFace } from './rushes.js'
 import { plantSoles } from './seating.js'
 import { lapHands } from './hands.js'
 import { unique } from './story.js'
@@ -133,9 +133,14 @@ function position(g) {
     aim = V(x, narrow ? 1.128 : 1.091, z)
     fov = narrow ? 71 : 53
   } else {
-    eye = V(-19.703, m.snap ? 3.891 : 3.648, -14.287)
+    // A projected point can be on screen but hidden by the door track.
+    // Keep the live lens 109 mm in front of it. The higher 26 mm
+    // photograph clears the top of the rail and keeps its original mark.
+    const liveZ = railFace + 0.109
+    eye = V(-19.703, m.snap ? 3.891 : 3.648, m.snap ? -14.287 : liveZ)
     aim = V(-19.563, m.snap ? 0.847 : wide ? 0.449 : narrow ? 0.532 : 0.32, -8.791)
-    fov = (2 * Math.atan((m.snap ? 10.125 / 26 : 0.415) * Math.max(1, 16 / (9 * a))) * 180) / PI
+    const field = m.snap ? 10.125 / 26 : 0.43
+    fov = (2 * Math.atan(field * Math.max(1, 16 / (9 * a))) * 180) / PI
   }
   g.focus = { ...g.lookBetween(eye, aim, fov), allowPlayer: m.view === 0 }
   m.size = innerWidth + '-' + innerHeight

@@ -8,6 +8,10 @@ import { zones } from './story.js'
 const width = 1152,
   height = 648
 const order = [0, 1, 2, 16, 3, 11, 5, 6, 12, 7, 14, 4, 8, 9, 22, 25, 26, 19]
+// Origin and full extents, metres. This is the rail directly above
+// the two halves of the retracting screening wall.
+export const doorHeader = Object.freeze([-20.505, 3.565, -14.412, 8.392, 0.118, 0.432])
+export const railFace = doorHeader[2] + doorHeader[5] / 2
 export const stools = Array.from({ length: 12 }, (_, i) => ({
   x: -21.932 + (i % 4) * 1.224,
   z: -9.511 + Math.floor(i / 4) * 1.286,

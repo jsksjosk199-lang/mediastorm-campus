@@ -1,7 +1,7 @@
 import { cardLibrary } from './card-locker.js'
 import { dispatch, feed } from './cine-body.js'
 import { prime } from './primes.js'
-import { installScreens, hangHalf } from './rushes.js'
+import { installScreens, hangHalf, doorHeader } from './rushes.js'
 import { keepsakes } from './keepsakes.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { T, Batch, PI, TAU, canvas, texture, txt, en, cn, random } from './kit.js'
@@ -661,7 +661,7 @@ export function soundStage(W) {
     b.text(x, 3.328, -14.423, 0.269, 0.084, 0, 'EXIT', '#ecffec', '#277453', { res: 96 })
     b.shade(x, -14.447, 1.203, 0.64, 0.033)
   }
-  b.box(-20.505, 3.565, -14.412, 8.392, 0.118, 0.432, 0xc6c4c0)
+  b.box(...doorHeader, 0xc6c4c0)
   b.box(-20.505, 3.486, -14.489, 6.034, 0.04, 0.104, 0x646360)
   // Shallow acoustic canopy meets the underside of the projection booth.
   b.box(-20.736, 4.108, -13.734, 8.081, 0.136, 3.031, 0xcbd0cd)
