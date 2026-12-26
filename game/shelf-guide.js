@@ -49,7 +49,7 @@ const offset = -0.554,
   away = 0.424,
   level = 0.016,
   angle = -2.543
-export function showCase(actor, stroke, time, reduced = false) {
+export function showCase(actor, stroke, time, reduced = false, words = null) {
   if (!actor?.b || !stroke) return
   const { b, group, look } = actor
   const t = reduced ? 0 : time
@@ -57,7 +57,11 @@ export function showCase(actor, stroke, time, reduced = false) {
   group.position.set(wallX - away, level, wallZ + offset + stroke.shift)
   group.rotation.y = angle - Math.PI / 2
   const progress = stroke.strength
-  actor.pose(t, 2.79 * progress, 1.04 * 4 * progress * (1 - progress))
+  const cue = reduced ? null : words
+  actor.pose(t, 2.79 * progress, 1.04 * 4 * progress * (1 - progress), 0, cue ? 0.86 : 0, {
+    cue,
+    focus: 0.77,
+  })
   const mark = stroke.at,
     lean = clamp((stroke.shift - mark.x - 0.73) / 0.5, 0, 1)
   b.spine.rotation.set(0.112 + lean * 0.089, 0.306 * lean - 0.223, 0.045 + lean * 0.036)

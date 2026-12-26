@@ -34,6 +34,7 @@ export async function castSource(folder, includeScene = false) {
         "export {createActor} from './game/actors.js'",
         "export {labelPoint,pointPath,shelfCamera} from './game/phone-view.js'",
         "export {showCase} from './game/shelf-guide.js'",
+        "export {gaoTake} from './game/guide-lines.js'",
         "export {MediaBench} from './game/media-props.js'",
         "export {deskWardrobes} from './game/office.js'",
         "export {keyboardHands,lapHands} from './game/hands.js'",

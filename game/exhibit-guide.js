@@ -5,14 +5,14 @@ const phones = [
   ['第一台 · 银色机背', '看最左边这台。银色机背下面，单独拼了一块黑色。'],
   ['第二台 · 弧面', '看这块白色的倒影。靠近边缘的时候，它跟着机背拐了个弯。'],
   ['第三台 · 倾角', '这台也有弧度，可它往后多靠了一点。你看，窗户的倒影挪了。'],
-  ['第四台 · 银边', '从这一台开始，背面平了。黑色玻璃旁边那条窄窄的银边，看到了吗？'],
+  ['第四台 · 银边', '从这一台开始，背面平了。黑色玻璃旁边那条银边，看到了吗？'],
   ['第五台 · 玻璃', '这一台跟左边那台最像。来回点两下，看看玻璃上的反光。'],
   ['第六台 · 圆角', '注意上边那条白线。到了圆角，它还沿着侧面绕了过去。'],
-  ['第七台 · 粉色机背', '看最右边这台。再看一眼最左边，底下那块黑色去哪儿了？'],
+  ['第七台 · 粉色机背', '看最右边这台。再看一眼最左边。哪一台的下沿是黑的？'],
 ]
 const truck = [
   ['车头 · 前厅入口', '先别往里走。看到红色圆镜了吗？从这边绕过去，就能看到车尾。'],
-  ['车侧 · 侧窗', '隔着两层车窗，看看后面那排玻璃。往右挪一点，窗框就错开了。'],
+  ['车侧 · 侧窗', '隔着两层车窗，看看玻璃上的反光。挪一点，窗框就错开了。'],
   ['车尾 · 尾灯', '从尾灯旁边走进去，向右转，玻璃电梯就在前面。'],
 ]
 export function exhibit(focus) {
@@ -51,14 +51,18 @@ function closeAudio(a) {
 }
 
 export class ExhibitGuide {
-  constructor(game, el) {
+  constructor(game, el, cast) {
+    this.cast = cast
+    this.caption = el.querySelector('.station footer p')
+    this.hint = this.caption.textContent
+    this.stream = null
     this.g = game
     this.files = game.sessionNarration ??= new Map()
     this.enabled = false
     this.cue = exhibit(game.focus)
     this.synth = window.speechSynthesis
     this.listen = make('button', 'sayLine', '听讲解')
-    this.listen.title = '切换展品时自动跟读 (L)'
+    this.listen.title = '切换展品时自动讲解 (L)'
     this.listen.dataset.act = 'sayLine'
     this.edit = make('button', 'chooseLine', '换录音')
     this.edit.title = '为当前展品选择本机录音'
@@ -74,6 +78,13 @@ export class ExhibitGuide {
   refresh(message = '') {
     this.listen.setAttribute('aria-pressed', String(this.enabled))
     this.listen.textContent = this.enabled ? '停讲解' : '听讲解'
+    const recorded = this.files.has(this.cue.id)
+    const role = !!this.cast && !this.g.deviceNarration && !recorded
+    this.listen.dataset.role = role ? 'gao' : recorded ? 'file' : 'device'
+    this.listen.setAttribute(
+      'aria-label',
+      this.enabled ? '停讲解' : role ? '听老高的 AI 讲解' : recorded ? '听自己的录音' : '听本机朗读',
+    )
     this.edit.dataset.recorded = String(this.files.has(this.cue.id))
     this.edit.setAttribute('aria-label', this.cue.title + '，换录音')
     this.note.textContent = message
@@ -83,9 +94,14 @@ export class ExhibitGuide {
       message ||
       (f
         ? '当前录音 · ' + f.name
-        : this.reader()
-          ? '可用本机中文朗读'
-          : '未找到本机中文声音，可以选一段自己的录音。')
+        : role
+          ? '老高 · 虚构角色的 AI 配音'
+          : this.reader()
+            ? '可用本机中文朗读'
+            : '未找到本机中文声音，可以选一段自己的录音。')
+    this.studio.setAttribute('aria-pressed', String(!this.g.deviceNarration))
+    this.device.setAttribute('aria-pressed', String(!!this.g.deviceNarration))
+    this.device.disabled = !this.g.deviceNarration && !this.reader()
     this.clear.disabled = !f
     this.test.disabled = !!this.check
     this.test.textContent = this.g.sound.enabled ? '试听' : '开启音效并试听'
@@ -95,12 +111,24 @@ export class ExhibitGuide {
   }
   change() {
     const next = exhibit(this.g.focus)
-    if (!next || next.id === this.cue.id) return
+    if (!next) return
+    if (this.caption.textContent !== this.cue.line) this.hint = this.caption.textContent
+    if (next.id === this.cue.id) {
+      if (this.stream || this.utterance) this.caption.textContent = next.line
+      return
+    }
     this.cue = next
     this.refresh()
     if (this.enabled) this.play()
   }
+  mouth() {
+    if (!this.player || this.player.paused || !this.stream) return null
+    return this.stream.at(this.player.currentTime)
+  }
   silence() {
+    this.stream = null
+    this.caption.textContent = this.hint
+    this.g.redraw = true
     if (this.utterance) {
       this.utterance.onend = this.utterance.onerror = null
       this.utterance = null
@@ -125,7 +153,7 @@ export class ExhibitGuide {
       this.panel('游戏已静音，开启音效后可以试听。')
       return
     }
-    if (!this.files.has(this.cue.id) && !this.reader()) {
+    if (this.g.deviceNarration && !this.files.has(this.cue.id) && !this.reader()) {
       this.panel()
       return
     }
@@ -144,7 +172,10 @@ export class ExhibitGuide {
       if (!this.dialog?.open) this.g.hud.hint(message, 'volume', 3600)
     }
     const file = this.files.get(slot.id)
-    if (file) {
+    const voiceTrack = file || this.g.deviceNarration ? null : this.cast?.(slot)
+    if (file || voiceTrack) {
+      this.stream = voiceTrack
+      if (voiceTrack) this.caption.textContent = slot.line
       const a = (this.player = new Audio())
       a.volume = 0.84
       a.onended = () => {
@@ -153,11 +184,11 @@ export class ExhibitGuide {
       a.onerror = () => {
         if (this.player === a) bad()
       }
-      a.src = URL.createObjectURL(file)
+      a.src = voiceTrack ? voiceTrack.src : URL.createObjectURL(file)
       a.play().catch(() => {
         if (this.player === a) bad()
       })
-      this.refresh('本机录音 · ' + slot.title)
+      this.refresh((voiceTrack ? '老高 · AI 配音 · ' : '本机录音 · ') + slot.title)
       return
     }
     const voice = this.reader()
@@ -168,6 +199,7 @@ export class ExhibitGuide {
         this.g.hud.hint('没有本机中文声音。点「换录音」可以给这件展品配音。', 'volume', 3800)
       return
     }
+    this.caption.textContent = slot.line
     const line = (this.utterance = new SpeechSynthesisUtterance(slot.line))
     line.voice = voice
     line.lang = voice.lang
@@ -177,7 +209,10 @@ export class ExhibitGuide {
       if (this.utterance === line) bad()
     }
     line.onend = () => {
-      if (this.utterance === line) this.utterance = null
+      if (this.utterance === line) {
+        this.utterance = null
+        this.caption.textContent = this.hint
+      }
     }
     this.refresh('本机朗读 · ' + slot.title)
     try {
@@ -199,6 +234,19 @@ export class ExhibitGuide {
       'scopeLine',
       '请选择自己录制或已获授权的音频。点「试听」后，换展品会自动换讲解。录音留在本机，刷新后清空。',
     )
+    const group = make('div', 'guideReaders')
+    group.setAttribute('role', 'group')
+    group.setAttribute('aria-label', '没有自己的录音时用什么声音')
+    this.studio = make('button', 'studioGuide', '老高 · AI 配音')
+    this.device = make('button', 'deviceGuide', '本机朗读')
+    group.append(this.studio, this.device)
+    const choose = (local) => {
+      this.stop()
+      this.g.deviceNarration = local
+      this.refresh(this.files.has(this.cue.id) ? '当前优先播你选的录音。移除后可听默认讲解。' : '')
+    }
+    this.studio.onclick = () => choose(false)
+    this.device.onclick = () => choose(true)
     const picker = make('input', '')
     picker.type = 'file'
     picker.hidden = true
@@ -211,7 +259,7 @@ export class ExhibitGuide {
     const done = make('button', 'finishLine', '返回')
     const row = make('div', 'lineOptions')
     row.append(pick, this.clear, this.test, done)
-    d.append(head, info, note, picker, this.status, row)
+    d.append(head, info, group, note, picker, this.status, row)
     d.addEventListener('keydown', (e) => e.stopPropagation())
     d.addEventListener(
       'close',
@@ -242,7 +290,7 @@ export class ExhibitGuide {
     }
     this.test.onclick = () => {
       if (!this.g.sound.enabled) this.g.action('sound')
-      if (!this.reader() && !this.files.has(this.cue.id)) {
+      if (this.g.deviceNarration && !this.reader() && !this.files.has(this.cue.id)) {
         this.refresh('这台设备没有本机中文声音，请先选择录音。')
         return
       }

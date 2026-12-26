@@ -9,9 +9,9 @@ export const shelfCamera = {
   x: -10.662,
   eye: 1.6651,
   z: -13.26982,
-  yaw: -1.64382,
+  yaw: -1.695,
   pitch: -0.074835,
-  fov: 33.09824,
+  fov: 35.35,
 }
 export function labelPoint(serial) {
   const p = originalSet[serial - 1]
@@ -169,6 +169,7 @@ export function browsePhone(game, card, n, el) {
   if (!camera.select(index, game.p.settings.reduce, guide)) return
   for (const [i, button] of [...el.querySelectorAll('.shelfStrip button')].entries())
     button.setAttribute('aria-pressed', String(i === 8 ? guide : i === index))
+  el.querySelector('.station').classList.toggle('guidePoint', guide)
   const toggleBtn = el.querySelector('.shelfPoint')
   toggleBtn.firstChild.nodeValue = guide ? '看特写' : '指一指'
   toggleBtn.title = guide ? '切到这台的近景 (G)' : '请老高指给你看 (G)'

@@ -1036,7 +1036,7 @@ export class Stage {
     this.stroll?.drawGuest()
     if (this.mode === 'stops' && this.focus?.stroke && this.focus?.handset !== undefined) {
       const person = this.staff.find((o) => o.id === 'gao')
-      showCase(person.actor, this.focus.stroke, this.t, this.p.settings.reduce)
+      showCase(person.actor, this.focus.stroke, this.t, this.p.settings.reduce, this.exhibitGuide?.mouth())
       W.shelfLight?.update(person.actor)
     } else W.shelfLight?.update(null)
     if (this.mode === 'groupPhoto') meetEyes(this.population.player[this.state.role], this.buddy?.actor)

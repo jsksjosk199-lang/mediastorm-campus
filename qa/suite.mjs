@@ -57,6 +57,8 @@ const tests = {
   fitting: {},
   'initial-angles': {},
   'initial-angles:touch': mobile,
+  gao: {},
+  'gao:touch': mobile,
   narration: {},
   'narration:touch': mobile,
   handsets: {},

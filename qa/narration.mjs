@@ -59,6 +59,7 @@ await desk.execute(async (t) => {
       { name: 'online', lang: 'zh-CN', localService: false },
       ...(mock.available ? [{ name: 'device', lang: 'zh-CN', localService: true }] : []),
     ]
+    game.deviceNarration = true
     e.synth = mock
     // The browser rejects non-native voice objects. Supply a minimal
     // utterance holder here. File playback always uses the real decoder.

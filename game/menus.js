@@ -1,3 +1,4 @@
+import { gaoTake } from './guide-lines.js'
 import { ExhibitGuide } from './exhibit-guide.js'
 import { mountTruck, switchTruck, truckViews } from './vehicle-view.js'
 import { playAtTable } from './table-match.js'
@@ -423,7 +424,7 @@ export const Menus = {
     el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : card.rack ? ' withRack' : card.phones ? ' caseHead' : ''}">${kicker('focus', marker)}${toggles}${card.rack && !this.p.settings.reduce ? btn('rerack', '换一杆', 'rackNext', 'refresh', 'V') : ''}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
   ${card.phones ? shelfStrip() : ''}<footer><div><h2>${card.name}</h2><p>${hint}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
     if (this.stopNo === 6) mountTruck(this, el, s)
-    if (this.stopNo === 6 || card.phones) this.exhibitGuide = new ExhibitGuide(this, el)
+    if (this.stopNo === 6 || card.phones) this.exhibitGuide = new ExhibitGuide(this, el, gaoTake)
     this.cameraPose(0, true)
   },
   cycleView(delta) {

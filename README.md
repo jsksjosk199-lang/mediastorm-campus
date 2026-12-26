@@ -9,7 +9,7 @@
 | [![实机画面，一张有场记签的 512 GB 存储卡装进透明盒，准备归还 037 号柜。](docs/pics/card-handoff.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay) | [![游戏里的器材管理员老高指向第一台手机背面的黑色下沿。](docs/pics/shelf-guide.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) |
 | 当摄影师选一个机位，按**空格**拍下。退卡、贴签、装盒，送回 037 号柜。到了 5 号楼你是剪辑师，能从三张素材里找出刚才那一张吗？ | 看第一排的七台手机。点「指一指」或按 **G**，选一台让老高讲。再点同一台看特写。按 **F** 接手相机，试着拍下弧面机背里的窗光。 |
 
-**换一段自己的讲解。** 在手机墙和皮卡旁点「听讲解」。点「换录音」选择本机文件，再点「试听」。换台手机、换个车位，就能听对应那一段。支持浏览器能解码的音频，没有录音时可用设备上的中文声音。录音只在当前标签页使用，刷新后清空。
+**换一段自己的讲解。** 在手机墙和皮卡旁点「听讲解」。点「换录音」选择本机文件，再点「试听」。换台手机、换个车位，就能听对应那一段。没有自己的录音时，老高会用同一个虚构的 AI 声音讲解。默认的 11 句随游戏提供，离线也能听。录音只在当前标签页使用，刷新后清空。
 
 [车头](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-7)　·　[车侧](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-side)　·　[车尾](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-rear)　从同一辆皮卡的三个方向进园区。切换机位后点「走进去」，从刚才站的位置起步。把链接发给朋友，看看他会从哪一边绕车。
 
@@ -178,7 +178,7 @@
 
 [先看原来的陈列架](https://www.bilibili.com/video/BV18qHL6UEtJ/?t=538)。第一台下方是黑的，最后一台是粉色的，第二、三台背后的倒影会拐弯。每台机身在[清单](game/archive-wall.js)里都有自己的厚度和倾角。[机背](game/pocket-phones.js)用一组独立的表面法线处理弧度，长边和圆角接在一起时，反光也能连起来。
 
-点一台手机，[相机](game/phone-view.js)从机背取一个落点。指尖会停在这个点和镜头之间，和玻璃留出一掌的距离。[手臂](game/shelf-guide.js)把蜷起的手指和手腕一起计算，再根据肩膀、肘和手腕的位置弯曲。[反光](game/shelf-light.js)每帧跟着四个关节更新。用 `node qa/pointing.mjs` 可以在所有切换方向检查腕部角度、手和托架的距离。
+点一台手机，[相机](game/phone-view.js)从机背取一个落点。指尖会停在这个点和镜头之间，和玻璃留出一掌的距离。[手臂](game/shelf-guide.js)把蜷起的手指和手腕一起计算，再根据肩膀、肘和手腕的位置弯曲。[反光](game/shelf-light.js)每帧跟着四个关节更新。[讲解](game/guide-lines.js)由音轨的播放时间驱动，按分句和音量估算口形。用 `node qa/pointing.mjs` 可以在所有切换方向检查腕部角度、手和托架的距离。
 
 ## 运行源码
 
@@ -245,7 +245,7 @@ npm run test:extended
 
 [Start in the courtyard](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1), click **走进去** and meet Ahe. Choose **一起走走**, then **继续逛**. Cross the red walkway together. Near the pickup, press **Y** for a portrait, **G** to place both people on a third, and **V** to wave or turn towards each other.
 
-To try the audio guide, press **L** at the shelf or pickup. The browser needs a local Chinese voice for the default lines. Choose **换录音** to load a recording, then **试听** to play it. Each item keeps a separate clip until you reload. The game never uploads your recordings.
+To try the audio guide, press **L** at the shelf or pickup. Gao’s eleven original Mandarin lines use a fictional AI voice and work offline. His mouth follows the clip when he points out a handset. Choose **换录音** to load a recording, then **试听** to play it. Each item keeps a separate clip until you reload. The game never uploads your recordings.
 
 [Walk with the crew](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28) in Building 3. Click **走进去** to leave the camera mark. Press **E** to sit, then **G** to walk to the gym. Step onto the mat with **E** or stay behind the camera. **G** follows the exercise with five shots, **V** switches to manual framing and **F** saves a photo. [Compare with the studio tour at 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610).
 

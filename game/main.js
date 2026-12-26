@@ -246,6 +246,7 @@ export class Game extends Stage {
       return
     }
     const moving =
+      (this.focus?.stroke && this.exhibitGuide?.stream && !this.p.settings.reduce) ||
       this.mode === 'epMedia' ||
       this.free ||
       this.mode === 'board' ||
