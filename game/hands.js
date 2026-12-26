@@ -524,6 +524,22 @@ export function padProbes(b, out) {
 }
 // Lunch is a seated conversation. Brace the hands on the free part of
 // the table on either side of the tray instead of moving with the chest.
+// A target in metres relative to the player's shoes, after the torso
+// has bent. Cloth grips and floor plants share the keyboard arm solver.
+export function reachWrist(b, tall, s, x, y, z, rx, ry, rz, weight, spread = 0.82) {
+  if (weight <= 0) return
+  b.root.updateMatrix()
+  b.spine.updateMatrix()
+  spineFromSeat.multiplyMatrices(b.root.matrix, b.spine.matrix).invert()
+  tiltFromSeat.setFromRotationMatrix(spineFromSeat)
+  w.set(x, y, z)
+    .multiplyScalar(1 / tall)
+    .applyMatrix4(spineFromSeat)
+    .add(b.spine.userData.base)
+  q3.setFromEuler(orientation.set(rx, ry, rz, 'XYZ')).premultiply(tiltFromSeat)
+  solveArm(b, s, weight, spread)
+}
+
 export function mealHands(b, look, phase, talk, lift, photo, top) {
   b.root.updateMatrix()
   b.spine.updateMatrix()

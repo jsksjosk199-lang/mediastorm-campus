@@ -1,4 +1,6 @@
 import { railSet } from './sample-room.js'
+import { curtainRail } from './curtain.js'
+import { curtainZ, fittingRails, topY } from './pleats.js'
 import { registerSurface } from './footing.js'
 import { Batch, PI, V } from './kit.js'
 import { FLOOR } from './data.js'
@@ -137,7 +139,7 @@ function treeIsland(b, S, W) {
 }
 function fitting(b, S) {
   const y = FLOOR
-  rug(b, 15.247, -20.471, 11.78, 10.327, 0x5787a8)
+  rug(b, 15.247, -20.471, 11.78, 10.327, 0x477188)
   // Nearly frameless partitions leave a clear view of the hanging samples.
   const pane = glazing(0xc8d7d4, 0.134, 0.786)
   const a = 13.637,
@@ -153,68 +155,64 @@ function fitting(b, S) {
   S.wall(a, split, 8.563, 0.052, 3.548, y, { glass: true })
   partition(b, S, 21.357, y, -20.565, 10.679, 3.546, HALF, 6, glass, steel)
   strip(b, S, 15.096, y, -25.571, 11.985, 0.181, 3.639, 0xd1cbc0)
-  for (let j = 0; j < 3; j++) {
-    const x = 12.247 + j * 3.156,
-      z = -23.257
-    rug(b, x, -24.295, 2.872, 2.176, 0xf4da77)
-    for (let k of [-1, 1]) {
-      strip(b, S, x + k * 1.172, y, z, 0.833, 0.163, 3.516, 0xdedfd8)
-      strip(b, S, x + k * 1.56, y, z - 1.073, 0.103, 2.203, 3.427, 0xd9d7cf)
+  // Four practical booths for the split entrance. The spacing follows
+  // the on-screen row, scaled to fit a standing adult and a camera.
+  const join = 0xe3d8ca,
+    edge = 0xc7b7a4,
+    face = 0xf2eee4,
+    z = -23.257
+  const pitch = fittingRails[1] - fittingRails[0]
+  const post = pitch - 1.148
+  b.box(15.404, y + (topY + 0.011 + 3.516) * 0.5, z, 4 * pitch + post, 3.516 - (topY + 0.011), 0.164, join)
+  for (let j = 0; j <= 4; j++) {
+    const x = fittingRails[0] + (j - 0.5) * pitch
+    strip(b, S, x, y, z, post, 0.165, topY + 0.018, join)
+    strip(b, S, x, y, z - 1.092, 0.093, 2.24, 3.438, 0xd9cfc5)
+    for (const s of [-1, 1]) {
+      const px = x + (s * post) / 2
+      b.box(px - s * 0.022, y + topY * 0.5, z + 0.091, 0.028, topY, 0.023, face)
+      b.box(px - s * 0.004, y + topY * 0.5, z - 0.055, 0.016, topY, 0.123, edge)
+      b.box(px - s * 0.014, y + topY * 0.5, z - 0.133, 0.021, topY, 0.022, edge)
     }
-    b.box(x, y + 3.048, z, 1.61, 0.926, 0.165, 0xdedfd8)
-    b.box(x, y + 2.932, z + 0.107, 1.18, 0.324, 0.089, steel)
-    b.lit(x, y + 2.932, z + 0.152, 1.133, 0.275, 0.041, 0xc4e6f5)
-    b.text(x, y + 2.932, z + 0.175, 1.102, 0.249, 0, 'fitting room', '#4a7793', '#cee9ed', {
-      size: 0.539,
-      res: 284,
+    b.box(x, y + 0.038, z + 0.082, post, 0.072, 0.041, edge)
+    b.box(x, y + 2.85, z + 0.083, 0.005, 1.311, 0.006, edge)
+  }
+  // Lit signs, warm soffits, bench, hook and a recessed rail. The LED
+  // label sits proud of the wall with a thin shadow under its bezel.
+  for (const x of fittingRails) {
+    rug(b, x, -24.297, pitch - 0.096, 2.176, 0xe6b05d)
+    const label = topY + 0.325
+    b.box(x, y + label - 0.026, z + 0.108, 0.922, 0.237, 0.051, edge)
+    b.box(x, y + label, z + 0.133, 0.932, 0.238, 0.079, aluminium)
+    b.lit(x, y + label, z + 0.181, 0.916, 0.217, 0.027, 0xfff6de)
+    b.text(x, y + label, z + 0.203, 0.895, 0.192, 0, 'fitting room', '#688990', '#fffcf1', {
+      size: 0.57,
+      res: 308,
     })
-    for (let k = 0; k < 5; k++)
-      b.box(x - 0.623 + k * 0.357, y + 3.087, z + 0.086, 0.005, 0.82, 0.006, 0xd1d0cb)
-    b.cyl(x + 0.574, y + 3.493, z - 1.283, 0.113, 0.028, 0.113, steel)
-    b.lit(x + 0.574, y + 3.474, z - 1.283, 0.089, 0.017, 0.085, glowWhite)
-    for (let k = 0; k < 6; k++)
-      b.box(
-        x - 0.789 + k * 0.044,
-        y + 1.295,
-        z + 0.009 + 0.054 * Math.cos(k * 2.634),
-        0.063,
-        2.587,
-        0.081,
-        k % 2 ? 0xc6beac : 0xd6c8ad,
-      )
+    b.box(x, y + topY + 0.069, z + 0.091, 1.117, 0.074, 0.014, 0xdfcdb6)
+    b.box(x, y + topY + 0.011, z, 0.969, 0.031, 0.178, 0xc4b19c)
+    b.box(x, y + topY + 0.077, z - 1.187, pitch - 0.071, 0.077, 2.005, 0xdfd6ca)
+    b.cyl(x + 0.394, y + topY + 0.031, z - 1.206, 0.091, 0.037, 0.091, steel)
+    b.lit(x + 0.394, y + topY + 0.011, z - 1.206, 0.078, 0.013, 0.078, glowWhite)
+    b.rod(x - 0.631, y + topY + 0.021, curtainZ, x + 0.631, y + topY + 0.021, curtainZ, 0.016, aluminium)
+    if (x !== fittingRails[0]) {
+      b.box(x, y + 0.324, -25.14, pitch - 0.095, 0.064, 0.398, 0xb79976)
+      b.box(x, y + 0.154, -25.2, pitch - 0.129, 0.29, 0.254, 0x9d9487)
+      S.add(x, -25.137, pitch - 0.091, 0.404, 0.366, y)
+    }
+    b.box(x - 0.381, y + 1.598, -25.441, 0.166, 0.033, 0.098, aluminium)
+    b.cyl(x - 0.381, y + 1.631, -25.404, 0.015, 0.081, 0.015, steel)
+  }
+  for (const side of [-1, 1]) {
+    const x = 15.404 + side * (2 * pitch + post / 2 + 1.037)
+    strip(b, S, x, y, z, 2.078, 0.16, 3.516, join)
+    for (let j = -4; j <= 4; j++) b.box(x + j * 0.217, y + 1.758, z + 0.082, 0.009, 3.513, 0.016, edge)
+    const rackX = 15.404 + side * 4.352
+    railSet(b, rackX, -21.004, y, HALF, 15)
+    S.add(rackX, -21.004, 0.788, 3.014, 1.992, y)
   }
   b.box(15.197, y + 3.706, -20.446, 12.146, 0.388, 10.522, white)
-  // Veneered corner behind the standing rail and pleated curtain header.
-  b.box(10.694, y + 1.731, -23.297, 0.509, 3.433, 0.317, 0xddd4bb)
-  for (let j = 0; j < 14; j++) {
-    b.box(10.498 + 0.106 * j, y + 2.957, -23.129, 0.042, 0.947, 0.072, j % 4 === 1 ? 0xc7b9a2 : 0xd9cbaa)
-  }
-  b.box(10.486, y + 1.718, -24.26, 0.072, 3.437, 2.421, 0xd5cebb)
-  for (let j = 0; j < 3; j++) {
-    const x = 12.247 + j * 3.156
-    b.rod(x - 0.792, y + 2.521, -23.5, x + 0.779, y + 2.521, -23.5, 0.017, aluminium)
-    for (let k = 0; k < 8; k++) {
-      const dx = x - 0.663 + 0.032 * k
-      b.pole(
-        dx,
-        y + 1.309,
-        -23.496 + 0.061 * Math.sin(k * 3.31),
-        0.065,
-        2.436,
-        0.086,
-        k % 3 === 0 ? 0xc5b9a8 : 0xd7ccbc,
-      )
-      b.box(dx, y + 2.513, -23.498, 0.018, 0.078, 0.016, steel)
-    }
-    b.box(x, y + 0.312, -25.14, 1.601, 0.071, 0.41, 0xb3997b)
-    b.box(x, y + 0.154, -25.2, 1.594, 0.293, 0.251, 0xaaa18d)
-    S.add(x, -25.137, 1.599, 0.412, 0.366, y)
-  }
   b.lit(15.185, y + 3.502, -19.347, 9.115, 0.032, 6.156, glowWhite)
-  railSet(b, 12.179, -19.007, FLOOR, HALF, 16)
-  railSet(b, 13.881, -22.018, FLOOR, 0, 7, true)
-  S.add(12.179, -19.007, 0.788, 3.214, 1.992, y)
-  S.add(13.881, -22.018, 1.638, 0.788, 1.992, y)
   signage(b, 21.416, y + 1.431, -15.972, HALF, '5', '样衣间', 'FITTING ROOM', 0.863, '#596164')
   strip(b, S, 25.81, y, -20.919, 7.472, 9.725, 3.18, plaster)
   b.at(25.819, y, -16.006, 0, () => {
@@ -410,6 +408,7 @@ export function productFloor(W) {
   // Narrow return by the stair, clear of the top landing.
   productDesk(b, S, 14.606, -3.388, 1, 8)
   fitting(b, S)
+  W.curtains = curtainRail(W.scene)
   productDesk(b, S, 14.655, 1.113, 1, 5)
   // Pier covers, the cable trough and two recessed blind motors on each bay.
   for (const s of [-1, 1]) {

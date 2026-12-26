@@ -19,6 +19,7 @@ import { castDynamic } from './body-shadow.js'
 import { prepareLighting } from './indirect.js'
 import { roomLight, captureRooms } from './room-light.js'
 import { readProbes } from './radiance.js'
+import { entrancePose } from './entrance-pose.js'
 import { populate, prepareBadges } from './population.js'
 import { places, roles, reels, spots, buildings } from './data.js'
 import { unique, visit } from './story.js'
@@ -371,6 +372,7 @@ export class Stage {
     this.viewY = a.y
     this.regroup?.()
     for (let o of this.staff) if (o.path) o.wait = Math.max(o.wait, 0.95)
+    this.world.curtains?.update(this, 0, true)
     for (let door of this.world.doors) door.sync(x, z, y, 0.1, true)
     visit(a, this.p)
     this.cameraPose(0, true)
@@ -609,6 +611,7 @@ export class Stage {
     this.world.headlights.visible = !!this.p.lightOn
     const subject = ((this.mode === 'stops' || this.mode === 'tourIndex') && this.focus) || a
     for (let d of this.world.doors) d.sync(subject.x, subject.z, subject.y, dt)
+    this.world.curtains?.update(this, dt)
     this.editShot?.update(dt)
     this.breakShot?.step()
     this.tableMatch?.entrance?.step()
@@ -788,7 +791,7 @@ export class Stage {
       cam.updateProjectionMatrix()
     }
     if (this.mode === 'board') {
-      if (this.fit.photo) {
+      if (this.fit.photo || this.fit.take) {
         if (cam.view?.enabled) cam.clearViewOffset()
       } else cam.setViewOffset(...this.fit.shift)
     } else if (special?.offset) {
@@ -810,7 +813,8 @@ export class Stage {
         o.silhouette = false
         continue
       }
-      o.group.visible = i === (this.mode === 'board' ? this.fit.role : a.role) && show
+      const lane = this.mode === 'board' && this.fit.take ? this.fit.take.cast.indexOf(i) : -1
+      o.group.visible = (lane !== -1 || i === (this.mode === 'board' ? this.fit.role : a.role)) && show
       // In first person the body stays out of the main camera but the
       // head, backpack and held camera can still interrupt the sun.
       o.silhouette =
@@ -836,7 +840,8 @@ export class Stage {
         continue
       }
       if (this.mode === 'board') {
-        this.fitAvatar(o)
+        if (lane >= 0) entrancePose(o, lane, this.fit.take.frame, this.world.footing)
+        else this.fitAvatar(o)
         continue
       }
       if (this.mode === 'meeting') {

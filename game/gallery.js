@@ -205,6 +205,7 @@ export class Gallery {
       photo.area = 15
     } else if (Number.isInteger(partner?.fitting)) {
       photo.fitting = true
+      if (partner.entrance) photo.entrance = partner.entrance
       photo.role = partner.fitting
       photo.area = 8
     } else if (partner?.crew) photo.crew = true
@@ -265,6 +266,7 @@ export class Gallery {
     if (photo.rig === 5) return '江面航拍 · ' + (airNames[photo.subject] || '自由航拍')
     if (unitSets[photo.unit])
       return unitSets[photo.unit].name + ' · ' + ['跟车', '驾驶位', '引擎盖', '侧后方', '摇臂'][photo.rig]
+    if (photo.entrance) return roles[photo.role].name + ' · 四人出场 · ' + photo.entrance.slice(-3)
     if (photo.fitting) return roles[photo.role].name + ' · 试穿照'
     if (photo.crew) return '剧组合影'
     if (photo.pair) return '与' + people.find((o) => o.id === photo.pair)?.name + '合影'

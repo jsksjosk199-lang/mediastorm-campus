@@ -3,6 +3,7 @@ import { roles, FLOOR } from './data.js'
 import { icon } from './icons.js'
 import { $, btn, tool, kicker } from './hud.js'
 
+import { fourCode, exitGroup, groupAction, groupFrame } from './four.js'
 import { shades } from './sample-room.js'
 // Wardrobe changes stay on the preview mesh until the player accepts a look.
 const toHex = (n) => '#' + n.toString(16).padStart(6, '0')
@@ -30,7 +31,7 @@ export const Fitting = {
     el.hidden = false
     el.className = 'fitting'
     el.innerHTML = `<div class="fitPreview">
-   <div class="fitTop">${kicker('role', '5 号楼　/　样衣间')}${tool('close', 'x', '取消试穿', 'Esc')}</div>
+   <div class="fitTop">${kicker('role', '5 号楼　/　样衣间')}${btn('fitGroup', '四人出场', 'fitLaunch', 'film', 'G')}${tool('close', 'x', '取消试穿', 'Esc')}</div>
    <div data-touch id="turnModel" aria-label="左右拖动转身"></div>
    <div class="fitBar">${tool('fitTurn:-1', 'back', '向左转', '←')}<button id="fitScale" data-act="fitZoom">看细节</button>${tool('fitTurn:1', 'forward', '向右转', '→')}${btn('fitPhoto', '留张照', 'fitPicture', 'camera', 'F')}</div>
   </div>
@@ -87,6 +88,7 @@ export const Fitting = {
   fitFrame(dt) {
     const f = this.fit
     if (!f) return
+    if (f.take) return groupFrame(this)
     const r = roles[f.role]
     if (f.size !== innerWidth + '/' + innerHeight) {
       f.size = innerWidth + '/' + innerHeight
@@ -142,7 +144,7 @@ export const Fitting = {
       this.cameraPose(0, true)
       this.photoLens = f.mm
       this.draw(0)
-      result = this.gallery.take({ fitting: f.role })
+      result = this.gallery.take({ fitting: f.role, entrance: f.take && fourCode(f) })
     } finally {
       f.photo = false
       this.photoLens = f.oldLens
@@ -151,7 +153,7 @@ export const Fitting = {
     }
     if (!result) return
     this.hud.flash()
-    const b = document.querySelector('.fitPicture')
+    const b = document.querySelector(f.take ? '.groupSave' : '.fitPicture')
     b.classList.add('fitSaved')
     b.innerHTML = icon('check', 17) + '已存入'
     clearTimeout(f.timeout)
@@ -163,6 +165,7 @@ export const Fitting = {
   },
   leaveFit() {
     if (!this.fit) return
+    exitGroup(this)
     for (let i = 0; i < roles.length; i++)
       if ((this.fit.colors[i] || 0) !== (this.p.outfits[i] || 0)) this.colorPlayer(i, this.p.outfits[i])
     clearTimeout(this.fit.timeout)
@@ -179,6 +182,7 @@ export const Fitting = {
     }
     if (this.mode !== 'board' || !this.fit) return false
     const f = this.fit
+    if (groupAction(this, key, n)) return true
     if (key === 'fitRole' || key === 'role') {
       this.colorPlayer(f.role, this.p.outfits[f.role])
       f.role = key === 'role' ? n : (f.role + n + roles.length) % roles.length
@@ -187,6 +191,7 @@ export const Fitting = {
     } else if (key === 'outfit') {
       if (!shades.some((a) => a[1] === n)) return true
       f.colors[f.role] = n
+      f.pullTo = this.t + 1.087
       this.fitRefresh()
     } else if (key === 'fitTurn') {
       const index = Math.round((f.angle * 2) / PI)
@@ -201,6 +206,7 @@ export const Fitting = {
     } else if (key === 'wear') {
       const i = f.role,
         name = roles[i].name
+      exitGroup(this)
       this.p.outfits[i] = f.colors[i] || 0
       if (this.flight && i !== 4) this.toggleDrone()
       this.switchRole(i)

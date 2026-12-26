@@ -14,6 +14,7 @@ import { Drive } from './drive.js'
 import { setCrewTier } from './detail-level.js'
 import { setPortraitDetail } from './portrait-light.js'
 import { speak } from './expression.js'
+import { readGroup } from './four.js'
 import { Fitting } from './fitting.js'
 import { Meeting } from './meeting.js'
 import { Prints } from './keepsakes.js'
@@ -821,6 +822,7 @@ export async function boot() {
       const route = location.hash.match(/^#scout(?:-([1-7]))?$/)
       if (route) game.fieldbook((Number(route[1]) || 1) - 1)
     }
+    readGroup(game, location.hash)
     acceptFilms(game)
     const portrait = readPose(location.hash)
     if (portrait) new BadgeRoom(game, portrait)

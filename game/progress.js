@@ -1,3 +1,4 @@
+import { readPlate } from './entrance.js'
 import { portraitRoll } from './sitting-spec.js'
 import { decodeEpisode } from './episode-spec.js'
 // Local save cards. Only whitelisted, bounded progress reaches the UI.
@@ -107,7 +108,12 @@ function photo(item) {
       : item.crew === true && brief < 0
         ? { crew: true }
         : item.fitting === true && brief < 0
-          ? { fitting: true }
+          ? {
+              fitting: true,
+              ...(Number.isInteger(item.role) && readPlate(item.entrance)?.role === item.role
+                ? { entrance: item.entrance }
+                : {}),
+            }
           : {}),
   }
 }

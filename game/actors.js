@@ -237,6 +237,7 @@ export function* dressActor(actor) {
     settle?.(t, gait, walk, run, air, sit, !!(opts.rider || opts.portrait))
     shadow.visible = !sit || plant > 0.178
     if (opts.rider) shadow.position.y = 0.021 - (plant ? opts.rider.pos.y : 0)
+    shadow.position.z = 0
     shadow.scale.set(1.17 + air * 0.154, 0.86 + walk * 0.239, 1)
   }
   function dispose() {

@@ -1474,6 +1474,310 @@
 .fitTop .tool {
   background: #142029d8;
 }
+/* The take uses all of the canvas. Leave a clear path over the actors
+   for tap-to-scrub and keep the image free of the fitting controls. */
+.fitTop .fitLaunch {
+  background: #13222bed;
+  border: 1px solid #ffffff32;
+  box-shadow: 0 2px 9px #101c2040;
+  min-height: 38px;
+  border-radius: 10px;
+  color: #ffe0ab;
+  font-weight: 600;
+  padding: 7px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.fitTop .fitLaunch:hover {
+  background: #2c3c46;
+}
+#overlay.fitting.fourView {
+  background: transparent;
+  padding: 0;
+}
+#overlay.fourView > .fitPreview,
+#overlay.fourView > .fitPanel {
+  display: none;
+}
+#four {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(env(safe-area-inset-top), var(--pad)) max(env(safe-area-inset-right), var(--pad))
+    max(env(safe-area-inset-bottom), var(--pad)) max(env(safe-area-inset-left), var(--pad));
+  color: #fff;
+  text-shadow: none;
+}
+.fourTop,
+.fourRead,
+.fourKeys {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fourTop {
+  width: 100%;
+  justify-content: space-between;
+}
+.fourRead,
+.fourBottom,
+#four .fourExit {
+  background: #12202bef;
+  border: 1px solid #ffffff26;
+  box-shadow: 0 3px 15px #0d1c2330;
+  border-radius: 13px;
+}
+.fourRead {
+  padding: 10px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 19px;
+}
+.fourRead i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffbf6e;
+}
+#fourTime {
+  border-left: 1px solid #ffffff47;
+  padding-left: 11px;
+  margin-left: 5px;
+  letter-spacing: 0.06em;
+  font:
+    600 14px/19px ui-monospace,
+    monospace;
+  color: #ffcf91;
+}
+.fourBottom {
+  width: min(100%, 484px);
+  padding: 0 9px 9px;
+}
+#fourCursor {
+  display: block;
+  appearance: none;
+  box-sizing: border-box;
+  cursor: ew-resize;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  background: none;
+  position: relative;
+  touch-action: none;
+  accent-color: #ffc780;
+}
+#fourCursor::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, #ffcb8d var(--pct), #81929e var(--pct));
+}
+#fourCursor::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  margin-top: -5px;
+  background: #fff;
+  box-shadow: 0 0 0 3px #ffa64431;
+}
+#fourCursor::-moz-range-track {
+  height: 4px;
+  border-radius: 4px;
+  background: #81929e;
+}
+#fourCursor::-moz-range-progress {
+  height: 4px;
+  background: #ffcb8d;
+}
+#four button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  background: #ffffff15;
+  border: 0;
+  font-weight: 600;
+  border-radius: 9px;
+  font-size: 14px;
+  min-height: 40px;
+  gap: 6px;
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+#four .fourKeys {
+  display: grid;
+  grid-template-columns: 1fr 0.74fr 1.31fr 1.31fr;
+}
+#four .groupSave {
+  background: #ffc37a;
+  color: #31200b;
+}
+#four .groupSave.fitSaved {
+  background: #40705a;
+  color: white;
+}
+#four button:hover {
+  filter: brightness(1.17);
+  box-shadow: inset 0 0 0 1px #ffd49870;
+}
+#four button:active {
+  translate: 0 1px;
+}
+#four button:focus-visible,
+#fourCursor:focus-visible,
+.fitLaunch:focus-visible {
+  outline: 2px solid #ffbe76;
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .fitTop .fitLaunch {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  #four kbd,
+  .fitLaunch kbd {
+    display: none;
+  }
+  .fitTop .fitLaunch svg {
+    display: none;
+  }
+  .fitTop .kicker {
+    font-size: 11px;
+    gap: 5px;
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 490px) {
+  .fourRead {
+    padding: 8px 10px;
+    gap: 6px;
+    font-size: 12px;
+  }
+  #fourTime {
+    padding-left: 7px;
+    margin-left: 3px;
+    font-size: 12px;
+  }
+  #four .fourKeys {
+    grid-template-columns: 1.1fr 0.75fr 1fr 1fr;
+    gap: 5px;
+  }
+  #four button {
+    font-size: 13px;
+    padding: 7px 6px;
+  }
+  #four button:not(.fourExit) svg {
+    display: none;
+  }
+  .fourBottom {
+    padding: 3px 7px 7px;
+  }
+  #fourCursor {
+    height: 34px;
+  }
+}
+@media (max-width: 362px) {
+  .fitTop .kicker svg,
+  .fitTop .fitLaunch svg,
+  .fourRead i {
+    display: none;
+  }
+  .fitTop .kicker {
+    font-size: 10.5px;
+    padding-inline: 6px;
+  }
+  .fitTop .fitLaunch {
+    padding-inline: 7px;
+    min-height: 31px;
+  }
+  .fourRead {
+    font-size: 11px;
+    padding-inline: 7px;
+  }
+  #four button {
+    font-size: 12px;
+  }
+}
+@media (max-height: 515px) and (orientation: landscape) {
+  #four {
+    padding-block: 6px;
+  }
+  #four .fourBottom {
+    padding: 0 5px 5px;
+    width: min(100%, 393px);
+  }
+  .fourRead,
+  #four button {
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    min-height: 31px;
+  }
+  #fourCursor {
+    height: 22px;
+  }
+  #four kbd {
+    display: none;
+  }
+}
+#four .copyTake {
+  background: #13212be8;
+  color: #ffce95;
+  border: 1px solid #fff2;
+  margin-left: auto;
+}
+#fourMemo:not(:empty),
+#fourAddress:not([hidden]) {
+  display: block;
+  margin: 5px auto 0;
+  width: max-content;
+  max-width: 100%;
+  font-size: 13px;
+  line-height: 21px;
+}
+#fourAddress:not([hidden]) {
+  background: #f5f7fa;
+  color: #172637;
+  min-width: 100%;
+  padding: 7px;
+  border: 0;
+  border-radius: 6px;
+}
+@media (max-width: 430px) {
+  .fourRead {
+    font-size: 0;
+    gap: 0;
+  }
+  .fourRead i {
+    display: none;
+  }
+  #fourTime {
+    font-size: 12px;
+    padding: 0;
+    margin: 0;
+    border: none;
+  }
+  .fourTop {
+    gap: 4px;
+  }
+  #four .copyTake {
+    margin-left: 0;
+  }
+}
+@media (max-width: 312px) {
+  .fourRead {
+    display: none;
+  }
+}
+
 .fitBar .fitPicture.fitSaved {
   background: #38624d;
   color: #e8ffea;

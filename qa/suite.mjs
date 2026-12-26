@@ -53,6 +53,8 @@ const tests = {
   'aperture:touch': mobile,
   saves: {},
   fitting: {},
+  entrance: {},
+  'entrance:touch': mobile,
   journey: { EXPORT: '1' },
   companion: {},
   meeting: {},

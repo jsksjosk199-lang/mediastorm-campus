@@ -235,7 +235,10 @@ export class Controls {
         if (['ArrowUp', 'KeyW'].includes(code)) act = 'fitRole:-1'
         if (['ArrowDown', 'KeyS'].includes(code)) act = 'fitRole:1'
         if (code === 'KeyV') act = 'fitZoom'
-        if (code === 'KeyF' || code === 'Space') act = 'fitPhoto'
+        if (code === 'KeyG' || (G.fit?.take && code === 'Escape')) act = 'fitGroup'
+        if (code === 'KeyF' || code === 'Space')
+          act = G.fit?.take && code === 'Space' ? 'fitRun' : 'fitPhoto'
+        if (G.fit?.take && code === 'KeyR') act = 'fitReset'
       }
       if (G.mode === 'prints') {
         if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'frameSet'
