@@ -159,6 +159,10 @@ const daylightFilms = [
   [ventSash, 0.156, 0.091, 0.548],
   [southGlass, 0.397, 0.048, 0.683],
 ]
+// Above the eaves the dark exterior coating becomes the dominant view.
+// Read the base film once so returning from the orbit always restores it.
+const facadeBase = daylightFilms.map(([m]) => [m.color.clone(), m.envMapIntensity])
+const facadeTint = new T.Color(0x405365)
 const windowLight = [0xfffdf4, 0xffcf95, 0x99cfff]
 export function exposeWindows(eye, buildings, phase) {
   let fill = 0
@@ -169,8 +173,13 @@ export function exposeWindows(eye, buildings, phase) {
     fill = Math.max(fill, screen * d * d * (3 - 2 * d))
   }
   const k = phase === 1 ? 0.513 : phase === 2 ? 0.031 : 1
-  for (const [m, normal, extra, power] of daylightFilms) {
-    m.opacity = normal + fill * extra * k
+  const elevation = clamp((eye.y - 13.55) / 18.2, 0, 1)
+  const outer = elevation * elevation * (3 - 2 * elevation) * (1 - fill) * (phase === 2 ? 0.29 : 1)
+  for (const [j, [m, normal, extra, power]] of daylightFilms.entries()) {
+    const [color, strength] = facadeBase[j]
+    m.color.copy(color).lerp(facadeTint, 0.725 * outer)
+    m.envMapIntensity = strength * (1 - 0.487 * outer)
+    m.opacity = normal + fill * extra * k + (0.817 - normal) * outer
     m.emissive.setHex(windowLight[phase]).multiplyScalar(fill * power * k)
   }
 }

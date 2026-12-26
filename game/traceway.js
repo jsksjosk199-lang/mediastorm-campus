@@ -4,6 +4,12 @@ import * as T from 'three'
 const { clamp, lerp } = T.MathUtils
 const V = (...args) => new T.Vector3(...args)
 
+// Distances along the straight stretch facing the courtyard. Paint, curb
+// marks and the openings in the rail all use the same protected width.
+export const walks = [
+  { centre: -2.238, half: 2.015, mouth: 2.14 },
+  { centre: 34.44, half: 2.34, mouth: 3.31 },
+]
 export const GATE_Z = 75.264
 export const EDGE = 9.194
 export const BANK_A = 224,

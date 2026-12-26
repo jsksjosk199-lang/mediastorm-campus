@@ -63,7 +63,17 @@ await t.execute(async (t) => {
         return Math.abs(pt.x - o.cx.baseVal.value) + Math.abs(pt.y - o.cy.baseVal.value)
       })
       const b = g.rooftops
+      const crowns = g.district.trees.crowns
       return {
+        fog: g.scene.fog?.density,
+        high: crowns.canopy.visible,
+        shade: crowns.shade.visible,
+        pieces: crowns.canopy.geometry.instanceCount,
+        plants: crowns.count,
+        brandGap: b
+          ? document.querySelector('.vtTools').getBoundingClientRect().left -
+            document.querySelector('.vtBrand').getBoundingClientRect().right
+          : null,
         mode: g.mode,
         active: cells.map((e) => e.getAttribute('aria-pressed')),
         live: b && [b.house, b.index],
@@ -79,6 +89,12 @@ await t.execute(async (t) => {
   const check = async () => {
     const s = await scene()
     assert.equal(s.mode, 'visit')
+    assert.equal(s.high, true)
+    assert.ok(s.brandGap > 1, JSON.stringify(s))
+    assert.equal(s.shade, true)
+    assert.ok(s.plants > 300 && s.pieces >= 6 * s.plants && s.pieces < 4000)
+    assert.ok(s.fog > 0)
+    assert.equal(s.fog, first.fog)
     assert.equal(s.errors.length, 3)
     assert.ok(Math.max(...s.errors) < 0.5, JSON.stringify(s))
     assert.deepEqual(s.clips, [])
@@ -94,6 +110,8 @@ await t.execute(async (t) => {
   const probes = mobile
     ? [
         [320, 602],
+        [360, 640],
+        [375, 667],
         [844, 390],
         [560, 320],
         [390, 844],
@@ -152,6 +170,9 @@ await t.execute(async (t) => {
     else await key('Enter')
     const a = await scene()
     assert.equal(a.mode, 'play')
+    assert.equal(a.high, false)
+    assert.equal(a.shade, false)
+    assert.equal(a.fog, first.fog)
     assert.equal(a.errors.length, 0)
     assert.deepEqual(a.clips, [])
     await p.locator('#visitBack:visible').waitFor({ timeout: 6000 })
@@ -181,7 +202,67 @@ await t.execute(async (t) => {
     assert.ok(Math.abs(next.yaw - old.yaw) < 1e-5)
     assert.deepEqual(next.loc, walking.loc)
   }
+  const moment = () =>
+    t.eval(() => {
+      const g = game
+      const label = document.querySelector('[data-act=visitLight]')
+      return {
+        day: g.state.day,
+        stored: g.p.last?.day,
+        glow: g.world.evening.visible,
+        hour: label?.dataset.hour,
+        name: label?.getAttribute('aria-label'),
+        fog: g.scene.fog.density,
+        facing: g.rooftops?.az,
+        position: [g.state.x, g.state.y, g.state.z],
+        role: g.state.role,
+      }
+    })
+  // Keep must not persist a tentative hour on blur, pagehide or autosave.
+  await hit('visitReset')
+  const start = await moment()
+  assert.equal(start.day, 0)
+  assert.ok(start.name.includes('10:24'))
+  assert.equal(start.glow, false)
+  const cycle = async () => {
+    if (mobile) await hit('visitLight')
+    else await key('KeyN')
+    await t.tick(0.083)
+  }
+  await cycle()
+  await t.eval(() => game.keep())
+  const gold = await moment()
+  assert.ok(
+    gold.day === 1 && gold.stored === 0 && gold.hour === '1' && gold.glow && gold.name.includes('17:38'),
+  )
+  assert.ok(Math.abs(gold.facing - start.facing) < 1e-6)
+  await t.shot('gold', 88)
+  await cycle()
+  const dark = await moment()
+  assert.deepEqual(dark.position, start.position)
+  assert.ok(dark.day === 2 && dark.hour === '2' && dark.name.includes('20:16') && dark.glow)
+  assert.ok(dark.fog > gold.fog && gold.fog > start.fog)
+  await t.shot('night', 91)
   await hit('close')
+  const back = await moment()
+  assert.deepEqual([back.day, back.stored, back.glow, back.fog], [0, 0, false, start.fog])
+  assert.deepEqual(back.position, start.position)
+  assert.equal(back.role, start.role)
+  await key('F4')
+  await cycle()
+  await cycle()
+  await hit('selectHouse:0')
+  await hit('visitRoom:0')
+  await hit('visitEnter')
+  const accepted = await moment()
+  assert.deepEqual([accepted.day, accepted.stored, accepted.glow], [2, 2, true])
+  await hit('backToVisit')
+  assert.equal((await moment()).hour, '2')
+  await cycle()
+  await hit('visitEnter')
+  const returned = await moment()
+  assert.deepEqual([returned.day, returned.stored, returned.glow], [0, 0, false])
+  console.log('Preview light, cancel without saving, accept at doorway, night lamps and return passed')
   assert.equal((await scene()).mode, 'play')
   assert.ok(
     await t.eval(() => !game.rooftops && !document.querySelector('.vtPage') && !game.camera.view?.enabled),

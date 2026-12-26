@@ -107,6 +107,24 @@
   box-shadow: 0 3px 12px #12172120;
   color: white;
 }
+.vtTools .tool[data-act='visitLight'] {
+  width: auto;
+  padding: 0 13px;
+  gap: 7px;
+  border-radius: 22px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.vtTools [data-hour='0'] svg {
+  color: #ffd273;
+}
+.vtTools [data-hour='1'] svg {
+  color: #ff9c6f;
+}
+.vtTools [data-hour='2'] svg {
+  color: #bedcff;
+}
 .vtTools .tool:hover,
 .vtTools .tool:focus-visible {
   background: #12191f;
@@ -323,6 +341,14 @@
     width: 33px;
     height: 33px;
   }
+  .vtTools .tool[data-act='visitLight'] {
+    width: 33px;
+    padding: 0;
+    gap: 0;
+  }
+  .vtTools .tool[data-act='visitLight'] span {
+    display: none;
+  }
   .vtTools .tool svg {
     width: 16px;
     height: 16px;
@@ -423,6 +449,21 @@
   }
   .vtPanel .vtGo span {
     display: none;
+  }
+}
+@media (max-width: 384px) {
+  .vtTools {
+    gap: 3px;
+  }
+  .vtBrand {
+    gap: 5px;
+  }
+  .vtBrand small {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .vtTop {
+    gap: 5px;
   }
 }
 @media (max-width: 359px) {

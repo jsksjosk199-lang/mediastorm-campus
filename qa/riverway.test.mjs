@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { traceway, offset } from '../game/traceway.js'
+import { traceway, offset, walks, GATE_Z } from '../game/traceway.js'
 import { sailing, fleets, craft, clearWidth, bend, waterY, length } from '../game/riverway.js'
 
 const route = traceway(),
@@ -64,4 +64,26 @@ test('Parallel courses clear one another on the outside bends and departures nev
       assert.ok(separation > (a.width + b.width) / 2 + 4)
     }
   }
+})
+
+test('Both front walks share their longitudinal coordinates across the road seam', () => {
+  assert.equal(walks.length, 2)
+  // The west path is beside the end of the spline. Neither path should
+  // open straight into the base of a light post.
+  const unit = 1e-4
+  for (const { centre, half, mouth } of walks) {
+    assert.ok(mouth > half && half > 1.5)
+    for (const pole of [-23.548, 0, 23.548]) assert.ok(Math.abs(centre - pole) > half + 0.1485)
+    for (const shift of [-route.length, 0, route.length]) {
+      for (let j = -4; j <= 4; j++) {
+        const x = centre + (j * half) / 4
+        const a = route.sample(x + shift)
+        assert.ok(Math.abs(a.p.x - x) < unit)
+        assert.ok(Math.abs(a.p.z - GATE_Z) < unit)
+        assert.ok(Math.abs(route.signed(x + shift, centre) - (x - centre)) < unit)
+      }
+    }
+  }
+  const separation = Math.abs(walks[0].centre - walks[1].centre)
+  assert.ok(separation > walks[0].mouth + walks[1].mouth)
 })

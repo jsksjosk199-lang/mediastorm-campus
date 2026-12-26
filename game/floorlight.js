@@ -13,6 +13,9 @@ uniform sampler2D glazeScene;
 uniform sampler2D glazeDepth;
 uniform vec4 glazeState;
 uniform vec3 glazeFinish;
+#ifdef WET_YARD
+ uniform float wetClock;
+#endif
 
 float daub(vec2 p){
   vec2 i=floor(p), f=fract(p);
@@ -39,6 +42,50 @@ vec3 roomGloss(vec3 base, vec3 ibl, vec3 n,vec3 albedo){
  float gap=nearZ>=.99999 ? 36. : min(36.,length(p-glazeWorld));
  // A cone with a wider footprint at the far end of the reflection ray.
  float reach=gap*rcp/(1.+gap*rcp);
+ #ifdef WET_YARD
+ {
+   // Rain on the south apron. A single tangent plane covers the walkway
+   // and paving slabs. Drainage along the joints breaks up the film of water.
+   if(abs(glazeState.y+.017)>.0005)return base;
+   vec2 paver=glazeWorld.xz;
+   float shed=smoothstep(48.62,50.45,paver.y);
+   float shade=1.-smoothstep(40.31,44.52,paver.x);
+   float openAir=shed*shade;
+   float basin=.55*daub(paver*.365)+.292*daub(paver*1.95)+.158*daub(paver*6.1);
+   vec2 cell=fract((paver+vec2(.253,.724))*vec2(1.067,1.648));
+   vec2 border=min(cell,1.-cell);
+   float seam=smoothstep(.0,.022,min(border.x,border.y));
+   float pool=smoothstep(.326,.692,basin)*mix(.46,1.,seam);
+   float rain=openAir*(.25+.75*pool);
+   float sheen=mask*glazeFinish.x*(.095+rain*.905);
+   if(sheen<.002)return base;
+   float wetRough=mix(.327,.071,pool);
+   vec2 bump=vec2(daub(paver*9.31),daub(paver.yx*14.22+4.17))-.5;
+   bump+=vec2(.35,.71)*(daub(paver*3.13)-.5);
+   // Small concentric disturbances on the open slabs. Stable per cell,
+   // tied to the same clock as the falling drops. Skip them beyond 14 m.
+   if(rcp>.071 && rain>.17){
+     vec2 field=paver*1.38;
+     vec2 plot=floor(field);
+     float seed=daub(plot*5.77+3.25);
+     float time=fract(wetClock*(.81+.48*seed)+seed*16.);
+     vec2 delta=fract(field)-mix(vec2(.36),vec2(.64),fract(seed*vec2(21.,37.)));
+     float r=length(delta);
+     float wave=r-.229*time;
+     float ripple=sin(wave*131.)*exp(-498.*wave*wave);
+     bump+=delta/max(.004,r)*ripple*(1.-time)*rain*1.55*smoothstep(.071,.18,rcp);
+   }
+   float width=glazeState.z*reach*wetRough*wetRough;
+   float lod=clamp(log2(max(1.,width*(.182+.31*cosV))),.1,4.785);
+   vec2 at=uv+bump*glazeState.w*vec2(.986,2.19)*reach*(1.1+wetRough*3.17);
+   vec2 smear=glazeState.ww*min(width,36.)*vec2(.071,.25);
+   vec3 reflection=textureLod(glazeScene,at,lod).rgb*.48;
+   reflection+=.26*(textureLod(glazeScene,at-smear,lod).rgb+textureLod(glazeScene,at+smear,lod).rgb);
+   float film=.057+.81*pow(1.-cosV,3.6);
+   vec3 diff=max(base-ibl*sheen,vec3(0.))*(1.-.332*sheen);
+   return mix(diff,min(reflection,vec3(3.72)),sheen*film);
+ }
+ #else
  vec2 xy=glazeWorld.xz*vec2(1.+glazeFinish.z*2.,1.);
  float grain=daub(xy*2.15)+.42*daub(xy*10.714)-.71;
  float rough=glazeFinish.y*(1.+.186*grain);
@@ -56,10 +103,12 @@ vec3 roomGloss(vec3 base, vec3 ibl, vec3 n,vec3 albedo){
  vec3 muted=max(vec3(0.),base-ibl*weight);
  vec3 tint=mix(vec3(.965),vec3(.92)+albedo*.18, .61);
  return mix(muted,min(spec,vec3(3.7))*tint,weight*reflectance);
+ #endif
 }
 `
 
 function install(mat, uniforms, finish) {
+  if (finish.z < 0) mat.defines = { ...mat.defines, WET_YARD: 1 }
   const previous = mat.onBeforeCompile,
     cache = mat.customProgramCacheKey()
   mat.onBeforeCompile = function (s, r) {
@@ -86,13 +135,22 @@ function install(mat, uniforms, finish) {
     `,
       )
   }
-  mat.customProgramCacheKey = () => cache + '|floor-v1'
+  mat.customProgramCacheKey = () => cache + '|floor-v2'
   mat.needsUpdate = true
 }
 
 // Rects bound each possible camera position, including the doorway. The mesh
 // check below excludes over-the-shoulder shots that don't see the floor.
 const halls = [
+  [
+    'yard',
+    -0.017,
+    -45.6,
+    44.6,
+    46.41,
+    65.89,
+    /^(园区 · 廊架与场地|街道与河面|庭院 · 绿地与照明|3号楼 · (金属立面|天窗)|5号楼 · (玻璃厂房|廊顶天窗)|6号楼 · (主体结构|侧高窗)|门灯)/,
+  ],
   ['pit', -0.39, -29.44, -8.39, 29.22, 46.18, /^(3号楼 · (金属立面|天窗|下沉客厅|吧台)|吧台 · 卷帘)/],
   [
     'oak',
@@ -116,6 +174,7 @@ const halls = [
   ['sample', 4.506, 9.15, 30.74, -24.97, 10.74, /^5号楼 · (玻璃厂房|廊顶天窗|设计与样衣)/],
 ]
 const finishes = {
+  yard: V(0.963, 0.182, -1),
   pit: V(0.638, 0.324, 0),
   oak: V(0.621, 0.372, 0.91),
   foyer: V(0.658, 0.268, 0.05),
@@ -124,6 +183,8 @@ const finishes = {
 }
 function match(name, mat) {
   const kind = mat?.userData?.surface
+  if ((kind === 'pavers' || kind === 'sidewalk') && (name === '园区 · 廊架与场地' || name === '街道与河面'))
+    return 'yard'
   if (kind === 'resin') return 'pit'
   if (kind === 'planks') return 'oak'
   if (kind === 'vinyl') return 'sample'
@@ -157,6 +218,7 @@ export function floorLight(g) {
     glazeScene: { value: rt.texture },
     glazeDepth: { value: depth },
     glazeState: { value: state },
+    wetClock: g.world.air.uniforms.weatherTime,
   }
   const known = new Set(),
     zones = halls.map(([id, y, l, r, t, b, show]) => ({ id, y, l, r, t, b, show, surfaces: [] }))
@@ -205,6 +267,11 @@ export function floorLight(g) {
     for (const entry of zones) {
       const { l, r, t, b, y, id } = entry
       if (eye.x < l || eye.x > r || eye.z < t || eye.z > b || eye.y < y + 0.056) continue
+      if (
+        id === 'yard' &&
+        (g.state.day !== 2 || g.drive || g.editShot || g.trip || (__DEV__ && g.dryPavement))
+      )
+        continue
       if (id === 'hall' && eye.y > 4.481 && eye.z < 9.21) continue
       if (eye.y - y > 5.315) continue
       if (!entry.surfaces.some((obj) => obj.parent.visible && g.frustum.intersectsObject(obj))) continue
@@ -260,6 +327,19 @@ export function floorLight(g) {
     for (const o of src.children) {
       if (!o.visible) continue
       if (o.isLight || o === g.population.root || show.test(o.name)) scene.children.push(o)
+    }
+    if (zone.id === 'yard') {
+      // Reflect the lamp shades, never the additive pools on the floor.
+      const windows = g.world.evening
+      if (windows?.visible) scene.children.push(windows.children[0])
+      const trees = g.district?.trees
+      if (trees) {
+        scene.children.push(trees.forest)
+        for (const { fronds, limbs } of trees.pools) {
+          if (limbs.count) scene.children.push(limbs, fronds)
+        }
+      }
+      scene.children.push(g.light.dome)
     }
     scene.fog = src.fog
     scene.background = src.fog.color

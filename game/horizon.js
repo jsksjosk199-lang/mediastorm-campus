@@ -106,13 +106,13 @@ export function landscape(W, b) {
       if (z === 99 && x >= -43 && x <= 27) continue
       if ((x <= -100 && z <= 47) || (x <= 62 && z <= -81)) {
         // West and north open onto field strips instead of continuous warehouses.
-        const widths = [0x596e42, 0x5b7648, 0x768254, 0x516e3e, 0x526a4c, 0x627958]
+        const widths = [0x304928, 0x304426, 0x465328, 0x293e20, 0x273d24, 0x364c22]
         const size = 7
         for (let j = -2; j <= 2; j++) {
           const c = widths[Math.floor(r() * widths.length)]
           b.box(x + size * j, -0.593, z, size - 0.377, 0.148, 24.43, c)
           for (let n = -2; n <= 2; n++)
-            b.box(x + size * j + n * 1.271, -0.503, z, 0.065, 0.016, 24.133, 0x58644c)
+            b.box(x + size * j + n * 1.271, -0.503, z, 0.079, 0.016, 24.133, 0x273520)
         }
         if (x === -113 || z === -81) row(x - 14, z - 11, 6.86, 0.126, 5, 6.831)
         continue
@@ -128,9 +128,9 @@ export function landscape(W, b) {
     }
   }
   for (let z of [-162, -131, -99, -66, 117, 147]) {
-    b.box(-3, -0.543, z, 316, 0.098, 6.9, 0x6e7372)
-    b.box(-3, -0.486, z, 316, 0.035, 0.149, 0xc6c4b0)
-    for (let k of [-1, 1]) b.box(-3, -0.382, z + k * 3.4, 316, 0.319, 0.158, 0xb8b8a9)
+    b.box(-3, -0.543, z, 316, 0.098, 6.9, 0x47484a)
+    b.box(-3, -0.486, z, 316, 0.035, 0.141, 0x85867b)
+    for (let k of [-1, 1]) b.box(-3, -0.382, z + k * 3.4, 316, 0.319, 0.158, 0x666e5f)
   }
   for (let x of [-95, 80]) {
     b.box(x, -0.472, -2, 7, 0.161, 274, 0x6e7372)

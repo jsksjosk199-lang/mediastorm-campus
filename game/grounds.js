@@ -1,4 +1,4 @@
-import { Batch, PI, paint, clamp } from './kit.js'
+import { T, Batch, PI, paint, clamp, random, texture, canvas } from './kit.js'
 import {
   white,
   concrete,
@@ -121,6 +121,21 @@ function neighbour(b, S) {
   blocks(b, x, 0, 29.661, 26.427, 4.221, PI)
   blocks(b, x, 0, 42.857, 26.431, 4.222, 0)
   S.wall(17.328, 36.264, 26.691, 13.214, 12.674)
+  // Folded white fins continue across both floors. A darker return gives
+  // the roofward view the same vertical rhythm as the street elevation.
+  for (const edge of [-1, 1]) {
+    const Z = z + edge * 6.609
+    for (let col = 0; col < 8; col++) {
+      const X = x + (col - 3.5) * 3.216
+      b.box(X + 0.653, 8.333, Z + edge * 0.227, 0.112, 7.91, 0.547, white)
+      b.box(X + 0.558, 8.333, Z + edge * 0.262, 0.072, 7.9, 0.322, 0x959ca1)
+      b.box(X - 0.68, 8.333, Z + edge * 0.153, 0.061, 7.931, 0.336, 0xd5d6d1)
+      for (let y of [4.456, 8.458]) {
+        b.box(X + 0.038, y, Z + edge * 0.282, 1.512, 0.097, 0.693, 0xd9d8d1)
+        b.box(X + 0.038, y - 0.071, Z + edge * 0.262, 1.504, 0.057, 0.637, graphite)
+      }
+    }
+  }
   for (const dy of [0, 4.125])
     b.at(0, dy, 0, 0, () => {
       for (let i = 0; i < 8; i++) {
@@ -146,7 +161,7 @@ function neighbour(b, S) {
       const z0 = z + (j - 1.5) * 2.447
       for (let k = 0; k < 12; k++) {
         const X = 9.319 + k * 1.695
-        b.box(X, 8.882, z0, 1.658, 0.063, 2.342, 0x192d46, 0, 0.214)
+        b.box(X, 8.882, z0, 1.658, 0.063, 2.342, 0x162338, 0, 0.214)
         b.box(X, 8.916, z0, 0.022, 0.056, 2.367, 0x607281, 0, 0.214)
         b.box(X, 8.701, z0 - 1.089, 1.594, 0.537, 0.046, graphite)
       }
@@ -194,9 +209,54 @@ function oldCrane(b, S) {
     b.put('ring', -2.52, 3.886, 0, 0.243, 0.268, 0.277, black)
   })
 }
+// A single mipmapped surface for the west lot. Variation follows the two
+// wheel tracks beside each row of bays and the less travelled perimeter.
+function parkingSurface() {
+  const rand = random(193801)
+  const map = texture(
+    canvas(384, 896, (ctx, w, h) => {
+      ctx.fillStyle = '#54535a'
+      ctx.fillRect(0, 0, w, h)
+      for (let j = 0; j < 147; j++) {
+        const x = rand() * w,
+          y = rand() * h,
+          r = 6 + 79 * rand()
+        const spot = ctx.createRadialGradient(x, y, 0, x, y, r)
+        spot.addColorStop(0, j % 3 === 0 ? '#e2e0cf18' : '#161c2820')
+        spot.addColorStop(1, '#32343700')
+        ctx.fillStyle = spot
+        ctx.fillRect(x - r, y - r, r * 2, r * 2)
+      }
+      const band = (at, width, tone) => {
+        const x = at * w,
+          r = width * w
+        const grad = ctx.createLinearGradient(x - r, 0, x + r, 0)
+        grad.addColorStop(0, '#15142300')
+        grad.addColorStop(0.5, tone)
+        grad.addColorStop(1, '#15142300')
+        ctx.fillStyle = grad
+        ctx.fillRect(x - r, 0, r * 2, h)
+      }
+      for (let track of [0.201, 0.269, 0.664, 0.719]) band(track, 0.047, '#1c1c2844')
+      for (let gutter of [0, 0.46, 1]) band(gutter, 0.117, '#131f2b66')
+      const d = ctx.getImageData(0, 0, w, h)
+      for (let i = 0; i < d.data.length; i += 4) {
+        const n = (rand() + rand() - 1) * 16
+        for (let k = 0; k < 3; k++) d.data[i + k] += n
+      }
+      ctx.putImageData(d, 0, 0)
+    }),
+    [1, 1],
+  )
+  return new T.MeshStandardMaterial({ map, roughness: 0.91, metalness: 0.022, envMapIntensity: 0.16 })
+}
 function drive(b) {
-  const mark = 0xe4e2d8
-  b.box(-75, -0.137, -7.862, 44, 0.145, 106, 0x656567)
+  const mark = 0xa9aab0
+  b.box(-75, -0.137, -7.862, 44, 0.145, 106, 0x434449)
+  b.plane(-75, -0.031, -7.862, 44, 106, 0, -HALF, parkingSurface())
+  for (const x of [-61.421, -74.584]) {
+    b.box(x, 0.009, -6.109, 0.094, 0.023, 94.952, mark)
+  }
   for (let j = 0; j < 30; j++) {
     b.box(-57.934, 0.009, -53.578 + j * 3.274, 7.033, 0.025, 0.101, mark)
     b.box(-77.813, 0.009, -53.578 + j * 3.274, 6.469, 0.025, 0.101, mark)

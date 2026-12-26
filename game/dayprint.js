@@ -48,8 +48,15 @@ export function dayprint(g) {
   const last = V(1e6, 1e6, 1e6),
     at = V()
   let prior = -1,
-    oldSize = 0
+    oldSize = 0,
+    topShadow = null,
+    high = false
   function sync(parent, forest, campus = []) {
+    if (forest.crowns) {
+      topShadow = forest.crowns.shadow
+      topShadow.visible = false
+      plants.add(topShadow)
+    }
     const tall = forest.forest
     // Build a silhouette of each tree facing the sun, irrespective of the
     // viewer's current LOD. Avoid touching the material of the playable tree.
@@ -124,8 +131,15 @@ export function dayprint(g) {
       return
     }
     control.keyEnable.value = 1
-    at.set(c.position.x, Math.max(0.048, c.position.y - 1.716), c.position.z)
-    if (at.distanceToSquared(last) < 24 * 24 && prior === day && oldSize === size) return
+    // Pin the sun projection to the site during an orbit. Following the
+    // camera high above the trees would throw away the west bank shadows.
+    if (g.rooftops) at.set(-6, 0.38, 10)
+    else at.set(c.position.x, Math.max(0.048, c.position.y - 1.716), c.position.z)
+    const overhead = c.position.y > 23
+    if (at.distanceToSquared(last) < 24 * 24 && prior === day && oldSize === size && high === overhead)
+      return
+    high = overhead
+    if (topShadow) topShadow.visible = high
     last.copy(at)
     prior = day
     oldSize = size

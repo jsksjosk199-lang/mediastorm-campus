@@ -67,6 +67,40 @@ function gridded(b, x, z, w, n, rot, clear = false) {
     b.box(0, 0.084, -0.071, w, 0.168, 0.294, plaster)
   })
 }
+// This is the outside coating, not a second pane. In the hall we still
+// see the warm ceiling light and existing metal caps from below.
+function clerestory() {
+  const veil = glazing(0xe9f4f8, 0.576, 0.429)
+  veil.metalness = 0.092
+  veil.roughness = 0.33
+  const prepare = veil.onBeforeCompile,
+    key = veil.customProgramCacheKey()
+  veil.onBeforeCompile = function (program, renderer) {
+    prepare.call(this, program, renderer)
+    program.fragmentShader = program.fragmentShader
+      .replace(
+        '#include <opaque_fragment>',
+        `
+    float aboveRoof=smoothstep(12.95,19.4,cameraPosition.y);
+    float onAxis=clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
+    vec3 pane=mix(vec3(.115,.251,.372),vec3(.151,.357,.434),1.-onAxis);
+    // Limit the linear sky luminance at grazing angles. The existing
+    // lighting provides the fall-off for sunset and night.
+    vec3 limit=outgoingLight/(1.+outgoingLight*.37);
+    vec3 reflection=pane*(limit+.085*totalEmissiveRadiance);
+    outgoingLight=mix(outgoingLight,reflection,aboveRoof);
+    #include <opaque_fragment>`,
+      )
+      .replace(
+        '#include <tonemapping_fragment>',
+        `
+     gl_FragColor.a=min(.93,gl_FragColor.a+aboveRoof*opacity*.484);
+     #include <tonemapping_fragment>`,
+      )
+  }
+  veil.customProgramCacheKey = () => key + '|sky-pane-5'
+  return veil
+}
 function exterior(W) {
   const b = new Batch(W.scene, '5号楼 · 玻璃厂房'),
     r = new Batch(W.scene, '5号楼 · 廊顶天窗'),
@@ -76,9 +110,7 @@ function exterior(W) {
   floor(b, 8.118, 12.593, 2.174, 4.737, 'tile', 0.009, 5.038)
   const eaves = 8.536,
     rise = 4.491
-  const veil = glazing(0xe9f4f8, 0.576, 0.429)
-  veil.metalness = 0.092
-  veil.roughness = 0.33
+  const veil = clerestory()
   W.glass.push((hour) => {
     veil.opacity = [0.562, 0.46, 0.202][hour]
     veil.emissive.setHex([0xe9f4fa, 0xffc989, 0x89aad5][hour]).multiplyScalar([0.97, 0.71, 0.037][hour])

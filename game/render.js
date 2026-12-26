@@ -15,6 +15,7 @@ import { optics } from './aperture.js'
 import { diffusion } from './filmstock.js'
 import { Space, inside } from './space.js'
 import { campus } from './campus.js'
+import { fitYardLamps } from './evening.js'
 import { lightsFor, makeRenderer, compactGPU, shadowSize } from './lighting.js'
 import { exposeWindows } from './materials.js'
 import { prepareSkin, sizeSkin } from './surface.js'
@@ -204,6 +205,7 @@ export class Stage {
     this.floorLight = floorLight(this)
     if (__DEV__) W.captureRooms = captureRooms
     W.lighting?.connect(this.scene)
+    W.evening = fitYardLamps(W)
     this.light = lightsFor(this.scene, this.renderer, W, this.quality)
     this.exteriorTask = districtSteps(this)
     if (!fromBay) while (this.exteriorTask) this.advanceExterior()
@@ -1085,11 +1087,16 @@ export class Stage {
     if (!this.editShot && !first && W.displayCasts) for (const probe of W.displayCasts) probe.draw(this)
     if (h < 7 && eye.x > 1 && eye.z > 6) W.mirror?.(this)
     if (!this.editShot) this.district.update(this, indoor)
+    const haze = this.scene.fog?.density
+    // The orbit's long lens is set back 127 m to keep all three roofs in
+    // view. Do not add an equivalent wall of haze to the ground camera.
+    if (this.rooftops && haze != null) this.scene.fog.density = haze * 0.48
     try {
       if (!first) this.floorLight.draw()
       if (!first && (!__DEV__ || !this.disableRooms)) this.rooms.apply(this)
       this.composite()
     } finally {
+      if (this.rooftops && haze != null) this.scene.fog.density = haze
       this.floorLight.state.x = 0
       this.rooms.restore()
     }

@@ -1,4 +1,5 @@
 import { T, PI, canvas, texture, mark } from './kit.js'
+import { walks } from './traceway.js'
 import { floor, surface, concrete, aluminium, graphite } from './materials.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -67,7 +68,7 @@ function borders(b) {
     [44.626, 62.275],
     [38.479, 62.275],
   ])
-  b.mesh(mergeGeometries(patches), surface('grass', 1, 1, 0xc6d9c0), false)
+  b.mesh(mergeGeometries(patches), surface('grass', 1, 1, 0xa7b9a0), false)
 }
 
 function flags(W, b) {
@@ -149,15 +150,17 @@ export function southGarden(W, b) {
   floor(b, -0.455, 64.438, 91.978, 3.094, 'sidewalk', -0.011, 3.423)
   b.box(-0.415, -0.291, 56.05, 92.112, 0.453, 20.014, concrete)
   floor(b, 34.444, 59.337, 6.431, 13.175, 'sidewalk', -0.006, 4.145)
-  // A tactile strip stops at the zebra crossing.
+  // Both walks reach the tactile strip beyond the grass.
   for (let j = 0; j < 4; j++) b.box(-0.3, 0.0025, 64.783 + j * 0.088, 90.814, 0.008, 0.051, 0xc9ac6e)
-  for (let j = 0; j < 4; j++) b.box(34.377 + j * 0.088, 0.002, 63.099, 0.051, 0.008, 5.279, 0xc9ac6e)
+  for (const { centre } of walks)
+    for (let j = 0; j < 4; j++)
+      b.box(centre + (j - 1.5) * 0.088, 0.002, 63.099, 0.051, 0.008, 5.279, 0xc9ac6e)
   borders(b)
   // Metal pole positions match the ring road. Only the inner three are walkable.
   for (const x of [-23.548, 0, 23.548]) S.add(x, 65.313, 0.297, 0.297, 8.18)
   // Low guide rail at the edge of the forecourt.
   for (let x = -45.4; x < 44; x += 2.35) {
-    if (x > 31 && x < 38) continue
+    if (walks.some(({ centre, mouth }) => Math.abs(centre - x) < mouth)) continue
     b.pole(x, 0.357, 65.631, 0.13, 0.743, 0.13, graphite)
     b.pole(x, 0.647, 65.631, 0.132, 0.043, 0.132, 0xe3ce91)
     S.add(x, 65.631, 0.14, 0.14, 0.75)

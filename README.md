@@ -6,7 +6,13 @@
 
 [![开机日实机。拖动视角看三栋楼，选择主楼、3 号楼或 5 号楼，在底部选房间后走进去。](docs/pics/visit.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit)
 
-先转一圈看清楼的位置。想看滑梯，就点主楼和滑梯。想看皮卡，点 5 号楼和前厅。按 **走进去** 就能自由活动。点左上角的黄色地图回到空中，重新选一站。把地址发给朋友，他能从你选好的地点开始。
+在空中按 **N** 或点太阳，看看玻璃屋顶、树影和连廊怎样从白天变到夜里。选一个房间按 **走进去**，就能在这个时间继续游玩。左上角的黄色地图会把你带回原来的视角。
+
+**[来接一张存储卡](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay-03)**　记住预览图，选出刚才的机位。按 **C** 可以把这道题交给另一个人。[自己出题](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay)　·　[怎么交接](docs/shift.md)
+
+[![剪辑室角色在屏幕前看另一位玩家交来的三张候选图](docs/pics/shift.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay-03)
+
+喜欢这个项目，欢迎点个 **Star**。想一起修正模型，可以[发一张游戏截图和原片时间码](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)。
 
 **[走进主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1)　·　[直接试玩](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[看原片对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[操作手册](docs/manual.md)　·　[English](#open-film-campus)**
 
@@ -19,7 +25,7 @@
 
 [车头](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-7)　·　[车侧](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-side)　·　[车尾](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-rear)　从同一辆皮卡的三个方向进园区。切换机位后点「走进去」，从刚才站的位置起步。把链接发给朋友，看看他会从哪一边绕车。
 
-喜欢这个项目，欢迎点个 **Star**。如果你用过架上的手机，[告诉我是哪一台](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)，也欢迎附上游戏里拍的照片。
+如果你用过架上的手机，[告诉我是哪一台](https://github.com/jsksjosk199-lang/mediastorm-campus/discussions/1)，也欢迎附上游戏里拍的照片。
 
 | [找阿禾去 5 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1) | [拍下眼镜里的第三块屏](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint) |
 | --- | --- |
@@ -244,6 +250,10 @@ npm run test:extended
 欢迎提交 [场景对照和玩法问题](https://github.com/jsksjosk199-lang/mediastorm-campus/issues/new/choose)。一条公开链接、一个时间点、一个游戏机位号，就可以帮忙对齐一个细节。[贡献说明](CONTRIBUTING.md)
 
 ## Open Film Campus
+
+[Step into the editing chair](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay-03). Study the sample, then match it to one of three camera positions. Press **R** to look again. Press **C** to share the same arrangement with another player. The link contains an exercise number. Each device renders the views locally.
+
+In the building overview, press **N** or tap the sun to preview daylight, sunset and night. Enter to keep the selected light. Closing the overview restores the previous time.
 
 [Choose a building from above](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit) and step inside one of twelve rooms and entrances. Drag to orbit, press Enter to walk in, and use the yellow map icon to go back. [Embed the tour](docs/visit.md) in a web page.
 

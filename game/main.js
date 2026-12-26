@@ -120,11 +120,13 @@ export class Game extends Stage {
     else this.hud.hint('浏览器存储受限，进度可能只在本次游玩中有效', 'album', 4600)
   }
   keep() {
-    const player = this.relay
-      ? { ...this.state, ...this.relay.origin }
-      : this.pairScene
-        ? { ...this.state, ...this.pairScene.origin }
-        : this.state
+    const player = this.rooftops
+      ? { ...this.state, day: this.rooftops.homeDay }
+      : this.relay
+        ? { ...this.state, ...this.relay.origin }
+        : this.pairScene
+          ? { ...this.state, ...this.pairScene.origin }
+          : this.state
     if (!this.store.save(this.unit?.walk ?? this.drive?.walkState ?? player) && !this.warned) {
       this.warned = true
       this.hud?.hint('本地空间不足，请下载珍贵照片并清理相册', 'album', 5000)
@@ -132,6 +134,7 @@ export class Game extends Stage {
     this.lastSave = this.t
   }
   open(name) {
+    if (this.rooftops && this.rooftops.homeDay !== this.state.day) this.changeDay(this.rooftops.homeDay)
     this.rooftops = null
     this.exhibitGuide?.dispose()
     this.exhibitGuide = null

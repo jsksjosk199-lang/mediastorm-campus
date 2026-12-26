@@ -28,7 +28,9 @@ function compact(group) {
 function grass(b, x, z, w, d, tilt = 0) {
   floor(b, x, z, w, d, 'grass', 0.0015, 3.733, tilt)
 }
-function lamp(b, S, x, z) {
+function lamp(b, W, x, z) {
+  const S = W.space
+  W.pathLights.push([x, z])
   b.box(x, 1.459, z, 0.088, 2.918, 0.093, 0x343b3d)
   b.box(x, 2.989, z, 0.297, 0.261, 0.296, 0x343b3d)
   b.lit(x, 2.932, z, 0.302, 0.091, 0.302, glowWarm)
@@ -92,6 +94,7 @@ export function buildGroves(W) {
   let id = 1
   W.groves = []
   W.canopyPoints = []
+  W.pathLights = []
   function belt(title, points, shrubs = [], far = false) {
     const b = new Batch(W.scene, '树林 · ' + title)
     for (let [x, z, height, kind = 1] of points) {
@@ -135,10 +138,10 @@ export function buildGroves(W) {
       slats(middle, -38.748, z, HALF)
       S.add(-38.748, z, 0.617, 2.64, 0.48)
     }
-    if (i % 2 === 0) lamp(middle, S, -42.211, z + 0.594)
-    lamp(middle, S, 34.151, z - 0.965)
+    if (i % 2 === 0) lamp(middle, W, -42.211, z + 0.594)
+    lamp(middle, W, 34.151, z - 0.965)
   }
-  for (let x of [-35.017, -25.817, -15.883, 3.175, 14.091, 24.215, 38.774]) lamp(middle, S, x, 51.579)
+  for (let x of [-35.017, -25.817, -15.883, 3.175, 14.091, 24.215, 38.774]) lamp(middle, W, x, 51.579)
   for (let x of [-19.647, 22.189]) {
     slats(middle, x, -29.209)
     S.add(x, -29.209, 2.64, 0.63, 0.513)

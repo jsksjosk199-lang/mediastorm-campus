@@ -56,8 +56,8 @@ export function arrivalLabel({ x, y, z }, area, fallback) {
   return fallback
 }
 
-export const firstOrbit = -0.54
-export const firstPitch = 0.696
+export const firstOrbit = -0.421
+export const firstPitch = 0.589
 const pivot = [-6, 5.8, 10],
   radius = 127
 const hull = houses.flatMap(({ bounds: [xa, xb, za, zb, y] }) =>

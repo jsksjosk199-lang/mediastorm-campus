@@ -6,7 +6,7 @@ import { T } from './kit.js'
 import { Faces, surface, litVertex, sundown } from './stagecraft.js'
 import { skyShader } from './atmosphere.js'
 import { reflector, bounceShader } from './bounce.js'
-import { EDGE, offset, frame } from './traceway.js'
+import { EDGE, offset, frame, walks } from './traceway.js'
 
 export const lightsEvery = 23.5
 export const laneCenters = [2.277, 6.576]
@@ -32,13 +32,20 @@ const asphalt =
  float nextPost(float s) {
    return mod(s+.5*postStep,postStep)-.5*postStep;
  }
+ // Signed longitudinal offset to the nearest zebra crossing, including
+ // the seam of the camera-car circuit under the front gate.
+ vec2 nearestWalk(float s){
+    float a=roadDelta(s,${walks[0].centre.toFixed(3)});
+    float b=roadDelta(s,${walks[1].centre.toFixed(3)});
+    return abs(a)<abs(b)?vec2(a,${walks[0].half.toFixed(3)}):vec2(b,${walks[1].half.toFixed(3)});
+ }
  float whitePaint(vec2 q,vec2 pixel) {
    float x=q.x,y=abs(q.y),dy=pixel.y;
    float dashed=stripe(y-4.413,.079,dy);
    float breaks=stripe(mod(x+3.94,7.88)-3.94,1.682,pixel.x);
    float edge=stripe(y-8.728,.088,dy);
-   float d=roadDelta(x,34.44);
-   float crossing=stripe(d,2.34,pixel.x)*stripe(mod(q.y+.466,.933)-.466,.268,dy);
+   vec2 walk=nearestWalk(x);float d=walk.x;
+   float crossing=stripe(d,walk.y,pixel.x)*stripe(mod(q.y+.466,.933)-.466,.268,dy);
    float stop=stripe(d+3.543*sign(q.y),.161,pixel.x)*stripe(y-4.526,4.036,dy);
    float approach=step(6.87,abs(d));
    float a=approach*max(edge,dashed*breaks);
@@ -49,14 +56,26 @@ const asphalt =
       float shaft=stripe(ax+.46,1.726,pixel.x)*stripe(ay,.137,dy);
       float chevron=stripe(ax-1.112,.978,pixel.x)*stripe(ay-.427*(2.106-ax),.134,dy+pixel.x*.43);
       float head=stripe(ax-1.669,.412,pixel.x)*stripe(ay,.243-.183*(ax-1.641),dy);
-      float dist=roadDelta(x,34.44);
+      float dist=d;
       float show=step(15.,abs(dist))*step(y,8.86);
       a=max(a,max(shaft,max(head,chevron))*show*(1.-smoothstep(.26,.83,pixel.x)));
    }
    return min(1.,a);
  }
  float lanePaint(vec2 q,vec2 pixel) {
-    return stripe(abs(q.y)-.166,.077,pixel.y)*smoothstep(2.44,2.52,abs(roadDelta(q.x,34.44)));
+    vec2 walk=nearestWalk(q.x);
+    float median=stripe(abs(q.y)-.166,.077,pixel.y)*smoothstep(walk.y+.1,walk.y+.18,abs(walk.x));
+    vec2 p=vec2(roadDelta(q.x,16.018),q.y);
+    if(abs(p.x)>8.4||abs(p.y)>4.55)return median;
+    vec2 inner=vec2(7.802,4.142)-abs(p);
+    float rim=max(stripe(inner.x,.099,pixel.x)*step(-.099,inner.y),
+      stripe(inner.y,.099,pixel.y)*step(-.099,inner.x));
+    float stepSize=3.901;
+    vec2 stripes=mod(vec2(p.x+p.y,p.x-p.y)+stepSize*.5,stepSize)-stepSize*.5;
+    float w=pixel.x+pixel.y;
+    float lattice=max(stripe(stripes.x,.109,w),stripe(stripes.y,.109,w));
+    float inside=smoothstep(-.054,.03,min(inner.x,inner.y));
+    return mix(median,max(rim,lattice*inside),step(-.065,min(inner.x,inner.y))*(1.-smoothstep(.47,1.07,w)));
  }
  // Area approximation of the adjacent lamp and its image on a rough plane.
  // Both are evaluated from the same post positions as the structure mesh.

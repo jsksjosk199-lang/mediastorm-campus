@@ -1,7 +1,7 @@
 import { V } from './kit.js'
 import { Faces, ink } from './stagecraft.js'
 import { steel, lumen, enamel } from './fixtures.js'
-import { offset } from './traceway.js'
+import { offset, walks } from './traceway.js'
 
 const zinc = steel(0x8c9294),
   aluminum = steel(0xa3aeb1, 0.48),
@@ -82,7 +82,8 @@ export function viaduct(parent, material, route, street, flashes) {
           strip(9.513, 0.139, 9.513, -0.348, cast)
           strip(9.513, -0.056, 11.19, -0.061, cast)
           strip(11.19, -0.061, 11.19, -0.891, base)
-          if (Math.abs(route.signed(mid, 34.44)) < 3.31) strip(9.143, 0.144, 9.52, 0.144, marking)
+          if (walks.some(({ centre, mouth }) => Math.abs(route.signed(mid, centre)) < mouth))
+            strip(9.143, 0.144, 9.52, 0.144, marking)
           continue
         }
         if (special === 2) continue

@@ -2,6 +2,7 @@ import { $, tool } from './hud.js'
 import { icon } from './icons.js'
 import { houses, firstOrbit, firstPitch, skyFrame, placards, address } from './visit-frame.js'
 import { stops } from './stops.js'
+import { times } from './story.js'
 
 const clamp = (v, l, r) => Math.max(l, Math.min(r, v))
 const shape = (x, y) => 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)'
@@ -52,6 +53,7 @@ export function enterOverview(g, origin) {
 class Rooftops {
   constructor(g, { house = 0, index = 0, yaw = firstOrbit, pitch = firstPitch, returning = false } = {}) {
     this.g = g
+    this.homeDay = g.state.day
     this.house = house
     this.index = index
     this.az = yaw
@@ -71,7 +73,7 @@ class Rooftops {
   <div class="vtGrab" aria-label="拖动旋转园区"></div>
   <div class="vtTop">
    <div class="vtBrand"><div class="vtMark">${icon('logo', 30)}</div><div><b>影视飓风</b><small>开机日　/　非官方同人</small></div></div>
-   <div class="vtTools">${tool('visitSpin', 'pause', '暂停环绕')}${tool('visitReset', 'refresh', '还原视角')}${tool('fullscreen', 'full', '全屏')}${tool('close', 'x', '回到游戏')}</div>
+   <div class="vtTools">${tool('visitLight', 'sun', '预览天色')}${tool('visitSpin', 'pause', '暂停环绕')}${tool('visitReset', 'refresh', '还原视角')}${tool('fullscreen', 'full', '全屏')}${tool('close', 'x', '回到游戏')}</div>
   </div>
   <svg class="vtLeads" aria-hidden="true"></svg>
   <div class="vtPins">${roofs}</div>
@@ -123,6 +125,26 @@ class Rooftops {
     for (let k of ['pointerup', 'lostpointercapture', 'pointercancel']) area.addEventListener(k, end)
     this.choose(house, index, false)
     this.setSpin(!this.pause)
+    this.syncLight()
+  }
+  syncLight() {
+    const day = this.g.state.day
+    const b = this.root.querySelector('[data-act=visitLight]')
+    const [ic, clock, name] = times[day]
+    const next = times[(day + 1) % times.length][2]
+    const text = name + ' ' + clock + ' · 预览' + next + '（N）'
+    b.title = text
+    b.setAttribute('aria-label', text)
+    b.dataset.hour = String(day)
+    b.innerHTML = icon(ic, 20) + '<span aria-hidden="true">' + clock + '</span>'
+  }
+  previewLight() {
+    const g = this.g
+    // Hold the exact angle so the roof and all three pins stay in register.
+    this.setSpin(false)
+    g.changeDay((g.state.day + 1) % times.length)
+    this.syncLight()
+    this.draw()
   }
   setSpin(enabled) {
     this.pause = !enabled
@@ -174,6 +196,8 @@ class Rooftops {
     const g = this.g
     const mark = houses[this.house].marks[this.index][0] - 1
     g.visitHome = { house: this.house, index: this.index, yaw: this.az, pitch: this.el, returning: true }
+    // Entering accepts the lighting preview. Closing cancels it.
+    this.homeDay = g.state.day
     g.stopNo = mark
     g.stepIn(false, roomFacing(mark + 1, stops[mark].view, innerWidth / innerHeight))
     mountHome(g)
@@ -182,6 +206,7 @@ class Rooftops {
   command(key, n) {
     if (key === 'selectHouse') this.choose(n)
     else if (key === 'visitRoom') this.choose(this.house, n)
+    else if (key === 'visitLight') this.previewLight()
     else if (key === 'visitSpin') this.setSpin(this.pause)
     else if (key === 'visitReset') {
       this.az = firstOrbit
@@ -192,6 +217,11 @@ class Rooftops {
     else if (key === 'close') this.g.close()
   }
   keydown(e) {
+    if (e.code === 'KeyN') {
+      e.preventDefault()
+      if (!e.repeat) this.previewLight()
+      return
+    }
     if (e.code === 'Escape') {
       this.g.close()
       return

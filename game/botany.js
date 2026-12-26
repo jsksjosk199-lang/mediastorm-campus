@@ -6,6 +6,7 @@ import { Faces, ink } from './stagecraft.js'
 import { airShader } from './atmosphere.js'
 import { occlusion } from './dayprint.js'
 import herbs from './art/nursery.json'
+import { treeTops } from './tree-tops.js'
 
 const values = (s, Int) => {
   const raw = atob(s),
@@ -281,7 +282,10 @@ export function arboretum(parent, U, assets, trees) {
   forest.frustumCulled = false
   forest.renderOrder = 21
   parent.add(forest)
+  const crowns = treeTops(parent, U, trees)
   function update(g) {
+    crowns.canopy.visible = g.camera.position.y > 11.25
+    crowns.shade.visible = g.camera.position.y > 13
     const c = uniforms.viewer.value.copy(g.camera.position)
     for (const pool of pools) {
       let count = 0
@@ -303,5 +307,5 @@ export function arboretum(parent, U, assets, trees) {
       }
     }
   }
-  return { update, forest, pools, count: trees.length, sites: trees }
+  return { update, forest, pools, count: trees.length, sites: trees, crowns }
 }

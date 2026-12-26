@@ -82,4 +82,53 @@ await new Session({ prefix: 'polish', device: dims(960, 540) }).execute(async (t
   assert.equal(marks[0][1] + marks[1][1], 0)
   assert.ok(marks[2][1] > 0)
   console.log('tier changes', marks)
+  const road = await t.eval(() => {
+    const g = game,
+      p = g.floorLight
+    const gl = g.renderer.getContext()
+    const view = g.lookBetween(debugGame.V(-2.2, 1.681, 58.7), debugGame.V(20.82, 6.81, 42.6), 57)
+    g.scriptView = view
+    g.cameraPose(0, true)
+    const read = (day, dry) => {
+      g.dryPavement = dry
+      if (day !== g.state.day) g.changeDay(day)
+      g.draw(0)
+      g.draw(0)
+      const data = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4)
+      gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, data)
+      return { data, plate: p.last }
+    }
+    const dry = read(2, true),
+      wet = read(2, false),
+      check = read(2, true)
+    const dusk = read(1, false),
+      day = read(0, false)
+    let diff = 0,
+      restored = 0
+    for (let i = 0; i < dry.data.length; i += 4) {
+      let d = 0,
+        a = 0
+      for (let k = 0; k < 3; k++) {
+        d += Math.abs(wet.data[i + k] - dry.data[i + k])
+        a += Math.abs(check.data[i + k] - dry.data[i + k])
+      }
+      if (d > 9) diff++
+      if (a > 9) restored++
+    }
+    return {
+      dry: dry.plate,
+      wet: wet.plate,
+      dusk: dusk.plate,
+      day: day.plate,
+      err: gl.getError(),
+      diff,
+      restored,
+      pass: g.renderer.getRenderTarget() === null && p.state.x === 0,
+    }
+  })
+  console.log('Forecourt night reflection', JSON.stringify(road))
+  assert.equal(road.wet, 'yard')
+  assert.ok(road.pass && road.err === 0)
+  assert.deepEqual([road.dry, road.dusk, road.day], [null, null, null])
+  assert.ok(road.diff > 480 && road.restored < Math.max(64, road.diff * 0.07))
 })
