@@ -45,6 +45,17 @@ export const houses = [
     ],
   },
 ]
+// The activity regions drive quests. A sign at the entrance can be more
+// specific without changing those regions or the player's save data.
+export function arrivalLabel({ x, y, z }, area, fallback) {
+  if (area === 0 && y < 2.35 && x >= 1.1 && x <= 9.4 && z >= 8.23 && z <= 17.04) return '5 号楼 · 入口'
+  if (area === 1 && x >= -24.4 && x <= -18.25 && z < 7.93) return '主楼 · 中庭'
+  if (area === 5 && (x + 18.326) ** 2 + (z - 5.496) ** 2 < 2.56) return '主楼 · 滑梯'
+  if (area === 9 && x > -9.36 && z > 37.93) return '3 号楼 · 入口'
+  if (area === 11 && x >= -27.68 && x <= -10.19 && z < 33.69) return '3 号楼 · 长廊'
+  return fallback
+}
+
 export const firstOrbit = -0.54
 export const firstPitch = 0.696
 const pivot = [-6, 5.8, 10],

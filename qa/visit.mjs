@@ -5,6 +5,20 @@ import { houses, firstOrbit, firstPitch, address } from '../game/visit-frame.js'
 import { strict as assert } from 'node:assert'
 const mobile = !!process.env.MOBILE
 const study = process.argv.includes('--views')
+const signs = [
+  '主楼入口',
+  '主楼 · 中庭',
+  '主楼 · 器材区',
+  '主楼 · 滑梯',
+  '3 号楼 · 入口',
+  '3 号楼 · 下沉客厅',
+  '3 号楼 · 餐区',
+  '3 号楼 · 长廊',
+  '5 号楼 · 入口',
+  '5 号楼 · 前厅',
+  '5 号楼 · 剪辑室',
+  '5 号楼 · 产品部',
+]
 const t = new Session({
   url: base + '?manual#visit',
   device: mobile
@@ -142,6 +156,7 @@ await t.execute(async (t) => {
     assert.deepEqual(a.clips, [])
     await p.locator('#visitBack:visible').waitFor({ timeout: 6000 })
     const mark = houses[k].marks[i][0]
+    assert.equal(await p.locator('#zone').innerText(), signs[k * 4 + i], 'arrival sign ' + mark)
     const d = await t.eval((mark) => {
       const g = game,
         v = debugGame.stops[mark - 1].view
@@ -158,7 +173,8 @@ await t.execute(async (t) => {
     assert.equal(walking.mode, 'play')
     if (Math.hypot(prev.loc[0] - walking.loc[0], prev.loc[1] - walking.loc[1]) < 0.006)
       console.log('Check movement', mark)
-    await hit('backToVisit')
+    if (!mobile && (mark === 6 || mark === 10)) await key('F4')
+    else await hit('backToVisit')
     const next = study ? await scene() : await check()
     assert.deepEqual(next.live, old.live)
     assert.equal(next.paused, true)

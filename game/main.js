@@ -596,7 +596,7 @@ export class Game extends Stage {
       if (key === 'backToVisit' && this.visitHome && m === 'play' && !this.flight)
         return enterOverview(this, this.visitHome)
       if (key === 'exploreSite' && !this.flight && ['play', 'help', 'map'].includes(m))
-        return enterOverview(this, {})
+        return enterOverview(this, this.visitHome || {})
       if (this.relay && key !== 'fullscreen') return this.relay.command(key, arg)
       if (
         key === 'cardRun' &&

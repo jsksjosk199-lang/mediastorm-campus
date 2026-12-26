@@ -1,6 +1,7 @@
 import { icon } from './icons.js'
 import { mapDraw } from './map.js'
 import { times, zone, zones, pinOfGoal, progress } from './story.js'
+import { arrivalLabel } from './visit-frame.js'
 import { dist, V } from './kit.js'
 import { roles, reels, spots, places } from './data.js'
 
@@ -81,13 +82,22 @@ export class HUD {
     $('time').innerHTML = icon(times[a.day][0], 18) + '<span>' + times[a.day][1] + '</span>'
     $('centerDot').hidden = a.mode !== 1 || !!this.game.flight
     this.mapAt = -1
-    this.z = -1
+    this.syncPlace()
     this.lastInter = ''
     $('keys').classList.toggle('faded', p.brief !== -1 || p.met.length > 0)
     document.body.classList.toggle('drone', !!this.game.flight)
     document.body.classList.toggle('reduced', !!p.settings.reduce)
     document.body.classList.toggle('quiet', !p.settings.show && this.game.mode === 'play')
     $('droneUI').hidden = !this.game.flight
+  }
+  syncPlace() {
+    const { flight, state } = this.game
+    const area = flight ? -2 : zone(state)
+    const name = flight ? '园区航拍' : arrivalLabel(state, area, zones[area])
+    if (name !== this.placeText) {
+      this.placeText = name
+      $('zone').textContent = name
+    }
   }
   hint(txt, ico = 'check', duration = 2300) {
     const el = $('toast')
@@ -160,12 +170,8 @@ export class HUD {
       a = G.state
     this.t = t
     if (G.trip) return this.ride(G)
-    const z = G.flight ? -2 : zone(a),
-      dest = pinOfGoal(goal, a, G.staff)
-    if (z !== this.z) {
-      this.z = z
-      $('zone').textContent = G.flight ? '园区航拍' : zones[z]
-    }
+    const dest = pinOfGoal(goal, a, G.staff)
+    this.syncPlace()
     if (t - this.mapAt > 0.119 || this.mapAt < 0) {
       mapDraw($('miniMap'), G, p, goal)
       $('range').textContent = goal.icon === 'spark' ? '' : Math.round(dist(a, dest)) + ' m'
