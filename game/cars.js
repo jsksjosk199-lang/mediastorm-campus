@@ -69,6 +69,12 @@ export function displayVehicle(W, truck, x, z, angle) {
     if (!target) return
     current = k
     for (const m of materials) {
+      if (m.userData.hallDaylight) {
+        const sky = m.userData.hallDaylight.value
+        if (k === 0) sky.set(1.05, 1.14, 1.24)
+        else if (k === 1) sky.set(0.968, 0.563, 0.347)
+        else sky.set(0.017, 0.027, 0.056)
+      }
       m.envMap = target.texture
       m.envMapIntensity = (truck ? 1.966 : 1.153) * (m.transparent ? 0.878 : 1)
       m.needsUpdate = true

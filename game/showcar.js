@@ -4,6 +4,7 @@ import { T, V, TAU } from './kit.js'
 import { Faces, ink } from './stagecraft.js'
 import { ranges } from './display-level.js'
 import { projectRoom } from './room-light.js'
+import { wallLight, onGlass, onMetal } from './hall-reflection.js'
 
 export const coat = (color, metal = 0.04, rough = 0.65, style = 0, glow = 0) =>
   ink(color, metal, rough, glow, style)
@@ -284,10 +285,12 @@ export function showroomMaterial(center, truck, glass = false) {
     material.clearcoatRoughness = 0.107
   }
   material.forceSinglePass = true
+  if (truck) material.userData.hallDaylight = { value: new T.Vector3(1.05, 1.14, 1.24) }
   const yaw = truck ? 2.233 : 1.327
   const rotation = new T.Matrix3().setFromMatrix4(new T.Matrix4().makeRotationY(yaw))
   material.onBeforeCompile = (s) => {
     s.uniforms.autoBasis = { value: rotation }
+    if (truck) s.uniforms.hallDaylight = material.userData.hallDaylight
     s.vertexShader =
       'attribute vec4 part;varying vec3 autoLocal;varying vec4 finishData;\n' +
       s.vertexShader.replace(
@@ -297,6 +300,7 @@ export function showroomMaterial(center, truck, glass = false) {
     s.fragmentShader =
       'uniform mat3 autoBasis;\n' +
       parameters +
+      (truck ? wallLight : '') +
       s.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -317,11 +321,14 @@ export function showroomMaterial(center, truck, glass = false) {
         )
         .replace(
           '#include <opaque_fragment>',
-          (glass ? glassFinish : steelResponse) + '\n#include <opaque_fragment>',
+          (glass ? glassFinish : steelResponse) +
+            (truck ? (glass ? onGlass : onMetal) : '') +
+            '\n#include <opaque_fragment>',
         )
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*finishData.z;')
   }
-  material.customProgramCacheKey = () => (glass ? 'standGlass4' : lacquer ? 'standRuby2' : 'standPaint4')
+  material.customProgramCacheKey = () =>
+    glass ? (truck ? 'pickupGlass5' : 'standGlass4') : lacquer ? 'standRuby2' : 'pickupPaint5'
   return projectRoom(
     material,
     center,
