@@ -241,6 +241,18 @@ export const Studio = {
           btn('close', '继续走动', 'tiny', 'walk') +
           btn('advance:warp', '去下一站', 'tiny accent', 'forward')
     } else this.afterScout(photo)
+    // The route occupies the footer once a still has been stamped. Keep
+    // the lens change reachable on touch screens for a second exposure.
+    if (this.tableMatch?.entrance && !document.querySelector('#cameraUI [data-act="lens"]')) {
+      const mm = $('lensText')
+      const swap = document.createElement('button')
+      swap.className = 'swapFocal'
+      swap.dataset.act = 'lens'
+      swap.title = '换镜头'
+      swap.setAttribute('aria-label', '换镜头')
+      mm.replaceWith(swap)
+      swap.append(mm)
+    }
   },
   zoom(increase) {
     if (this.mode !== 'photo') return

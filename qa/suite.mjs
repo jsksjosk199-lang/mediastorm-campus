@@ -68,6 +68,8 @@ const tests = {
   pool: {},
   rally: {},
   'rally:touch': mobile,
+  'hold-table': {},
+  'hold-table:touch': mobile,
   break: {},
   'break:touch': mobile,
   match: {},

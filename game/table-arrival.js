@@ -68,8 +68,10 @@ function lane(start, duration, points, fromYaw, toYaw) {
   }
 }
 
-export function arriveAtTable(g, actors) {
-  const origin = g.t
+export function arriveAtTable(g, actors, hold = null) {
+  // The photographer can stop both players between two footsteps. Keep
+  // the original clock for breathing, facial expressions and finger curl.
+  const origin = hold?.origin ?? g.t
   const table = g.world.ping
   const quiet = g.p.settings.reduce
   const before = [
@@ -124,7 +126,7 @@ export function arriveAtTable(g, actors) {
   ]
   const eye = V(),
     aim = V()
-  const time = () => (quiet ? end : clamp(g.t - origin, 0, end))
+  const time = () => hold?.at ?? (quiet ? end : clamp(g.t - origin, 0, end))
   function place(i, t) {
     const next = i === 0 ? 3.416 : 3.632
     const p = before[i](t)
@@ -146,12 +148,15 @@ export function arriveAtTable(g, actors) {
   const lastStep = [0, 1].map((i) => Math.floor(place(i, 0).gait / PI + 0.26))
   let last = 0
   return {
+    exposure() {
+      return { origin, at: time() }
+    },
     get running() {
-      return time() < end
+      return !hold && time() < end
     },
     step() {
       const t = time()
-      if (quiet || t <= last) return
+      if (hold || quiet || t <= last) return
       for (let i = 0; i < 2; i++) {
         const { gait, speed } = place(i, t)
         const n = Math.floor(gait / PI + 0.26)
@@ -168,31 +173,36 @@ export function arriveAtTable(g, actors) {
       last = t
     },
     camera() {
+      if (hold) return null
       const t = time()
       const aspect = g.camera.aspect
       const portrait = aspect < 1.05
       const push = smooth(t, 1.862, 2.945) * (1 - smooth(t, 3.392, 5.304))
       const release = smooth(t, 3.76, 6.549)
       const widen = portrait ? 1 : 0
+      // Drift back before the nearer player bends. A phone previews
+      // the whole portrait view, but only the central 16:9 strip is saved.
+      const reach = smooth(t, 2.924, 4.196) * (1 - smooth(t, 4.917, 5.933))
+      const easeOut = reach * (1 - 0.71 * smooth(aspect, 1.36, 1.77))
       onCourt(
         eye,
         table,
-        -3.469 + 0.47 * push + 0.866 * release - widen * 0.391,
+        -3.469 + 0.47 * push + 0.866 * release - widen * 0.391 - 0.134 * easeOut,
         1.529 + 0.092 * push + 0.173 * release + 0.343 * widen,
-        2.367 - 0.622 * push + 0.616 * release + widen * 0.417,
+        2.367 - 0.622 * push + 0.616 * release + widen * 0.417 + 0.342 * easeOut,
       )
       onCourt(
         aim,
         table,
         -2.099 - 0.127 * push + release * 1.83,
-        1.117 + 0.135 * push - 0.185 * release + 0.122 * widen,
-        -0.723 - 0.066 * push + 0.604 * release,
+        1.117 + 0.135 * push - 0.185 * release + 0.122 * widen - 0.12 * easeOut,
+        -0.723 - 0.066 * push + 0.604 * release + 0.06 * easeOut,
       )
-      const fov = 40.19 - 8.51 * push + 7.345 * release
+      const fov = 40.19 - 8.51 * push + 7.345 * release + 5.18 * easeOut
       const fit = Math.min(
         96,
         (2 *
-          Math.atan(Math.tan((fov * PI) / 360) * Math.max(1, (portrait ? 1.105 : 1.553) / aspect)) *
+          Math.atan(Math.tan((fov * PI) / 360) * Math.max(1, (portrait ? 1.16 : 1.553) / aspect)) *
           180) /
           PI,
       )

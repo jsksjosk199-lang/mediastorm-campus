@@ -464,6 +464,7 @@ export const Menus = {
       rackView = this.breakShot?.camera() || this.tableMatch?.entrance?.camera(),
       v = rackView ? { ...rackView, y: card.view.y, eye: rackView.y - card.view.y } : card.view
     const compare = this.focus?.compare
+    const hold = this.tableMatch?.entrance?.exposure()
     this.stepIn(true, v)
     const mm = clamp(
       (10.125 * (rackView ? Math.max(1, 16 / 9 / this.camera.aspect) : 1)) /
@@ -472,6 +473,10 @@ export const Menus = {
       135,
     )
     this.photo(mm)
+    // stepIn closes the tour and restores the players' tools. Rebuild
+    // the frozen pose after opening the photographer's own camera, so
+    // manual exposure, zoom and walking are still available.
+    if (hold) this.tableMatch = playAtTable(this, true, hold)
     if (!card.sky)
       this.presetEye = { x: v.x, z: v.z, y: (v.y || 0) + (v.eye ?? 1.61), rise: v.rise, compare }
     if (card.iris) {
@@ -481,7 +486,15 @@ export const Menus = {
     this.cameraPose(0, true)
     this.rememberAngle(this.stopNo)
     this.photoFrame()
-    this.hud.hint(card.iris ? '点画面锁焦，按快门拍照' : '点上方天色换光，原地按快门', 'focus', 2160)
+    this.hud.hint(
+      hold
+        ? '动作已定格，调好焦距按快门'
+        : card.iris
+          ? '点画面锁焦，按快门拍照'
+          : '点上方天色换光，原地按快门',
+      'focus',
+      2160,
+    )
   },
   stepIn(mark = false, source = null) {
     const card = stops[this.stopNo],

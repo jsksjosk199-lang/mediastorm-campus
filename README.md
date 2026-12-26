@@ -10,6 +10,8 @@
 
 点「走进去」，按 **E** 开始。第一次空格开球，再看白点进绿区按空格。每次来球快 0.181 秒，照着第一球的节奏打到第三板，就会错过。试试 **R** 回看最后一球，能看清球从拍子哪一侧飞走。手机点画面里的同名按钮。
 
+想拍拿起球拍的瞬间？两个人走到球台前时，按 **F** 或点「同机位拍」。他们会停在这一帧，等你换好镜头。按空格拍进相册。
+
 ## 3 号楼的工间操，前排空位给你
 
 **[从窗边坐垫出发](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-28)**　·　[去隔壁看一杆开球](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-27)　·　[看原片 10:10](https://www.bilibili.com/video/BV115DDBkEvD/?t=610)

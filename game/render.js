@@ -802,6 +802,14 @@ export class Stage {
     cam.updateMatrixWorld()
     for (let i = 0; i < pop.player.length; i++) {
       const o = pop.player[i]
+      // The photographer is separate from both players. Gallery.take()
+      // refreshes the camera without running the actor pass, so keep the
+      // borrowed player's pose in the photograph as well as the viewfinder.
+      if (this.mode === 'photo' && this.tableMatch?.entrance && this.tableMatch.actors.includes(o)) {
+        o.group.visible = true
+        o.silhouette = false
+        continue
+      }
       o.group.visible = i === (this.mode === 'board' ? this.fit.role : a.role) && show
       // In first person the body stays out of the main camera but the
       // head, backpack and held camera can still interrupt the sun.

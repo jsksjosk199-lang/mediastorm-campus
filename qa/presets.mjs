@@ -32,12 +32,13 @@ await new Session().execute(async (t) => {
     await t.fire('tourPick:' + i)
     const orig = await pose(),
       v = cards[i].view
-    // A running billiards shot keeps the moving frame, including its phone
+    // Both table sequences use a live lens, including the narrower phone
     // lens. Static marks restore the calibrated 16:9 view, even if the phone
     // preview panned a little to keep a subject visible.
-    const ref = cards[i].rack
-      ? orig.slice()
-      : orig.slice(0, 7).concat(Math.tan((v.fov * Math.PI) / 360), v.rise || 0)
+    const ref =
+      cards[i].rack || cards[i].rally
+        ? orig.slice()
+        : orig.slice(0, 7).concat(Math.tan((v.fov * Math.PI) / 360), v.rise || 0)
     const { width, height } = t.page.viewportSize()
     if ((i === 0 || cards[i].phonePan) && width / height < 0.98)
       ref.splice(

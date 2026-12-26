@@ -6,7 +6,7 @@ import { rallyTime } from './rally.js'
 
 // Borrow the actual player and the colleague from the floor above. Return
 // clothes and tools intact, including the role's stowed camera.
-export function playAtTable(g, preview = false) {
+export function playAtTable(g, preview = false, hold = null) {
   const o = g.staff.find((a) => a.id === 'zhi'),
     partner = o.actor
   const user = g.population.player[g.state.role]
@@ -14,7 +14,7 @@ export function playAtTable(g, preview = false) {
   // The grey tee and the blue warm-up jacket stay legible from both
   // sides of the table. A photographer's sling cannot cross their swing.
   const changeBack = [tracksuit(partner, 6), tracksuit(user, 4)]
-  const entrance = preview ? arriveAtTable(g, actors) : null
+  const entrance = preview ? arriveAtTable(g, actors, hold) : null
   const table = g.world.ping
   const space = V(),
     aim = V()

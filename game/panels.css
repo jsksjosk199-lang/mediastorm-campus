@@ -434,6 +434,19 @@ input[type='range']::-moz-range-thumb {
   min-height: 34px;
   border-radius: 50%;
 }
+.focusBar button.swapFocal {
+  width: auto;
+  color: var(--gold, #ffda76);
+  border-radius: 9px;
+  background: rgb(255 222 134 / 0.09);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.focusBar button.swapFocal:hover,
+.focusBar button.swapFocal:focus-visible {
+  background: rgb(255 222 134 / 0.21);
+}
 .focusBar b {
   font: 600 17px var(--num);
   min-width: 76px;
