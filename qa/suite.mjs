@@ -80,6 +80,8 @@ const tests = {
   slides: {},
   office: {},
   pool: {},
+  visit: {},
+  'visit:touch': mobile,
   'card-run': {},
   'card-run:touch': mobile,
   rally: {},

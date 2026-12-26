@@ -804,6 +804,15 @@ export class Stage {
       if (this.fit.photo || this.fit.take) {
         if (cam.view?.enabled) cam.clearViewOffset()
       } else cam.setViewOffset(...this.fit.shift)
+    } else if (special?.atlasWindow) {
+      const [x, y] = special.atlasWindow
+      if (
+        !cam.view?.enabled ||
+        cam.view.offsetX !== x ||
+        cam.view.offsetY !== y ||
+        cam.view.fullWidth !== cam.aspect
+      )
+        cam.setViewOffset(cam.aspect, 1, x, y, cam.aspect, 1)
     } else if (special?.pairShift) {
       pairProjection(cam, special.pairShift)
     } else if (special?.offset) {

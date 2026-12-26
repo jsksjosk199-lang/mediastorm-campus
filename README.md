@@ -2,6 +2,12 @@
 
 点一下就能进影视飓风园区。去主楼借镜头，找同事拍照，或者直接坐滑梯下楼。这个 Three.js 单机游戏参考了公开参观视频，人物和对白为虚构，属于非官方同人作品。
 
+**[从空中选楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit)　·　[主楼器材区](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-6-4)　·　[3 号楼客厅](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-3-10)　·　[5 号楼前厅](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-5-7)　·　[如何放进自己的网页](docs/visit.md)**
+
+[![开机日实机。拖动视角看三栋楼，选择主楼、3 号楼或 5 号楼，在底部选房间后走进去。](docs/pics/visit.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit)
+
+先转一圈看清楼的位置。想看滑梯，就点主楼和滑梯。想看皮卡，点 5 号楼和前厅。按 **走进去** 就能自由活动。点左上角的黄色地图回到空中，重新选一站。把地址发给朋友，他能从你选好的地点开始。
+
 **[走进主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1)　·　[直接试玩](https://jsksjosk199-lang.github.io/mediastorm-campus/play/)　·　[看原片对照](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare)　·　[下载离线版](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus.html)　·　[操作手册](docs/manual.md)　·　[English](#open-film-campus)**
 
 | [交一张卡，换个工种](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay) | [请老高指给你看](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) |
@@ -238,6 +244,8 @@ npm run test:extended
 欢迎提交 [场景对照和玩法问题](https://github.com/jsksjosk199-lang/mediastorm-campus/issues/new/choose)。一条公开链接、一个时间点、一个游戏机位号，就可以帮忙对齐一个细节。[贡献说明](CONTRIBUTING.md)
 
 ## Open Film Campus
+
+[Choose a building from above](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit) and step inside one of twelve rooms and entrances. Drag to orbit, press Enter to walk in, and use the yellow map icon to go back. [Embed the tour](docs/visit.md) in a web page.
 
 [Pass a card from camera to edit](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay). Pick one of three angles and press **Space**. Eject, label and case the card, then return it to locker 037. At the edit desk, press **1**, **2** or **3** to find your shot. **F** saves it to the in-game album.
 

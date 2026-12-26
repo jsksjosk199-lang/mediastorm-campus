@@ -195,6 +195,12 @@ export class Controls {
         if (!e.repeat) action('sound')
         return
       }
+      if (G.rooftops) return G.rooftops.keydown(e)
+      if (code === 'F4' && G.mode === 'play' && !G.flight) {
+        e.preventDefault()
+        if (!e.repeat) action('exploreSite')
+        return
+      }
       if (G.relay) return G.relay.keydown(e)
       if (G.editShot) return G.editShot.keydown(e)
       if (code === 'F3' && G.mode === 'play' && !G.flight) {

@@ -35,6 +35,8 @@ import { Gallery } from './gallery.js'
 import { Controls } from './controls.js'
 import { Credits } from './credits.js'
 import { Scout } from './scout.js'
+import { enterOverview } from './rooftops.js'
+import { locate as visitLink } from './visit-frame.js'
 import { storage, times, zone, zones, unique, projectGoal, visit, shotPlace, captures } from './story.js'
 import { Menus } from './menus.js'
 import { Studio } from './studio.js'
@@ -129,6 +131,7 @@ export class Game extends Stage {
     this.lastSave = this.t
   }
   open(name) {
+    this.rooftops = null
     this.exhibitGuide?.dispose()
     this.exhibitGuide = null
     this.stroll?.release()
@@ -589,6 +592,11 @@ export class Game extends Stage {
       return
     }
     try {
+      if (this.rooftops && key !== 'fullscreen') return this.rooftops.command(key, n)
+      if (key === 'backToVisit' && this.visitHome && m === 'play' && !this.flight)
+        return enterOverview(this, this.visitHome)
+      if (key === 'exploreSite' && !this.flight && ['play', 'help', 'map'].includes(m))
+        return enterOverview(this, {})
       if (this.relay && key !== 'fullscreen') return this.relay.command(key, arg)
       if (
         key === 'cardRun' &&
@@ -830,6 +838,8 @@ export async function boot() {
       }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       if (location.hash === '#episode') game.episodeBook()
+      const viewChoice = visitLink(location.hash)
+      if (viewChoice) enterOverview(game, viewChoice)
       if (location.hash === '#relay') new Relay(game)
 
       const motor = location.hash.match(/^#drive(?:-(day|sunset|rain|cabin))?$/)
