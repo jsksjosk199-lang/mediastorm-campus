@@ -131,6 +131,7 @@ await new Session({ url: base + '?manual#scout', prefix }).execute(async (t) => 
         game.photoLens,
         game.scoutPage,
       ])
+      assert.equal(new URL(p.url()).hash, '#scout', 'fieldbook URL replaced at ' + num)
       assert.equal(angle[0], num - 1, 'wrong camera ' + num)
       assert.equal(angle[1], num - 1, 'not aligned ' + num + ' ' + JSON.stringify(angle))
       assert.equal(angle[3], k)
@@ -178,6 +179,7 @@ await new Session({ url: base + '?manual#scout', prefix }).execute(async (t) => 
   }
   assert.equal(seen.size, mobile ? 6 : 40)
   await p.waitForFunction(() => game.gallery.pending.size === 0)
+  assert.equal(new URL(p.url()).hash, '#scout')
   await p.reload({ waitUntil: 'domcontentloaded' })
   await t.ready()
   await assertPage(0)
@@ -194,6 +196,21 @@ await new Session({ url: base + '?manual#scout', prefix }).execute(async (t) => 
   assert.equal(await p.locator('.scoutCard.stamped').count(), 5)
   await assertPage(0)
   assert.equal(await p.locator('[data-act="scoutExport"]').count(), 0)
+  // The fieldbook must use its own camera even if the exhibit URL already
+  // selects another viewpoint. The original link remains the reload target.
+  await p.goto(base + '?manual&from-exhibit#pickup-rear', { waitUntil: 'domcontentloaded' })
+  await t.ready()
+  assert.equal(await t.eval(() => game.focus?.pickup), 2)
+  assert.equal(await t.fire('scout'), 'scout')
+  await use('.scoutTake[data-act="scoutTake:6"]')
+  assert.equal(await mode(), 'photo')
+  assert.equal(await t.eval(() => game.matchedAngle()), 6)
+  assert.equal(new URL(p.url()).hash, '#pickup-rear')
+  await p.reload({ waitUntil: 'domcontentloaded' })
+  await t.ready()
+  assert.equal(await t.eval(() => game.focus?.pickup), 2)
+  assert.equal(new URL(p.url()).hash, '#pickup-rear')
+  console.log('Fieldbook and pickup keep independent camera marks and reload targets')
   fs.writeFileSync(
     'visuals/' + prefix + '-receipts.json',
     JSON.stringify({ sizes, evidence, errors: t.errors }),

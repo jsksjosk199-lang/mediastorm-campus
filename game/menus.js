@@ -370,7 +370,7 @@ export const Menus = {
     )
     if (selecting) el.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
   },
-  stop(i = 0, clean = false) {
+  stop(i = 0, clean = false, { forScout = false } = {}) {
     this.open('stops')
     this.stopNo = (i + stops.length) % stops.length
     const card = stops[this.stopNo],
@@ -418,6 +418,12 @@ export const Menus = {
           compare,
         }
     for (const d of this.world.doors) d.sync(s.x, s.z, s.y || 0, 0, true)
+    // A fieldbook photo only borrows the stop's camera. Mounting the
+    // interactive exhibit here also changes the URL and the selected angle.
+    if (forScout) {
+      this.cameraPose(0, true)
+      return
+    }
     const link = archive[card.source]
     const desc = link
       ? `<a target="_blank" rel="noopener noreferrer" href="https://www.bilibili.com/video/${link.id}/?t=${card.time}">对照视频 ${pad(Math.floor(card.time / 60))}:${pad(card.time % 60)} ↗</a>`

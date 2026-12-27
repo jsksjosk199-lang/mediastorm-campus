@@ -154,7 +154,7 @@ export const Scout = {
   scoutAction(key, n) {
     if (key === 'scoutPage' && this.mode === 'scout' && Number.isInteger(n)) this.fieldbook(n)
     else if (key === 'scoutTake' && ['scout', 'photo'].includes(this.mode) && stops[n]) {
-      this.stop(n)
+      this.stop(n, false, { forScout: true })
       this.fromMark()
     } else if (key === 'scoutExport' && this.mode === 'scout') void this.exportScout()
     else return false
