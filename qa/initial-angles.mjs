@@ -178,6 +178,8 @@ try {
     ])
     assert.equal(values[0] === theme, true, 'shell restored full stylesheet')
     assert.deepEqual(values.slice(1), ['undefined', '皮卡与圆镜', '车尾'])
+    assert.equal(new URL(page.url()).hash, hashes[2])
+    const historySize = await page.evaluate(() => history.length)
     console.log('live', Date.now() - began, 'ms', sent)
     await snap('arrived')
     const act = async (a) => {
@@ -188,16 +190,28 @@ try {
     }
     assert.equal(await page.locator('.station .truckStops button').count(), 3)
     await act('truckView:1')
+    assert.equal(new URL(page.url()).hash, hashes[1])
     await snap('flank')
     await act('stopLink')
     const link = page.locator('.stopUrl')
     await link.waitFor()
     const side = await link.inputValue()
     assert.ok(side.endsWith('/#pickup-side') && !side.includes('demo') && !side.includes('localhost'))
+    await act('truckView:2')
+    assert.equal(new URL(page.url()).hash, hashes[2])
+    assert.equal(new URL(await link.inputValue()).hash, hashes[2])
     await act('stopLink')
+    await act('truckView:0')
+    assert.equal(new URL(page.url()).hash, hashes[0])
+    if (!mobile) {
+      await page.keyboard.press('v')
+      await page.waitForFunction(() => location.hash === '#pickup-side')
+      assert.equal(new URL(page.url()).hash, hashes[1])
+    }
     await act('truckView:2')
     await act('stopLink')
     await link.waitFor()
+    assert.equal(await page.evaluate(() => history.length), historySize)
     assert.equal((await link.inputValue()).replace('#pickup-rear', '#pickup-side'), side)
     await act('stopLink')
     const saved = () =>

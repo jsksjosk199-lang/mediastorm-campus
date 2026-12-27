@@ -228,11 +228,7 @@ async function begin() {
 // Three camera positions from one playable lap. A hash changes the
 // starting composition only. The game handles walking and saves on entry.
 function viewPickup() {
-  const poses = [
-    ['#spot-7', '车头', '红色小圆镜在右侧。沿这一边走，可以绕到车尾。'],
-    ['#pickup-side', '车侧', '侧窗里透出前厅。走近看看车门和轮胎。'],
-    ['#pickup-rear', '车尾', '车尾正对黄墙，玻璃电梯在画面右侧。'],
-  ]
+  const poses = __PICKUP_MARKS__
   const opening = poses.findIndex((a) => a[0] === location.hash)
   if (opening < 0) return
   const films = __PICKUP_VIEWS__

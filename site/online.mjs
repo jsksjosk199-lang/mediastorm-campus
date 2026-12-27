@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { transform } from 'esbuild'
+import { truckViews } from '../game/vehicle-view.js'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(here)
 const from = path.join(root, 'docs', 'index.html')
@@ -104,6 +105,13 @@ export async function packageOnline() {
   const code = fs.readFileSync(path.join(here, 'entry.js'), 'utf8')
   const webp = (name) => fs.readFileSync(path.join(here, 'preview', name + '.webp')).toString('base64')
   const photos = ['front', 'side', 'rear'].map(webp)
+  const hints = [
+    '红色小圆镜在右侧。沿这一边走，可以绕到车尾。',
+    '侧窗里透出前厅。走近看看车门和轮胎。',
+    '车尾正对黄墙，玻璃电梯在画面右侧。',
+  ]
+  assert.equal(truckViews.length, photos.length)
+  const marks = truckViews.map(({ name, url }, i) => [url, name, hints[i]])
   const shellStyles = fs.readFileSync(path.join(here, 'launch.css'), 'utf8')
   const critical = (await transform(shellStyles, { loader: 'css', minify: true })).code
   const start = await transform(code, {
@@ -111,7 +119,11 @@ export async function packageOnline() {
     target: 'es2021',
     charset: 'utf8',
     format: 'iife',
-    define: { __PARTS__: JSON.stringify(manifest), __PICKUP_VIEWS__: JSON.stringify(photos) },
+    define: {
+      __PARTS__: JSON.stringify(manifest),
+      __PICKUP_VIEWS__: JSON.stringify(photos),
+      __PICKUP_MARKS__: JSON.stringify(marks),
+    },
   })
   const style = (
     await transform(fs.readFileSync(path.join(here, 'entry.css'), 'utf8'), { minify: true, loader: 'css' })

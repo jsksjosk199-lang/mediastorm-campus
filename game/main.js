@@ -44,7 +44,7 @@ import { storage, times, zone, zones, unique, projectGoal, visit, shotPlace, cap
 import { Menus } from './menus.js'
 import { Studio } from './studio.js'
 import { Pastimes } from './pastimes.js'
-import { readTruckView, switchTruck } from './vehicle-view.js'
+import { readTruckView } from './vehicle-view.js'
 import { stops, comparison } from './stops.js'
 
 const waitDraw = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
@@ -851,7 +851,6 @@ export async function boot() {
       const truck = readTruckView(location.hash)
       if (truck > 0) {
         game.stop(6)
-        switchTruck(game, truck, stops[6].view)
         game.draw(0)
       }
       const empty = location.hash.match(/^#compare(?:-([1-3]))?$/)
