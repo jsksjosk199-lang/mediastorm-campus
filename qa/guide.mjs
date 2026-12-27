@@ -93,6 +93,13 @@ try {
         .evaluate((a) => a.href),
       new URL(gameRoot + '#desk', base).href,
     )
+    const finder = await page.locator('#finder a').evaluateAll((items) => items.map((a) => a.href))
+    assert.deepEqual(
+      finder,
+      ['#space-slide-f00_-20627_4500_-4841_62732_-4814--ca17_35h255', '#space'].map(
+        (hash) => new URL(gameRoot + hash, base).href,
+      ),
+    )
     const daylight = await page.locator('#dayNight a').evaluateAll((links) => links.map((a) => a.href))
     assert.deepEqual(
       daylight,
@@ -157,6 +164,10 @@ try {
       assert.equal(bounds.cols, width <= 705 ? 2 : width <= 1080 ? 3 : 4)
       if (height >= 540) assert.ok(bounds.cta < height, JSON.stringify(bounds))
       await page.locator('header a[href="#how"]').click()
+      await page.locator('#finder summary').click()
+      assert.ok(await page.locator('#finder').evaluate((n) => n.open))
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
+      await page.locator('#finder summary').click()
       await page.locator('#handover summary').click()
       assert.ok(await page.locator('#handover').evaluate((n) => n.open))
       await page.locator('#handover summary').click()

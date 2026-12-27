@@ -1,4 +1,5 @@
 import { walkingBlock } from './footing.js'
+import { mainLantern, ties, eastBay, highReturn } from './base-skylight.js'
 import { Batch, PI, txt, en, cn, paint } from './kit.js'
 import { FLOOR } from './data.js'
 import {
@@ -85,25 +86,35 @@ function envelope(W) {
   S.wall(-20.5, zFront, 23.037, 0.399, 10.941, 0, { glass: true })
   ribbed(b, -20.491, -25.968, 23.072, 8.24, PI, 0x8b9090)
   cladGable(roof, -20.501, -25.968, 23.062, 8.205, 2.598, PI, 0x8b9090)
+  // Acoustic panels below the north ridge. Their peaks follow the gable.
+  for (let side of [-1, 1]) {
+    const n = 14
+    for (let j = 0; j < n; j++) {
+      const offset = (j + 0.5) * 0.807
+      const h = 10.737 - (offset + 0.404) * 0.225 - 4.49
+      b.box(-20.5 + side * offset, 4.49 + h * 0.5, -25.736, 0.805, h, 0.068, side < 0 ? 0x858792 : 0x90949b)
+    }
+  }
   S.wall(-20.493, -25.968, 23.037, 0.399, 10.941)
-  monitorRoof(roof, -20.5, -2, 23.481, 48.136, 8.194, 2.653, 6.925, 33.414, 1.161)
+  monitorRoof(
+    roof,
+    -20.5,
+    -2,
+    23.481,
+    48.136,
+    8.194,
+    2.653,
+    mainLantern.slot,
+    mainLantern.length,
+    mainLantern.aperture,
+    0,
+    0x888987,
+    mainLantern,
+  )
   // Light strip fitted below the ridge.
   roof.box(-20.519, 9.389, -4.947, 1.586, 0.19, 27.019, white)
   roof.lit(-20.519, 9.279, -4.947, 1.549, 0.031, 26.979, 0xfffffe)
-  for (let i of [-1, 1]) {
-    roof.box(-20.519 + i * 0.779, 9.268, -4.947, 0.018, 0.038, 26.98, steel)
-    for (let j = 0; j < 7; j++)
-      roof.pole(-20.519 + i * 0.623, 10.574, -17 + j * 4, 0.016, 2.291, 0.016, steel)
-  }
-  // Triangular roof ties connect the two banks of clerestory glazing.
-  for (const z of [-13.2, -7.42, -1.694, 4.164]) {
-    for (const s of [-1, 1]) {
-      roof.rod(-20.519 + s * 4.611, 8.766, z, -20.519 + s * 0.593, 9.847, z, 0.083, white, 'pole')
-      roof.rod(-20.519 + s * 3.54, 8.54, z, -20.519 + s * 3.54, 9.576, z, 0.048, plaster)
-      roof.rod(-20.519 + s * 3.54, 8.79, z, -20.519 + s * 2.496, 9.137, z, 0.018, steel)
-      roof.box(-20.519 + s * 3.545, 8.708, z, 0.277, 0.163, 0.242, plaster)
-    }
-  }
+  ties(roof)
   upperDeck(
     b,
     S,
@@ -267,10 +278,7 @@ function atrium(W) {
           [-3.887, -2.563],
           [1.105, 5.822],
         ]
-      : [
-          [-15.126, -9.128],
-          [-3.901, 3.523],
-        ]
+      : [eastBay.railing, [-3.901, 3.523]]
     for (let [start, end] of sections) {
       guardrail(b, S, x, FLOOR, (start + end) * 0.5, end - start, HALF)
       b.box(x, 4.325, (start + end) * 0.5, 0.079, 0.182, end - start, aluminium)
@@ -529,11 +537,17 @@ function slidePod(b, S, x, z, W) {
   const frame = 0x1c2024,
     rubber = 0x37393b
   b.at(x, Y, z, 0, () => {
-    b.box(0, 2.925, 0, w + 0.091, 0.817, d + 0.094, porcelain)
+    // Transom glazing and the shallow cantilever over the curved slide.
+    const brow = 0.897
+    b.box(0, 3.273, brow / 2, w + 0.091, 1.053, d + 0.094 + brow, 0x979aa5)
+    b.box(0, 2.727, brow / 2, w + 0.083, 0.053, d + 0.088 + brow, frame)
+    b.box(0, 2.697, Z + brow / 2, w + 0.041, 0.018, brow + 0.033, 0x6c7176)
+    b.box(0, 2.615, 0, w + 0.025, 0.19, d + 0.021, 0x33404a)
+    for (const k of [-1, 1]) b.box(k * X, 2.612, Z + 0.02, 0.035, 0.208, 0.052, frame)
     b.box(0, 2.514, 0, w + 0.088, 0.058, d + 0.088, frame)
     b.box(0, 2.479, 0, w - 0.059, 0.017, d - 0.056, white)
     b.lit(0, 2.466, 0, 0.034, 0.011, d - 0.32, glowWhite)
-    vent(b, X + 0.058, 3.091, 0.045, 2.764, 0.21, HALF)
+    vent(b, X + 0.058, 3.412, 0.045, 2.764, 0.243, HALF)
     b.box(0, 0.012, 0, w + 0.017, 0.021, d + 0.018, 0xc8cacf)
     // Fitted white wall panels, with a narrow glazed strip by the railing.
     b.box(0.52, 1.264, -Z + 0.012, w - 1.017, h, 0.116, porcelain)
@@ -611,11 +625,11 @@ function slidePod(b, S, x, z, W) {
 function meetingPod(b, S, x, z, rot = 0) {
   const Y = FLOOR
   b.at(x, Y, z, rot, () => {
-    b.box(0, 2.926, 0, 3.708, 0.821, 4.027, porcelain)
+    b.box(0, 3.182, 0, 3.708, 1.333, 4.027, 0x92959b)
     b.box(0, 2.504, 0, 3.712, 0.063, 4.022, graphite)
     b.lit(0, 2.46, 0, 2.977, 0.032, 3.424, glowWhite)
     b.box(0, 1.276, -1.968, 3.617, 2.551, 0.123, white)
-    vent(b, 0.083, 2.927, 2.017, 2.521)
+    vent(b, -1.857, 3.411, 0.083, 2.521, 0.177, -HALF)
     table(b, 0, -0.08, 1.854, 0.931, 0.742, 0)
     swivel(b, 0, -0.863)
     swivel(b, -0.31, 0.745, PI - 0.27)
@@ -635,10 +649,10 @@ function galleryPod(b, S, east = false) {
   // Compact meeting rooms face the strip of natural light.
   const side = east ? -1 : 1,
     X = east ? -16.661 : -25.637,
-    Z = east ? -7.456 : -0.794,
+    Z = east ? eastBay.z : -0.794,
     Y = FLOOR,
-    w = east ? 2.181 : 2.079,
-    d = east ? 3.357 : 3.667
+    w = east ? eastBay.width : 2.079,
+    d = east ? eastBay.depth : 3.667
   blockFloor(b, S, X + (east ? 0.589 : 0.958) * side, Z, east ? 1.015 : 0.292, d + 0.064, Y, 0.232)
   b.at(X, Y, Z, east ? PI : 0, () => {
     b.box(0, -0.164, 0, w + 0.138, 0.283, d + 0.147, 0xa2aaa9)
@@ -663,11 +677,18 @@ function galleryPod(b, S, east = false) {
       b.cyl(0.118, -0.35, p + 0.266, 0.105, 0.024, 0.105, plaster)
     }
     b.box(0, 0.009, 0, w, 0.024, d, 0xc3c8ca)
-    b.box(0, 2.871, 0, w + 0.171, 0.827, d + 0.164, porcelain)
+    if (east) {
+      b.box(0, 3.258, 0, w + 0.171, 1.025, d + 0.164, 0x909399)
+      b.box(0, 2.718, 0, w + 0.154, 0.055, d + 0.154, 0x1a2024)
+      b.box(0, 2.568, 0, w + 0.054, 0.259, d + 0.045, 0x303a40)
+      for (const s of [-1, 1])
+        b.box((w * 0.5 - 0.017) * s, 2.572, -d * 0.5 - 0.024, 0.031, 0.258, 0.022, 0x1a2024)
+    } else b.box(0, 3.114, 0, w + 0.171, 1.313, d + 0.164, 0xc3c6cb)
     b.box(0, 2.449, 0, w + 0.093, 0.053, d + 0.099, dark)
     b.lit(0.071, 2.405, 0.2, 1.536, 0.036, 1.73, 0xffffff)
     b.box(0, 2.433, 0, w - 0.026, 0.013, d - 0.036, 0xaaaead)
-    vent(b, w * 0.5 + 0.084, 2.89, 0, 2.554, 0.173, HALF)
+    if (east) vent(b, -0.039, 3.365, d * 0.5 + 0.088, 1.684, 0.163, 0)
+    else vent(b, w * 0.5 + 0.084, 3.255, 0, 2.554, 0.209, HALF)
     // South-facing access on both, looking onto either the atrium or bridge.
     windowWall(b, 0, 0.012, -d * 0.5 * side, w, 2.438, 0, 1, dark, glass, 0, 0.031, 0.03)
     windowWall(
@@ -730,6 +751,7 @@ function offices(W) {
   deskIsland(b, S, -20.319, FLOOR, 18.912, 0, 4, 1.601, true, 7)
   galleryPod(b, S)
   galleryPod(b, S, true)
+  highReturn(b, vent)
   slidePod(b, S, -23.541, -14.17, W)
   meetingPod(b, S, -27.152, 6.192, PI)
   meetingPod(b, S, -13.618, -14.525)

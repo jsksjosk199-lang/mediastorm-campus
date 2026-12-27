@@ -4,6 +4,24 @@
 
 这是虚构角色参与的非官方单机游戏。可以走进园区，接通告，或者开着运镜车去虚构的江边片场。
 
+## 从同一个地方试两支镜头
+
+[站到主楼二楼连桥中央](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-slide-f00_-20627_4500_-4841_62732_-4814--ca17_35h255)。先抬头看屋顶的灯，再压低镜头看玻璃间。图里的焦段、机高与楼内距离都是游戏参数。真实场地的尺寸和原片使用的器材未知。
+
+| 想做什么 | 手机或鼠标 | 键盘 |
+| --- | --- | --- |
+| 走到另一个机位 | 点「漫游」，移动，点「试镜头」 | Esc、WASD、G |
+| 不挪相机换镜头 | 点 A 或 B，再选下方焦段 | 1、2 或 V 切换 |
+| 改机高 | 点「机高」，在 0.90、1.60、2.55 米中切换 | R |
+| 换横幅、竖幅、宽银幕 | 点画幅比例 | X |
+| 开关人物，换天色 | 点人物或天色 | K、N |
+| 保存一张不带菜单的照片 | 点相机 | C |
+| 同一时刻的两支镜头 | 点「存对照」 | Tab 选中后按回车 |
+
+取景时只能转动相机，走路键不会挪动脚架。狭窄处会跳过碰到模型的高度。选了另一格已有的焦段，会直接切到那一格。两张照片保存在同一张对照图里。横幅上下排列，竖幅左右排列。
+
+想给同伴看同一处，点「复制机位」。链接带场景位置、朝向、画幅、机高、天色、人物开关、两支镜头和当前选中项。浏览器禁止写剪贴板时可以在出现的文本框里手动复制。在离线包里用此按钮也会得到公开试玩网址，同伴打开它需要联网。单张和对照图保存在本机。分享机位不传递你的相册、身份或存档。
+
 ## 先从空中看一圈
 
 [打开园区导览](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit)，拖动鼠标或手指选择角度。点楼名，再点下方的房间。选好后按「走进去」或回车。左上角的黄色地图能回到三栋楼上空。原有 40 个视频机位仍可独立使用。
@@ -61,6 +79,8 @@
 机背、镜头位置和架子间距参考[参观视频 08:58](https://www.bilibili.com/video/BV18qHL6UEtJ/?t=538)。最下排被遮住的部分有推断。游戏里的光圈徽记和老高的讲解都是原创。
 
 ## 5 号楼前厅的同一辆车
+
+从[车尾](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-rear)开始，换到[车侧](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-side)或[车头](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-7)。载入时切换的角度会传给进入后的展车页面。需要告诉同伴看哪一面时，再点一下复制，或复制浏览器地址栏里的链接。
 
 [从红色圆镜旁出发](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-7)，按 **V** 依次换到[车侧](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-side)和[车尾](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-rear)。触屏直接点机位名称。选「走进去」从当前角度开始走，选「同机位拍」把取景器交给你。点链条图标可以分享当前位置。
 

@@ -1,4 +1,5 @@
 import { houses } from './visit-frame.js'
+import { splitRecipe } from './finder-spec.js'
 
 // Public labels are stable even if a room moves to a different slot in the tour.
 // A deep link can name a start alone or include a precise location in game metres.
@@ -31,6 +32,8 @@ const keys = ['t', 'f', 'h']
 const turn = Math.PI * 2
 export const roomAt = (house, index) => walkRooms.find((r) => r.house === house && r.index === index)
 export function readWalk(hash) {
+  const pair = splitRecipe(hash)
+  if (pair) hash = pair.base
   if (typeof hash !== 'string' || hash.length > 82) return
   const m =
     /^#space(?:-([a-z0-9]{1,8})(?:-([fth])([01])([012])(?:_(-?\d{1,6})_(-?\d{1,5})_(-?\d{1,6})_(\d{1,5})_(-?\d{1,5}))?)?)?$/.exec(
@@ -53,6 +56,10 @@ export function readWalk(hash) {
     )
       return
     shot.pose = { x: x / 1000, y: y / 1000, z: z / 1000, yaw: yaw / 10000, pitch: pitch / 10000 }
+  }
+  if (pair) {
+    if (!shot.pose || shot.mode !== 1) return
+    shot.finder = pair.state
   }
   return shot
 }

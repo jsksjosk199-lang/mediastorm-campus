@@ -8,6 +8,12 @@
 
 想看看楼有多大？在「空间漫游」里按 **K** 打开人物，按 **V** 切换第一人称、第三人称和高位跟随。也能留下这个机位再把人物关掉。点链接图标可以把朋友带到你站的地方。只有点「开始游戏」才会把这个位置写进游戏存档。
 
+**[站到连桥上试镜头](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-slide-f00_-20627_4500_-4841_62732_-4814--ca17_35h255)**　先按 **2**，看看屋顶的两排窗户还剩多少。再按 **1**，向下拖动视角，找到玻璃会议室和滑梯。手机直接点 **A** 和 **B**。从漫游里的任意位置点「试镜头」，就能在原地试两支镜头、三档机高和三种画幅。
+
+[![傍晚的主楼连桥。取景器里是右边的玻璃会议间，左侧滑梯映着窗外的光。点图回到这个机位。](docs/pics/finder.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-slide-f01_-20627_4500_-4841_62732_736--ca17_35h255)
+
+[Try a 17 mm and a 35 mm lens from the same bridge](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-slide-f00_-20627_4500_-4841_62732_-4814--ca17_35h255). Tap A or B and drag to tilt. The shared link keeps both lenses, framing, height and time of day. The studio dimensions are estimates for this fan game.
+
 [Walk around the studio in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space). Use **WASD** to walk, drag to look, **V** to switch cameras and **K** to show or hide people. An unofficial fan project based on public studio tours.
 
 **[从空中选楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit)　·　[主楼器材区](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-6-4)　·　[3 号楼客厅](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-3-10)　·　[5 号楼前厅](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-5-7)　·　[如何放进自己的网页](docs/visit.md)**
@@ -263,6 +269,8 @@ npm run test:extended
 更新机位或英文标题后，运行 `npm run guide` 重新生成[两份指南](site/guide.mjs)。`npm run test:guide` 在断网状态下测试中英文目录和原片链接的目标。可选的 `WITH_VIDEO=1` 会从 GitHub Releases 获取公开视频，另测播放、英文字幕与分段跳转。
 
 运行 `npm run portable` 可在 `dist/` 同时生成游戏、中英离线指南和对照室。修改外景后，可运行 `npm run bake:iris` 用开发版浏览器重新导出三张 1920×1080 帧图，检查并保存到 `docs/iris`。`npm run test:iris` 会检查两版叠片、触控、键盘、离线链接以及 3D 放映室收到的标记。若需要本地播放，把 [实机演示](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-demo.mp4) 改名为 `开机日-实机演示.mp4`，放在两个指南旁。设置 `PORTABLE_DIR=dist` 和 `WITH_VIDEO=1` 后运行 `node qa/guide.mjs` 可以断网复验。保留 `PORTABLE_DIR`，再运行 `node qa/fieldtrip.mjs`，可以从该目录的游戏进入五号楼，试拍六个机位，验证导出与刷新后的相册。
+
+相机的画幅、焦段与机高由 [finder-spec.js](game/finder-spec.js) 定义。运行 `npm run test:finder` 可核对相机、链接和导出，`npm run test:angles` 会在下载 3D 资源前后切换展车机位。完整操作见[试玩手册](docs/manual.md)。
 
 想重放演示里的滑梯、圆镜自拍和三号楼放映，可以按[录制说明](qa/walkthrough.md)跑一次固定时间步回放。
 

@@ -128,8 +128,8 @@ export class Gallery {
     this.pending.clear()
     await this.tx('clear')
   }
-  // Draw with a true 16:9 camera. The web page, overlays and DOM are never read.
-  frame(focal, filter = 0) {
+  // Render directly into the selected image gate. No DOM capture or overlay is included.
+  frame(focal, filter = 0, portrait = false, cinema = false) {
     const G = this.G,
       R = G.renderer,
       c = G.camera
@@ -139,8 +139,9 @@ export class Gallery {
       pixelRatio: R.getPixelRatio(),
       size: R.getSize(new T.Vector2()),
     }
-    const width = [1280, 1600, 1920][G.quality],
-      height = (width * 9) / 16
+    const edge = [1280, 1600, 1920][G.quality],
+      width = portrait ? (edge * 9) / 16 : edge,
+      height = portrait ? edge : cinema ? edge / 2 : (edge * 9) / 16
     const frame = canvas(width, height)
     const shift = G.mode === 'groupPhoto' ? G.focus?.pairShift : 0
     // Changing pixel ratio alone resizes the whole buffer. Restoring a phone
@@ -149,9 +150,9 @@ export class Gallery {
     const resize = old.size.x !== width || old.size.y !== height || old.pixelRatio !== 1
     try {
       if (resize) R.setDrawingBufferSize(width, height, 1)
-      c.aspect = 16 / 9
+      c.aspect = width / height
       c.fov = focal
-        ? T.MathUtils.radToDeg(2 * Math.atan(20.25 / (2 * focal)))
+        ? T.MathUtils.radToDeg(2 * Math.atan((portrait ? 36 : cinema ? 18 : 20.25) / (2 * focal)))
         : (G.drive?.air?.field ?? old.fov)
       pairProjection(c, shift)
       if (G.drive) G.drive.draw()

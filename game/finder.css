@@ -1,0 +1,641 @@
+.walkShow .wsTry {
+  position: absolute;
+  right: max(var(--ws-pad), env(safe-area-inset-right));
+  top: calc(max(var(--ws-pad), env(safe-area-inset-top)) + 62px);
+  width: auto;
+  padding: 0 14px;
+  color: #ffe4a6;
+  background: #13212bf5;
+  border: 1px solid #fff3;
+  gap: 8px;
+  box-shadow: 0 4px 12px #0a161c2b;
+}
+.walkShow .wsTry:is(:hover, :focus-visible) {
+  background: #233942;
+}
+.wsTry kbd {
+  border-radius: 4px;
+  border: 1px solid #eacf9157;
+  font: 600 12px/18px var(--num);
+  padding: 0 5px;
+}
+body.scouting {
+  background: #0b1116;
+}
+body.scouting #game {
+  inset: var(--gate-y) auto auto var(--gate-x);
+  width: var(--gate-w);
+  height: var(--gate-h);
+  background: #10191e;
+}
+body.scouting :is(#joy, #shade, .wsHead, .wsControls, .wsTry) {
+  display: none !important;
+}
+body.scouting .wsShare {
+  z-index: 5;
+}
+.finder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  --fg: #edf3f2;
+  --dim: #acb9bf;
+  --green: #a6ecca;
+  --rust: #ffda80;
+  --ray: rgba(214, 233, 239, 0.15);
+  --side: clamp(14px, 2.65vw, 54px);
+  color: var(--fg);
+  text-align: left;
+  user-select: none;
+  pointer-events: none;
+}
+.finder button {
+  width: auto;
+  min-width: 40px;
+  height: 41px;
+  gap: 7px;
+  white-space: nowrap;
+  color: inherit;
+  background: transparent;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+.finder button:hover,
+.finder button:focus-visible {
+  background: #263338;
+  outline-color: var(--rust);
+}
+.walkFinderTop,
+.walkFinderFoot {
+  position: relative;
+  background: #0b1116;
+  z-index: 2;
+}
+.walkFinderTop,
+.walkFinderTop nav,
+.finderRow,
+.finderRow nav,
+.finderReadout {
+  display: flex;
+  align-items: center;
+}
+.walkFinderTop {
+  gap: 16px;
+  padding: max(11px, env(safe-area-inset-top)) max(var(--side), env(safe-area-inset-right)) 11px
+    max(var(--side), env(safe-area-inset-left));
+}
+.finderBack {
+  border: 1px solid var(--ray);
+}
+.finderRoom {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.finderRoom b,
+.finderRoom small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.finderRoom b {
+  font-size: 16px;
+  font-weight: 680;
+  letter-spacing: 0.01em;
+}
+.finderRoom small {
+  font: 500 12px/1.25 var(--font);
+  color: var(--dim);
+}
+.finderTools {
+  gap: 4px;
+}
+.finderTools button {
+  min-width: 43px;
+  padding: 0 11px;
+  font-size: 13px;
+  color: #dee8eb;
+  border: 1px solid var(--ray);
+}
+.finderTools [data-act='finderFormat'] {
+  min-width: 64px;
+  font: 650 16px/1 var(--num);
+}
+.finderTools button[aria-pressed='true'] {
+  background: #244036;
+  color: var(--green);
+}
+.finderSlot {
+  min-height: 0;
+  min-width: 0;
+  margin: 6px max(var(--side), env(safe-area-inset-right)) 6px max(var(--side), env(safe-area-inset-left));
+}
+.finderPicture {
+  position: fixed;
+  top: var(--gate-y);
+  left: var(--gate-x);
+  height: var(--gate-h);
+  width: var(--gate-w);
+  box-shadow: 0 0 0 250vmax #0b1116;
+  outline: 1px solid #94a5a12d;
+  pointer-events: none;
+}
+.finderPicture i {
+  position: absolute;
+  width: clamp(14px, 2.1vmin, 25px);
+  height: clamp(14px, 2.1vmin, 25px);
+  border: solid #b7c7cb;
+  border-width: 2px 0 0 2px;
+}
+.finderPicture i:nth-of-type(1) {
+  left: -4px;
+  top: -4px;
+}
+.finderPicture i:nth-of-type(2) {
+  right: -4px;
+  top: -4px;
+  transform: rotate(90deg);
+}
+.finderPicture i:nth-of-type(3) {
+  right: -4px;
+  bottom: -4px;
+  transform: rotate(180deg);
+}
+.finderPicture i:nth-of-type(4) {
+  left: -4px;
+  bottom: -4px;
+  transform: rotate(270deg);
+}
+.finderLines {
+  position: absolute;
+  left: 33.333333%;
+  top: 0;
+  width: 33.333333%;
+  height: 100%;
+  border-left: 1px solid #ffffff91;
+  border-right: 1px solid #ffffff91;
+  filter: drop-shadow(0 0 1px #0009);
+}
+.finderLines::after {
+  content: '';
+  position: absolute;
+  top: 33.333333%;
+  height: 33.333333%;
+  left: calc(-100% - 3px);
+  width: calc(300% + 6px);
+  border-top: 1px solid #ffffff91;
+  border-bottom: 1px solid #ffffff91;
+}
+.walkFinderFoot {
+  padding: 11px max(var(--side), env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom))
+    max(var(--side), env(safe-area-inset-left));
+}
+.finderReadout,
+.finderRow {
+  max-width: 1120px;
+  margin: auto;
+  gap: 16px;
+  justify-content: space-between;
+}
+.finderReadout {
+  color: var(--dim);
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 2px 0 12px;
+}
+.finderReadout strong {
+  color: var(--fg);
+  letter-spacing: 0.025em;
+  font: 620 13px/17px var(--num);
+  font-variant-numeric: tabular-nums;
+}
+.finderReadout small {
+  font-size: 12px;
+}
+.finderRow nav {
+  gap: 4px;
+}
+.finderAB {
+  flex: 1;
+}
+.finderAB button {
+  justify-content: flex-start;
+  height: 56px;
+  border: 1px solid var(--ray);
+  max-width: 182px;
+  flex: 1;
+  background: #141f25;
+  font-variant-numeric: tabular-nums;
+}
+.finderAB [data-act='finderSlot:a'] {
+  --ch: var(--rust);
+}
+.finderAB [data-act='finderSlot:b'] {
+  --ch: var(--green);
+}
+.finderAB button b {
+  font: 750 16px var(--num);
+  color: var(--ch);
+}
+.finderAB button[aria-pressed='true'] {
+  color: #0e191b;
+  background: var(--ch);
+}
+.finderAB [aria-pressed='true'] b {
+  color: #0e191b;
+}
+.finderAB button strong {
+  margin-left: auto;
+  font: 680 26px/0.95 var(--num);
+}
+.finderAB small {
+  font-size: 12px;
+  opacity: 0.76;
+  margin: 5px 2px 0 -4px;
+}
+.finderAB kbd {
+  font: 600 11px/1 var(--num);
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  opacity: 0.69;
+  padding: 3px 4px;
+}
+.finderFocal {
+  flex: 1;
+  border-radius: 11px;
+  background: #151f25;
+  padding: 4px;
+}
+.finderFocal button {
+  flex: 1;
+  min-width: 38px;
+  height: 45px;
+  font: 630 16px/1 var(--num);
+  padding: 0 10px;
+  position: relative;
+}
+.finderFocal small {
+  color: var(--dim);
+  padding: 0 7px 0 1px;
+  font-size: 12px;
+}
+.finderFocal button[aria-pressed='true'] {
+  background: #33434a;
+  color: #fff;
+}
+.finderFocal .listed::after {
+  content: '';
+  position: absolute;
+  background: #9bb2ba;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  bottom: 5px;
+  left: calc(50% - 2px);
+}
+.finderSend button {
+  background: #19252d;
+  border: 1px solid var(--ray);
+  height: 49px;
+}
+.finderSend button[data-act='finderShare'] {
+  color: #122022;
+  background: #edf2ee;
+  min-width: 111px;
+}
+.finderSend button[data-act='finderShare'].hasLink {
+  background: #a6ecca;
+}
+.finderSend button[data-act='finderShare']:is(:hover, :focus-visible) {
+  background: #fff;
+}
+@media (pointer: coarse), (max-width: 980px) {
+  .wsTry kbd,
+  .finderAB kbd {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  .finderRow,
+  .finderReadout {
+    gap: 10px;
+  }
+  .finderAB button {
+    padding: 0 11px;
+  }
+  .finderFocal small {
+    display: none;
+  }
+  .finderSend button {
+    padding: 0 11px;
+  }
+}
+@media (max-width: 788px) {
+  .finderReadout small,
+  .finderTools button span {
+    display: none;
+  }
+  .finderRow {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap: 8px;
+  }
+  .finderFocal {
+    grid-row: 1;
+    grid-column: 1 / -1;
+  }
+  .finderAB {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .finderAB button {
+    height: 48px;
+    min-width: 68px;
+    max-width: none;
+    padding: 0 12px;
+  }
+  .finderAB button strong {
+    font-size: 23px;
+  }
+  .finderFocal button {
+    height: 37px;
+  }
+  .finderSend button {
+    height: 48px;
+  }
+  .walkFinderTop {
+    gap: 10px;
+  }
+  .finderTools button {
+    min-width: 39px;
+    padding: 0 8px;
+  }
+  .finderTools [data-act='finderFormat'] {
+    min-width: 51px;
+    padding: 0 7px;
+  }
+  .finderReadout {
+    padding: 0 0 8px;
+  }
+  .finderRoom small {
+    font-size: 11px;
+  }
+  .walkFinderFoot {
+    padding-top: 8px;
+  }
+}
+@media (max-width: 516px) {
+  .walkShow .wsTry {
+    height: 38px;
+    top: calc(max(env(safe-area-inset-top), 10px) + 56px);
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .finder {
+    --side: 12px;
+  }
+  .finderBack span,
+  .finderSend [data-act='finderPair'] span {
+    display: none;
+  }
+  .walkFinderTop .finderBack {
+    width: 38px;
+    min-width: 38px;
+    padding: 0;
+  }
+  .finderRoom b {
+    font-size: 13px;
+  }
+  .finderRoom small {
+    font-size: 0;
+  }
+  .finderRoom small::after {
+    content: '同人场景 · 估测';
+    font-size: 10px;
+  }
+  .finderSend button[data-act='finderShare'] {
+    font-size: 13px;
+    padding: 0 10px;
+    min-width: 101px;
+  }
+  .finderAB button {
+    padding: 0 11px;
+    gap: 5px;
+  }
+  .finderReadout {
+    font-size: 11px;
+  }
+  .finderReadout strong {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 376px) {
+  .finder {
+    --side: 9px;
+  }
+  .walkFinderTop {
+    gap: 6px;
+  }
+  .finderTools {
+    gap: 3px;
+  }
+  .finderTools button {
+    min-width: 34px;
+    padding: 0 6px;
+  }
+  .finderAB small,
+  .finderSend [data-act='finderShare'] svg {
+    display: none;
+  }
+  .finderAB button {
+    min-width: 50px;
+  }
+  .finderSend button[data-act='finderShare'] {
+    min-width: 77px;
+  }
+  .finderReadout {
+    font-size: 10px;
+  }
+  .finderBack {
+    max-width: 34px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .finder {
+    --side: 12px;
+  }
+  .walkFinderTop {
+    padding-top: max(4px, env(safe-area-inset-top));
+    padding-bottom: 5px;
+    gap: 8px;
+  }
+  .walkFinderTop button {
+    height: 34px;
+  }
+  .finderRoom small,
+  .finderReadout,
+  .finderAB small,
+  .finderFocal small,
+  .finderSend button span {
+    display: none;
+  }
+  .finderRoom b {
+    font-size: 13px;
+  }
+  .walkFinderFoot {
+    padding-top: 6px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .finderRow {
+    display: flex;
+    gap: 7px;
+  }
+  .finderAB button {
+    height: 40px;
+    gap: 5px;
+    min-width: 48px;
+    padding: 0 8px;
+  }
+  .finderAB button strong {
+    font-size: 18px;
+  }
+  .finderFocal {
+    padding: 2px;
+    gap: 0;
+  }
+  .finderFocal button {
+    padding: 0 8px;
+    height: 36px;
+    min-width: 33px;
+  }
+  .finderSend button {
+    padding: 0 9px;
+    height: 39px;
+  }
+  .finderSend button[data-act='finderShare'] {
+    min-width: 40px;
+  }
+  .walkShow .wsTry {
+    height: 34px;
+    top: calc(max(env(safe-area-inset-top), 8px) + 50px);
+  }
+}
+.finderReadout {
+  gap: 13px;
+  padding-bottom: 9px;
+}
+.finderReadout span {
+  flex: 1;
+  text-align: center;
+}
+.finderReadout small {
+  padding-right: 4px;
+}
+.finderReadout button {
+  height: 34px;
+  min-width: 111px;
+  border: 1px solid var(--ray);
+  font-size: 13px;
+  gap: 4px;
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.finderReadout button:hover {
+  background: #263338;
+}
+@media (max-width: 520px) {
+  .finderReadout {
+    gap: 6px;
+    padding-bottom: 6px;
+  }
+  .finderReadout strong {
+    font-size: 12px;
+  }
+  .finderReadout span {
+    font-size: 0;
+  }
+  .finderReadout span::after {
+    content: '拖动转向';
+    font-size: 11px;
+  }
+  .finderReadout button {
+    height: 36px;
+    font-size: 12px;
+    min-width: 104px;
+    padding: 0 7px;
+  }
+  .finderFocal button {
+    padding: 0 6px;
+    min-width: 35px;
+  }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .walkFinderTop {
+    padding-left: calc(max(var(--side), env(safe-area-inset-left)) + 112px);
+  }
+  .walkFinderFoot {
+    position: static;
+    padding-top: 6px;
+  }
+  .walkFinderFoot .finderRow {
+    position: relative;
+    z-index: 2;
+  }
+  .finderReadout {
+    display: block;
+    position: fixed;
+    z-index: 4;
+    top: max(4px, env(safe-area-inset-top));
+    left: max(var(--side), env(safe-area-inset-left));
+    padding: 0;
+  }
+  .finderReadout :is(strong, span, small) {
+    display: none;
+  }
+  .finderReadout button {
+    min-width: 102px;
+    width: 102px;
+    font-size: 12px;
+    height: 34px;
+    padding: 0 6px;
+  }
+  .finderFocal button {
+    min-width: 30px;
+    padding: 0 6px;
+  }
+}
+@media (max-width: 630px) and (orientation: landscape) {
+  .walkFinderTop .finderBack span,
+  .walkFinderTop .finderRoom small {
+    display: none;
+  }
+  .walkFinderTop .finderBack {
+    padding: 0 7px;
+    min-width: 35px;
+  }
+}
+.finderTools button[data-act='finderPhoto'] {
+  color: #f8d996;
+}
+@media (max-width: 935px) {
+  .finderTools button[data-act='finderPhoto'] span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .finderRoom b {
+    font-size: 12px;
+  }
+  .finderRoom small::after {
+    content: '同人估测';
+  }
+}

@@ -84,6 +84,8 @@ const tests = {
   pool: {},
   walk: {},
   'walk:touch': mobile,
+  finder: {},
+  'finder:touch': mobile,
   visit: {},
   'visit:touch': mobile,
   sundial: {},

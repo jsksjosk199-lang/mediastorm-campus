@@ -130,7 +130,7 @@ export class Controls {
       return G.drive.look(dx * k, dy * k)
     }
     if (G.free && !G.trip) {
-      const zoom = G.mode === 'photo' ? clamp(G.camera.fov / 60, 0.115, 1.18) : 1
+      const zoom = G.mode === 'photo' || G.wander?.finder ? clamp(G.camera.fov / 60, 0.115, 1.18) : 1
       const scale = touch
         ? Math.min(0.0063, 2.517 / Math.min(innerWidth, innerHeight))
         : this.lock
@@ -151,7 +151,7 @@ export class Controls {
       this.G.look(
         h1 * 1.918 * dt,
         v1 * 1.153 * dt,
-        this.G.mode === 'photo' ? clamp(this.G.camera.fov / 60, 0.17, 1.28) : 1,
+        this.G.mode === 'photo' || this.G.wander?.finder ? clamp(this.G.camera.fov / 60, 0.17, 1.28) : 1,
       )
       this.looked = this.G.t + 0.326
     }

@@ -115,8 +115,12 @@ export function monitorRoof(
   clerestory = 1.192,
   rot = 0,
   roof = 0x888987,
+  profile = null,
 ) {
   b.at(x, 0, z, rot, () => {
+    const lining = profile?.soffit ?? white,
+      cap = profile?.ridge ?? white,
+      edgePaint = profile?.trim ?? white
     const a = Math.atan2(rise, w / 2),
       highest = edge + rise,
       low = highest - slot * 0.5 * Math.tan(a)
@@ -127,7 +131,7 @@ export function monitorRoof(
         X = i * r,
         Y = (low + edge) * 0.5
       b.box(X, Y, 0, l + 0.092, 0.211, d + 0.381, roof, 0, 0, -a * i)
-      b.box(X, Y - 0.168, 0, l + 0.041, 0.122, d - 0.012, white, 0, 0, -a * i)
+      b.box(X, Y - 0.168, 0, l + 0.041, 0.122, d - 0.012, lining, 0, 0, -a * i)
       for (const j of [-1, 1]) {
         b.box(X, Y, j * (d * 0.5 + 0.153), l + 0.067, 0.412, 0.121, roof, 0, 0, -a * i)
         b.box(
@@ -149,7 +153,7 @@ export function monitorRoof(
           (slot * 0.5) / Math.cos(a) + 0.024,
           0.12,
           (d - spine) * 0.5 + 0.015,
-          white,
+          lining,
           0,
           0,
           -a * i,
@@ -172,29 +176,32 @@ export function monitorRoof(
       }
       b.box(i * w * 0.5, edge - 0.108, 0, 0.259, 0.446, d + 0.512, roof)
       b.box(i * (w * 0.5 - 0.119), edge - 0.368, 0, 0.323, 0.159, d, white)
-      b.box(i * slot * 0.5, low - 0.385, 0, 0.265, 0.756, spine, white)
-      b.box(i * slot * 0.5, low + 0.165, 0, 0.208, 0.309, spine, roof)
-      windowWall(
-        b,
-        i * slot * 0.5,
-        low + 0.239,
-        0,
-        spine,
-        clerestory,
-        i * HALF,
-        Math.round(spine / 1.386),
-        0x3f494f,
-        rot ? smoke : windowGlass,
-        0,
-        0.065,
-        0.114,
-      )
+      if (profile) b.box(i * slot * 0.5, low - 0.135, 0, 0.235, 0.287, spine, edgePaint)
+      else b.box(i * slot * 0.5, low - 0.385, 0, 0.265, 0.756, spine, edgePaint)
+      b.box(i * slot * 0.5, low + 0.165, 0, 0.208, 0.309, spine, profile ? edgePaint : roof)
+      if (profile) profile.windows(b, i, slot, low + 0.239, clerestory, spine, windowGlass)
+      else
+        windowWall(
+          b,
+          i * slot * 0.5,
+          low + 0.239,
+          0,
+          spine,
+          clerestory,
+          i * HALF,
+          Math.round(spine / 1.386),
+          0x3f494f,
+          rot ? smoke : windowGlass,
+          0,
+          0.065,
+          0.114,
+        )
       const Y2 = low + 0.205 + clerestory + slot * 0.25 * Math.tan(a)
       b.box(
         i * slot * 0.25,
         Y2,
         0,
-        (slot * 0.5) / Math.cos(a) + 0.26,
+        (slot * 0.5) / Math.cos(a) + (profile ? 0.106 : 0.26),
         0.221,
         spine + 0.529,
         roof,
@@ -209,18 +216,19 @@ export function monitorRoof(
         (slot * 0.5) / Math.cos(a) + 0.02,
         0.065,
         spine,
-        white,
+        cap,
         0,
         0,
         -a * i,
       )
-      b.box(i * slot * 0.5, low + 0.181 + clerestory, 0, 0.22, 0.241, spine + 0.364, roof)
+      if (profile) b.box(i * slot * 0.5, low + 0.193 + clerestory, 0, 0.107, 0.141, spine + 0.364, roof)
+      else b.box(i * slot * 0.5, low + 0.181 + clerestory, 0, 0.22, 0.241, spine + 0.364, roof)
       roofDeck(
         b,
         i * slot * 0.25,
         Y2,
         0,
-        (slot * 0.5) / Math.cos(a) + 0.268,
+        (slot * 0.5) / Math.cos(a) + (profile ? 0.114 : 0.268),
         spine + 0.537,
         -a * i,
         roof,
@@ -229,9 +237,36 @@ export function monitorRoof(
       )
       for (let j = 0; j <= 6; j++) {
         const Z = (j / 6 - 0.5) * spine
-        b.box(X, Y - 0.312, Z, l, 0.227, 0.17, white, 0, 0, -a * i)
+        b.box(X, Y - 0.312, Z, l, 0.227, 0.17, edgePaint, 0, 0, -a * i)
+        if (profile && j > 0 && j < 6) continue
+        if (profile) {
+          // Finish the slanted edge where the lower roof meets the end cap.
+          b.box(
+            i * slot * 0.25,
+            highest + 0.057 - slot * 0.25 * Math.tan(a),
+            Z,
+            (slot * 0.5) / Math.cos(a) + 0.014,
+            0.329,
+            0.212,
+            edgePaint,
+            0,
+            0,
+            -a * i,
+          )
+        }
         b.box(i * slot * 0.5, low + clerestory * 0.5, Z, 0.199, clerestory + 0.529, 0.185, plaster)
-        b.box(i * slot * 0.25, Y2 - 0.292, Z, (slot * 0.5) / Math.cos(a), 0.342, 0.171, white, 0, 0, -a * i)
+        b.box(
+          i * slot * 0.25,
+          Y2 - 0.292,
+          Z,
+          (slot * 0.5) / Math.cos(a),
+          0.342,
+          0.171,
+          edgePaint,
+          0,
+          0,
+          -a * i,
+        )
       }
     }
     for (const i of [-1, 1]) {

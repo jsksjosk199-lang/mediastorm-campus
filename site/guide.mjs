@@ -179,6 +179,14 @@ for (const en of [false, true]) {
    <small>${tr('浏览器本地运行　·　演示旁白使用创作者本人授权音色，由 AI 合成', 'Chinese game UI. English subtitles in the demo. AI narration uses the creator’s own authorized voice.')}</small>
   </div>
  </section>
+ <details id="finder">
+  <summary>${icon('camera')}${tr('先试镜头', 'Try a lens')}<span>${tr('一处机位，两支镜头', 'Two lenses, one position')}</span></summary>
+  <p>${tr('点「连桥取景」看 17 mm 和 35 mm 的区别。点 A、B 或按 1、2 切换。点「机高」或按 R 抬高相机，点画幅或按 X 换横幅、竖幅和 2:1。<br>点「存对照」会保存一张双镜头对照图。用「复制机位」分享当前的公开试玩链接。场景和机位参考公开视频估测。', 'Open the bridge view and tap A or B to switch between 17 and 35 mm. R changes camera height. X cycles landscape, portrait and 2:1.<br>Choose 存对照 to download a comparison sheet, or 复制机位 for an online link to both views. Camera and building dimensions are estimates in the game.')}</p>
+  <div class="otherPaths">
+   <a href="../#space-slide-f00_-20627_4500_-4841_62732_-4814--ca17_35h255"><i>A/B</i>${tr('连桥取景', 'Bridge view')}<b>↗</b></a>
+   <a href="../#space"><i>G</i>${tr('漫游选点', 'Walk freely')}<b>↗</b></a>
+  </div>
+ </details>
  <details id="dayNight">
   <summary>${icon('sun')}${tr('用同一机位拍昼夜', 'Day and night from one spot')}<span>${tr('三栋楼和树下的座位', 'Three buildings and a seat under the tree')}</span></summary>
   <p>${tr('在园区上空转动视角，按 K。拖动分界线看灯光变化。可以导出横图和竖图，或复制这个机位的链接。接收方用自己的浏览器重新拍摄。<br>到 5 号楼二楼点「树下坐坐」，拉出方凳。按 V 换镜头，用 F 留张照片，按 E 起身，按 G 去找然然。', 'In the aerial tour, rotate the view and press K. Drag the divider, save a landscape or portrait image, or copy a link that re-creates the view on another device.<br>On the second floor of Building 5 choose 树下坐坐 to pull up a stool. Use V to switch shots, F to take a photo, E to stand up and G to talk to Ran.')}</p>

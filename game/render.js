@@ -1,4 +1,5 @@
 import { observe } from './work-sight.js'
+import { photoFov } from './finder-spec.js'
 import { showCase } from './shelf-guide.js'
 import { pairProjection } from './group-frame.js'
 import { meetEyes } from './sight-line.js'
@@ -321,6 +322,23 @@ export class Stage {
   resize() {
     const q = this.quality
     const budget = [708000, 1638000, 4250000][q]
+    const box = this.wander?.finder?.layout()
+    if (box) {
+      const { width, height, unit } = box
+      const density = Math.min(
+        Math.max(devicePixelRatio || 1, 1),
+        [1, 1.65, 2][q],
+        Math.sqrt(budget / (width * height)),
+      )
+      // Keep both sides of the buffer on the same integer ratio, also at fractional DPR.
+      const pixels = Math.max(1, Math.floor(unit * density * this.resolution))
+      this.renderScale = (pixels + 1e-6) / unit
+      this.renderer.setPixelRatio(this.renderScale)
+      this.renderer.setSize(width, height, false)
+      this.camera.aspect = width / height
+      this.camera.updateProjectionMatrix()
+      return
+    }
     const ratio =
       Math.min(devicePixelRatio || 1, [1, 1.43, 2][q], Math.sqrt(budget / (innerWidth * innerHeight))) *
       this.resolution
@@ -606,7 +624,7 @@ export class Stage {
     this.t += dt
     const a = this.state
     if (this.trip) this.travel(dt)
-    else if (this.free) this.move(axes, dt)
+    else if (this.free && !this.wander?.finder) this.move(axes, dt)
     else this.speed = math(this.speed, 0, dt, 13)
     this.stroll?.step(dt, axes.looking)
     this.population.simulate(this.t, dt, a, this.chatId, this.mode !== 'play' || !!this.trip)
@@ -723,7 +741,13 @@ export class Stage {
     if (this.relay) this.relay.compose()
     if (this.editShot) this.editShot.compose()
     const rackView = this.breakShot?.camera() || this.tableMatch?.entrance?.camera()
-    const special = this.scriptView || this.trip?.view || rackView || this.focus || this.stroll?.camera()
+    const special =
+      this.wander?.finder?.camera() ||
+      this.scriptView ||
+      this.trip?.view ||
+      rackView ||
+      this.focus ||
+      this.stroll?.camera()
     if (special) {
       pos.set(special.x, special.y, special.z)
       rot = special.yaw
@@ -793,8 +817,7 @@ export class Stage {
     }
     if (this.mode === 'photo' || this.mode === 'groupPhoto') {
       const lens = this.photoLens || this.p.lens || 28
-      fov = T.MathUtils.radToDeg(2 * Math.atan((20.25 / (2 * lens)) * Math.max(1, 16 / 9 / cam.aspect)))
-      fov = clamp(fov, 7, 142)
+      fov = photoFov(lens, cam.aspect)
       rise *= Math.min(1, (cam.aspect * 9) / 16)
     }
     cam.position.copy(pos)
@@ -1177,7 +1200,10 @@ export class Stage {
         this.hud.hint('显卡不支持景深预览，已恢复普通取景', 'camera')
       }
     }
-    if ((this.linearDisplay || this.quality === 2) && this.fxPass !== false) {
+    // For a shot review use the same colour transform on both screens.
+    // The normal walking mode on small devices keeps its lower-cost path.
+    const preview = !!this.wander?.finder && this.quality > 0
+    if ((preview || this.linearDisplay || this.quality === 2) && this.fxPass !== false) {
       if (!this.fxPass) this.fxPass = diffusion(r) || false
       if (this.fxPass) return this.fxPass.render(view, this.camera, this.state.day, this)
     }

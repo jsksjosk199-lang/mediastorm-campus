@@ -1,4 +1,5 @@
 import { $ } from './hud.js'
+import { Finder } from './finder.js'
 import { showOwnerLink, contactSheet } from './walk-contact.js'
 import { icon } from './icons.js'
 import { places } from './data.js'
@@ -120,6 +121,7 @@ export class SpaceWalk {
         ${small('walkBack', 'x', '退出漫游，恢复原进度 (Esc)')}
       </nav>
      </header>
+     <button type="button" data-act="walkLens" class="wsTry" title="固定机位试镜头 (G)" aria-label="试镜头 (G)">${icon('camera', 18)}试镜头<kbd>G</kbd></button>
      <div class="wsControls">
       <div class="wsNote"><span>WASD 移动　拖动转向　V 视角　K 人物</span><span>左侧移动　拖动转向</span><i></i>空间按参观视频估测</div>
       <div class="wsRail">
@@ -172,15 +174,17 @@ export class SpaceWalk {
     const g = this.g
     this.hideLink()
     this.contact?.close(false)
+    this.finder?.release()
     this.bare = false
     this.root.hidden = false
     document.body.classList.remove('walkBare')
     g.state.mode = shot.mode
     this.cast = shot.cast
     if (shot.day !== g.state.day) g.changeDay(shot.day)
-    this.go(shot.room, shot.pose)
+    this.go(shot.room, shot.pose, !!shot.finder)
+    if (shot.finder && this.exact) new Finder(this, shot.finder)
   }
-  go(room, pose) {
+  go(room, pose, openingFinder = false) {
     if (!room) return
     const g = this.g
     const mark = stops[room.number - 1]
@@ -202,11 +206,14 @@ export class SpaceWalk {
     this.room = room
     g.input.clear()
     const exact = pose && g.warp(pose)
+    this.exact = !!exact
     if (!exact && !g.warp(entry)) g.warp(places[mark.pl])
     if (pose && !exact) g.hud.hint('机位在墙边，已移到最近的入口', 'pin')
-    this.refresh()
+    // A valid finder constructs and reflects the complete pose in one pass.
+    if (!(openingFinder && exact)) this.refresh()
   }
   frame() {
+    this.finder?.moved()
     const a = this.g.state
     const area = zone(a)
     const place = arrivalLabel(a, area, zones[area])
@@ -240,13 +247,22 @@ export class SpaceWalk {
     d.innerHTML = icon(glyph, 18) + '<span>' + name + '</span>'
     label(d, time + ' · 切换天色 (N)')
     this.frame()
-    changeAddress(walkHash(this.room, a, this.cast, true))
+    this.finder?.update()
+    this.reflectLink()
     g.cameraPose(0, true)
     g.redraw = true
   }
+  mark() {
+    const base = walkHash(this.room, this.g.state, this.cast, true)
+    return base && this.finder ? base + this.finder.suffix() : base
+  }
+  reflectLink() {
+    const hash = this.mark()
+    if (hash) changeAddress(hash)
+  }
   async share() {
     const g = this.g
-    const hash = walkHash(this.room, g.state, this.cast, true)
+    const hash = this.mark()
     if (!hash) {
       g.hud.hint('请在园区内站稳，再复制机位', 'pin')
       return
@@ -256,12 +272,17 @@ export class SpaceWalk {
     changeAddress(hash)
     try {
       await navigator.clipboard.writeText(url)
-      if (g.wander === this && serial === this.copySerial)
-        g.hud.hint('已复制机位 · 对方可以从这里接着走', 'link', 2450)
+      if (g.wander === this && serial === this.copySerial) {
+        if (this.finder) this.finder.copied()
+        else g.hud.hint('已复制机位 · 对方可以从这里接着走', 'link', 2450)
+      }
     } catch {
       if (g.wander !== this || serial !== this.copySerial) return
       g.input.clear()
-      for (const e of this.root.querySelectorAll('.wsHead,.wsControls')) e.inert = true
+      for (const e of this.root.querySelectorAll('.wsHead,.wsControls,.wsTry,.finder')) e.inert = true
+      this.panel.querySelector('small').textContent = this.finder
+        ? '包含机位、朝向、机高、天色、人物开关、画幅和两支镜头，不包含账号或存档。'
+        : '仅包含场景坐标、视角、人物开关和天色'
       this.panel.hidden = false
       this.onCopy.value = url
       this.onCopy.focus({ preventScroll: true })
@@ -272,8 +293,8 @@ export class SpaceWalk {
     this.copySerial++
     if (this.panel.hidden) return
     this.panel.hidden = true
-    for (const e of this.root.querySelectorAll('.wsHead,.wsControls')) e.inert = false
-    if (restore) this.by('walkShare').focus({ preventScroll: true })
+    for (const e of this.root.querySelectorAll('.wsHead,.wsControls,.wsTry,.finder')) e.inert = false
+    if (restore) this.by(this.finder ? 'finderShare' : 'walkShare').focus({ preventScroll: true })
   }
   toggleUI() {
     this.bare = !this.bare
@@ -288,7 +309,13 @@ export class SpaceWalk {
       if (key === 'close' || key === 'walkDismiss') this.hideLink(true)
       return
     }
+    if (this.finder) return this.finder.command(key, arg)
     if (key === 'close' && this.bare) return this.toggleUI()
+    if (key === 'walkLens' || key === 'lens') {
+      if (this.bare) this.toggleUI()
+      if (g.trip || g.flight || Math.abs(g.jump) > 0.002) return g.hud.hint('站稳后再试镜头', 'camera')
+      return new Finder(this)
+    }
     if (key === 'walkContact') return this.contact?.open()
     if (key === 'walkRoom') return this.go(get(arg))
     if (key === 'walkShare') return this.share()
@@ -311,6 +338,7 @@ export class SpaceWalk {
       play = next === 'play'
     this.copySerial++
     this.contact?.close(false)
+    this.finder?.release()
     this.root.remove()
     document.body.classList.remove('walkingSet', 'walkBare')
     if (this.wasQuiet) document.body.classList.add('quiet')

@@ -95,6 +95,23 @@ const modulation = `
  #else
   vec3 illumination=mix(vec3(1.),(.492+band.r*band.r*1.233+band.b*band.b*.459)*chroma*local,feather);
  #endif
+ // The upper atrium is exposed for the shade under the two side roofs.
+ // Keep direct daylight on a separate stop. The narrow stripe is cast
+ // by the real awnings, not screen geometry, and follows the shadow map.
+ if(probePosition.x< -9.1 && probePosition.x> -31.9 && probePosition.y>4.63 &&
+    probePosition.z> -25.8 && probePosition.z<21.8){
+   float span=abs(probePosition.x+20.5);
+   float ridge=10.847-.22597*span;
+   float clerestory=(1.-smoothstep(4.12,4.24,span))*(1.-smoothstep(16.55,16.76,abs(probePosition.z+2.)));
+   float below=smoothstep(.055,.196,ridge+1.636*clerestory-probePosition.y);
+   float noon=1.-smoothstep(1.078,1.423,indoorTint.r);
+   float bay=below*noon*smoothstep(5.1,7.171,probePosition.y);
+   float recess=1.-smoothstep(8.24,9.18,probePosition.y);
+   float returnLight=.594+.194*(1.-smoothstep(-26.,-12.,probePosition.x));
+   illumination*=mix(vec3(1.),vec3(.982,.992,1.012)*returnLight,recess*bay);
+   reflectedLight.directDiffuse*=1.+bay*(.586+3.62*recess);
+   reflectedLight.directSpecular*=1.+bay*recess*.684;
+ }
  // Diffusing skylights above the sample tables. The returning daylight
  // softens shadows and the transition out to the full-height stairs.
  if(probePosition.x>8.5&&probePosition.y>4.3&&probePosition.z<11.){
