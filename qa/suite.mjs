@@ -82,6 +82,8 @@ const tests = {
   slides: {},
   office: {},
   pool: {},
+  walk: {},
+  'walk:touch': mobile,
   visit: {},
   'visit:touch': mobile,
   sundial: {},

@@ -2,6 +2,14 @@
 
 点一下就能进影视飓风园区。去主楼借镜头，找同事拍照，或者直接坐滑梯下楼。这个 Three.js 单机游戏参考了公开参观视频，人物和对白为虚构，属于非官方同人作品。
 
+**[第一人称走进主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space)　·　[器材区](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-kit)　·　[3 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-3)　·　[5 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-5)**
+
+[![在红色连廊下看主楼，左边是木阶，玻璃门后停着展车，右边是水院。第一人称实机截图。](docs/pics/space-walk.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space)
+
+想看看楼有多大？在「空间漫游」里按 **K** 打开人物，按 **V** 切换第一人称、第三人称和高位跟随。也能留下这个机位再把人物关掉。点链接图标可以把朋友带到你站的地方。只有点「开始游戏」才会把这个位置写进游戏存档。
+
+[Walk around the studio in your browser](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space). Use **WASD** to walk, drag to look, **V** to switch cameras and **K** to show or hide people. An unofficial fan project based on public studio tours.
+
 **[从空中选楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit)　·　[主楼器材区](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-6-4)　·　[3 号楼客厅](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-3-10)　·　[5 号楼前厅](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit-5-7)　·　[如何放进自己的网页](docs/visit.md)**
 
 [![开机日实机。拖动视角看三栋楼，选择主楼、3 号楼或 5 号楼，在底部选房间后走进去。](docs/pics/visit.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#visit)

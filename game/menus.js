@@ -229,6 +229,7 @@ export const Menus = {
         s[name] ? 'outline selected' : 'outline',
       )
     const html = `<div class="settingsGrid"><div class="settingSection"><h3>自由探索</h3>
+   ${menuButton('walkSpace', '在当前位置切换视角和人物显示', '空间漫游', 'view')}
    ${menuButton('ep:book', '立项、出外景、剪片与交付', '拍一期', 'clap', 'I')}
    ${menuButton('cardRun', '从器材区送到 5 号楼，换个身份找回样片', '跟一张卡', 'film')}
    ${menuButton('desk', '5 号楼 · 齐远发现镜头的瞬间', '抓拍第一眼', 'focus', 'F3')}

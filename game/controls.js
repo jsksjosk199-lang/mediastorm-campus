@@ -195,6 +195,12 @@ export class Controls {
         if (!e.repeat) action('sound')
         return
       }
+      if (
+        G.wander &&
+        (!G.wander.panel.hidden || (G.wander.contact && !G.wander.contact.el.hidden)) &&
+        code !== 'Escape'
+      )
+        return
       if (G.rooftops) return G.rooftops.keydown(e)
       if (code === 'F4' && G.mode === 'play' && !G.flight) {
         e.preventDefault()
@@ -324,6 +330,7 @@ export class Controls {
     document.addEventListener('pointerlockerror', () => G.hud.hint('这里可以按住鼠标拖动转身', 'mouse'))
     window.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch') document.body.classList.add('touched')
+      if (G.wander && (!G.wander.panel.hidden || (G.wander.contact && !G.wander.contact.el.hidden))) return
       if (e.target.closest('#joy') && G.free) {
         if (this.stick) return
         const j = $('joy'),
@@ -412,6 +419,10 @@ export class Controls {
         return
       }
       if (G.mode === 'play') {
+        if (G.wander) {
+          if (G.wander.bare) action('quiet')
+          return
+        }
         if (!G.p.settings.show) {
           action('quiet')
           return

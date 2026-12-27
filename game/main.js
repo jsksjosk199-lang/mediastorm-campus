@@ -37,6 +37,8 @@ import { Controls } from './controls.js'
 import { Credits } from './credits.js'
 import { Scout } from './scout.js'
 import { enterOverview } from './rooftops.js'
+import { readWalk } from './walk-link.js'
+import { SpaceWalk } from './space-walk.js'
 import { locate as visitLink, plateLink } from './visit-frame.js'
 import { storage, times, zone, zones, unique, projectGoal, visit, shotPlace, captures } from './story.js'
 import { Menus } from './menus.js'
@@ -120,6 +122,11 @@ export class Game extends Stage {
     else this.hud.hint('浏览器存储受限，进度可能只在本次游玩中有效', 'album', 4600)
   }
   keep() {
+    // Touring a prospective route must not replace an existing checkpoint.
+    if (this.wander) {
+      this.lastSave = this.t
+      return
+    }
     const player = this.rooftops
       ? { ...this.state, day: this.rooftops.homeDay }
       : this.relay
@@ -279,7 +286,8 @@ export class Game extends Stage {
     if (this.mode === 'focusGame') this.matchFrame(dt)
     if (this.mode === 'photo') this.photoFrame()
     if (this.mode === 'film') this.filmFrame(dt)
-    if (this.mode === 'play') this.hud.frame(this.t, this.nearPin(), this.path, this.boost)
+    if (this.wander) this.wander.frame()
+    else if (this.mode === 'play') this.hud.frame(this.t, this.nearPin(), this.path, this.boost)
     if (moving || this.redraw || this.t - this.lastDraw > 0.212) {
       this.draw(dt)
       this.lastDraw = this.t
@@ -599,6 +607,14 @@ export class Game extends Stage {
       return
     }
     try {
+      if (this.wander && key !== 'fullscreen') return this.wander.command(key, arg)
+      if (
+        key === 'walkSpace' &&
+        ['help', 'map', 'visit', 'play'].includes(m) &&
+        !this.flight &&
+        !this.rooftops?.sheet
+      )
+        return new SpaceWalk(this)
       if (this.rooftops && key !== 'fullscreen') return this.rooftops.command(key, n)
       if (key === 'backToVisit' && this.visitHome && m === 'play' && !this.flight)
         return enterOverview(this, this.visitHome)
@@ -845,6 +861,11 @@ export async function boot() {
       }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       if (location.hash === '#episode') game.episodeBook()
+      const walkChoice = readWalk(location.hash)
+      if (walkChoice) {
+        new SpaceWalk(game, walkChoice)
+        game.draw(0)
+      }
       const viewChoice = plateLink(location.hash) || visitLink(location.hash)
       if (viewChoice) enterOverview(game, viewChoice)
       const delivery = readRelay(location.hash)
@@ -872,7 +893,12 @@ export async function boot() {
     // Dropping a take link into an existing play tab may only change
     // the fragment. Never replace a running trip or an open editor.
     window.addEventListener('hashchange', () => {
-      if (game.mode === 'play' && !game.flight && !game.trip && !game.lost) readGroup(game, location.hash)
+      if (game.mode !== 'play' || game.flight || game.trip || game.lost || game.busy) return
+      const walk = readWalk(location.hash)
+      if (walk) {
+        if (game.wander) game.wander.receive(walk)
+        else new SpaceWalk(game, walk)
+      } else if (!game.wander) readGroup(game, location.hash)
     })
     acceptFilms(game)
     const portrait = readPose(location.hash)

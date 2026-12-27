@@ -380,7 +380,7 @@ export class Stage {
     for (let o of this.staff) if (o.path) o.wait = Math.max(o.wait, 0.95)
     this.world.curtains?.update(this, 0, true)
     for (let door of this.world.doors) door.sync(x, z, y, 0.1, true)
-    visit(a, this.p)
+    if (!this.wander) visit(a, this.p)
     this.cameraPose(0, true)
     return true
   }
@@ -563,12 +563,13 @@ export class Stage {
         else this.path.wait = 1
       }
     } else if (walking) {
-      const pace = (this.boost > 0 ? 1.32 : 1) * (run ? 5.434 : 2.782)
+      const pace = this.wander ? (run ? 4.35 : 2.08) : (this.boost > 0 ? 1.32 : 1) * (run ? 5.434 : 2.782)
       const k = this.world.footing.pace(a, pace) * dt
       // Gently steer around the people standing in doorways.
       let sx = dx * k,
         sz = dz * k
       for (let o of this.staff) {
+        if (this.wander && !this.wander.cast) break
         if (o.follow || o.returning || Math.abs(a.y - o.y) > 1.12) continue
         const x = a.x + sx - o.x,
           z = a.z + sz - o.z,
@@ -599,7 +600,7 @@ export class Stage {
     }
     this.boost = Math.max(0, this.boost - dt)
     this.catLove = Math.max(0, this.catLove - dt)
-    visit(a, this.p)
+    if (!this.wander) visit(a, this.p)
   }
   update(dt, axes) {
     this.t += dt
@@ -700,7 +701,9 @@ export class Stage {
     const height = this.eyeHeight(),
       small = innerWidth / innerHeight < 0.98
     const bob =
-      this.p.settings.reduce || this.mode === 'photo' ? 0 : near * (0.014 + 0.004 * Math.min(5, k))
+      this.wander || this.p.settings.reduce || this.mode === 'photo'
+        ? 0
+        : near * (0.014 + 0.004 * Math.min(5, k))
     const playerY = this.viewY + height + this.jump + Math.cos(this.gait * 2) * bob * 0.79
     const view = this.flight || a
     let fov = small ? clamp(68 + (1 - this.camera.aspect) * 39, 68, 93) : 58.67
@@ -782,7 +785,7 @@ export class Stage {
         rot = d.yaw
         fov = elevated ? (small ? 68 : 54) : small ? 76 : 60
       }
-    } else if (!this.p.settings.reduce) {
+    } else if (!this.p.settings.reduce && !this.wander) {
       pos.x += Math.cos(rot) * Math.sin(this.gait) * bob * 0.61
       pos.z -= Math.sin(rot) * Math.sin(this.gait) * bob * 0.61
       roll = Math.sin(this.gait) * bob * 0.134
@@ -899,7 +902,7 @@ export class Stage {
     }
   }
   nearPin() {
-    if (!this.free || this.mode === 'photo' || this.trip || this.flight) return
+    if (this.wander || !this.free || this.mode === 'photo' || this.trip || this.flight) return
     let best = Infinity,
       pin
     const a = this.state
@@ -1032,18 +1035,20 @@ export class Stage {
     W.updateCuts?.(this)
     W.updateBay?.(this)
     W.updatePrints?.(this)
-    this.population.display(
-      this.t,
-      cam,
-      this.state,
-      this.p,
-      this.chatId,
-      this.catLove,
-      this.mode === 'meeting' || this.mode === 'stretch' || !!this.breakShot || !!this.tableMatch,
-      this.mode === 'lunch' ? this.lunch.o : null,
-      this.editShot?.person,
-      this.stroll?.guest,
-    )
+    const emptyWalk = this.wander && !this.wander.cast
+    if (!emptyWalk)
+      this.population.display(
+        this.t,
+        cam,
+        this.state,
+        this.p,
+        this.chatId,
+        this.catLove,
+        this.mode === 'meeting' || this.mode === 'stretch' || !!this.breakShot || !!this.tableMatch,
+        this.mode === 'lunch' ? this.lunch.o : null,
+        this.editShot?.person,
+        this.stroll?.guest,
+      )
     this.stroll?.drawGuest()
     if (this.mode === 'stops' && this.focus?.stroke && this.focus?.handset !== undefined) {
       const person = this.staff.find((o) => o.id === 'gao')
@@ -1051,12 +1056,13 @@ export class Stage {
       W.shelfLight?.update(person.actor)
     } else W.shelfLight?.update(null)
     if (this.mode === 'groupPhoto') meetEyes(this.population.player[this.state.role], this.buddy?.actor)
-    if (W.lighting && eye.x > 23 && eye.z < -8.77 && eye.z > -16.51 && h < 4.57) {
+    if (!emptyWalk && W.lighting && eye.x > 23 && eye.z < -8.77 && eye.z > -16.51 && h < 4.57) {
       const person = this.population.seated[12]
       if (person?.actor.group.visible) person.padProbes?.(W.lighting.uniforms.handPads.value)
     }
     this.editShot?.brackets()
     if (
+      this.wander ||
       this.mode === 'stops' ||
       this.mode === 'tourIndex' ||
       this.editShot ||
@@ -1067,8 +1073,10 @@ export class Stage {
     )
       for (const token of this.population.tokens) token.visible = false
     const cleared = !!(this.focus?.compare || this.presetEye?.compare || this.scriptView?.cleanSet)
+    // Keep the world, distant bridges, seating and gallery props in view.
+    // Only the people pass (also used by the mirror and body shadows) changes.
+    this.population.root.visible = !cleared && !emptyWalk
     if (cleared || this.clearSet) {
-      this.population.root.visible = !cleared
       for (const piece of W.screeningFurniture)
         piece.visible = !(cleared && !this.scriptView?.cleanSet && this.stopNo === 2)
       this.clearSet = cleared

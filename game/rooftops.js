@@ -80,7 +80,7 @@ class Rooftops {
   <svg class="vtLeads" aria-hidden="true"></svg>
   <div class="vtPins">${roofs}</div>
   <footer class="vtBar">
-    <div class="vtHint"><span>${icon('mouse', 17)} 拖动旋转 · 点楼名选择目的地</span><span>参观视频估测　/　游戏场景</span></div>
+    <div class="vtHint"><span>${icon('mouse', 17)} 拖动旋转 · 点楼名选择目的地</span><span>参观视频估测　/　游戏场景</span><button data-act="walkSpace" class="vtEmpty" title="从所选房间开始，随时可以显示人物">${icon('view', 17)} 空镜漫游</button></div>
     <div class="vtPanel">
       <div class="vtChoose"><span class="vtWhere"></span><small class="vtZone"></small></div>
       <nav aria-label="选择一个机位"></nav>
