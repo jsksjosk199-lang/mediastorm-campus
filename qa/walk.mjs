@@ -194,12 +194,26 @@ await t.execute(async (t) => {
   })
   await hit('walkShare')
   assert.equal((await snap()).qr, false)
+  const lens = p.locator('[data-act=walkLens]')
+  const focusInside = () => p.evaluate(() => document.activeElement.closest('[role=dialog]')?.className)
+  assert.ok(await lens.evaluate((e) => e.inert))
+  assert.equal(await focusInside(), 'wsShare')
+  assert.ok(
+    await p
+      .locator('.wsShare input')
+      .evaluate((e) => e.selectionStart === 0 && e.selectionEnd === e.value.length),
+  )
+  await p.keyboard.press('Tab')
+  assert.equal(await p.locator('[data-act=walkDismiss]:focus').count(), 1)
+  await p.keyboard.press('Shift+Tab')
+  assert.equal(await p.locator('.wsShare input:focus').count(), 1)
   const value = await p.locator('.wsShare input').inputValue()
   assert.ok(
     value.endsWith(b.hash) &&
       value.startsWith('https://jsksjosk199-lang.github.io/mediastorm-campus/play/'),
   )
   await hit('walkDismiss')
+  assert.equal(await lens.evaluate((e) => e.inert), false)
   await t.eval(() => {
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -214,21 +228,70 @@ await t.execute(async (t) => {
   assert.equal(await t.eval(() => window.walked), value)
   assert.equal(await p.locator('[data-act=walkContact]:visible').count(), 1)
   assert.equal(await p.locator('a[href="https://x.com/yangshuvvw2"]:visible').count(), 0)
+  // A delayed permission decision must never cover a newer view.
+  await t.eval(() => {
+    window.acceptCopy = navigator.clipboard.writeText
+    navigator.clipboard.writeText = () =>
+      new Promise((resolve, reject) => {
+        window.denyCopy = reject
+      })
+  })
+  const deny = async () => {
+    await t.eval(() => {
+      window.denyCopy(new Error('late denial'))
+      window.denyCopy = null
+    })
+    await t.tick()
+    assert.ok((await snap()).qr)
+  }
+  await hit('walkShare')
+  await hit('walkLens')
+  await deny()
+  assert.ok(await t.eval(() => !!game.wander.finder))
+  await hit('finderShare')
+  await t.hit('Escape')
+  await deny()
+  assert.equal(await t.eval(() => !!game.wander.finder), false)
+  await hit('walkShare')
   await hit('walkContact')
+  await deny()
+  await t.eval(() => {
+    navigator.clipboard.writeText = window.acceptCopy
+  })
+  await t.tick()
+  assert.ok((await snap()).qr)
+  assert.ok(await lens.evaluate((e) => e.inert))
+  assert.equal(await focusInside(), 'wsContact')
+  await p.keyboard.press('Shift+Tab')
+  assert.equal(await p.locator('.wsContact a:focus').count(), 1)
+  await p.keyboard.press('Tab')
+  assert.equal(await p.locator('[data-act=walkCancel]:focus').count(), 1)
+  await t.hit('g')
+  assert.equal(await t.eval(() => !!game.wander.finder), false)
   const aLink = p.locator('.wsContact a:visible')
   assert.equal(await aLink.getAttribute('href'), 'https://x.com/yangshuvvw2')
   assert.equal(await aLink.getAttribute('target'), '_blank')
   assert.equal(await aLink.getAttribute('referrerpolicy'), 'no-referrer')
   assert.equal(await p.locator('.wsContact :is(input,form,textarea)').count(), 0)
   await hit('walkUse:1')
+  assert.equal(await p.locator('[data-act="walkUse:1"]:focus').count(), 1)
   assert.deepEqual((await snap()).broken, [])
   await t.shot('cooperate')
   await hit('walkCopyBrief')
+  assert.equal(await p.locator('[data-act=walkCopyBrief]:focus').count(), 1)
   assert.equal(await t.eval(() => window.walked), await p.locator('.wsContact p').innerText())
   assert.ok((await t.eval(() => window.walked)).includes('接待室'))
   assert.equal(await p.context().pages().length, 1)
   await t.hit('Escape')
   assert.equal(await p.locator('.wsContact:visible').count(), 0)
+  assert.equal(await lens.evaluate((e) => e.inert), false)
+  assert.equal(await p.locator('[data-act=walkContact]:focus').count(), 1)
+  await hit('walkLens')
+  assert.equal(await t.eval(() => !!game.wander.finder), true)
+  await t.hit('Escape')
+  assert.equal(await t.eval(() => !!game.wander.finder), false)
+  assert.equal(await lens.evaluate((e) => e.inert), false)
+  console.log('Contact, manual copy and lens focus stay separate after delayed clipboard denial')
   assert.deepEqual((await snap()).pose, b.pose)
   const [file] = await Promise.all([p.waitForEvent('download'), hit('screenShot')])
   assert.match(file.suggestedFilename(), /实机画面-\d+\.jpg$/)

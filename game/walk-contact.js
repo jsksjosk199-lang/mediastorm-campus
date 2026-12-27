@@ -15,8 +15,6 @@ export function showOwnerLink() {
 export function contactSheet(tour) {
   const el = document.createElement('section')
   const g = tour.g
-  const head = tour.root.querySelector('.wsHead')
-  const controls = tour.root.querySelector('.wsControls')
   const launcher = tour.by('walkContact')
   let active = 0,
     turn = 0
@@ -56,7 +54,7 @@ export function contactSheet(tour) {
     if (el.hidden) return
     turn++
     el.hidden = true
-    head.inert = controls.inert = false
+    tour.dialogOnly()
     document.body.classList.remove('walkBrief')
     if (focus) launcher.focus({ preventScroll: true })
   }
@@ -79,8 +77,14 @@ export function contactSheet(tour) {
   }
   function command(key, arg) {
     if (key === 'close' || key === 'walkCancel') close()
-    if (key === 'walkUse') select(+arg)
-    if (key === 'walkCopyBrief') return copy()
+    if (key === 'walkUse') {
+      select(+arg)
+      cases[active].focus({ preventScroll: true })
+    }
+    if (key === 'walkCopyBrief') {
+      tour.by('walkCopyBrief').focus({ preventScroll: true })
+      return copy()
+    }
   }
   el.addEventListener('keydown', (e) => {
     if (e.code !== 'Tab') return
@@ -98,7 +102,9 @@ export function contactSheet(tour) {
   function open() {
     g.input.clear()
     document.body.classList.add('walkBrief')
-    head.inert = controls.inert = true
+    // An earlier copy request may still be waiting for permission.
+    tour.hideLink()
+    tour.dialogOnly(el)
     el.hidden = false
     select(active)
     cancel.focus({ preventScroll: true })

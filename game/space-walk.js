@@ -59,7 +59,11 @@ function bindWalkTouch(root, game) {
   root.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'touch') return
     const b = e.target.closest('button[data-act]')
-    if (b && !b.disabled) fingers.set(e.pointerId, { b, x: e.clientX, y: e.clientY })
+    if (!b || b.disabled) return
+    // A compatibility mousedown after pointerup would blur the freshly
+    // selected link or close button. Native links and inputs stay untouched.
+    if (e.cancelable) e.preventDefault()
+    fingers.set(e.pointerId, { b, x: e.clientX, y: e.clientY })
   })
   root.addEventListener('pointercancel', (e) => fingers.delete(e.pointerId))
   root.addEventListener('pointerup', (e) => {
@@ -137,7 +141,7 @@ export class SpaceWalk {
         </section>
       </div>
      </div>
-     <div class="wsShare" role="dialog" aria-label="复制机位链接" hidden>
+     <div class="wsShare" role="dialog" aria-modal="true" aria-label="复制机位链接" hidden>
        <div><b>复制这个机位</b>${small('walkDismiss', 'x', '关闭链接')}</div>
        <input readonly type="text" aria-label="机位链接">
        <small>仅包含场景坐标、视角、人物开关和天色</small>
@@ -151,6 +155,12 @@ export class SpaceWalk {
     bindWalkTouch(this.root, g)
     this.onCopy = this.panel.querySelector('input')
     this.onCopy.addEventListener('click', () => this.onCopy.select())
+    this.panel.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab') return
+      event.preventDefault()
+      const next = event.target === this.onCopy ? this.by('walkDismiss') : this.onCopy
+      next.focus({ preventScroll: true })
+    })
     if (shot) this.receive(shot)
     else {
       const area = zone(g.state)
@@ -260,6 +270,11 @@ export class SpaceWalk {
     const hash = this.mark()
     if (hash) changeAddress(hash)
   }
+  // Only the open dialog should receive focus, including when a new
+  // control is added beside the top bar or the lens finder is mounted.
+  dialogOnly(dialog = null) {
+    for (const el of this.root.children) el.inert = dialog !== null && el !== dialog
+  }
   async share() {
     const g = this.g
     const hash = this.mark()
@@ -268,18 +283,26 @@ export class SpaceWalk {
       return
     }
     const serial = ++this.copySerial
+    const room = this.room,
+      finder = this.finder
+    const current = () =>
+      g.wander === this &&
+      serial === this.copySerial &&
+      !this.bare &&
+      room === this.room &&
+      finder === this.finder
     const url = 'https://jsksjosk199-lang.github.io/mediastorm-campus/play/' + hash
     changeAddress(hash)
     try {
       await navigator.clipboard.writeText(url)
-      if (g.wander === this && serial === this.copySerial) {
+      if (current()) {
         if (this.finder) this.finder.copied()
         else g.hud.hint('已复制机位 · 对方可以从这里接着走', 'link', 2450)
       }
     } catch {
-      if (g.wander !== this || serial !== this.copySerial) return
+      if (!current()) return
       g.input.clear()
-      for (const e of this.root.querySelectorAll('.wsHead,.wsControls,.wsTry,.finder')) e.inert = true
+      this.dialogOnly(this.panel)
       this.panel.querySelector('small').textContent = this.finder
         ? '包含机位、朝向、机高、天色、人物开关、画幅和两支镜头，不包含账号或存档。'
         : '仅包含场景坐标、视角、人物开关和天色'
@@ -293,7 +316,7 @@ export class SpaceWalk {
     this.copySerial++
     if (this.panel.hidden) return
     this.panel.hidden = true
-    for (const e of this.root.querySelectorAll('.wsHead,.wsControls,.wsTry,.finder')) e.inert = false
+    this.dialogOnly()
     if (restore) this.by(this.finder ? 'finderShare' : 'walkShare').focus({ preventScroll: true })
   }
   toggleUI() {
