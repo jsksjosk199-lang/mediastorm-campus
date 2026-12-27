@@ -3,6 +3,7 @@ import { T, Batch, PI, random, clamp } from './kit.js'
 import { white, graphite, steel, glowWarm, floor } from './materials.js'
 import { buildings } from './data.js'
 import { landscape } from './horizon.js'
+import { workshops } from './workshops.js'
 import { shrub } from './foliage.js'
 const HALF = PI / 2
 function compact(group) {
@@ -73,14 +74,11 @@ function streetscape(W) {
       if (k % 3 !== 1) b.box(-w * 0.323, 2.241, d * 0.5 + 0.349, 3.178, 4.82, 0.384, 0x8f513e)
     })
   }
-  mass(-19.669, -48.545, 33.94, 15.279, 10.547, 0, 4)
-  mass(17.847, -48.966, 32.211, 19.687, 12.66, 0, 0)
-  mass(56.134, -23.851, 34.773, 14.28, 10.582, -HALF, 1)
-  mass(55.741, 19.851, 30.817, 14.591, 10.897, -HALF, 3)
-  mass(56.352, 43.173, 14.327, 12.173, 8.165, -HALF, 4)
-  mass(-87.111, -23.379, 17.887, 10.423, 6.291, HALF, 2)
-  mass(16.566, 99.712, 35.637, 16.552, 10.988, PI, 5)
-  mass(-21.284, 103.411, 31.234, 23.445, 13.852, PI, 2)
+  workshops(b)
+  // The lot across the canal stays open. The south neighbours sit behind
+  // the second row of trees, before the road beyond them.
+  mass(16.566, 105.042, 35.637, 16.141, 10.988, PI, 5)
+  mass(-21.284, 102.5, 31.234, 18.472, 13.852, PI, 2)
   b.shadow = false
   landscape(W, b)
   const group = b.finish()

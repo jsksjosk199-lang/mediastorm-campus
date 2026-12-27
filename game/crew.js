@@ -62,7 +62,13 @@ function gridded(b, x, z, w, n, rot, clear = false) {
       b.box(0, y, -0.102, w, 0.098, 0.096, white)
       b.box(0, y, 0.068, w, 0.066, 0.079, graphite)
     }
-    b.box(0, 4.208, 0, w, 0.748, 0.243, graphite)
+    // Dark spandrel at the edge of the upper slab wraps both elevations.
+    b.box(0, 4.208, 0, w, 1.023, 0.266, 0x253238)
+    for (let i = 1; i < n; i++) {
+      const x = w * (i / n - 0.5)
+      b.box(x, 4.208, 0.139, 0.025, 1.023, 0.039, 0x182327)
+    }
+    b.box(0, 4.742, 0.06, w, 0.066, 0.188, 0x344045)
     b.box(0, 4.236, -0.138, w, 0.772, 0.142, plaster)
     b.box(0, 0.084, -0.071, w, 0.168, 0.294, plaster)
   })
@@ -73,14 +79,19 @@ function clerestory() {
   const veil = glazing(0xe9f4f8, 0.576, 0.429)
   veil.metalness = 0.092
   veil.roughness = 0.33
+  const transmission = { value: 0 }
+  veil.userData.roofLight = transmission
   const prepare = veil.onBeforeCompile,
     key = veil.customProgramCacheKey()
   veil.onBeforeCompile = function (program, renderer) {
     prepare.call(this, program, renderer)
-    program.fragmentShader = program.fragmentShader
-      .replace(
-        '#include <opaque_fragment>',
-        `
+    program.uniforms.roofLight = transmission
+    program.fragmentShader =
+      'uniform float roofLight;\n' +
+      program.fragmentShader
+        .replace(
+          '#include <opaque_fragment>',
+          `
     float aboveRoof=smoothstep(12.95,19.4,cameraPosition.y);
     float onAxis=clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
     vec3 pane=mix(vec3(.115,.251,.372),vec3(.151,.357,.434),1.-onAxis);
@@ -88,17 +99,20 @@ function clerestory() {
     // lighting provides the fall-off for sunset and night.
     vec3 limit=outgoingLight/(1.+outgoingLight*.37);
     vec3 reflection=pane*(limit+.085*totalEmissiveRadiance);
+    // At night the central light well is visible through this roof. Keep
+    // the effect on the outer coating so the indoor ceiling is unchanged.
+    reflection+=vec3(.515,.719,.802)*roofLight*(.35+.65*onAxis);
     outgoingLight=mix(outgoingLight,reflection,aboveRoof);
     #include <opaque_fragment>`,
-      )
-      .replace(
-        '#include <tonemapping_fragment>',
-        `
-     gl_FragColor.a=min(.93,gl_FragColor.a+aboveRoof*opacity*.484);
+        )
+        .replace(
+          '#include <tonemapping_fragment>',
+          `
+     gl_FragColor.a=min(.93,gl_FragColor.a+aboveRoof*(opacity*.484+.51*roofLight));
      #include <tonemapping_fragment>`,
-      )
+        )
   }
-  veil.customProgramCacheKey = () => key + '|sky-pane-5'
+  veil.customProgramCacheKey = () => key + '|sky-pane-5-lit'
   return veil
 }
 function exterior(W) {
@@ -113,6 +127,7 @@ function exterior(W) {
   const veil = clerestory()
   W.glass.push((hour) => {
     veil.opacity = [0.562, 0.46, 0.202][hour]
+    veil.userData.roofLight.value = [0, 0.21, 0.82][hour]
     veil.emissive.setHex([0xe9f4fa, 0xffc989, 0x89aad5][hour]).multiplyScalar([0.97, 0.71, 0.037][hour])
   })
   const span = 4.913
@@ -170,7 +185,7 @@ function exterior(W) {
   gridded(b, 19.511, 21.935, 20.938, 16, 0, true)
   S.wall(19.511, 21.919, 21.008, 0.309, 8.542, 0, { glass: true })
   gable(r, 19.498, 21.932, eaves, 21.098, rise, 0, dark, windowGlass)
-  illuminated(b, 23.717, 8.639, 22.115, 3.93, 2.179, 0, 'base')
+  illuminated(b, 24.397, 8.277, 22.115, 4.057, 1.948, 0, 'base')
   ribbed(b, 19.49, -25.952, 21, 8.603, PI, 0xb4b6b2)
   cladGable(r, 19.49, -25.935, 21.131, 8.544, 4.46, PI, 0xabacaa)
   S.wall(19.481, -25.908, 21.082, 0.337, 11.887)

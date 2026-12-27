@@ -1,4 +1,5 @@
 import { finishOutside } from './head-start.js'
+import { bindShutter } from './shutter-touch.js'
 import { $, pad } from './hud.js'
 import { icon } from './icons.js'
 import { clamp, lerp, V, PI } from './kit.js'
@@ -28,7 +29,7 @@ const studio = `<div id="jitRig" role="dialog" aria-label="剪辑室抓拍" aria
     <div class="jitNote" id="jitNote" aria-live="polite"></div>
     <div class="jitKeys" id="jitKeys">
       <div class="jitPans">${button(-1, '双屏', 'A')}${button(0, '全景', 'W')}${button(1, '齐远', 'D')}</div>
-      <button id="jitFire" data-act="shoot" aria-label="拍照" title="快门  E / 空格"><i></i></button>
+      <button id="jitFire" data-act="shoot" aria-label="拍照" title="按住定格，松手拍照，滑出取消 · E / 空格"><i></i></button>
       <label class="jitZoom">${icon('focus', 16)}<input id="jitZoom" min="0" max="100" step="1" value="0" type="range" aria-label="变焦"><b id="jitFocal"></b></label>
     </div>
     <div id="jitPlay" hidden>${action('nextTake', '再拍一次', 'refresh', 'R')}<button data-act="echo" id="glassEcho" aria-pressed="false" hidden>${icon('focus', 17)}<span>看倒影</span><kbd>V</kbd></button>${action('album', '看相册', 'album')}${action('playback', '继续剪', 'play')}</div>
@@ -101,7 +102,8 @@ export class EditShot {
   }
   bind() {
     const p = this.track
-    afterDrag($('jitRig'))
+    this.halfPress = bindShutter(this, $('jitFire'), $('jitNote'))
+    afterDrag($('jitRig'), this.halfPress)
     const touches = new Map()
     const spacing = () => {
       const [a, b] = touches.values()
@@ -109,7 +111,7 @@ export class EditShot {
     }
     const point = (e) => ({ x: e.clientX, y: e.clientY })
     p.onpointerdown = (e) => {
-      if (this.stage !== 'live' || e.button !== 0 || touches.size >= 2) return
+      if (this.stage !== 'live' || this.shutterHeld || e.button !== 0 || touches.size >= 2) return
       e.preventDefault()
       touches.set(e.pointerId, point(e))
       p.setPointerCapture(e.pointerId)
@@ -413,6 +415,11 @@ export class EditShot {
     this.meter(this.take)
   }
   keydown(e) {
+    if (this.shutterHeld) {
+      e.preventDefault()
+      if (e.code === 'Escape') this.halfPress.cancel()
+      return
+    }
     if (this.departing) {
       e.preventDefault()
       return
@@ -448,7 +455,7 @@ export class EditShot {
     this.command(...c.split(':'))
   }
   command(k, arg) {
-    if (this.departing) return
+    if (this.departing || this.shutterHeld) return
     if (
       (k === 'walkIn' || k === 'close' || (k === 'album' && this.stage === 'screen')) &&
       finishOutside(this, k, arg)
@@ -488,6 +495,7 @@ export class EditShot {
     if (k === 'zoom') return this.setZoom(this.zoom + Number(arg) * 0.057)
   }
   dispose() {
+    this.halfPress?.dispose()
     this.glass?.engage(false)
     this.take.clip = null
     this.proof = null

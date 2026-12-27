@@ -93,6 +93,13 @@ try {
         .evaluate((a) => a.href),
       new URL(gameRoot + '#desk', base).href,
     )
+    const daylight = await page.locator('#dayNight a').evaluateAll((links) => links.map((a) => a.href))
+    assert.deepEqual(
+      daylight,
+      ['#day-night', '#day-night-6', '#day-night-3', '#day-night-5', '#spot-8'].map(
+        (hash) => new URL(gameRoot + hash, base).href,
+      ),
+    )
     const transfer = await page.locator('#handover a').evaluateAll((links) => links.map((a) => a.href))
     assert.deepEqual(
       transfer,

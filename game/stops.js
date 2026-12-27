@@ -66,7 +66,8 @@ export const stops = [
   },
   {
     name: '五号楼产品部',
-    tip: '天光落在盆栽树上，两侧是黄色办公区',
+    tip: '走白色通道到树下，两侧都能拉出方凳',
+    island: true,
     source: 1,
     time: 678,
     pl: 8,

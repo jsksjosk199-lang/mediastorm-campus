@@ -80,6 +80,7 @@ const vertex = `
 uniform float weatherTime;
 uniform float storm;
 uniform vec3 viewer;
+uniform bool onTripod;
 varying vec3 vWorld;
 varying vec2 vLeaf;
 varying vec3 vNormal;
@@ -112,6 +113,7 @@ void main(){
     p+=(vec3(0.,1.,0.)-lift)*slide*h*.63;
     vTint=tint;
     vZone=vec3(q.y,smoothstep(limit-6.,limit+6.,near),bottom);
+    if (onTripod) vZone.y=step(limit+2., near);
     vNormal=normalize(right*(uv.x-.5)*1.51+vec3(0.,uv.y-.49,0.)+view*.26);
     vLeaf=(sprite.xy+clamp(uv,.004,.996))*sprite.zw;
  #else
@@ -122,6 +124,7 @@ void main(){
     vTint=instanceColor;
     vNormal=normalize(mat3(instanceMatrix)*normal);
     vZone=vec3(position.y,1.-smoothstep(vTint.b-6.,vTint.b+6.,distance(viewer.xz,pivot.xz)),0.);
+    if (onTripod) vZone.y=1.-step(vTint.b+2.,distance(viewer.xz,pivot.xz));
     vTint.b=1.;
     #ifdef CANOPY
       vLeaf=(part.xy+clamp(uv,.009,.991))*vec2(.25,.5);
@@ -197,7 +200,7 @@ void main(){
 `
 
 export function arboretum(parent, U, assets, trees) {
-  const uniforms = { ...U, viewer: { value: V() } }
+  const uniforms = { ...U, viewer: { value: V() }, onTripod: { value: false } }
   const material = (map, tag) =>
     new T.ShaderMaterial({
       uniforms: { ...uniforms, foliage: { value: map } },
@@ -286,6 +289,7 @@ export function arboretum(parent, U, assets, trees) {
   function update(g) {
     crowns.canopy.visible = g.camera.position.y > 11.25
     crowns.shade.visible = g.camera.position.y > 13
+    uniforms.onTripod.value = !!g.focus?.tripod
     const c = uniforms.viewer.value.copy(g.camera.position)
     for (const pool of pools) {
       let count = 0

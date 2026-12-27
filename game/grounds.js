@@ -105,7 +105,35 @@ function blocks(b, x, y, z, w, h, rot, tone = '#e1ded7') {
     { alpha: false, basic: false, res: 1024 },
   )
 }
+// At the east end of the closed wing the concrete screen is recessed
+// under a cap. The diagonal webs stand forward of the dark air gap.
+function ventScreen(b) {
+  b.at(30.631, 8.36, 31.454, HALF, () => {
+    const step = 0.468,
+      rows = 14,
+      cols = 6
+    const w = step * cols,
+      h = step * rows
+    b.box(0, 0, 0.007, w + 0.288, h + 0.18, 0.046, 0x696e6d)
+    b.box(0, 0, 0.044, w + 0.036, h + 0.016, 0.052, 0x555a5b)
+    for (let edge of [-1, 1]) {
+      b.box((edge * (w + 0.175)) / 2, 0, 0.149, 0.172, h + 0.263, 0.274, white)
+      b.box(0, (edge * (h + 0.139)) / 2, 0.178, w + 0.498, 0.141, 0.353, plaster)
+    }
+    for (let i = 0; i <= cols; i++) b.box(i * step - w / 2, 0, 0.166, 0.086, h, 0.162, 0xdadbd5)
+    for (let j = 0; j <= rows; j++) b.box(0, j * step - h / 2, 0.171, w, 0.089, 0.17, 0xdedfd9)
+    for (let i = 0; i < cols; i++)
+      for (let j = 0; j < rows; j++) {
+        const x = (i + 0.5) * step - w / 2
+        const y = (j + 0.5) * step - h / 2
+        for (const side of [-1, 1])
+          b.box(x, y, 0.165 + side * 0.004, 0.571, 0.103, 0.149, 0xd6d8d2, 0, 0, (side * PI) / 4)
+      }
+    b.box(0, h / 2 + 0.144, 0.246, w + 0.731, 0.067, 0.565, aluminium)
+  })
+}
 function neighbour(b, S) {
+  ventScreen(b)
   const x = 17.395,
     z = 36.264
   const D = 13.149,

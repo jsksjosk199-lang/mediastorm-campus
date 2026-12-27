@@ -1,12 +1,16 @@
 // A pinch or a fast swipe can swallow the next compatibility click, even
 // after the camera has stopped moving. Own deliberate button taps from
 // touchstart to touchend. Mouse, pen, keyboard and scroll lists stay native.
-export function afterDrag(root) {
+export function afterDrag(root, hold) {
   let tap = null
   const matches = (t) =>
-    t && t.identifier === tap.id && Math.hypot(t.clientX - tap.x, t.clientY - tap.y) <= 9
+    t &&
+    t.identifier === tap.id &&
+    (hold?.contains(tap.button, t) ?? Math.hypot(t.clientX - tap.x, t.clientY - tap.y) <= 9)
   const cancel = () => {
+    const allowed = !tap || hold?.touch(tap.button, false) !== false
     tap = null
+    return allowed
   }
   root.addEventListener(
     'touchstart',
@@ -20,6 +24,7 @@ export function afterDrag(root) {
       if (e.touches.length !== 1) return
       const t = e.touches[0]
       tap = { button, id: t.identifier, x: t.clientX, y: t.clientY }
+      hold?.touch(button, true)
     },
     { passive: false },
   )
@@ -36,8 +41,9 @@ export function afterDrag(root) {
     (e) => {
       const touch = e.changedTouches[0]
       const button = tap && !e.touches.length && matches(touch) && tap.button
-      cancel()
+      const allowed = cancel()
       if (
+        !allowed ||
         !button ||
         button.disabled ||
         !button.contains(document.elementFromPoint(touch.clientX, touch.clientY))

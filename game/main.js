@@ -37,7 +37,7 @@ import { Controls } from './controls.js'
 import { Credits } from './credits.js'
 import { Scout } from './scout.js'
 import { enterOverview } from './rooftops.js'
-import { locate as visitLink } from './visit-frame.js'
+import { locate as visitLink, plateLink } from './visit-frame.js'
 import { storage, times, zone, zones, unique, projectGoal, visit, shotPlace, captures } from './story.js'
 import { Menus } from './menus.js'
 import { Studio } from './studio.js'
@@ -134,6 +134,7 @@ export class Game extends Stage {
     this.lastSave = this.t
   }
   open(name) {
+    this.rooftops?.sheet?.leave()
     if (this.rooftops && this.rooftops.homeDay !== this.state.day) this.changeDay(this.rooftops.homeDay)
     this.rooftops = null
     this.exhibitGuide?.dispose()
@@ -219,7 +220,7 @@ export class Game extends Stage {
     }
   }
   frame(dt, rawDt = dt) {
-    if (this.lost || this.editShot?.departing) return
+    if (this.lost || this.editShot?.departing || this.editShot?.shutterHeld) return
     if (this.booth) {
       this.booth.tick()
       this.sound.update(dt)
@@ -432,10 +433,12 @@ export class Game extends Stage {
         p.lightOn = !p.lightOn
         this.hud.hint(p.lightOn ? '展车大灯已打开' : '展车大灯已关闭', 'sun')
         break
+      case 'stool':
+        return this.sitAtTree(o.x < 19.445 ? -1 : 1)
       case 'table':
         p.tableFolded = !p.tableFolded
         this.hud.hint(
-          p.tableFolded ? '打样板收好了，树下的长凳露出来了' : '打样板展开了，可以在这里对样衣',
+          p.tableFolded ? '打样板收好了，靠近两边可以拉出方凳' : '打样板展开了，可以在这里对样衣',
           'role',
         )
         break
@@ -842,7 +845,7 @@ export async function boot() {
       }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       if (location.hash === '#episode') game.episodeBook()
-      const viewChoice = visitLink(location.hash)
+      const viewChoice = plateLink(location.hash) || visitLink(location.hash)
       if (viewChoice) enterOverview(game, viewChoice)
       const delivery = readRelay(location.hash)
       if (location.hash === '#relay' || delivery) new Relay(game, delivery)

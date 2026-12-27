@@ -293,6 +293,7 @@ export class Controls {
       }
       if (G.mode === 'tourIndex' && ['KeyI', 'KeyT'].includes(code)) act = 'close'
       if (G.mode === 'stops') {
+        if (G.stopNo === 7 && code === 'KeyG') act = 'treeSit'
         if (G.exhibitGuide && code === 'KeyL') act = 'sayLine'
         if (G.focus?.pickup !== undefined && code === 'KeyV')
           act = 'truckView:' + ((G.focus.pickup + 1) % 3)

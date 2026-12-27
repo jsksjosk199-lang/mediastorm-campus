@@ -1,3 +1,4 @@
+import { stool } from './stool-shell.js'
 import { railSet } from './sample-room.js'
 import { curtainRail } from './curtain.js'
 import { curtainZ, fittingRails, topY } from './pleats.js'
@@ -82,6 +83,15 @@ function treeIsland(b, S, W) {
       b.round(0, 0.678, i * 0.921, 1.772, 0.442, 0.213, 0xd7d8d2)
       b.box(i * 1.146, 0.823, 0, 0.555, 0.043, 3.536, porcelain)
       for (let j of [-1, 1]) {
+        if (j === 1) {
+          // Each wheeled stool slides under a fixed sample drawer.
+          // The seating surface clears its underside throughout the pull.
+          b.box(i * 1.146, 0.656, 1.527, 0.512, 0.284, 0.411, white)
+          b.box(i * 1.146, 0.513, 1.522, 0.506, 0.008, 0.416, 0xb1b1a8)
+          b.box(i * 1.146, 0.785, 1.735, 0.496, 0.006, 0.007, 0xa6a59e)
+          b.box(i * 1.146, 0.66, 1.743, 0.104, 0.009, 0.019, 0x91918a)
+          continue
+        }
         b.box(i * 1.146, 0.45, j * 1.527, 0.492, 0.703, 0.405, white)
         b.box(i * 1.146, 0.105, j * 1.527, 0.52, 0.061, 0.439, 0xa69d8f)
         b.box(i * 1.146, 0.482, j * 1.733, 0.166, 0.019, 0.02, graphite)
@@ -98,9 +108,10 @@ function treeIsland(b, S, W) {
       }
     }
   })
-  b.box(x + 1.164, Y + 0.017, z + 2.139, 0.176, 0.009, 0.177, 0x8a7965)
-  b.box(x + 1.164, Y + 0.023, z + 2.139, 0.114, 0.011, 0.116, 0xb5b09f)
-  b.box(x + 1.164, Y + 0.031, z + 2.19, 0.054, 0.008, 0.013, steel)
+  // Leave the wheel track and the seated visitor's shoes clear of the socket.
+  b.box(x + 1.742, Y + 0.017, z + 1.924, 0.176, 0.009, 0.177, 0x8a7965)
+  b.box(x + 1.742, Y + 0.023, z + 1.924, 0.114, 0.011, 0.116, 0xb5b09f)
+  b.box(x + 1.742, Y + 0.031, z + 1.975, 0.054, 0.008, 0.013, steel)
   // Hinged project table between the two mobile cabinets.
   const leaf = new Batch(W.scene, '5号楼 · 设计与样衣 · 打样板')
   leaf.box(0, 0, 0.244, 1.728, 0.034, 0.521, 0xeff0e9)
@@ -132,6 +143,7 @@ function treeIsland(b, S, W) {
   W.patternTable.scale.x = 0.941
   W.patternTable.userData.noBake = true
   W.patternTable.traverse((mesh) => (mesh.castShadow = false))
+  W.islandStools = [-1, 1].map((side) => stool(W.scene, side))
   indoorTree(b, x, Y + 1.054, z)
   S.add(x, z, 2.894, 3.592, 1.238, Y)
   S.add(x, z, 1.846, 1.819, 4.834, Y)

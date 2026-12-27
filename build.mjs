@@ -42,6 +42,7 @@ const css = (
       'edit-shot',
       'relay',
       'rooftops',
+      'sundial',
     ]
       .map((s) => read('game/' + s + '.css'))
       .join('\n'),

@@ -109,6 +109,29 @@ export function lightsFor(scene, renderer, world, quality = 1) {
     world.changeLandscape?.(k)
     world.glass?.forEach((f) => f(k))
   }
+  // Night exteriors are metered for the lit windows. During a still the sky
+  // bounce is lower than in the navigable scene. Keep the interior readable
+  // from the street, without adding any lights to the walking route.
+  // daylight() resets all of these values when the two captures finish.
+  function balanceWindows(plate) {
+    const near = plate === 6
+    const glass = plate === 5
+    const ambient = near ? 0.305 : glass ? 0.063 : 0.29
+    sun.intensity *= near ? 0.395 : glass ? 0.075 : 0.322
+    hemi.intensity *= ambient
+    scene.environmentIntensity *= near ? 0.28 : glass ? 0.078 : 0.34
+    renderer.toneMappingExposure *= near ? 0.791 : glass ? 0.843 : 0.906
+    const air = world.air.uniforms
+    scene.fog.color.multiplyScalar(Math.pow(ambient, 0.842))
+    air.airColor.value.copy(scene.fog.color)
+    air.skyMeter.value.set(ambient * 0.433, ambient * 0.845, ambient * 1.321)
+    const u = world.lighting?.uniforms
+    if (u) {
+      u.indoorTint.value.multiplyScalar(near ? 1.85 : glass ? 7.498 : 2.569)
+      u.irradianceGain.value.y *= near ? 1.08 : glass ? 1.948 : 1.21
+      u.irradianceGain.value.x *= 0.635
+    }
+  }
   daylight(0)
   function setLight(temp = 4900, power = 65) {
     const t = clamp((temp - 2900) / 3900, 0, 1),
@@ -126,6 +149,7 @@ export function lightsFor(scene, renderer, world, quality = 1) {
     dome,
     hemi,
     daylight,
+    balanceWindows,
     setLight,
     update(t, camera) {
       dome.position.copy(camera.position)

@@ -27,6 +27,7 @@ export async function atmosphere() {
   const uniforms = {
     ranges: { value: slopes() },
     nightWash: { value: new T.Vector4(0, 0, 0, 0) },
+    skyMeter: { value: V(1, 1, 1) },
     lunarMap: { value: moon },
     weatherTime: { value: 0 },
     weatherDay: { value: 0 },
@@ -60,6 +61,7 @@ export async function atmosphere() {
       `
    varying vec3 dir;
    uniform sampler2D lunarMap;
+   uniform vec3 skyMeter;
    vec3 nightSky(vec3 rd,vec3 sky){
      const vec3 north=vec3(.0,1.,.0);
      vec3 moon=normalize(vec3(.88,.306,-.395));
@@ -100,7 +102,7 @@ export async function atmosphere() {
     vec3 n=normalize(dir);
     vec3 sky=skyRadiance(n,0.);
     if(nightWash.w>.0)sky=nightSky(n,sky);
-    gl_FragColor=vec4(headland(n,sky),1.);
+    gl_FragColor=vec4(headland(n,sky)*skyMeter,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`,
@@ -113,6 +115,7 @@ export async function atmosphere() {
   const set = (day, pos, fog) => {
     uniforms.weatherSun.value.set(...pos).normalize()
     uniforms.weatherDay.value = day
+    uniforms.skyMeter.value.set(1, 1, 1)
     uniforms.airColor.value.copy(fog)
     uniforms.solarHeading.value.set(
       [0.5951, 0.5997, 0.6046][day] - Math.atan2(pos[2], pos[0]) / (2 * Math.PI),

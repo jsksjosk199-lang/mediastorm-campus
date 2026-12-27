@@ -9,8 +9,7 @@ const a = new Vector3(),
 const inverse = new Quaternion(),
   delta = new Quaternion(),
   apply = new Quaternion()
-function correct(actor, from, target) {
-  const weight = actor.pairWeight
+function correct(actor, from, target, weight = actor.pairWeight) {
   if (!weight) return
   const { head, iris } = actor.b
   head.getWorldQuaternion(inverse).invert()
@@ -24,6 +23,11 @@ function correct(actor, from, target) {
   const gain = (Math.min(0.295, error - 0.012) * weight) / error
   apply.identity().slerp(delta, gain)
   head.quaternion.multiply(apply)
+}
+export function glanceAtLens(actor, camera, weight) {
+  if (!actor?.b?.iris || weight <= 0) return
+  actor.b.iris.getWorldPosition(a)
+  correct(actor, a, camera, weight)
 }
 export function meetEyes(player, guest) {
   if (!player?.b?.iris || !guest?.b?.iris || (!player.pairWeight && !guest.pairWeight)) return

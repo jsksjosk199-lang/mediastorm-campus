@@ -1,8 +1,9 @@
 // After work, light the glazed wing, the arcade and the crossings together.
 // All positions are in metres. The usable studios keep their real interiors.
-// Only the closed office opposite the street uses recessed window cards.
+// Only the closed office and the background wings use recessed window cards.
 import { T, random } from './kit.js'
 import { airShader } from './atmosphere.js'
+import { rearWings, bayCount } from './workshops.js'
 
 const pane = 0,
   strip = 1,
@@ -52,6 +53,47 @@ export function yardLamps(pathLights = []) {
         0.56 + r() * 0.377,
         r(),
       )
+    }
+  }
+  // Behind the fence, neighbouring offices share the actual spacing
+  // of the window posts. Adjacent desks sometimes share a pool of light.
+  const grouped = random(45369)
+  for (const [x, z, yaw, width, depth, levels, corner] of rearWings) {
+    const walls = [
+      [0, width, depth],
+      [Math.PI, width, depth],
+      [-Math.PI / 2, depth, width],
+    ]
+    if (corner) walls.push([Math.PI / 2, depth, width])
+    for (const [orientation, span, deep] of walls) {
+      const c = Math.cos(yaw + orientation),
+        s = Math.sin(yaw + orientation)
+      const count = bayCount(span)
+      const pitch = span / count
+      const offset = deep * 0.5 + 0.085
+      for (let j = 0; j < levels; j++) {
+        let glow = false
+        let tone = amber
+        for (let k = 0; k < count; k++) {
+          if (k % 2 === 0 || grouped() < 0.14) {
+            glow = grouped() < (j === 0 ? 0.15 : 0.32)
+            tone = grouped() < 0.61 ? amber : grouped() < 0.44 ? mint : ceiling
+          }
+          if (!glow) continue
+          const u = pitch * (k + 0.5 - count * 0.5)
+          if (corner && j === 0 && !orientation && Math.abs(u + width * 0.23) < 4) continue
+          const dx = pitch - (k === 0 || k === count - 1 ? 0.53 : 0.13)
+          rect(
+            pane,
+            [x + c * u + s * offset, 2.196 + j * 3.83, z - s * u + c * offset],
+            [c * dx, 0, -s * dx],
+            [0, 1.927, 0],
+            tone,
+            0.225 + 0.26 * grouped(),
+            grouped(),
+          )
+        }
+      }
     }
   }
   // Light is additive on the paving. Keep the patches below the raised

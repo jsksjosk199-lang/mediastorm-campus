@@ -3,6 +3,7 @@ import { icon } from './icons.js'
 import { houses, firstOrbit, firstPitch, skyFrame, placards, address } from './visit-frame.js'
 import { stops } from './stops.js'
 import { times } from './story.js'
+import { Sundial } from './sundial.js'
 
 const clamp = (v, l, r) => Math.max(l, Math.min(r, v))
 const shape = (x, y) => 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)'
@@ -49,6 +50,7 @@ export function enterOverview(g, origin) {
   g.rooftops = focus
   focus.draw()
   g.cameraPose(0, true)
+  if (origin?.proof) focus.openProof(origin)
 }
 class Rooftops {
   constructor(g, { house = 0, index = 0, yaw = firstOrbit, pitch = firstPitch, returning = false } = {}) {
@@ -73,7 +75,7 @@ class Rooftops {
   <div class="vtGrab" aria-label="拖动旋转园区"></div>
   <div class="vtTop">
    <div class="vtBrand"><div class="vtMark">${icon('logo', 30)}</div><div><b>影视飓风</b><small>开机日　/　非官方同人</small></div></div>
-   <div class="vtTools">${tool('visitLight', 'sun', '预览天色')}${tool('visitSpin', 'pause', '暂停环绕')}${tool('visitReset', 'refresh', '还原视角')}${tool('fullscreen', 'full', '全屏')}${tool('close', 'x', '回到游戏')}</div>
+   <div class="vtTools"><button class="tool" data-act="visitProof" title="昼夜对照（K）" aria-label="昼夜对照（K）">${icon('camera', 18)}<span>昼夜对照</span></button>${tool('visitLight', 'sun', '预览天色')}${tool('visitSpin', 'pause', '暂停环绕')}${tool('visitReset', 'refresh', '还原视角')}${tool('fullscreen', 'full', '全屏')}${tool('close', 'x', '回到游戏')}</div>
   </div>
   <svg class="vtLeads" aria-hidden="true"></svg>
   <div class="vtPins">${roofs}</div>
@@ -203,8 +205,23 @@ class Rooftops {
     mountHome(g)
     g.hud.hint(stops[mark].name + ' · 点左上角地图回到三栋楼', 'map', 2900)
   }
+  openProof(choice) {
+    if (this.sheet || this.drag || this.g.lost) return
+    this.setSpin(false)
+    this.sheet = new Sundial(this, choice)
+  }
   command(key, n) {
-    if (key === 'selectHouse') this.choose(n)
+    if (this.sheet) {
+      if (key === 'visitExitProof' || key === 'close') this.sheet.leave()
+      else if (key === 'visitSaveProof') this.sheet.save()
+      else if (key === 'visitShape') this.sheet.switchFormat()
+      else if (key === 'visitPlate') this.sheet.switchPlate(n)
+      else if (key === 'visitLink') this.sheet.copyView()
+      else if (key === 'visitDismissLink') this.sheet.hideLink(true)
+      return
+    }
+    if (key === 'visitProof') this.openProof()
+    else if (key === 'selectHouse') this.choose(n)
     else if (key === 'visitRoom') this.choose(this.house, n)
     else if (key === 'visitLight') this.previewLight()
     else if (key === 'visitSpin') this.setSpin(this.pause)
@@ -217,6 +234,21 @@ class Rooftops {
     else if (key === 'close') this.g.close()
   }
   keydown(e) {
+    if (this.sheet) {
+      if (e.code === 'Escape') {
+        e.preventDefault()
+        if (!e.repeat) {
+          if (this.sheet.linkPanel.hidden) this.sheet.leave()
+          else this.sheet.hideLink(true)
+        }
+      }
+      return
+    }
+    if (e.code === 'KeyK') {
+      e.preventDefault()
+      if (!e.repeat) this.openProof()
+      return
+    }
     if (e.code === 'KeyN') {
       e.preventDefault()
       if (!e.repeat) this.previewLight()
@@ -260,6 +292,7 @@ class Rooftops {
     const w = (this.w = innerWidth),
       h = (this.h = innerHeight)
     if (!w || !h) return
+    this.sheet?.syncLabels()
     const f = skyFrame(w, h, this.az, this.el)
     Object.assign(this, f.camera)
     const q = placards(w, h, f.pins, this.house)

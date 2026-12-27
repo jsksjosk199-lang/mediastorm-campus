@@ -1,11 +1,90 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from 'three'
-import { houses, firstOrbit, firstPitch, skyFrame, placards, address, locate } from '../game/visit-frame.js'
+import {
+  houses,
+  firstOrbit,
+  firstPitch,
+  skyFrame,
+  placards,
+  address,
+  locate,
+  plateLink,
+  plateAddress,
+} from '../game/visit-frame.js'
 
 import { stops } from '../game/stops.js'
 import { zone, zones } from '../game/story.js'
 import { arrivalLabel } from '../game/visit-frame.js'
+
+test('Photo links pick the right return building and reject extra state', () => {
+  assert.deepEqual(plateLink('#day-night'), { proof: true, plate: 0, house: 0 })
+  for (const [i, b] of houses.entries()) {
+    const route = '#day-night-' + b.id
+    assert.deepEqual(plateLink(route), { proof: true, plate: b.id, house: i })
+    assert.equal(locate(route), undefined)
+  }
+  for (const hash of [
+    '#day-night-1',
+    '#day-night-0',
+    '#day-night-55',
+    '#day-night-5-8',
+    '#visit-5',
+    '#day-night?',
+    '#day-night-',
+  ]) {
+    assert.equal(plateLink(hash), undefined)
+  }
+})
+
+test('View links reconstruct the camera, crop and split without player state', () => {
+  const host = 'https://jsksjosk199-lang.github.io/mediastorm-campus/play/'
+  for (const k of [0, 6, 3, 5]) {
+    for (const tall of [false, true])
+      for (const pct of [0, 1, 7, 50, 97, 100]) {
+        for (const angle of [0, -Math.PI, 0.03, 7.008, -93.05]) {
+          const address = plateAddress(k, tall, pct, angle, 0.88964)
+          assert.ok(address.startsWith(host))
+          const url = new URL(address)
+          assert.equal(url.search, '')
+          const p = plateLink(url.hash)
+          assert.equal(p.reveal, pct)
+          assert.equal(p.tall, tall)
+          assert.equal(p.plate, k)
+          if (k) {
+            assert.equal(p.yaw, undefined)
+            assert.equal(p.pitch, undefined)
+          } else {
+            assert.ok(Math.abs(Math.sin(p.yaw) - Math.sin(angle)) < 0.000051)
+            assert.ok(Math.abs(Math.cos(p.yaw) - Math.cos(angle)) < 0.000051)
+            assert.ok(Math.abs(p.pitch - 0.88964) < 0.000051)
+          }
+        }
+      }
+  }
+  for (const bad of [
+    'w999',
+    'w01',
+    'v010',
+    '9-w1',
+    'v51-a0',
+    'w00-a31-p10120',
+    'v99-a62833-p8700',
+    'w4-a32-p5199',
+    'v5-a3-p10801',
+    '5-v80-a1-p8900',
+    'w8?photo',
+    '3-w50/',
+    '5-w7\n',
+  ]) {
+    assert.equal(plateLink('#day-night-' + bad), undefined, bad)
+  }
+  for (const invalid of [57, -5, null, '5']) assert.equal(plateAddress(invalid, false, 35), '')
+  assert.equal(plateAddress(0, false, 0, NaN, 0.72), '')
+  assert.equal(plateAddress(5, false, 120), '')
+  assert.equal(plateAddress(5, false, 6.4), '')
+  assert.equal(plateAddress(5, true, 4).split('#')[1], 'day-night-5-v4')
+})
 
 test('A guest walking in sees the selected place at all twelve landing points', () => {
   const places = [

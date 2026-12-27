@@ -100,9 +100,11 @@ void main(){
  vec4 fine=texture2D(bands,(vP.zy+vP.x*vec2(.528,.707))*.206,-.63);
  float grain=nois.r*.226+nois.g*.36+fine.g*.278+fine.b*.136;
  float edge=clamp(dot(-dir,n),0.,1.);
- float screen=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+ // A sparse screen mask at the eaves made dots float between distant leaves.
+ // Bring out connected patches of each crown in world space as the drone rises.
  float amount=smoothstep(11.25,36.,cameraPosition.y);
- if(screen>amount || edge+2.655*(grain-.50)+.91*(fine.a-.50)<.326)discard;
+ float density=.67*nois.r+.19*nois.g+.14*fine.r;
+ if(density < (1.-amount)*1.06 || edge+2.655*(grain-.50)+.91*(fine.a-.50)<.326)discard;
  float night=step(1.5,weatherDay);
  vec3 direct=weatherDay<.5?vec3(.982,.938,.761):weatherDay<1.5?vec3(1.452,.541,.176):vec3(.064,.089,.184);
  vec3 sky=weatherDay<.5?vec3(.621,.746,.882):weatherDay<1.5?vec3(.271,.342,.456):vec3(.055,.117,.24)+vec3(.33,.54,.93)*flash;

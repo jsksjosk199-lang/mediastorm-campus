@@ -200,6 +200,21 @@
     display: none;
   }
 }
+@media (max-width: 849px) {
+  .stopHead.hasCompare .treeButtons {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 7px);
+  }
+  .stopHead.hasCompare .treeButtons .rackNext {
+    font-size: 12px;
+    padding: 8px 12px;
+    min-height: 35px;
+  }
+  .treeButtons .rackNext :is(svg, kbd) {
+    display: none;
+  }
+}
 @media (max-width: 524px) {
   .stopHead.hasCompare .stopToggles {
     position: absolute;

@@ -204,6 +204,8 @@
   outline: 1px solid #3332;
 }
 #jitFire {
+  touch-action: none;
+  user-select: none;
   display: flex;
   place-items: center;
   width: 76px;
@@ -230,6 +232,10 @@
 }
 #jitFire.ready i {
   background: var(--tape);
+}
+#jitFire.captured {
+  outline: 2px solid #fffdec;
+  outline-offset: 5px;
 }
 #jitFire:active i {
   transform: scale(0.87);

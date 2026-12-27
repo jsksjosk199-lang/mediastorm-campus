@@ -68,7 +68,7 @@ function support(actor, pose, s) {
   const { b, look } = actor,
     k = look.tall
   const foot = actor.feet[s < 0 ? 0 : 1]
-  const reach = 0.712 + 0.023 * s - pose.reach
+  const reach = (pose.heel ?? 0.712) + (pose.stagger ?? 0.023) * s - pose.reach
   const rise = pose.hipHeight / k - 0.093
   const side = s * 0.047
   const forward = reach / k,

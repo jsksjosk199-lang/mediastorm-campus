@@ -8,6 +8,14 @@
 
 在空中按 **N** 或点太阳，看看玻璃屋顶、树影和连廊怎样从白天变到夜里。选一个房间按 **走进去**，就能在这个时间继续游玩。左上角的黄色地图会把你带回原来的视角。
 
+**[5 号楼，夜里开灯](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#day-night-5-w36)**　把竖线拖过玻璃立面，看天窗、楼名和办公桌次第露出来。也可以直接去[主楼门口](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#day-night-6)、[3 号楼上空](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#day-night-3)或[园区全景](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#day-night)。按 **K** 能把自己的航拍角度放进对照。点「复制机位」把角度和昼夜比例带给朋友，点「存为图片」带走横图或竖图。
+
+[![实机截图。同一机位的玻璃山墙，左侧晴日，右侧夜景。](docs/pics/day-night.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#day-night-5-w36)
+
+**[树下见](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-8)**　产品部那棵树在二楼。点「树下坐坐」或按 **G**，沿白色通道走过去，拉出有脚轮的方凳。坐下后 **V** 换机位、**F** 拍照、**E** 起身收凳，**G** 找然然聊天。自由走动时，两边的凳子都能拉出来，中央的打样板仍可以单独收起。
+
+[![5 号楼产品部实机，靠近树下的桌子拉出方凳。](docs/pics/tree-seat.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-8)
+
 **[来接一张存储卡](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay-03)**　记住预览图，选出刚才的机位。按 **C** 可以把这道题交给另一个人。[自己出题](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay)　·　[怎么交接](docs/shift.md)
 
 [![剪辑室角色在屏幕前看另一位玩家交来的三张候选图](docs/pics/shift.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay-03)
@@ -228,6 +236,9 @@ npm run build
 npm test
 npm run test:stairs
 npm run test:desk
+npm run test:lightbox
+npm run test:shutter
+npm run test:stool
 npm run test:film
 npm run test:iris
 npm run test:drive

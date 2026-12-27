@@ -1,3 +1,4 @@
+import { IslandVisit } from './tree-visit.js'
 import { PI, V, clamp } from './kit.js'
 import { FLOOR, spots } from './data.js'
 import { trackingShot } from './hall-walk.js'
@@ -29,6 +30,21 @@ function frame(g) {
   g.focus.allowPlayer = true
 }
 export const Rest = {
+  approachIsland() {
+    const seat = spots.find((p) => p.action === 'stool' && p.x > 19.445)
+    const target = { x: seat.x, z: 2.657, y: FLOOR, yaw: 0.193, pitch: 0.271, pace: 1.954 }
+    const arrive = () => {
+      if (this.mode !== 'play') return
+      this.sitAtTree(1)
+    }
+    if (this.p.settings.reduce && this.warp(target)) return arrive()
+    if (!this.routeTo(target, arrive)) this.hud.hint('靠近树下的白色方凳，按 E 或点拉出', 'walk', 2600)
+  },
+  sitAtTree(side) {
+    this.open('rest')
+    this.rest = new IslandVisit(this, side)
+    this.cameraPose(0, true)
+  },
   sitByWindow() {
     const yaw = 1.531
     this.warp({ x: -22.117, z: 31.36, y: FLOOR, yaw, pitch: 0.071 })
@@ -68,6 +84,7 @@ export const Rest = {
   },
   restTick() {
     const l = this.rest
+    if (l.island) return l.step()
     const leaving = l.from !== undefined
     l.u = leaving
       ? Math.max(0, l.from - (this.t - l.rise) / 1.238)
@@ -81,9 +98,11 @@ export const Rest = {
     h[0] = l.pose.load
   },
   restView() {
+    if (this.rest.island) return this.rest.frame()
     frame(this)
   },
   restPose() {
+    if (this.rest.island) return this.rest.draw()
     const l = this.rest,
       dt = this.t - l.photoAt
     const look = l.shot === 1 ? 1 : clamp(1 - (dt - 0.58) * 2.518, 0, 1)
@@ -91,6 +110,7 @@ export const Rest = {
   },
   restAction(key) {
     if (this.mode !== 'rest') return false
+    if (this.rest.island) return this.rest.action(key)
     const l = this.rest
     if (key === 'fullscreen') return false
     if (l.from !== undefined) return true
@@ -142,6 +162,11 @@ export const Rest = {
   leaveWindow() {
     const l = this.rest
     if (!l) return
+    if (l.island) {
+      l.release()
+      this.rest = null
+      return
+    }
     stowKit(l.player, false)
     this.world.windowSeat.morphTargetInfluences[0] = 0
     this.photoLens = l.oldLens

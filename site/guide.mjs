@@ -179,15 +179,26 @@ for (const en of [false, true]) {
    <small>${tr('浏览器本地运行　·　演示旁白使用创作者本人授权音色，由 AI 合成', 'Chinese game UI. English subtitles in the demo. AI narration uses the creator’s own authorized voice.')}</small>
   </div>
  </section>
- <details id="handover">
-  <summary>${icon('camera')}${tr('一张卡换个工种','Pass the card')}<span>${tr('037 号柜、旧手机和皮卡','Locker 037, phones and pickup')}</span></summary>
-  <p>${tr('<b>交卡</b>　摄影师选机位，按空格拍照。拖动滑块或按 E 退卡、贴签、装盒，扫码后还到 037 号柜。到 5 号楼做剪辑师，找回那张照片。按 F 存相册。<br><b>指一指</b>　按 G 请老高帮忙。点上方机身或按 1 至 7，老高会指向那台。再点一次看特写。<br><b>绕车</b>　按 V 换车头、车侧或车尾。点「走进去」，从眼前的地方出发。<br><b>听讲解</b>　手机墙和皮卡旁按 L 听老高的 AI 讲解。点「换录音」给这一件配音，点「试听」开始。刷新后清空。','<b>Hand over a shot</b>　Pick a view, press Space and remember the shot. Drag the slider or press E to eject, label and box the card. Scan it and return it to locker 037. In Building 5, find your own take as the editor. Press F to save it.<br><b>The phone shelf</b>　Press G for Gao. Tap a handset or press 1 to 7 to have him point it out. Tap it again for a close-up.<br><b>The pickup</b>　Press V to move around the truck. Choose 走进去 to start walking from that angle.<br><b>Audio guide</b>　Press L for Gao’s AI narration in Mandarin. Choose 换录音 to attach your own clip to the selected item. Press 试听 to listen. Reloading clears your recordings.')}</p>
+ <details id="dayNight">
+  <summary>${icon('sun')}${tr('用同一机位拍昼夜', 'Day and night from one spot')}<span>${tr('三栋楼和树下的座位', 'Three buildings and a seat under the tree')}</span></summary>
+  <p>${tr('在园区上空转动视角，按 K。拖动分界线看灯光变化。可以导出横图和竖图，或复制这个机位的链接。接收方用自己的浏览器重新拍摄。<br>到 5 号楼二楼点「树下坐坐」，拉出方凳。按 V 换镜头，用 F 留张照片，按 E 起身，按 G 去找然然。', 'In the aerial tour, rotate the view and press K. Drag the divider, save a landscape or portrait image, or copy a link that re-creates the view on another device.<br>On the second floor of Building 5 choose 树下坐坐 to pull up a stool. Use V to switch shots, F to take a photo, E to stand up and G to talk to Ran.')}</p>
   <div class="otherPaths">
-   <a href="../#relay"><i>037</i>${tr('摄影师交卡','Pass the card')}<b>↗</b></a>
-   <a href="../#spot-29"><i>29</i>${tr('旧手机陈列架','Phone shelf')}<b>↗</b></a>
-   <a href="../#spot-7"><i>07</i>${tr('车头','Front')}<b>↗</b></a>
-   <a href="../#pickup-side"><i>V</i>${tr('车侧','Side')}<b>↗</b></a>
-   <a href="../#pickup-rear"><i>V</i>${tr('车尾','Rear')}<b>↗</b></a>
+   <a href="../#day-night"><i>K</i>${tr('自选全景', 'Panorama')}<b>↗</b></a>
+   <a href="../#day-night-6"><i>06</i>${tr('主楼入口', 'Main doors')}<b>↗</b></a>
+   <a href="../#day-night-3"><i>03</i>${tr('空中看连廊', 'Skybridge')}<b>↗</b></a>
+   <a href="../#day-night-5"><i>05</i>${tr('玻璃山墙', 'Glass gable')}<b>↗</b></a>
+   <a href="../#spot-8"><i>08</i>${tr('树下坐坐', 'Take a seat')}<b>↗</b></a>
+  </div>
+ </details>
+ <details id="handover">
+  <summary>${icon('camera')}${tr('一张卡换个工种', 'Pass the card')}<span>${tr('037 号柜、旧手机和皮卡', 'Locker 037, phones and pickup')}</span></summary>
+  <p>${tr('<b>交卡</b>　摄影师选机位，按空格拍照。拖动滑块或按 E 退卡、贴签、装盒，扫码后还到 037 号柜。到 5 号楼做剪辑师，找回那张照片。按 F 存相册。<br><b>指一指</b>　按 G 请老高帮忙。点上方机身或按 1 至 7，老高会指向那台。再点一次看特写。<br><b>绕车</b>　按 V 换车头、车侧或车尾。点「走进去」，从眼前的地方出发。<br><b>听讲解</b>　手机墙和皮卡旁按 L 听老高的 AI 讲解。点「换录音」给这一件配音，点「试听」开始。刷新后清空。', '<b>Hand over a shot</b>　Pick a view, press Space and remember the shot. Drag the slider or press E to eject, label and box the card. Scan it and return it to locker 037. In Building 5, find your own take as the editor. Press F to save it.<br><b>The phone shelf</b>　Press G for Gao. Tap a handset or press 1 to 7 to have him point it out. Tap it again for a close-up.<br><b>The pickup</b>　Press V to move around the truck. Choose 走进去 to start walking from that angle.<br><b>Audio guide</b>　Press L for Gao’s AI narration in Mandarin. Choose 换录音 to attach your own clip to the selected item. Press 试听 to listen. Reloading clears your recordings.')}</p>
+  <div class="otherPaths">
+   <a href="../#relay"><i>037</i>${tr('摄影师交卡', 'Pass the card')}<b>↗</b></a>
+   <a href="../#spot-29"><i>29</i>${tr('旧手机陈列架', 'Phone shelf')}<b>↗</b></a>
+   <a href="../#spot-7"><i>07</i>${tr('车头', 'Front')}<b>↗</b></a>
+   <a href="../#pickup-side"><i>V</i>${tr('车侧', 'Side')}<b>↗</b></a>
+   <a href="../#pickup-rear"><i>V</i>${tr('车尾', 'Rear')}<b>↗</b></a>
   </div>
  </details>
  <details id="workmates">

@@ -390,9 +390,12 @@ export const Menus = {
           )
         : ''
     const toggles = switcher
-      ? '<div class="stopToggles">' +
+      ? '<div class="stopToggles' +
+        (card.island ? ' treeButtons' : '') +
+        '">' +
         switcher +
         (compare ? btn('glassOpen', '叠图对照', 'compareMode glassOpen') : '') +
+        (card.island ? btn('treeSit', '树下坐坐', 'rackNext', 'coffee', 'G') : '') +
         '</div>'
       : ''
     const hint = compare
@@ -635,6 +638,12 @@ export const Menus = {
         break
       case 'truckView':
         switchTruck(this, n, stops[6].view)
+        break
+      case 'treeSit':
+        if (this.mode === 'stops' && stops[this.stopNo]?.island) {
+          this.stepIn()
+          this.approachIsland()
+        }
         break
       case 'stopEnter':
         this.stepIn()

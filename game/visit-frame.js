@@ -77,7 +77,44 @@ export function locate(hash) {
 }
 export const address = (house, index = 0) =>
   '#visit-' + houses[house].id + '-' + houses[house].marks[index][0]
-export function skyFrame(w, h, yaw, pitch) {
+// Keep the progress and photo album untouched when someone opens a view.
+// The suffixes are the house numbers used by the existing tour.
+export function plateLink(hash) {
+  if (typeof hash !== 'string' || hash.length > 48) return
+  const group =
+    /^#day-night(?:-([356]))?(?:-([wv])(0|[1-9]\d?|100)(?:-a(0|[1-9]\d{0,4})-p([1-9]\d{3,4}))?)?$/.exec(
+      hash,
+    )
+  if (!group || group[0] !== hash) return
+  const id = Number(group[1] || 0)
+  const target = { proof: true, plate: id, house: id ? houses.findIndex((v) => v.id === id) : 0 }
+  if (group[2]) {
+    target.tall = group[2] === 'v'
+    target.reveal = Number(group[3])
+  }
+  if (group[4]) {
+    if (id || Number(group[4]) > 62832 || Number(group[5]) < 5200 || Number(group[5]) > 10800) return
+    target.yaw = Number(group[4]) / 10000
+    target.pitch = Number(group[5]) / 10000
+  }
+  return target
+}
+
+// No saved photo, identity, room progress or author origin goes into the link.
+// The recipient redraws the two plates on their own device.
+export function plateAddress(id, tall, reveal, yaw, pitch) {
+  if (![0, 3, 5, 6].includes(id) || !Number.isInteger(reveal) || reveal < 0 || reveal > 100) return ''
+  const label = '#day-night' + (id ? '-' + id : '')
+  let hash = label + (tall ? '-v' : '-w') + reveal
+  if (!id) {
+    if (!Number.isFinite(yaw) || !Number.isFinite(pitch)) return ''
+    const cycle = Math.PI * 2
+    const angle = ((yaw % cycle) + cycle) % cycle
+    hash += '-a' + Math.round(angle * 10000) + '-p' + Math.round(pitch * 10000)
+  }
+  return plateLink(hash) ? 'https://jsksjosk199-lang.github.io/mediastorm-campus/play/' + hash : ''
+}
+export function skyFrame(w, h, yaw, pitch, plate = false) {
   const [x0, y0, z0] = pivot
   const sy = Math.sin(yaw),
     cy = Math.cos(yaw),
@@ -102,9 +139,24 @@ export function skyFrame(w, h, yaw, pitch) {
   const title = wideShort ? 46 : narrow ? 83 : 82
   const foot = wideShort ? (w < 580 ? 88 : 80) : narrow ? 158 : 105
   const available = Math.max(h * 0.43, h - title - foot)
-  const scale = Math.min((w - 2 * marginX) / (hi - lo), available / (top - bt))
-  const cx = (w - (lo + hi) * scale) * 0.5
-  const originY = (h + title - foot + (top + bt) * scale) * 0.5
+  const fit = Math.min((w - 2 * marginX) / (hi - lo), available / (top - bt))
+  // The opening aerial sees the road in front of the canopy. A screen-fit
+  // alone cuts most of it off. Ease in the measured long shot on wide
+  // displays; keep the whole footprint tappable on a narrow phone.
+  const broad = plate ? 1 : Math.max(0, Math.min(1, (w / h - 1.02) / 0.59))
+  const sight = Math.max(0, Math.cos(yaw - firstOrbit) * 0.8 + 0.2) ** 5
+  const level = Math.max(0, 1 - Math.abs(pitch - firstPitch) * 3.1)
+  const blend = broad * broad * (3 - 2 * broad) * level * sight
+  const ideal = h * (plate ? 0.9596 : 1.013)
+  const scale = fit - Math.max(0, fit - ideal) * blend
+  const to = (v, k, lo, hi) => v + (Math.max(lo, Math.min(hi, k)) - v) * blend
+  const cx = to((w - (lo + hi) * scale) * 0.5, w * 0.5014, marginX - lo * scale, w - marginX - hi * scale)
+  const originY = to(
+    (h + title - foot + (top + bt) * scale) * 0.5,
+    h * (plate ? 0.3181 : 0.328),
+    (plate ? 0 : title) + top * scale,
+    h - foot + bt * scale,
+  )
   const screen = (p) => {
     const [s, t] = uv(p)
     return [cx + s * scale, originY - t * scale]
