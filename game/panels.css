@@ -1161,3 +1161,22 @@ input[type='range']::-moz-range-thumb {
     padding: 0 8px;
   }
 }
+
+/* Manual copying stays available when the browser blocks clipboard access.
+   Leave the three camera controls usable while the field is open. */
+.station .truckStops ~ .stopUrl {
+  top: calc(var(--pad) + 122px);
+  width: min(500px, 90vw);
+  font-size: 16px;
+}
+@media (min-width: 944px) {
+  .station .truckStops ~ .stopUrl {
+    top: calc(var(--pad) + 58px);
+  }
+}
+@media (max-height: 405px) and (orientation: landscape) {
+  .station .truckStops ~ .stopUrl {
+    top: calc(var(--pad) + 96px);
+    padding: 7px 11px;
+  }
+}

@@ -195,6 +195,15 @@ try {
     await act('stopLink')
     const link = page.locator('.stopUrl')
     await link.waitFor()
+    const clear = await page.locator('.truckStops').evaluate((bar) => {
+      const field = document.querySelector('.stopUrl').getBoundingClientRect()
+      return [...bar.children].every((el) => {
+        const b = el.getBoundingClientRect()
+        const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
+        return b.bottom <= field.top && field.right <= innerWidth && field.left >= 0 && el.contains(top)
+      })
+    })
+    assert.ok(clear, 'the manual URL field must not cover any view buttons')
     const side = await link.inputValue()
     assert.ok(side.endsWith('/#pickup-side') && !side.includes('demo') && !side.includes('localhost'))
     await act('truckView:2')
