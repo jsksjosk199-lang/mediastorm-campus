@@ -74,6 +74,8 @@ for (const [src, name] of [
     'drive',
     'river',
     'show',
+    'phone-3',
+    'point-3',
     'compare-1',
     'compare-2',
     'compare-3',

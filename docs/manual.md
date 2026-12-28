@@ -41,7 +41,7 @@
 | 想做的事 | 到达方式 | 到达以后 |
 | --- | --- | --- |
 | 从摄影换到剪辑 | [037 号柜](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay) | 选机位、拍照、交卡，再去剪辑室认照片 |
-| 请老高介绍架上的旧手机 | [主楼 29 号机位](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) | **G** 打开讲解，**1 至 7** 换手机，再按一次看特写 |
+| 请老高介绍架上的旧手机 | [主楼 29 号机位](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) | **G** 请老高指一指，**1 至 7** 选手机，重复同一数字看特写，**L** 听讲解 |
 | 在眼镜里拍到三支镜头 | [镜片微距](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#glint) 或 **F3** 后按 **G** | **A、D** 横移，**W** 居中，等 **3 / 3** 按 **空格** |
 | 抓到同事的第一眼 | [5 号楼剪辑室](https://jsksjosk199-lang.github.io/mediastorm-campus/#desk) 或 **F3** | 先按 **D**，他看过来时按 **空格** |
 | 给同事布光 | [布光台](https://jsksjosk199-lang.github.io/mediastorm-campus/#pass) 或 **F2** | 拖画面调整灯位，**E** 拍照 |
@@ -75,6 +75,8 @@
 ## 在器材区找一台旧手机
 
 [走到陈列架](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29)，按 **G** 或点「指一指」。按 **1 至 7** 或点上方机身，老高会转头指过去。**V** 依次换下一台。点「看特写」或再点同一台会收起手势，点「整排」返回全景。按 **H** 隐藏界面。想拍一张干净的照片，按 **F** 进入取景器。
+
+试着先喊第七台，又改第三台。点「指一指」后点 **7 → 3**，老高的手会转到[第三台](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#point-3)。再点 **3**，会看到[第三台机背](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#phone-3)。链条按钮复制当前选项。若浏览器拒绝直接写入剪贴板，选择条下方会出现手动复制框，换机位时它会一起更新。分享只带手机编号和视图，打开时不会自动播放讲解。
 
 机背、镜头位置和架子间距参考[参观视频 08:58](https://www.bilibili.com/video/BV18qHL6UEtJ/?t=538)。最下排被遮住的部分有推断。游戏里的光圈徽记和老高的讲解都是原创。
 

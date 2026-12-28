@@ -1,3 +1,5 @@
+import { syncStationAddress } from './station-address.js'
+
 // Camera marks were obtained by walking the full loop. The named poses
 // are exact aliases. Never put arbitrary positions or a visitor save in a URL.
 export const truckViews = [
@@ -18,13 +20,7 @@ export const truckViews = [
 export function readTruckView(hash) {
   return truckViews.findIndex((m) => m.url === hash)
 }
-// Keep copying available even if a sandbox prevents history updates.
-export function syncTruckAddress(hash) {
-  if (location.hash === hash) return
-  try {
-    history.replaceState(history.state, '', hash)
-  } catch {}
-}
+export { syncStationAddress as syncTruckAddress }
 export function mountTruck(g, el, view) {
   const nav = document.createElement('nav')
   nav.setAttribute('aria-label', '展车机位')
@@ -51,15 +47,7 @@ export function switchTruck(g, i, defaultView, nav = document.querySelector('.tr
   if (text) text.textContent = pose.tip
   Object.assign(g.focus, view, { y: (view.y || 0) + view.eye, view, pickup: i })
   Array.from(nav.children).forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)))
-  syncTruckAddress(pose.url)
-  // A manual fallback must never display the previous angle.
-  const copy = nav.parentElement.querySelector('.stopUrl')
-  if (copy) {
-    const link = new URL(copy.value)
-    link.hash = pose.url
-    copy.value = link.href
-    if (document.activeElement === copy) copy.select()
-  }
+  syncStationAddress(pose.url, nav.parentElement)
   g.exhibitGuide?.change()
   g.cameraPose(0, true)
   g.redraw = true

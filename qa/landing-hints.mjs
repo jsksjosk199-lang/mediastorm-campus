@@ -15,6 +15,9 @@ const names = [
   [sofa + '62498_-270', '站在吧台前', '向左转', '向左划'],
   [sofa + '0_1580', '整面墙', '向左转', '向左划'],
   [sofa + '62499_-270', '自己走一遍', 'WASD', '左侧移动'],
+  ['#spot-29', '换多快', '按 G', '指一指'],
+  ['#point-3', '第 3 台', '按 3', '再点 3'],
+  ['#phone-7', '第 7 台', '按 G', '指一指'],
 ]
 const mobile = !!process.env.MOBILE
 const { browser, page } = await start({ reducedMotion: 'reduce', hasTouch: mobile, isMobile: mobile }, [
@@ -140,7 +143,7 @@ try {
   }
   assert.ok(requests > 0)
   assert.deepEqual(errors, [])
-  console.log('Before download, 7 routes,', layouts.length, 'layouts, 3 returns, manifest holds', requests)
+  console.log('Before download, 10 routes,', layouts.length, 'layouts, 3 returns, manifest holds', requests)
 } finally {
   exiting = true
   release()

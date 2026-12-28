@@ -119,7 +119,7 @@ try {
     const transfer = await page.locator('#handover a').evaluateAll((links) => links.map((a) => a.href))
     assert.deepEqual(
       transfer,
-      ['#relay', '#spot-29', '#spot-7', '#pickup-side', '#pickup-rear'].map(
+      ['#relay', '#spot-29', '#point-3', '#phone-3', '#spot-7', '#pickup-side', '#pickup-rear'].map(
         (hash) => new URL(gameRoot + hash, base).href,
       ),
     )

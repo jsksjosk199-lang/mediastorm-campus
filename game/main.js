@@ -45,6 +45,7 @@ import { Menus } from './menus.js'
 import { Studio } from './studio.js'
 import { Pastimes } from './pastimes.js'
 import { readTruckView } from './vehicle-view.js'
+import { readPhoneAddress } from './phone-link.js'
 import { stops, comparison } from './stops.js'
 
 const waitDraw = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
@@ -651,7 +652,7 @@ export class Game extends Stage {
         return
       }
       if (key === 'close') {
-        if (m === 'tourIndex') return this.stop(this.stopNo, this.focus?.compare)
+        if (m === 'tourIndex') return this.stop(this.stopNo, this.focus?.compare, { phone: this.focus })
         if (m !== 'play') {
           return this.close()
         }
@@ -844,7 +845,12 @@ export async function boot() {
     // An optional share link opens a view card. Keep the saved position
     // untouched until the visitor explicitly chooses to walk into that view.
     const spot = location.hash.match(/^#spot-([1-9][0-9]?)$/)
-    if (spot && +spot[1] <= stops.length) {
+    const shelfSlot = stops.findIndex((card) => card.phones)
+    const initialPhone = readPhoneAddress(location.hash)
+    if (initialPhone && shelfSlot >= 0) {
+      game.stop(shelfSlot, false, { phone: initialPhone })
+      game.draw(0)
+    } else if (spot && +spot[1] <= stops.length) {
       game.stop(+spot[1] - 1)
       game.draw(0)
     } else {
@@ -892,6 +898,24 @@ export async function boot() {
     // Dropping a take link into an existing play tab may only change
     // the fragment. Never replace a running trip or an open editor.
     window.addEventListener('hashchange', () => {
+      const phone = readPhoneAddress(location.hash)
+      if (
+        phone &&
+        shelfSlot >= 0 &&
+        !game.glass &&
+        !game.wander &&
+        !game.trip &&
+        !game.flight &&
+        !game.busy &&
+        !game.path &&
+        !game.lost &&
+        (game.mode === 'stops' || game.mode === 'play') &&
+        !document.querySelector('dialog[open]')
+      ) {
+        game.stop(shelfSlot, false, { phone })
+        game.draw(0)
+        return
+      }
       if (game.mode !== 'play' || game.flight || game.trip || game.lost || game.busy) return
       const walk = readWalk(location.hash)
       if (walk) {

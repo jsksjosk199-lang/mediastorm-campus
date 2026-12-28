@@ -1,3 +1,6 @@
+import { phoneAddress } from './phone-link.js'
+import { syncStationAddress } from './station-address.js'
+
 // A photographic inspection of the first shelf. Poses are ordinary playable
 // camera marks, so F and the free camera can start at precisely the same spot.
 import { originalSet, wallX, wallZ } from './archive-wall.js'
@@ -166,7 +169,15 @@ export function browsePhone(game, card, n, el) {
   const toggle = n === 8
   const guide = toggle ? !camera.guide : camera.guide && n !== camera.handset && n !== 0
   const index = toggle ? camera.handset || 1 : !camera.guide && n === camera.handset ? 0 : n
-  if (!camera.select(index, game.p.settings.reduce, guide)) return
+  setPhoneView(game, card, index, guide, el, game.p.settings.reduce)
+}
+// Reopening a link restores a pose directly. It must not act like another tap.
+export function setPhoneView(game, card, index, guide, el, instant = true) {
+  const camera = game.focus
+  if (!card?.phones || game.mode !== 'stops' || !camera?.select) return
+  guide = !!guide && index !== 0
+  if (!camera.select(index, instant, guide)) return
+  syncStationAddress(phoneAddress(index, guide), el.querySelector('.station'))
   for (const [i, button] of [...el.querySelectorAll('.shelfStrip button')].entries())
     button.setAttribute('aria-pressed', String(i === 8 ? guide : i === index))
   el.querySelector('.station').classList.toggle('guidePoint', guide)

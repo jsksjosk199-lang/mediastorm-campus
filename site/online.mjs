@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { transform } from 'esbuild'
 import { houses, address, locate } from '../game/visit-frame.js'
+import { phoneAddress } from '../game/phone-link.js'
 import { truckViews } from '../game/vehicle-view.js'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(here)
@@ -147,6 +148,9 @@ export async function packageOnline() {
       __PICKUP_VIEWS__: JSON.stringify(photos),
       __PICKUP_MARKS__: JSON.stringify(marks),
       __LENS_MARKS__: JSON.stringify(lensOptions),
+      __PHONE_MARKS__: JSON.stringify(
+        Array.from({ length: 7 }, (_, n) => [phoneAddress(n + 1), phoneAddress(n + 1, true)]).flat(),
+      ),
       __LENS_VIEWS__: JSON.stringify(['lens-17', 'lens-35'].map(webp)),
     },
   })

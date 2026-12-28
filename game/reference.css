@@ -413,6 +413,26 @@
   background: #e1ecf4;
   color: #13212c;
 }
+/* With clipboard permission denied, the URL and all seven choices remain usable. */
+.station .shelfStrip ~ .stopUrl {
+  top: calc(var(--pad) + 115px);
+  width: min(510px, calc(100vw - 2 * var(--pad)));
+  max-width: calc(100vw - 2 * var(--pad));
+  font-size: 16px;
+  pointer-events: auto;
+  user-select: text;
+}
+@media (min-width: 1051px) {
+  .station .shelfStrip ~ .stopUrl {
+    top: calc(var(--pad) + 64px);
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .station .shelfStrip ~ .stopUrl {
+    top: calc(var(--pad) + 48px);
+    padding: 7px 10px;
+  }
+}
 @media (max-width: 1050px) {
   .station .shelfPoint kbd {
     display: none;

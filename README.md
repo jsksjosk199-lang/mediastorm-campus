@@ -57,7 +57,9 @@
 | [交一张卡，换个工种](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay) | [请老高指给你看](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) |
 | --- | --- |
 | [![实机画面，一张有场记签的 512 GB 存储卡装进透明盒，准备归还 037 号柜。](docs/pics/card-handoff.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay) | [![游戏里的器材管理员老高指向第一台手机背面的黑色下沿。](docs/pics/shelf-guide.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) |
-| 当摄影师选一个机位，按**空格**拍下。退卡、贴签、装盒，送回 037 号柜。到了 5 号楼你是剪辑师，能从三张素材里找出刚才那一张吗？ | 看第一排的七台手机。点「指一指」或按 **G**，选一台让老高讲。再点同一台看特写。按 **F** 接手相机，试着拍下弧面机背里的窗光。 |
+| 当摄影师选一个机位，按**空格**拍下。退卡、贴签、装盒，送回 037 号柜。到了 5 号楼你是剪辑师，能从三张素材里找出刚才那一张吗？ | 看第一排的七台手机。点「指一指」或按 **G**，选一台让老高指给你看，按 **L** 听讲解。再点同一台看特写。按 **F** 接手相机，试着拍下弧面机背里的窗光。 |
+
+**[老高，改指第三台](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#point-3)**　按 **3** 看[第三台的特写](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#phone-3)，再按一次回到[整排](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29)。复制机位以后，对方会看到同一台手机和同一种视图。你在浏览器里换过的录音不会跟着发出去。
 
 **换一段自己的讲解。** 在手机墙和皮卡旁点「听讲解」。点「换录音」选择本机文件，再点「试听」。换台手机、换个车位，就能听对应那一段。没有自己的录音时，老高会用同一个虚构的 AI 声音讲解。默认的 11 句随游戏提供，离线也能听。录音只在当前标签页使用，刷新后清空。
 
@@ -302,7 +304,7 @@ In the building overview, press **N** or tap the sun to preview daylight, sunset
 
 [Pass a card from camera to edit](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay). Pick one of three angles and press **Space**. Eject, label and case the card, then return it to locker 037. At the edit desk, press **1**, **2** or **3** to find your shot. **F** saves it to the in-game album.
 
-[Visit the phone shelf](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) and press **G**. Pick one of seven handsets for Gao to point out. Choose it again for a close-up. Or start at the [front](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-7), [side](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-side) or [rear](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-rear) of the silver pickup.
+[Visit the phone shelf](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-29) and press **G**. Pick one of seven handsets for Gao to point out. Choose it again for a close-up. Try the [third handset with Gao](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#point-3) or [its back in close-up](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#phone-3). Shared views contain no local audio. Or start at the [front](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-7), [side](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-side) or [rear](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#pickup-rear) of the silver pickup.
 
 [Start in the courtyard](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-1), click **走进去** and meet Ahe. Choose **一起走走**, then **继续逛**. Cross the red walkway together. Near the pickup, press **Y** for a portrait, **G** to place both people on a third, and **V** to wave or turn towards each other.
 

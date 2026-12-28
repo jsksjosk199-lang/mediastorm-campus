@@ -1,8 +1,10 @@
 import { gaoTake } from './guide-lines.js'
 import { ExhibitGuide } from './exhibit-guide.js'
-import { mountTruck, readTruckView, switchTruck, syncTruckAddress, truckViews } from './vehicle-view.js'
+import { mountTruck, readTruckView, switchTruck, truckViews } from './vehicle-view.js'
+import { copyStation, syncStationAddress } from './station-address.js'
+import { phoneAddress, readPhoneAddress } from './phone-link.js'
 import { playAtTable } from './table-match.js'
-import { inspector, shelfStrip, browsePhone } from './phone-view.js'
+import { inspector, shelfStrip, browsePhone, setPhoneView } from './phone-view.js'
 import { breakShot } from './opening-shot.js'
 import { clamp, dist } from './kit.js'
 import { roles, people, places, spots, reels, briefs } from './data.js'
@@ -370,7 +372,7 @@ export const Menus = {
     )
     if (selecting) el.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' })
   },
-  stop(i = 0, clean = false, { forScout = false } = {}) {
+  stop(i = 0, clean = false, { forScout = false, phone = null } = {}) {
     this.open('stops')
     this.stopNo = (i + stops.length) % stops.length
     const card = stops[this.stopNo],
@@ -434,8 +436,9 @@ export const Menus = {
     el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : card.rack ? ' withRack' : card.phones ? ' caseHead' : ''}">${kicker('focus', marker)}${toggles}${card.rack && !this.p.settings.reduce ? btn('rerack', '换一杆', 'rackNext', 'refresh', 'V') : ''}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
   ${card.phones ? shelfStrip() : ''}<footer><div><h2>${card.name}</h2><p>${hint}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
     if (this.stopNo === 6) mountTruck(this, el, s)
-    else if (readTruckView(location.hash) >= 0)
-      syncTruckAddress(compare ? '#compare-' + (order + 1) : '#spot-' + (this.stopNo + 1))
+    else if (card.phones) setPhoneView(this, card, phone?.handset ?? 0, phone?.guide ?? false, el)
+    else if (readTruckView(location.hash) >= 0 || readPhoneAddress(location.hash))
+      syncStationAddress(compare ? '#compare-' + (order + 1) : '#spot-' + (this.stopNo + 1))
     if (this.stopNo === 6 || card.phones) this.exhibitGuide = new ExhibitGuide(this, el, gaoTake)
     this.cameraPose(0, true)
   },
@@ -452,34 +455,20 @@ export const Menus = {
       location.protocol === 'https:'
         ? location.origin + location.pathname
         : 'https://jsksjosk199-lang.github.io/mediastorm-campus/'
-    const url =
-      root +
-      (this.focus?.pickup !== undefined
-        ? truckViews[this.focus.pickup].url
-        : this.focus?.compare
-          ? '#compare-' + (comparison.indexOf(this.stopNo) + 1)
-          : '#spot-' + (this.stopNo + 1))
-    const prev = station.querySelector('.stopUrl')
-    if (prev) {
-      prev.remove()
-      return
+    const current = () => {
+      const view = this.focus
+      if (view?.pickup !== undefined) return truckViews[view.pickup].url
+      if (view?.handset !== undefined) return phoneAddress(view.handset, view.guide)
+      if (view?.compare) return '#compare-' + (comparison.indexOf(this.stopNo) + 1)
+      return '#spot-' + (this.stopNo + 1)
     }
-    try {
-      await navigator.clipboard.writeText(url)
-      if (station.isConnected) this.hud.hint('已复制此机位的试玩链接', 'link')
-    } catch {
-      // Never include local paths, query strings or save data in a share URL.
-      if (!station.isConnected) return
-      const input = document.createElement('input')
-      input.className = 'stopUrl'
-      input.setAttribute('aria-label', '手动复制机位链接')
-      input.readOnly = true
-      input.value = url
-      station.appendChild(input)
-      input.focus()
-      input.select()
-      input.addEventListener('click', () => input.select())
-    }
+    await copyStation(
+      station,
+      () => root + current(),
+      (same) => {
+        this.hud.hint(same ? '已复制此机位的试玩链接' : '已复制刚才的机位。新机位请再点一次。', 'link')
+      },
+    )
   },
   fromMark() {
     if (this.mode !== 'stops') return
