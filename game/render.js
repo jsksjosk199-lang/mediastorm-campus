@@ -214,7 +214,7 @@ export class Stage {
     this.light.setLight(this.p.temp, this.p.power)
     this.world.headlights.visible = !!this.p.lightOn
     this.world.patternTable.rotation.x = this.p.tableFolded ? 1.563 : 0
-    this.barAmount = this.p.barOpen ? 0.065 : 1
+    W.shutters.reset(this.p.barOpen)
     this.rooms = roomSight(W)
     this.groups = this.scene.children.filter((o) => /^[356]号楼 · |^树林 · /.test(o.name))
     // Only the active character and nearby members need bone matrices.
@@ -629,8 +629,7 @@ export class Stage {
     this.stroll?.step(dt, axes.looking)
     this.population.simulate(this.t, dt, a, this.chatId, this.mode !== 'play' || !!this.trip)
     this.companionStep?.(dt)
-    this.barAmount = math(this.barAmount, this.p.barOpen ? 0.065 : 1, dt, 3.49)
-    this.world.shutters.scale.y = this.barAmount
+    this.world.shutters.advance(this.p.barOpen, dt)
     const desk = this.world.patternTable
     desk.rotation.x = math(desk.rotation.x, this.p.tableFolded ? 1.563 : 0, dt, 6.47)
     this.world.headlights.visible = !!this.p.lightOn

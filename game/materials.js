@@ -149,6 +149,10 @@ export const ventGlass = glazing(0xa9bec5, 0.317, 0.57)
 // above catches the brighter sky into the interior exposure.
 export const ventSash = glazing(0xadc1bd, 0.156, 0.469)
 export const southGlass = glazing(0x7ea6ab, 0.397, 0.79)
+// The lounge's ground-floor windows face a planted frontage. Keep the
+// visible tree line when shooting across the room in daylight, without
+// reducing the exterior tint of the rest of the building.
+export const loungeGlass = glazing(0x6e888f, 0.31, 0.68)
 // Expose for the room when looking through a window from inside. The film
 // catches more daylight when the view is adapted to a darker interior.
 // Material instances are shared, so this stays cheap on integrated GPUs.
@@ -158,6 +162,7 @@ const daylightFilms = [
   [ventGlass, 0.317, 0.274, 1.452],
   [ventSash, 0.156, 0.091, 0.548],
   [southGlass, 0.397, 0.048, 0.683],
+  [loungeGlass, 0.31, -0.205, 0.852],
 ]
 // Above the eaves the dark exterior coating becomes the dominant view.
 // Read the base film once so returning from the orbit always restores it.

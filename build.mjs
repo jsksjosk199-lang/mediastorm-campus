@@ -93,5 +93,9 @@ if (!dev) {
   fs.writeFileSync('docs/.nojekyll', '')
   const { packageOnline } = await import('./site/online.mjs')
   await packageOnline()
+  const { writeRoom } = await import('./site/panorama/build.mjs')
+  await writeRoom()
+  const { writeInterview } = await import('./site/interview/build.mjs')
+  await writeInterview()
 }
 console.log('Built', output, fs.statSync(output).size, 'bytes')

@@ -179,6 +179,16 @@ for (const en of [false, true]) {
    <small>${tr('浏览器本地运行　·　演示旁白使用创作者本人授权音色，由 AI 合成', 'Chinese game UI. English subtitles in the demo. AI narration uses the creator’s own authorized voice.')}</small>
   </div>
  </section>
+ <details id="lounge">
+  <summary>${icon('camera')}${tr('白沙发的右边', 'Beyond the white sofa')}<span>${tr('在 3 号楼转身选景', 'Look around Building 3')}</span></summary>
+  <p>${tr('站在白沙发前，点右转箭头，看看吧台能不能入镜。点「选景单」把两面存进一张图。想再往前挪两步，点「从这里走进去」。<br>拍访谈时，先选场景，再点「切一遍」。看阿禾抬手，切到林渡，视线能接上吗？横竖版各有三台相机。复制的机位和图里的二维码会打开公开网页。', 'Start by the sofa. Turn right to see the bar. Choose 选景单 to save a pair of views, or 从这里走进去 to walk in.<br>For the interview test, choose a set and tap 切一遍. Cut from the speaker to the listener. Do the eyelines match? Try both horizontal and vertical framing. Shared links and QR codes open public pages.')}</p>
+  <div class="otherPaths">
+   <a href="../turn/"><i>360°</i>${tr('看白沙发', 'Face the sofa')}<b>↗</b></a>
+   <a href="../turn/#look-0_1580"><i>90°</i>${tr('转向吧台', 'Face the bar')}<b>↗</b></a>
+   <a href="../interview/#sofa-wide-1"><i>A</i>${tr('沙发访谈', 'Sofa interview')}<b>↗</b></a>
+   <a href="../interview/#bar-wide-1"><i>B</i>${tr('吧台访谈', 'Bar interview')}<b>↗</b></a>
+  </div>
+ </details>
  <details id="finder">
   <summary>${icon('camera')}${tr('先试镜头', 'Try a lens')}<span>${tr('一处机位，两支镜头', 'Two lenses, one position')}</span></summary>
   <p>${tr('点「连桥取景」看 17 mm 和 35 mm 的区别。点 A、B 或按 1、2 切换。点「机高」或按 R 抬高相机，点画幅或按 X 换横幅、竖幅和 2:1。<br>点「存对照」会保存一张双镜头对照图。用「复制机位」分享当前的公开试玩链接。场景和机位参考公开视频估测。', 'Open the bridge view and tap A or B to switch between 17 and 35 mm. R changes camera height. X cycles landscape, portrait and 2:1.<br>Choose 存对照 to download a comparison sheet, or 复制机位 for an online link to both views. Camera and building dimensions are estimates in the game.')}</p>

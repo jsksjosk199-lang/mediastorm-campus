@@ -153,7 +153,7 @@ el('.compare').addEventListener('click', (e) => {
   setFocus(x >= 0.368 && x <= 0.64 ? 'face' : 'wall')
 })
 function route() {
-  if (['#focus', '#scout', '#first', '#how'].includes(location.hash)) {
+  if (['#focus', '#scout', '#first', '#how', '#lounge', '#finder'].includes(location.hash)) {
     const page = el(location.hash)
     page.open = true
     page.scrollIntoView({ block: 'start' })

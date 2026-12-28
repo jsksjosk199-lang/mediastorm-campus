@@ -8,6 +8,22 @@
 
 想看看楼有多大？在「空间漫游」里按 **K** 打开人物，按 **V** 切换第一人称、第三人称和高位跟随。也能留下这个机位再把人物关掉。点链接图标可以把朋友带到你站的地方。只有点「开始游戏」才会把这个位置写进游戏存档。
 
+**[白沙发的右边有什么？](https://jsksjosk199-lang.github.io/mediastorm-campus/turn/)**　站在 3 号楼的下沉客厅，点右转箭头就能看见吧台。点「选景单」，把两个方向存成一张图。对方扫其中一个码，就能朝同一面看。点「从这里走进去」可以往前挪两步，试试画里还剩几把椅子。全景取自游戏，建筑尺寸根据公开参观视频估算。
+
+[Look around the lounge](https://jsksjosk199-lang.github.io/mediastorm-campus/turn/). Turn to the right or [start at the bar](https://jsksjosk199-lang.github.io/mediastorm-campus/turn/#look-62498_-270). Choose 选景单 to save both angles with QR codes, or 从这里走进去 to walk into the 3D scene.
+
+**[两个人坐哪儿拍访谈？](https://jsksjosk199-lang.github.io/mediastorm-campus/interview/)**　先看双人，按 **2** 看阿禾抬手，再按 **3** 看林渡在听。把布景换成[吧台](https://jsksjosk199-lang.github.io/mediastorm-campus/interview/#bar-wide-1)，试试另一组座位。「复制机位」会保留当前布景、横竖版和镜头。点「导出机位单」可以把三幅画面和相机示意图存成一张 JPEG。
+
+[Preview an interview cut](https://jsksjosk199-lang.github.io/mediastorm-campus/interview/#sofa-wide-1). Choose the sofa or the bar. Use **1–3** to cut between the two-shot, the speaker and the listener. Choose 9:16 for a separate set of vertical frames. The figures and seating arrangement are fictional. These test views come from the game’s own models.
+
+<details>
+<summary>看同一机位的两张游戏截图 · Preview both directions</summary>
+
+[![上图是白沙发和放映墙，下图是原地向右转 90 度看到的吧台。每张图旁边有一个打开相应机位的二维码。](docs/pics/two-views.jpg)](https://jsksjosk199-lang.github.io/mediastorm-campus/turn/)
+
+[打开白沙发的角度](https://jsksjosk199-lang.github.io/mediastorm-campus/turn/#look-15708_1580) · [原地右转 90 度](https://jsksjosk199-lang.github.io/mediastorm-campus/turn/#look-0_1580) · [直接保存选景单](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-lounge.jpg)
+</details>
+
 **[站到连桥上试镜头](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-slide-f00_-20627_4500_-4841_62732_-4814--ca17_35h255)**　先按 **2**，看看屋顶的两排窗户还剩多少。再按 **1**，向下拖动视角，找到玻璃会议室和滑梯。手机直接点 **A** 和 **B**。从漫游里的任意位置点「试镜头」，就能在原地试两支镜头、三档机高和三种画幅。
 
 [![傍晚的主楼连桥。取景器里是右边的玻璃会议间，左侧滑梯映着窗外的光。点图回到这个机位。](docs/pics/finder.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-slide-f01_-20627_4500_-4841_62732_736--ca17_35h255)
@@ -177,7 +193,7 @@
 
 [![摄影机与镜头工作台](docs/pics/camera.webp)](https://jsksjosk199-lang.github.io/mediastorm-campus/#spot-36)
 
-[离线试玩包](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-kit.zip) 里有游戏、两份指南、双面导览图、实机视频和中英字幕。完整解压后打开「开机日-试玩指南.html」。游戏本身无声，演示片有旁白。看外部参观视频或访问讨论区时需要网络。
+[离线试玩包](https://github.com/jsksjosk199-lang/mediastorm-campus/releases/latest/download/open-film-campus-kit.zip) 里有游戏、两份指南、3 号楼选景单、访谈试镜页、双面导览图、实机视频和中英字幕。完整解压后打开「开机日-试玩指南.html」。在选景单点「从这里走进去」或在访谈页点「走进空场地」，会打开同一文件夹内的离线游戏。复制的链接、图片中的二维码、外部参观视频和讨论区需要网络。
 
 初次进入会在本机建立场景。需要支持 WebGL 2 的现代浏览器。下载单文件后可离线打开，游戏资源都在 HTML 内。相册和进度保存在浏览器本地，换设备、换网址或清除浏览数据前，请在「设置 → 我的存档」导出。在线版和离线版不自动同步。
 

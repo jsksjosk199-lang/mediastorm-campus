@@ -272,3 +272,111 @@
     display: none;
   }
 }
+#boot.previewLenses .pickupBoard img {
+  aspect-ratio: 2/1;
+}
+#boot.previewLenses .pickupBoard nav button {
+  font-variant-numeric: tabular-nums;
+  padding-inline: clamp(11px, 1.4vw, 25px);
+}
+#boot.previewLenses .sceneIntro small {
+  min-height: 3.38em;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  #boot.previewLenses .pickupBoard nav button {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+}
+
+.loadingMap figure {
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  background-position: center;
+  background-size: cover;
+  box-shadow: 0 17px 60px #040b1130;
+}
+.loadingMap figure button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  min-width: 54px;
+  padding: 0 13px;
+  border-radius: 40px;
+  font: 700 clamp(14px, 1.14vw, 18px) var(--font);
+  color: #173132;
+  background: #fff9ef;
+  box-shadow: 0 3px 12px #08151d4d;
+  white-space: nowrap;
+}
+.loadingMap figure button[aria-pressed='true'] {
+  color: white;
+  background: #19262e;
+  outline: 2px solid #ffc567;
+}
+.loadingMap figure button::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  margin-right: 6px;
+  background: #6c7476;
+  vertical-align: 0.12em;
+}
+.loadingMap figure button[aria-pressed='true']::before {
+  background: #ffbc56;
+}
+.loadingMap figure button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+#boot .loadingMap nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 360px;
+}
+#boot .loadingMap nav button {
+  padding-inline: 1px;
+  font-size: clamp(13px, 1.03vw, 16px);
+}
+#boot .loadingMap .sceneIntro small {
+  min-height: 0;
+}
+@media (orientation: landscape) and (max-width: 1040px) {
+  #boot .loadingMap nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #boot .loadingMap nav button {
+    min-height: 40px;
+  }
+  #boot .loadingMap .sceneIntro small {
+    display: none;
+  }
+}
+@media (max-width: 800px), (orientation: portrait) {
+  .loadingMap figure button {
+    font-size: 13px;
+    min-height: 40px;
+    padding-inline: 9px;
+    min-width: 48px;
+  }
+}
+@media (max-width: 395px) {
+  #boot .loadingMap nav {
+    gap: 3px;
+  }
+  #boot .loadingMap nav button {
+    font-size: 13px;
+  }
+}
+@media (max-height: 380px) and (orientation: landscape) {
+  #boot .loadingMap .pickupNext {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .loadingMap figure button {
+    min-height: 38px;
+    padding: 0 7px;
+  }
+}

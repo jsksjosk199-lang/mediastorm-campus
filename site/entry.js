@@ -14,7 +14,8 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const progress = manifest.map.map(() => 0)
 const saved = new Array(manifest.map.length)
 const broken = new Set()
-let running = false
+let running = false,
+  clearPreview
 const subtitle = boot.querySelector('.sceneIntro small')
 const hint = boot.querySelector('.bootGuide')
 const tools = document.createElement('div')
@@ -184,6 +185,7 @@ async function play() {
   document.getElementById('foyer').textContent = theme
   tools.remove()
   hint.hidden = false
+  clearPreview?.()
   boot.removeAttribute('data-phase')
   const bar = boot.querySelector('.loader')
   for (const name of ['role', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-label'])
@@ -225,81 +227,213 @@ async function begin() {
     solo()
   }
 }
-// Three camera positions from one playable lap. A hash changes the
-// starting composition only. The game handles walking and saves on entry.
-function viewPickup() {
-  const poses = __PICKUP_MARKS__
-  const opening = poses.findIndex((a) => a[0] === location.hash)
-  if (opening < 0) return
-  const films = __PICKUP_VIEWS__
+// Let the visitor pick a view before the full model has finished loading.
+// Only exact, previously rendered poses are eligible. Never approximate a
+// shared lens or orientation by the "nearest" still.
+function showPreview(initial, updateHint) {
+  const trucks = __PICKUP_MARKS__
+  const wide = __LENS_MARKS__
   const intro = boot.querySelector('.sceneIntro')
-  const tray = document.createElement('div')
-  tray.className = 'pickupBoard'
-  intro.before(tray)
-  const holder = document.createElement('figure')
-  const img = document.createElement('img')
-  img.alt = '银色展车'
-  img.width = 960
-  img.height = 540
-  img.draggable = false
-  const badge = document.createElement('figcaption')
-  badge.textContent = '实机预览'
-  holder.append(img, badge)
-  tray.append(holder, intro)
-  intro.querySelector('b').textContent = '开机日　／　5 号楼'
-  intro.querySelector('strong').textContent = '银色皮卡'
-  const labels = document.createElement('nav')
-  labels.setAttribute('aria-label', '切换展车机位')
-  const note = document.createElement('p')
-  note.className = 'pickupNext'
-  note.textContent = '载入后从选中的机位开始。'
-  subtitle.after(labels, note)
-  const buttons = poses.map((v, k) => {
-    const b = document.createElement('button')
-    b.type = 'button'
-    b.textContent = v[1]
-    b.addEventListener('click', () => select(k, true))
-    b.addEventListener('keydown', (e) => {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-      e.preventDefault()
-      const next = (k + (e.key === 'ArrowRight' ? 1 : 2)) % 3
-      buttons[next].focus()
-      select(next, true)
-    })
-    labels.appendChild(b)
-    return b
-  })
-  function select(index, update) {
-    const [hash, desc, tip] = poses[index]
-    if (boot.classList.contains('ready')) return
-    if (update && hash !== location.hash) {
-      const next = new URL(location.href)
-      next.hash = hash
-      history.replaceState(history.state, '', next)
-      route.hash = hash
-      fallback.href = route.href
-    }
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
-    img.alt = '5 号楼银色皮卡 · ' + desc + '实机预览'
-    img.src = 'data:image/webp;base64,' + films[index]
-    subtitle.textContent = tip
-    boot.dataset.pickup = String(index)
-  }
-  select(opening, false)
+  const category = intro.querySelector('b')
+  const headline = intro.querySelector('strong')
   const hints = hint.querySelectorAll('i')
-  hints[0].textContent = '点选机位　　E 走进去'
-  hints[1].textContent = '选好机位，再点「走进去」'
-  boot.style.backgroundImage = 'none'
-  boot.classList.add('pickupView')
-  // If another link in this document takes over, never keep a stale view.
-  window.addEventListener('hashchange', () => {
-    if (!boot.isConnected) return
-    const k = poses.findIndex((a) => a[0] === location.hash)
-    if (k < 0) return
-    route.hash = location.hash
+  const origin = [category, headline, subtitle, ...hints]
+  const background = boot.style.backgroundImage
+  const restore = () => {
+    origin.forEach((e, i) => (e.textContent = initial[i]))
+    boot.classList.remove('pickupView', 'previewLenses')
+    boot.style.backgroundImage = background
+    delete boot.dataset.pickup
+    delete boot.dataset.lens
+  }
+  let active
+  function target(value) {
+    route.hash = value
     fallback.href = route.href
-    select(k, false)
-  })
+  }
+  function show(hasLens) {
+    const poses = hasLens ? wide : trucks
+    const films = hasLens ? __LENS_VIEWS__ : __PICKUP_VIEWS__
+    const tray = document.createElement('div')
+    tray.className = 'pickupBoard'
+    const holder = document.createElement('figure')
+    const img = document.createElement('img')
+    img.width = hasLens ? 832 : 960
+    img.height = hasLens ? 416 : 540
+    img.draggable = false
+    const badge = document.createElement('figcaption')
+    badge.textContent = '实机预览'
+    holder.append(img, badge)
+    intro.before(tray)
+    tray.append(holder, intro)
+    category.textContent = hasLens ? '开机日　／　主楼连桥' : '开机日　／　5 号楼'
+    headline.textContent = hasLens ? '同一盏灯' : '银色皮卡'
+    const labels = document.createElement('nav')
+    labels.setAttribute('aria-label', hasLens ? '选择试拍镜头' : '切换展车机位')
+    const note = document.createElement('p')
+    note.className = 'pickupNext'
+    note.textContent = hasLens ? '先点 A 或 B。载入后接着用这支镜头。' : '载入后从选中的机位开始。'
+    subtitle.after(labels, note)
+    const buttons = poses.map((v, k) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = v[1]
+      b.addEventListener('click', () => select(k, true))
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+        e.preventDefault()
+        const size = poses.length
+        const next = (k + (e.key === 'ArrowRight' ? 1 : size - 1)) % size
+        buttons[next].focus()
+        select(next, true)
+      })
+      labels.appendChild(b)
+      return b
+    })
+    function select(index, update) {
+      const [hash, desc, tip] = poses[index]
+      if (!boot.isConnected || boot.classList.contains('ready') || !tray.isConnected) return
+      if (update && hash !== location.hash) {
+        const next = new URL(location.href)
+        next.hash = hash
+        history.replaceState(history.state, '', next)
+        target(hash)
+      }
+      buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)))
+      img.alt = (hasLens ? '连桥上的灯 · ' : '5 号楼银色皮卡 · ') + desc + '实机预览'
+      img.src = 'data:image/webp;base64,' + films[index]
+      subtitle.textContent = tip
+      boot.dataset[hasLens ? 'lens' : 'pickup'] = String(index)
+    }
+    hints[0].textContent = hasLens ? '左右键选镜头　进场按 C 保存照片' : '点选机位　　E 走进去'
+    hints[1].textContent = hasLens ? '载入后可以拖动画面，继续找角度' : '选好机位，再点「走进去」'
+    boot.style.backgroundImage = 'none'
+    boot.classList.add('pickupView')
+    if (hasLens) boot.classList.add('previewLenses')
+    const retire = () => {
+      labels.remove()
+      note.remove()
+      tray.before(intro)
+      tray.remove()
+      restore()
+    }
+    return { poses, select, retire }
+  }
+  // The same venue and room ids as the overhead tour. A visitor can select
+  // a roof and a room without waiting for textures or entering the game.
+  const mapData = __OVERVIEW__
+  function roomInHash(value) {
+    for (const [building, row] of mapData.entries()) {
+      const [, , places, , , id] = row
+      if (value === '#visit-' + id || (building === 0 && value === '#visit')) return [building, 0]
+      const mark = places.findIndex((a) => a[0] === value)
+      if (mark >= 0) return [building, mark]
+    }
+  }
+  function showMap() {
+    const tray = document.createElement('div')
+    tray.className = 'pickupBoard loadingMap'
+    const map = document.createElement('figure')
+    map.setAttribute('aria-label', '三栋楼的实机鸟瞰预览')
+    map.style.backgroundImage = background
+    intro.before(tray)
+    tray.append(map, intro)
+    const nav = document.createElement('nav')
+    nav.setAttribute('aria-label', '选择楼内地点')
+    const note = document.createElement('p')
+    note.className = 'pickupNext'
+    note.setAttribute('aria-live', 'polite')
+    subtitle.after(nav, note)
+    category.textContent = '开机日　／　影视飓风同人'
+    subtitle.textContent = '先在图上选楼，再选想去的房间。'
+    hints[0].textContent = '载入后按回车走进去'
+    hints[1].textContent = '载入后点「走进去」'
+    let selected = 0
+    function button(parent, x, k, run) {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.addEventListener('click', () => run(k))
+      b.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return
+        e.preventDefault()
+        const children = parent.children
+        const index =
+          (k + children.length + (['ArrowRight', 'ArrowDown'].includes(e.key) ? 1 : -1)) % children.length
+        children[index].focus()
+        run(index)
+      })
+      b.textContent = x
+      parent.append(b)
+      return b
+    }
+    const roofs = mapData.map(([title, name, marks, x, y], i) => {
+      const b = button(map, name, i, (k) => select(k, 0, true))
+      b.setAttribute('aria-label', '选择' + title)
+      b.style.left = x + '%'
+      b.style.top = y + '%'
+      return b
+    })
+    const rooms = mapData[0][2].map((a, i) => button(nav, a[1], i, (k) => select(selected, k, true)))
+    function select(house, which, update) {
+      if (!tray.isConnected || boot.classList.contains('ready')) return
+      const [title, , marks] = mapData[house]
+      const [value, room] = marks[which]
+      if (update && value !== location.hash) {
+        const next = new URL(location.href)
+        next.hash = value
+        history.replaceState(history.state, '', next)
+        target(value)
+      }
+      selected = house
+      headline.textContent = title
+      for (const [i, b] of roofs.entries()) b.setAttribute('aria-pressed', String(i === house))
+      for (const [i, b] of rooms.entries()) {
+        b.textContent = marks[i][1]
+        b.setAttribute('aria-pressed', String(i === which))
+      }
+      note.textContent = '载入后点「走进去」，从' + room + '开始。'
+      boot.dataset.room = value.slice(1)
+    }
+    boot.style.backgroundImage = 'none'
+    boot.classList.add('pickupView')
+    return {
+      poses: mapData,
+      select,
+      retire() {
+        nav.remove()
+        note.remove()
+        tray.before(intro)
+        tray.remove()
+        delete boot.dataset.room
+        restore()
+      },
+    }
+  }
+  function sync() {
+    if (!boot.isConnected || boot.classList.contains('ready')) return
+    target(location.hash)
+    const selectedRoom = roomInHash(location.hash)
+    const poses = selectedRoom ? mapData : [wide, trucks].find((p) => p.some((v) => v[0] === location.hash))
+    if (poses !== active?.poses) {
+      active?.retire()
+      active = selectedRoom ? showMap() : poses ? show(poses === wide) : null
+    }
+    if (!poses) updateHint()
+    if (selectedRoom) active.select(...selectedRoom, false)
+    else if (poses)
+      active.select(
+        poses.findIndex((v) => v[0] === location.hash),
+        false,
+      )
+  }
+  sync()
+  // The game attaches its own hash handler after the network phase.
+  const changes = () => {
+    if (boot.isConnected && boot.hasAttribute('data-phase')) sync()
+    else window.removeEventListener('hashchange', changes)
+  }
+  window.addEventListener('hashchange', changes)
+  return () => window.removeEventListener('hashchange', changes)
 }
 
 if (
@@ -316,91 +450,129 @@ if (
   bar.setAttribute('aria-valuemax', '100')
   bar.setAttribute('aria-valuenow', '0')
   bar.setAttribute('aria-label', '载入园区')
-  const take = location.hash.match(/^#four-[1-6][0-7]([AB])([0-9]{3})$/)
-  const invitation =
-    {
-      '#relay': [
-        '当摄影师拍一张，换剪辑师找回来。',
-        '左右换机位　空格拍摄　E 还卡',
-        '选好机位拍摄　向右拖动滑块',
-      ],
-      '#glint': [
-        '齐远的眼镜里，能拍到几支镜头？',
-        'A、D 平移　　W 居中　　等 3 / 3 按空格',
-        '左右划　　看到 3 / 3 时点快门',
-      ],
-      '#desk': ['在 5 号楼拍下剪辑师抬眼的瞬间。', '按 D 对准齐远　　空格拍照', '点齐远摇镜　　点快门拍照'],
-      '#spot-13': [
-        '进 5 号楼，在红框镜子里找找自己。',
-        '走进去　　数字键 1 至 6 换身份　　E 自拍',
-        '走进去　　点头像换身份　　点自拍',
-      ],
-      '#spot-24': ['来 3 号楼吃顿饭，看看谁坐你对面。', '走进去　　按 E 坐下吃饭', '走进去　　点坐下吃饭'],
-      '#spot-26': [
-        '在 3 号楼，和芝麻打一局乒乓球。',
-        '走进去　　E 接球挑战　　空格挥拍',
-        '走进去　　点接球挑战',
-      ],
-      '#spot-27': [
-        '白球撞上乒乓球，会发生什么？',
-        'V 换一杆　　走进去按 E 开局',
-        '换一杆　　或走进去打台球',
-      ],
-      '#spot-28': [
-        '3 号楼，约个同事沿长廊去健身。',
-        '走进去　　E 坐下　　G 去健身区',
-        '走进去　　靠窗坐一会儿　　去健身区',
-      ],
-      '#spot-29': [
-        '第一排七台旧手机，你用过哪台？',
-        '数字键 1 到 7 选手机　F 拍照',
-        '点一台看机背　再点一次退回整排',
-      ],
-      '#spot-32': [
-        '滑梯旁边开看片会，十二个同事等你入镜。',
-        '走进去　E 入场　F 拍全员合影',
-        '走进去　点看片会　选全员合影',
-      ],
-      '#spot-38': [
-        '5 号楼的试衣间，左起第三间是你的。',
-        '走进去　　E 试穿　　G 四人出场',
-        '走进去　　试穿工作服　　四人出场',
-      ],
-    }[location.hash] ||
-    (/^#relay-(0[1-9]|1[0-8])$/.test(location.hash) && [
-      '摄影师交来一张样片，换你剪了。',
-      '先看样片　 1、2、3 选片　 R 重看',
-      '先看样片　 进剪辑室从三张里选',
-    ]) ||
-    (/^#space-[a-z0-9]+-f.*--[wvc][ab][0-9]{2}_[0-9]{2}(?:h90|h255)?$/.test(location.hash) && [
-      '站在同一处，看看两支镜头差多少。',
-      '1、2 换镜头　R 调机高　X 切画幅',
-      '点 A、B 换镜头　拖动画面转向',
-    ]) ||
-    (/^#space(?:-|$)/.test(location.hash) && [
-      '自己走一遍影视飓风的楼。',
-      'WASD 移动　V 切视角　K 显示人物',
-      '左侧移动　拖动转向　点下方切视角',
-    ]) ||
-    (/^#visit(?:-|$)/.test(location.hash) && [
-      '一起逛影视飓风的三栋楼。',
-      '拖动画面选楼　　回车进门',
-      '点楼名和房间　　点走进去',
-    ]) ||
-    (take && Number(take[2]) <= 297
-      ? [
-          '5 号楼试衣间 · ' + (take[1] === 'B' ? '侧面' : '正面') + '机位',
-          'R 重播　　V 切换机位　　F 留张照',
-          '点继续　　拖动进度条查看每一帧',
-        ]
-      : null)
-  if (invitation) {
+  const standard = [
+    ...boot.querySelectorAll('.sceneIntro b, .sceneIntro strong, .sceneIntro small, .bootGuide i'),
+  ].map((n) => n.textContent)
+  const updateHint = () => {
     const [a, b] = hint.querySelectorAll('i')
-    subtitle.textContent = invitation[0]
-    a.textContent = invitation[1]
-    b.textContent = invitation[2]
+    const targets = [subtitle, a, b]
+    const text = invite() || standard.slice(2)
+    targets.forEach((el, i) => {
+      if (el.textContent !== text[i]) el.textContent = text[i]
+    })
   }
-  viewPickup()
+  function invite() {
+    const take = location.hash.match(/^#four-[1-6][0-7]([AB])([0-9]{3})$/)
+    return (
+      {
+        '#scout': [
+          '六个机位，从滑梯拍到电竞房。',
+          '选一张照片　空格拍摄　点下一处',
+          '点照片取景　拍完点下一处',
+        ],
+        '#spot-8': ['5 号楼二楼，树下见。', '按 G 坐下　按 V 换镜头', '点「树下坐坐」看方凳滑出来'],
+        '#spot-39': ['二楼到一楼，走滑梯。', '按 E 走进去　再按 E 坐滑梯', '点走进去　再点坐快速滑梯'],
+        '#space-lounge-f00_-18578_-390_39065_15708_1580': [
+          '3 号楼白沙发右边，藏着什么？',
+          '向右转　V 切视角　K 显示人物',
+          '向右划一下　看看沙发另一边',
+        ],
+        '#space-lounge-f00_-18578_-390_39065_0_1580': [
+          '吧台占了整面墙。沙发在哪边？',
+          '向左转　V 切视角　K 显示人物',
+          '向左划一下　找白沙发',
+        ],
+        '#space-lounge-f00_-18578_-390_39065_62498_-270': [
+          '站在吧台前，找一找白沙发。',
+          '向左转　V 切视角　K 显示人物',
+          '向左划一下　找白沙发',
+        ],
+        '#relay': [
+          '当摄影师拍一张，换剪辑师找回来。',
+          '左右换机位　空格拍摄　E 还卡',
+          '选好机位拍摄　向右拖动滑块',
+        ],
+        '#glint': [
+          '齐远的眼镜里，能拍到几支镜头？',
+          'A、D 平移　　W 居中　　等 3 / 3 按空格',
+          '左右划　　看到 3 / 3 时点快门',
+        ],
+        '#desk': [
+          '在 5 号楼拍下剪辑师抬眼的瞬间。',
+          '按 D 对准齐远　　空格拍照',
+          '点齐远摇镜　　点快门拍照',
+        ],
+        '#spot-13': [
+          '进 5 号楼，在红框镜子里找找自己。',
+          '走进去　　数字键 1 至 6 换身份　　E 自拍',
+          '走进去　　点头像换身份　　点自拍',
+        ],
+        '#spot-24': [
+          '来 3 号楼吃顿饭，看看谁坐你对面。',
+          '走进去　　按 E 坐下吃饭',
+          '走进去　　点坐下吃饭',
+        ],
+        '#spot-26': [
+          '在 3 号楼，和芝麻打一局乒乓球。',
+          '走进去　　E 接球挑战　　空格挥拍',
+          '走进去　　点接球挑战',
+        ],
+        '#spot-27': [
+          '白球撞上乒乓球，会发生什么？',
+          'V 换一杆　　走进去按 E 开局',
+          '换一杆　　或走进去打台球',
+        ],
+        '#spot-28': [
+          '3 号楼，约个同事沿长廊去健身。',
+          '走进去　　E 坐下　　G 去健身区',
+          '走进去　　靠窗坐一会儿　　去健身区',
+        ],
+        '#spot-29': [
+          '第一排七台旧手机，你用过哪台？',
+          '数字键 1 到 7 选手机　F 拍照',
+          '点一台看机背　再点一次退回整排',
+        ],
+        '#spot-32': [
+          '滑梯旁边开看片会，十二个同事等你入镜。',
+          '走进去　E 入场　F 拍全员合影',
+          '走进去　点看片会　选全员合影',
+        ],
+        '#spot-38': [
+          '5 号楼的试衣间，左起第三间是你的。',
+          '走进去　　E 试穿　　G 四人出场',
+          '走进去　　试穿工作服　　四人出场',
+        ],
+      }[location.hash] ||
+      (/^#relay-(0[1-9]|1[0-8])$/.test(location.hash) && [
+        '摄影师交来一张样片，换你剪了。',
+        '先看样片　 1、2、3 选片　 R 重看',
+        '先看样片　 进剪辑室从三张里选',
+      ]) ||
+      (/^#space-[a-z0-9]+-f.*--[wvc][ab][0-9]{2}_[0-9]{2}(?:h90|h255)?$/.test(location.hash) && [
+        '站在同一处，看看两支镜头差多少。',
+        '1、2 换镜头　R 调机高　X 切画幅',
+        '点 A、B 换镜头　拖动画面转向',
+      ]) ||
+      (/^#space(?:-|$)/.test(location.hash) && [
+        '自己走一遍影视飓风的楼。',
+        'WASD 移动　V 切视角　K 显示人物',
+        '左侧移动　拖动转向　点下方切视角',
+      ]) ||
+      (/^#visit(?:-|$)/.test(location.hash) && [
+        '一起逛影视飓风的三栋楼。',
+        '拖动画面选楼　　回车进门',
+        '点楼名和房间　　点走进去',
+      ]) ||
+      (take && Number(take[2]) <= 297
+        ? [
+            '5 号楼试衣间 · ' + (take[1] === 'B' ? '侧面' : '正面') + '机位',
+            'R 重播　　V 切换机位　　F 留张照',
+            '点继续　　拖动进度条查看每一帧',
+          ]
+        : null)
+    )
+  }
+  clearPreview = showPreview(standard, updateHint)
   retry.onclick = begin
   begin()
 }

@@ -93,6 +93,15 @@ try {
         .evaluate((a) => a.href),
       new URL(gameRoot + '#desk', base).href,
     )
+    const lounge = await page.locator('#lounge a').evaluateAll((links) => links.map((a) => a.href))
+    const turn = pack ? './开机日-选景单.html' : '../turn/'
+    const shoot = pack ? './开机日-访谈试镜.html' : '../interview/'
+    assert.deepEqual(
+      lounge,
+      [turn, turn + '#look-0_1580', shoot + '#sofa-wide-1', shoot + '#bar-wide-1'].map(
+        (href) => new URL(href, base).href,
+      ),
+    )
     const finder = await page.locator('#finder a').evaluateAll((items) => items.map((a) => a.href))
     assert.deepEqual(
       finder,
@@ -163,6 +172,12 @@ try {
       assert.ok(bounds.nav >= 0, JSON.stringify(bounds))
       assert.equal(bounds.cols, width <= 705 ? 2 : width <= 1080 ? 3 : 4)
       if (height >= 540) assert.ok(bounds.cta < height, JSON.stringify(bounds))
+      await page.evaluate(() => (location.hash = '#lounge'))
+      await page.waitForFunction(() => document.querySelector('#lounge').open)
+      assert.ok(await page.locator('#lounge a').first().isVisible())
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0)
+      if ([390, 1366].includes(width)) await shot('lounge-' + width)
+      await page.locator('#lounge summary').click()
       await page.locator('header a[href="#how"]').click()
       await page.locator('#finder summary').click()
       assert.ok(await page.locator('#finder').evaluate((n) => n.open))

@@ -237,17 +237,17 @@ export function cordials(b) {
   }
   const y = 1.1753
   for (let i = 0; i < 6; i++) {
-    const x = -22.856 + i * 0.137
+    const x = -22.531 + i * 0.137
     spirit(
       x,
       y,
-      33.211 + 0.019 * Math.cos(i * 3),
+      32.905 + 0.019 * Math.cos(i * 3),
       i,
       [0.362, 0.349, 0.354, 0.359, 0.333, 0.34][i],
       rand() * 0.475 - 0.426,
       22,
     )
-    if (i % 2 === 0) spirit(x + 0.068, y, 33.026, (i + 5) % 8, 0.324 + rand() * 0.047, -0.641, 14)
+    if (i % 2 === 0) spirit(x + 0.068, y, 32.72, (i + 5) % 8, 0.324 + rand() * 0.047, -0.641, 14)
   }
   const ice = [
     [0.002, 0.001],
@@ -264,8 +264,8 @@ export function cordials(b) {
   ]
   for (let j = 0; j < 3; j++)
     for (let i = 0; i < 6; i++) {
-      const x = -22.025 + i * 0.095,
-        z = 33.23 - j * 0.112
+      const x = -21.719 + i * 0.095,
+        z = 32.924 - j * 0.112
       glass.turn(x, y, z, ice, 0xdeece8, 12)
       bright.turn(
         x,
@@ -299,8 +299,8 @@ export function cordials(b) {
   ]
   for (let j = 0; j < 3; j++)
     for (let i = 0; i < 7; i++) {
-      const x = -20.944 + i * 0.126,
-        z = 33.207 - j * 0.133
+      const x = -20.579 + i * 0.126,
+        z = 32.901 - j * 0.133
       glass.turn(x, y, z, goblet, 0xdbe4e3, 16)
       bright.turn(
         x,
@@ -317,8 +317,8 @@ export function cordials(b) {
       b.shade(x, z, 0.148, 0.137, y + 0.0013)
     }
   for (let i = 0; i < 3; i++) {
-    const x = -21.443 + i * 0.141,
-      z = 33.086
+    const x = -21.081 + i * 0.141,
+      z = 32.78
     bright.turn(
       x,
       y,
@@ -343,8 +343,8 @@ export function cordials(b) {
   }
   // Tap jars and ash stands.
   for (let j = 0; j < 2; j++) {
-    const x = -19.834 + j * 0.44,
-      z = 33.089,
+    const x = -19.543 + j * 0.44,
+      z = 32.783,
       h = y + 0.164
     for (let i = 0; i < 4; i++) {
       const a = TAU * (i + 0.5) * 0.25,

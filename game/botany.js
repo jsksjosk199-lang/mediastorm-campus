@@ -7,6 +7,7 @@ import { airShader } from './atmosphere.js'
 import { occlusion } from './dayprint.js'
 import herbs from './art/nursery.json'
 import { treeTops } from './tree-tops.js'
+import { windowGain } from './window-meter.js'
 
 const values = (s, Int) => {
   const raw = atob(s),
@@ -145,6 +146,7 @@ const fragment =
   airShader +
   occlusion +
   `
+uniform float windowGain;
 uniform sampler2D foliage;
 uniform sampler2D tarMap;
 varying vec3 vWorld;
@@ -192,6 +194,15 @@ void main(){
  #endif
  float depth=length(ray);
  c+=lampPower*vTint*vec3(.051,.038,.021)*max(0.,1.-height)*(.39+.49*max(0.,n.y));
+ // Only foliage beyond the window, never the pots inside the room.
+ // Give the bark less lift so that branches stay readable against the sky.
+ float throughGlass = windowGain * smoothstep(45.78,46.29,vWorld.z);
+ #ifdef WOOD
+   c *= 1. + .29 * throughGlass;
+ #else
+   float translucence = .65 + .55 * up;
+   c *= 1. + vec3(.93,1.01,.81) * throughGlass * translucence;
+ #endif
  c=airTo(c,ray);
  gl_FragColor=vec4(c,alpha);
  #include <tonemapping_fragment>
@@ -200,7 +211,7 @@ void main(){
 `
 
 export function arboretum(parent, U, assets, trees) {
-  const uniforms = { ...U, viewer: { value: V() }, onTripod: { value: false } }
+  const uniforms = { ...U, windowGain: { value: 0 }, viewer: { value: V() }, onTripod: { value: false } }
   const material = (map, tag) =>
     new T.ShaderMaterial({
       uniforms: { ...uniforms, foliage: { value: map } },
@@ -291,6 +302,7 @@ export function arboretum(parent, U, assets, trees) {
     crowns.shade.visible = g.camera.position.y > 13
     uniforms.onTripod.value = !!g.focus?.tripod
     const c = uniforms.viewer.value.copy(g.camera.position)
+    uniforms.windowGain.value = windowGain(c, g.state.day)
     for (const pool of pools) {
       let count = 0
       const { limbs, fronds } = pool

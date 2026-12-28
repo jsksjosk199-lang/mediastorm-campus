@@ -1,9 +1,10 @@
 // The public walk has an optional contact card. No fetch, tracking, form
 // submission or account is needed. Other hosts and offline copies omit it.
 const leads = [
-  ['带客户参观', '想让客户在来访前看一遍我们的展厅，重点看一台设备。'],
+  ['展厅演示', '想让客户在来访前看一遍我们的展厅，重点看一台设备。'],
   ['访客找路', '想把从公司大门到接待室的路线做成手机能打开的导览。'],
   ['招聘介绍', '想让候选人面试前，先走一遍团队的工作区。'],
+  ['影棚选景', '我们有间影棚，想让拍访谈的客人在手机上挑背景，把选好的机位发回来。'],
 ]
 export function showOwnerLink() {
   return (
@@ -16,7 +17,7 @@ export function contactSheet(tour) {
   const el = document.createElement('section')
   const g = tour.g
   const launcher = tour.by('walkContact')
-  let active = 0,
+  let active = -1,
     turn = 0
   el.className = 'wsContact'
   el.hidden = true
@@ -25,9 +26,9 @@ export function contactSheet(tour) {
   el.setAttribute('aria-modal', 'true')
   el.innerHTML = `
     <div class="wsBrief">
-      <header><b>你的公司，也能这样逛。</b>
+      <header><b>想把哪儿做成这样？</b>
       <button type="button" data-act="walkCancel" aria-label="关闭合作说明">×</button></header>
-      <small>选个用途，带上你想展示的场地，去 X 找我聊聊。</small>
+      <small>选个用途。去 X 留言时，把例句换成你的场地和需求。</small>
       <div class="wsCases" role="group" aria-label="导览用途">${leads.map(([label], i) => `<button type="button" data-act="walkUse:${i}">${label}</button>`).join('')}</div>
       <p tabindex="0"></p>
       <div class="wsNext">
@@ -106,7 +107,7 @@ export function contactSheet(tour) {
     tour.hideLink()
     tour.dialogOnly(el)
     el.hidden = false
-    select(active)
+    select(active < 0 ? (tour.room?.id === 'lounge' ? 3 : 0) : active)
     cancel.focus({ preventScroll: true })
   }
   return { open, close, command, el }

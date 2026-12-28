@@ -9,6 +9,9 @@ import { readTruckView } from '../game/vehicle-view.js'
 
 const preview = process.argv.includes('--preview')
 const mobile = !!process.env.MOBILE
+const bridge = process.argv.includes('--bridge')
+const startFrame = '#space-slide-f00_-20627_4500_-4841_62732_-4814--ca17_35h255'
+const lamp = [startFrame, startFrame.replace('--ca', '--cb')]
 const root = 'docs/play/'
 const shell = fs.readFileSync(root + 'index.html')
 const source = fs.readFileSync('docs/index.html', 'utf8')
@@ -16,8 +19,9 @@ const theme = source.match(/<style>([\s\S]*?)<\/style>/)[1]
 const parts = fs.readdirSync(root).filter((s) => /^[a-f0-9]{64}\.bin$/.test(s))
 assert.ok(shell.byteLength < 308000)
 assert.ok(!shell.includes(Buffer.from(theme)))
-const hashes = ['#spot-7', '#pickup-side', '#pickup-rear']
-for (let i = 0; i < 3; i++) assert.equal(readTruckView(hashes[i]), i)
+const truck = ['#spot-7', '#pickup-side', '#pickup-rear']
+const hashes = bridge ? lamp : truck
+for (let i = 0; i < 3; i++) assert.equal(readTruckView(truck[i]), i)
 for (const s of ['#pickup', ' #spot-7', '#pickup-rear/', '?x=#spot-7', '#pickup-undefined'])
   assert.equal(readTruckView(s), -1)
 let releasing = false
@@ -57,7 +61,7 @@ const { browser, page } = await start(
     : { viewport: { width: 1440, height: 900 } },
 )
 fs.mkdirSync('visuals', { recursive: true })
-const prefix = 'visuals/' + (process.env.PREFIX || 'load') + '-pickup-'
+const prefix = 'visuals/' + (process.env.PREFIX || 'load') + (bridge ? '-lamp-' : '-pickup-')
 const issues = []
 page.on('pageerror', (e) => issues.push(e.message))
 page.on('console', (event) => {
@@ -81,7 +85,8 @@ try {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
   })
-  const entry = origin + '/campus/play/?demo#spot-7'
+  const startSlot = bridge && mobile ? 1 : 0
+  const entry = origin + '/campus/play/?demo' + hashes[startSlot]
   await page.goto(entry, { waitUntil: 'domcontentloaded' })
   const choice = page.locator('.pickupBoard button')
   await choice.nth(0).waitFor()
@@ -95,6 +100,36 @@ try {
   ])
   assert.equal(sent, 0)
   assert.ok(held.length > 0)
+  if (bridge) {
+    assert.equal(await choice.count(), 2)
+    assert.equal(await choice.nth(startSlot).getAttribute('aria-pressed'), 'true')
+    const historySize = await page.evaluate(() => history.length)
+    await choice.nth(0).focus()
+    await page.keyboard.press('ArrowRight')
+    assert.equal(new URL(page.url()).hash, hashes[1])
+    await page.keyboard.press('ArrowRight')
+    assert.equal(new URL(page.url()).hash, hashes[0])
+    assert.equal(await page.evaluate(() => history.length), historySize)
+    // A new hash during download may replace the entire kind of preview.
+    const enter = (hash) =>
+      page.evaluate((s) => {
+        location.hash = s
+      }, hash)
+    await enter('#pickup-rear')
+    await page.locator('#boot[data-pickup="2"]').waitFor()
+    assert.equal(await choice.count(), 3)
+    await enter(hashes[0].replace('17_35', '17_50'))
+    await page.locator('.pickupBoard').waitFor({ state: 'detached' })
+    assert.ok(!(await page.locator('#boot strong').textContent()).includes('银色皮卡'))
+    assert.ok(
+      (await page.locator('.netRepair a').getAttribute('href')).endsWith(
+        hashes[0].replace('17_35', '17_50'),
+      ),
+    )
+    await enter(hashes[0])
+    await page.locator('#boot[data-lens="0"]').waitFor()
+    assert.equal(await choice.count(), 2)
+  }
   const sizes = preview
     ? [
         [1440, 900],
@@ -115,7 +150,7 @@ try {
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height })
     let i = sizes.indexOf(sizes.find((s) => s[0] === width))
-    let j = preview ? i % 3 : 2
+    let j = preview ? i % hashes.length : bridge ? (mobile ? 0 : 1) : 2
     if (mobile) await choice.nth(j).tap({ timeout: 6500 })
     else await choice.nth(j).click({ timeout: 6500 })
     const rect = await page.evaluate(async () => {
@@ -135,6 +170,8 @@ try {
         return [r.left, r.top, r.right, r.bottom].map(Math.round)
       }
       return {
+        widthRatio: img.naturalWidth / img.naturalHeight,
+        visibleRatio: img.getBoundingClientRect().width / img.getBoundingClientRect().height,
         alt: img.alt,
         width: img.naturalWidth,
         rects: items.map((s) => get(document.querySelector(s))),
@@ -147,7 +184,20 @@ try {
     console.log('view', width, height, rect.current)
     metrics.push([width, height, rect])
     await snap(width + 'x' + height)
-    assert.ok(rect.alt.includes(rect.current) && rect.width === 960)
+    assert.ok(
+      rect.alt.replace(/\s/g, '').includes(rect.current.replace(/\s/g, '')) &&
+        rect.width === (bridge ? 832 : 960),
+    )
+    assert.ok(Math.abs(rect.widthRatio - rect.visibleRatio) < 0.002)
+    if (bridge) {
+      const image = await page.locator('.pickupBoard img').getAttribute('src')
+      const lens = j == 0 ? 17 : 35
+      assert.equal(
+        image,
+        'data:image/webp;base64,' +
+          fs.readFileSync('site/preview/lens-' + lens + '.webp').toString('base64'),
+      )
+    }
     assert.equal(rect.phase, 'network')
     assert.equal(page.url(), entry.split('#')[0] + hashes[j])
     assert.equal(rect.repair, origin + '/campus/?demo' + hashes[j])
@@ -170,85 +220,129 @@ try {
     for (const x of held) x.flush()
     await page.waitForSelector('body[data-ok="1"]', { state: 'attached' })
     await page.locator('#boot').waitFor({ state: 'hidden' })
-    const values = await page.evaluate(() => [
-      document.querySelector('#foyer').textContent,
-      typeof window.debugGame,
-      document.querySelector('.station h2').textContent,
-      document.querySelector('.truckStops [aria-pressed=true]').textContent,
-    ])
-    assert.equal(values[0] === theme, true, 'shell restored full stylesheet')
-    assert.deepEqual(values.slice(1), ['undefined', '皮卡与圆镜', '车尾'])
-    assert.equal(new URL(page.url()).hash, hashes[2])
-    const historySize = await page.evaluate(() => history.length)
-    console.log('live', Date.now() - began, 'ms', sent)
-    await snap('arrived')
-    const act = async (a) => {
-      const b = page.locator('[data-act="' + a + '"]:visible').first()
-      await b.waitFor()
-      if (mobile) await b.tap()
-      else await b.click()
-    }
-    assert.equal(await page.locator('.station .truckStops button').count(), 3)
-    await act('truckView:1')
-    assert.equal(new URL(page.url()).hash, hashes[1])
-    await snap('flank')
-    await act('stopLink')
-    const link = page.locator('.stopUrl')
-    await link.waitFor()
-    const clear = await page.locator('.truckStops').evaluate((bar) => {
-      const field = document.querySelector('.stopUrl').getBoundingClientRect()
-      return [...bar.children].every((el) => {
-        const b = el.getBoundingClientRect()
-        const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
-        return b.bottom <= field.top && field.right <= innerWidth && field.left >= 0 && el.contains(top)
-      })
-    })
-    assert.ok(clear, 'the manual URL field must not cover any view buttons')
-    const side = await link.inputValue()
-    assert.ok(side.endsWith('/#pickup-side') && !side.includes('demo') && !side.includes('localhost'))
-    await act('truckView:2')
-    assert.equal(new URL(page.url()).hash, hashes[2])
-    assert.equal(new URL(await link.inputValue()).hash, hashes[2])
-    await act('stopLink')
-    await act('truckView:0')
-    assert.equal(new URL(page.url()).hash, hashes[0])
-    if (!mobile) {
-      await page.keyboard.press('v')
-      await page.waitForFunction(() => location.hash === '#pickup-side')
+    if (bridge) {
+      const chosen = mobile ? 0 : 1
+      const act = async (name) => {
+        const b = page.locator('[data-act="' + name + '"]:visible').first()
+        if (mobile) await b.tap()
+        else await b.click()
+      }
+      assert.equal(await page.evaluate(() => typeof window.debugGame), 'undefined')
+      assert.ok((await page.locator('#foyer').textContent()) === theme, 'restored full stylesheet')
+      await snap('arrived')
+      assert.equal(new URL(page.url()).hash, hashes[chosen], 'selection lost at handoff')
+      for (let k of [chosen, 1 - chosen, chosen]) {
+        const slot = k ? 'b' : 'a'
+        if (k !== chosen || new URL(page.url()).hash !== hashes[k]) await act('finderSlot:' + slot)
+        assert.equal(new URL(page.url()).hash, hashes[k])
+        assert.equal(
+          await page.locator('[data-act="finderSlot:' + slot + '"]:visible').getAttribute('aria-pressed'),
+          'true',
+        )
+        assert.ok((await page.locator('.finderReadout strong').textContent()).includes(String(k ? 35 : 17)))
+        await act('finderShare')
+        const field = page.locator('input[aria-label="机位链接"]:visible')
+        await field.waitFor()
+        assert.equal(
+          await field.inputValue(),
+          'https://jsksjosk199-lang.github.io/mediastorm-campus/play/' + hashes[k],
+        )
+        await act('walkDismiss')
+      }
+      const promise = page.waitForEvent('download')
+      await act('finderPhoto')
+      const file = await promise
+      const bytes = fs.readFileSync(await file.path())
+      assert.equal(bytes.readUInt16BE(0), 0xffd8)
+      assert.ok(bytes.length > 35000)
+      fs.writeFileSync(prefix + 'export.jpg', bytes)
+      console.log(
+        'Lens preview, select during transfer, switch after loading, share and photo passed',
+        Date.now() - began,
+        'ms',
+        sent,
+      )
+    } else {
+      const values = await page.evaluate(() => [
+        document.querySelector('#foyer').textContent,
+        typeof window.debugGame,
+        document.querySelector('.station h2').textContent,
+        document.querySelector('.truckStops [aria-pressed=true]').textContent,
+      ])
+      assert.equal(values[0] === theme, true, 'shell restored full stylesheet')
+      assert.deepEqual(values.slice(1), ['undefined', '皮卡与圆镜', '车尾'])
+      assert.equal(new URL(page.url()).hash, hashes[2])
+      const historySize = await page.evaluate(() => history.length)
+      console.log('live', Date.now() - began, 'ms', sent)
+      await snap('arrived')
+      const act = async (a) => {
+        const b = page.locator('[data-act="' + a + '"]:visible').first()
+        await b.waitFor()
+        if (mobile) await b.tap()
+        else await b.click()
+      }
+      assert.equal(await page.locator('.station .truckStops button').count(), 3)
+      await act('truckView:1')
       assert.equal(new URL(page.url()).hash, hashes[1])
+      await snap('flank')
+      await act('stopLink')
+      const link = page.locator('.stopUrl')
+      await link.waitFor()
+      const clear = await page.locator('.truckStops').evaluate((bar) => {
+        const field = document.querySelector('.stopUrl').getBoundingClientRect()
+        return [...bar.children].every((el) => {
+          const b = el.getBoundingClientRect()
+          const top = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
+          return b.bottom <= field.top && field.right <= innerWidth && field.left >= 0 && el.contains(top)
+        })
+      })
+      assert.ok(clear, 'the manual URL field must not cover any view buttons')
+      const side = await link.inputValue()
+      assert.ok(side.endsWith('/#pickup-side') && !side.includes('demo') && !side.includes('localhost'))
+      await act('truckView:2')
+      assert.equal(new URL(page.url()).hash, hashes[2])
+      assert.equal(new URL(await link.inputValue()).hash, hashes[2])
+      await act('stopLink')
+      await act('truckView:0')
+      assert.equal(new URL(page.url()).hash, hashes[0])
+      if (!mobile) {
+        await page.keyboard.press('v')
+        await page.waitForFunction(() => location.hash === '#pickup-side')
+        assert.equal(new URL(page.url()).hash, hashes[1])
+      }
+      await act('truckView:2')
+      await act('stopLink')
+      await link.waitFor()
+      assert.equal(await page.evaluate(() => history.length), historySize)
+      assert.equal((await link.inputValue()).replace('#pickup-rear', '#pickup-side'), side)
+      await act('stopLink')
+      const saved = () =>
+        page.evaluate(() => JSON.parse(localStorage.getItem('open-film-campus-v2') || '{}')?.last)
+      const empty = await saved()
+      // Entering photo mode must be the first operation that changes the save.
+      if (empty) assert.ok(Math.hypot(empty.x - 9.74917, empty.z - 21.173244) > 1)
+      await act('atMark')
+      const shutter = page.locator('#shutter:visible')
+      await shutter.waitFor()
+      await snap('finder')
+      await act('shutter')
+      await page.locator('#previewSnap img:visible').waitFor()
+      await snap('picture')
+      const rear = await saved()
+      assert.ok(rear && Math.hypot(rear.x - 9.74917, rear.z - 21.173244) < 0.005)
+      await page.goto(entry.split('#')[0] + '#pickup-side')
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page.locator('#boot').waitFor({ state: 'hidden' })
+      assert.equal(await page.locator('.truckStops [aria-pressed=true]').textContent(), '车侧')
+      const before = await saved()
+      assert.ok(before && Math.hypot(before.x - rear.x, before.z - rear.z) < 0.005)
+      await act('stopEnter')
+      await page.locator('#hud:visible').waitFor()
+      const walking = await saved()
+      assert.ok(walking && Math.hypot(walking.x - 11.677055, walking.z - 14.164189) < 0.005)
+      await snap('walk')
+      console.log('Angle link, photo, saved position and exact walk-in OK')
     }
-    await act('truckView:2')
-    await act('stopLink')
-    await link.waitFor()
-    assert.equal(await page.evaluate(() => history.length), historySize)
-    assert.equal((await link.inputValue()).replace('#pickup-rear', '#pickup-side'), side)
-    await act('stopLink')
-    const saved = () =>
-      page.evaluate(() => JSON.parse(localStorage.getItem('open-film-campus-v2') || '{}')?.last)
-    const empty = await saved()
-    // Entering photo mode must be the first operation that changes the save.
-    if (empty) assert.ok(Math.hypot(empty.x - 9.74917, empty.z - 21.173244) > 1)
-    await act('atMark')
-    const shutter = page.locator('#shutter:visible')
-    await shutter.waitFor()
-    await snap('finder')
-    await act('shutter')
-    await page.locator('#previewSnap img:visible').waitFor()
-    await snap('picture')
-    const rear = await saved()
-    assert.ok(rear && Math.hypot(rear.x - 9.74917, rear.z - 21.173244) < 0.005)
-    await page.goto(entry.split('#')[0] + '#pickup-side')
-    await page.reload({ waitUntil: 'domcontentloaded' })
-    await page.locator('#boot').waitFor({ state: 'hidden' })
-    assert.equal(await page.locator('.truckStops [aria-pressed=true]').textContent(), '车侧')
-    const before = await saved()
-    assert.ok(before && Math.hypot(before.x - rear.x, before.z - rear.z) < 0.005)
-    await act('stopEnter')
-    await page.locator('#hud:visible').waitFor()
-    const walking = await saved()
-    assert.ok(walking && Math.hypot(walking.x - 11.677055, walking.z - 14.164189) < 0.005)
-    await snap('walk')
-    console.log('Angle link, photo, saved position and exact walk-in OK')
   }
   console.log(
     'first paint and interactive preview ms',

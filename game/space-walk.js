@@ -1,5 +1,6 @@
 import { $ } from './hud.js'
 import { Finder } from './finder.js'
+import { deferPose } from './finder-spec.js'
 import { showOwnerLink, contactSheet } from './walk-contact.js'
 import { icon } from './icons.js'
 import { places } from './data.js'
@@ -90,6 +91,19 @@ export class SpaceWalk {
     this.g = g
     this.cast = false
     this.copySerial = 0
+    this.poseSync = deferPose(
+      () => location.hash,
+      () => {
+        if (g.wander === this && !this.finder) this.reflectLink()
+      },
+    )
+    this.finishMotion = () => {
+      if (g.wander !== this || this.finder) return
+      this.trackMotion()
+      this.poseSync.flush()
+    }
+    for (const event of ['pointerup', 'pointercancel', 'keyup', 'blur'])
+      window.addEventListener(event, this.finishMotion)
     this.bare = false
     const roof = g.rooftops
     if (roof) {
@@ -181,6 +195,7 @@ export class SpaceWalk {
     return this.root.querySelector('[data-act="' + key + '"]')
   }
   receive(shot) {
+    this.poseSync.cancel()
     const g = this.g
     this.hideLink()
     this.contact?.close(false)
@@ -222,8 +237,23 @@ export class SpaceWalk {
     // A valid finder constructs and reflects the complete pose in one pass.
     if (!(openingFinder && exact)) this.refresh()
   }
+  // Keep a hand-copied address in step with the copy button. A request
+  // pending when a different link arrives cannot replace its fragment.
+  rememberMotion() {
+    const a = this.g.state
+    this.previousPose = { x: a.x, y: a.y, z: a.z, yaw: a.yaw, pitch: a.pitch }
+  }
+  trackMotion() {
+    const v = this.previousPose,
+      a = this.g.state
+    if (!v || this.finder || this.ownFragment !== location.hash) return
+    if (v.x === a.x && v.y === a.y && v.z === a.z && v.yaw === a.yaw && v.pitch === a.pitch) return
+    this.rememberMotion()
+    this.poseSync.moved()
+  }
   frame() {
-    this.finder?.moved()
+    if (this.finder) this.finder.moved()
+    else this.trackMotion()
     const a = this.g.state
     const area = zone(a)
     const place = arrivalLabel(a, area, zones[area])
@@ -268,7 +298,10 @@ export class SpaceWalk {
   }
   reflectLink() {
     const hash = this.mark()
+    this.poseSync.cancel()
+    this.rememberMotion()
     if (hash) changeAddress(hash)
+    this.ownFragment = location.hash
   }
   // Only the open dialog should receive focus, including when a new
   // control is added beside the top bar or the lens finder is mounted.
@@ -290,9 +323,10 @@ export class SpaceWalk {
       serial === this.copySerial &&
       !this.bare &&
       room === this.room &&
-      finder === this.finder
+      finder === this.finder &&
+      this.mark() === hash
     const url = 'https://jsksjosk199-lang.github.io/mediastorm-campus/play/' + hash
-    changeAddress(hash)
+    this.reflectLink()
     try {
       await navigator.clipboard.writeText(url)
       if (current()) {
@@ -362,6 +396,9 @@ export class SpaceWalk {
     this.copySerial++
     this.contact?.close(false)
     this.finder?.release()
+    this.poseSync.cancel()
+    for (const event of ['pointerup', 'pointercancel', 'keyup', 'blur'])
+      window.removeEventListener(event, this.finishMotion)
     this.root.remove()
     document.body.classList.remove('walkingSet', 'walkBare')
     if (this.wasQuiet) document.body.classList.add('quiet')

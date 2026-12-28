@@ -16,7 +16,7 @@ await new Session({ prefix: 'salon', device: dims(1040, 585) }).execute(async (t
         drink: g.p.coffee,
         boost: g.boost,
         open: g.p.barOpen,
-        shutter: g.world.shutters.scale.y,
+        shutter: g.world.shutters.fraction,
         mode: g.mode,
       }
     })

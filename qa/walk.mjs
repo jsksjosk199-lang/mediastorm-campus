@@ -145,6 +145,8 @@ await t.execute(async (t) => {
   assert.ok(!(await snap()).quiet)
   await hit('walkRoom:main')
   const start = (await snap()).pose
+  const startLink = new URL(p.url()).hash
+  const historyLength = await t.eval(() => history.length)
   if (mobile) {
     const pad = await p.locator('#joy').boundingBox()
     assert.ok(pad && pad.y > 0)
@@ -169,7 +171,11 @@ await t.execute(async (t) => {
     await p.mouse.up()
   }
   await t.tick()
+  await p.waitForFunction(() => game.wander.mark() === location.hash, undefined, { timeout: 3000 })
   const moved = await snap()
+  assert.notEqual(moved.hash, startLink)
+  assert.equal(historyLength, await t.eval(() => history.length))
+  assert.equal(moved.hash, await t.eval(() => game.wander.mark()))
   assert.ok(
     Math.hypot(start[0] - moved.pose[0], start[2] - moved.pose[2]) > 0.12,
     JSON.stringify(moved.pose),
@@ -273,6 +279,14 @@ await t.execute(async (t) => {
   assert.equal(await aLink.getAttribute('target'), '_blank')
   assert.equal(await aLink.getAttribute('referrerpolicy'), 'no-referrer')
   assert.equal(await p.locator('.wsContact :is(input,form,textarea)').count(), 0)
+  assert.equal(await p.locator('.wsCases button').count(), 4)
+  await hit('walkUse:3')
+  assert.deepEqual((await snap()).broken, [])
+  await hit('walkCopyBrief')
+  const scout = await t.eval(() => window.walked)
+  assert.ok(scout.includes('影棚') && scout.includes('机位'))
+  assert.equal(scout, await p.locator('.wsContact p').innerText())
+  assert.equal(await p.context().pages().length, 1)
   await hit('walkUse:1')
   assert.equal(await p.locator('[data-act="walkUse:1"]:focus').count(), 1)
   assert.deepEqual((await snap()).broken, [])

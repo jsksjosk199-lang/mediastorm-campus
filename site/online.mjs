@@ -8,6 +8,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { transform } from 'esbuild'
+import { houses, address, locate } from '../game/visit-frame.js'
 import { truckViews } from '../game/vehicle-view.js'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.dirname(here)
@@ -105,6 +106,27 @@ export async function packageOnline() {
   const code = fs.readFileSync(path.join(here, 'entry.js'), 'utf8')
   const webp = (name) => fs.readFileSync(path.join(here, 'preview', name + '.webp')).toString('base64')
   const photos = ['front', 'side', 'rear'].map(webp)
+  const focus = '#space-slide-f00_-20627_4500_-4841_62732_-4814--ca17_35h255'
+  const lensOptions = [
+    [focus, 'A　17 mm', '看左下角那道阳光。换成 B，还在吗？'],
+    [focus.replace('--ca', '--cb'), 'B　35 mm', '光没动。换了支镜头，它就出画了。'],
+  ]
+  // Positions on the exported 1024x576 opening view, not geolocation data.
+  const spots = [
+    [35.7, 40],
+    [51.6, 73.2],
+    [62.5, 22.4],
+  ]
+  const overview = houses.map((building, i) => {
+    const cells = building.marks.map(([, room], k) => {
+      const url = address(i, k)
+      assert.deepEqual(locate(url), { house: i, index: k })
+      return [url, room]
+    })
+    assert.equal(cells.length, 4)
+    return [building.name, building.label, cells, ...spots[i], building.id]
+  })
+  assert.equal(overview.length, 3)
   const hints = [
     '红色小圆镜在右侧。沿这一边走，可以绕到车尾。',
     '侧窗里透出前厅。走近看看车门和轮胎。',
@@ -121,8 +143,11 @@ export async function packageOnline() {
     format: 'iife',
     define: {
       __PARTS__: JSON.stringify(manifest),
+      __OVERVIEW__: JSON.stringify(overview),
       __PICKUP_VIEWS__: JSON.stringify(photos),
       __PICKUP_MARKS__: JSON.stringify(marks),
+      __LENS_MARKS__: JSON.stringify(lensOptions),
+      __LENS_VIEWS__: JSON.stringify(['lens-17', 'lens-35'].map(webp)),
     },
   })
   const style = (

@@ -1,0 +1,136 @@
+{
+  "cast": "he/lin",
+  "wide": [
+    {
+      "room": "sofa",
+      "index": 0,
+      "name": "sofa-both",
+      "lens": 35,
+      "dist": 3.91,
+      "height": 0.228,
+      "yshift": 0.203,
+      "look": 0.308
+    },
+    {
+      "room": "sofa",
+      "index": 1,
+      "name": "sofa-left",
+      "lens": 75,
+      "dist": 2.56,
+      "height": 0.119,
+      "swing": 1.25,
+      "yshift": 0.15,
+      "look": 0.308
+    },
+    {
+      "room": "sofa",
+      "index": 2,
+      "name": "sofa-right",
+      "lens": 84,
+      "dist": 2.583,
+      "height": 0.119,
+      "swing": 1.12,
+      "yshift": 0.15,
+      "look": 0.308,
+      "ise": 0.117
+    },
+    {
+      "room": "bar",
+      "index": 0,
+      "name": "bar-both",
+      "lens": 32,
+      "dist": 4.2,
+      "height": 0.314,
+      "yshift": 0.148,
+      "look": 0.308
+    },
+    {
+      "room": "bar",
+      "index": 1,
+      "name": "bar-left",
+      "lens": 75,
+      "dist": 2.402,
+      "height": 0.267,
+      "swing": 0.844,
+      "yshift": 0.15,
+      "look": 0.308
+    },
+    {
+      "room": "bar",
+      "index": 2,
+      "name": "bar-right",
+      "lens": 75,
+      "dist": 2.402,
+      "height": 0.267,
+      "swing": 0.844,
+      "yshift": 0.15,
+      "look": 0.308
+    }
+  ],
+  "vertical": [
+    {
+      "room": "sofa",
+      "index": 0,
+      "name": "sofa-both",
+      "lens": 30,
+      "dist": 4.38,
+      "height": 0.07,
+      "yshift": 0.152,
+      "look": 0.308
+    },
+    {
+      "room": "sofa",
+      "index": 1,
+      "name": "sofa-left",
+      "lens": 78,
+      "dist": 2.14,
+      "height": 0.129,
+      "swing": 1.101,
+      "yshift": 0.163,
+      "look": 0.308
+    },
+    {
+      "room": "sofa",
+      "index": 2,
+      "name": "sofa-right",
+      "lens": 78,
+      "dist": 2.14,
+      "height": 0.143,
+      "swing": 0.868,
+      "yshift": 0.163,
+      "look": 0.308
+    },
+    {
+      "room": "bar",
+      "index": 0,
+      "name": "bar-both",
+      "lens": 30,
+      "dist": 4.38,
+      "height": 0.446,
+      "yshift": 0.138,
+      "look": 0.308
+    },
+    {
+      "room": "bar",
+      "index": 1,
+      "name": "bar-left",
+      "lens": 83,
+      "dist": 2.14,
+      "height": 0.255,
+      "swing": 0.831,
+      "yshift": 0.163,
+      "look": 0.308
+    },
+    {
+      "room": "bar",
+      "index": 2,
+      "name": "bar-right",
+      "lens": 83,
+      "dist": 2.14,
+      "height": 0.255,
+      "swing": 0.831,
+      "yshift": 0.163,
+      "look": 0.308
+    }
+  ]
+}

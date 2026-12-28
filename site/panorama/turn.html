@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'; object-src 'none'">
+<title>白沙发的右边 · 开机日</title>
+<meta name="description" content="站在影视飓风 3 号楼的下沉客厅里，转头看放映墙和吧台，再从同一个位置走进去。非官方同人游戏的实机全景。">
+<style>
+:root{font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;--cream:#fff9eb;--orange:#ffb35e;--dark:#102225;--g:clamp(15px,3.3vw,56px);--safe:calc(max(env(safe-area-inset-bottom),10px) + clamp(6px,1.8vh,22px));color:var(--cream);background:#16272a}
+*{box-sizing:border-box}
+html,body,#room{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden}
+button,a,input{font:inherit;color:inherit}
+button,a{border:0;cursor:pointer;text-decoration:none;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;white-space:nowrap}
+button{padding:0}
+svg{display:block;flex-shrink:0;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffbd77;outline-offset:3px}
+button:disabled{cursor:default;opacity:.5}
+#room{position:fixed;inset:0;isolation:isolate;user-select:none;background:#26393c}
+#stage,#scrim{position:absolute;inset:0}
+#stage{z-index:-2;cursor:grab;touch-action:none;outline:none}
+#stage:focus-visible{box-shadow:inset 0 0 0 4px #ffd596}
+#stage.drag{cursor:grabbing}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#scrim{z-index:-1;pointer-events:none;background:linear-gradient(180deg,#0b171bbb,transparent clamp(115px,21%,166px),transparent 54%,#0b151a28 64%,#07151cda 98%)}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;position:absolute;left:var(--g);right:var(--g);top:calc(max(env(safe-area-inset-top),10px) + clamp(4px,1.5vh,18px));pointer-events:none}
+.identity{display:flex;gap:14px;align-items:center;filter:drop-shadow(0 1px 5px #080f1470)}
+.identity .eye{width:41px;height:41px;color:var(--orange)}
+.identity strong{display:block;font-size:clamp(18px,1.91vw,30px);letter-spacing:.035em;line-height:1.25}
+.identity span{display:block;margin-top:5px;color:#fff8ed;font-weight:550;font-size:12px;letter-spacing:.13em}
+.action{display:flex;gap:9px;pointer-events:auto;align-items:center}
+.pill{background:#112225ca;border-radius:90px;min-width:46px;min-height:46px;box-shadow:inset 0 0 0 1px #fff2;color:var(--cream);backdrop-filter:blur(14px)}
+#copy{padding:0 17px;font-size:14px;font-weight:600}
+#full{width:46px}
+.info{position:absolute;left:var(--g);bottom:calc(var(--safe) + 28px);pointer-events:none;text-shadow:0 1px 10px #15252679}
+.eyebrow{color:#fee3b4;display:flex;align-items:center;letter-spacing:.1em;gap:8px;font-size:13px;font-weight:650}
+.eyebrow:before{content:"";display:block;height:3px;width:23px;background:var(--orange)}
+.info b{display:block;font-size:clamp(30px,4vw,72px);letter-spacing:.028em;margin-top:2px;line-height:1.39;max-width:28vw}
+.dock{display:flex;align-items:stretch;flex-direction:column;gap:9px;position:absolute;right:var(--g);bottom:calc(var(--safe) + 22px);width:min(510px,61vw);pointer-events:none}
+.dock>*{pointer-events:auto}
+#angles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));white-space:nowrap;gap:2px;background:#0d1f22d9;backdrop-filter:blur(20px);box-shadow:inset 0 0 0 1px #fff2,0 6px 30px #10161716;padding:6px;border-radius:19px}
+#angles button{letter-spacing:.04em;font-weight:620;font-size:15px;border-radius:14px;position:relative;gap:5px}
+#angles button[aria-pressed=true]{color:var(--dark);background:#fffaeb}
+#angles button:active,#go:active{transform:scale(.985)}
+#angles button span{font:600 12px Consolas,monospace;opacity:.74}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#go{padding:0 22px;gap:18px;color:#172022;background:var(--orange);border-radius:16px;min-height:52px;font-size:17px;font-weight:760;box-shadow:0 3px 15px #08191c24}
+#go[aria-disabled=true]{display:none}
+.hint{line-height:1.5;font-size:13px;color:#fff7e8;display:flex;gap:10px;align-items:center;font-weight:570}
+.hint i{font-style:normal;color:#e4e7e3;font-size:12px}
+.hint svg{width:26px;height:26px}
+#legend{position:absolute;inset:auto var(--g) calc(var(--safe) - 4px);text-align:right;font-size:11px;letter-spacing:.015em;color:#e5e7e6;pointer-events:none}
+#east{position:absolute;right:var(--g);top:46%;transform:translateY(-50%);background:#10202584;backdrop-filter:blur(9px);border:1px solid #fff3;border-radius:28px;min-width:48px;width:48px;height:48px}
+#east svg{width:26px;height:26px}
+#toast{position:absolute;left:50%;top:calc(max(env(safe-area-inset-top),0px) + 98px);transform:translateX(-50%);max-width:90%;width:max-content;background:#0e2424ed;color:white;border-radius:30px;padding:11px 18px;pointer-events:none;box-shadow:0 5px 16px #0001;font-size:14px}
+#toast:empty{display:none}
+[hidden]{display:none!important}
+#manual{border-radius:23px;border:1px solid #ffffff32;background:#172a2e;color:var(--cream);max-width:calc(100vw - 24px);width:386px;padding:22px;box-shadow:0 23px 77px #0118}
+#manual::backdrop{background:#0714179d;backdrop-filter:blur(9px)}
+#manual b{font-size:19px;display:block}
+#manual p{color:#e4eeec;font-size:14px;line-height:1.65;margin:10px 0}
+#link{border:0;padding:13px 11px;width:100%;color:var(--dark);font-size:16px;background:#fffaee;border-radius:9px;user-select:text}
+#back{background:var(--orange);color:var(--dark);font-weight:700;border-radius:12px;padding:0 25px;margin-top:19px;width:100%}
+#room.clean .action>:not(#full),#room.clean :is(.info,#angles,#legend,.identity,.dock,#east,#scrim){display:none}
+#room.clean header{justify-content:flex-end}
+#room.clean #full{opacity:.6}
+#room.clean #full:is(:focus-visible,:hover){opacity:1}
+#room.clean #full span:first-child,#room:not(.clean) #full span:nth-child(2){display:none}
+.noscript{position:absolute;left:12%;right:12%;top:38%;text-align:center;color:white;background:#081620b8;padding:18px}
+@media(hover:hover){.pill:hover,#east:hover{background:#071618ed}#go:hover{background:#ffc984}#angles button[aria-pressed=false]:hover{background:#ffffff1a}}
+@media(max-width:816px)and (min-height:480px),(max-aspect-ratio:5/6){
+ :root{--g:clamp(14px,4vw,26px)}
+ .dock{width:auto;left:var(--g);bottom:calc(var(--safe) + 22px);gap:11px}
+ .info{bottom:calc(var(--safe) + 159px)}
+ .info b{max-width:none;font-size:clamp(29px,7.8vw,45px)}
+ .eyebrow{font-size:12px}
+ #angles button{font-size:14px}
+ #angles button span{display:none}
+ #legend{text-align:center}
+ .identity{gap:8px}
+ .identity .eye{width:33px;height:33px}
+ .identity span{font-size:10.7px;letter-spacing:.035em}
+ .action{gap:5px}
+ #copy{padding:0 12px;gap:6px}
+ #go{padding:0 15px;gap:9px;min-height:49px;font-size:16px}
+ .hint{font-size:13px;gap:6px}
+ .hint svg{width:21px;height:21px}
+ #scrim{background:linear-gradient(#102329c9,transparent 19%,transparent 50%,#07141a5e 66%,#071417df)}
+ #east{width:45px;height:45px;min-width:45px}
+}
+@media(max-width:450px){.action #copy{padding:0}.action #copy span{display:none}.identity strong{font-size:18px}.hint i{font-size:11.5px}.info{bottom:calc(var(--safe) + 154px)}}
+@media(max-width:357px){.hint svg{display:none}.identity .eye{width:27px;height:27px}.identity{gap:6px}.identity span{font-size:10px}.identity strong{font-size:16px}#go{padding:0 13px}.hint{font-size:12px}#legend{font-size:10px}}
+@media(max-height:480px)and (orientation:landscape){
+ :root{--g:16px;--safe:max(env(safe-area-inset-bottom),8px)}
+ header{top:max(env(safe-area-inset-top),9px)}
+ .identity .eye{width:28px;height:28px}
+ .identity strong{font-size:17px}
+ .identity span{margin-top:1px;letter-spacing:.01em;font-size:10px}
+ .info{bottom:calc(var(--safe) + 60px)}
+ .info b,.eyebrow{display:none}
+ .dock{left:var(--g);bottom:calc(var(--safe) + 15px);display:grid;grid-template-columns:1fr auto;gap:9px;width:auto}
+ .dock .hint{display:none}
+ #angles{padding:3px;border-radius:14px}
+ #angles button{min-height:40px;font-size:13px}
+ #angles button span{display:none}
+ .action #copy span{display:none}
+ .action #copy{padding:0}
+ #go{min-height:45px;border-radius:14px;font-size:15px;padding:0 12px;gap:7px}
+ #legend{font-size:10px}
+ #east{top:47%;right:12px}
+}
+@media(max-height:550px)and (orientation:portrait){.info{display:none}}
+@media(max-width:495px)and (max-height:370px){.identity .eye,#go svg{display:none}.identity span{font-size:9px}.identity strong{font-size:14px}}
+#sheet{padding:0 16px;font-weight:620;font-size:14px}
+#sheet svg{width:21px;height:21px}
+#sheet:disabled{opacity:.55}
+.identity strong,.identity span{white-space:nowrap}
+#board{border:none;border-radius:23px;padding:0;color:var(--cream);background:#112529;width:min(458px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overscroll-behavior:contain;box-shadow:0 25px 100px #07141298}
+#board::backdrop{background:#071618b8;backdrop-filter:blur(8px)}
+.boardUI{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:15px 18px 18px;align-items:center}
+#exportImg{display:block;border-radius:9px;width:100%;max-width:min(100%,calc((100dvh - 298px)*.909));min-width:180px;justify-self:center;aspect-ratio:10/11}
+#board h1{font-size:20px;font-weight:720;letter-spacing:.02em;margin:0}
+#board p{margin:4px 0 0;color:#e5e7df;font-size:13px;line-height:1.65}
+.boardTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#dismiss{min-width:44px;background:#263c3d;border-radius:50%}
+.boardTools{display:grid;gap:11px}
+.boardChoice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;border-radius:12px;background:#091c1e;padding:4px}
+.boardChoice button{font-size:14px;color:#f6f3e8;border-radius:10px;outline-offset:2px;font-weight:635}
+.boardChoice button[aria-pressed=true]{background:#fffaeb;color:#12272a}
+#storePair{background:var(--orange);color:#102225;font-size:16px;border-radius:12px;width:100%;font-weight:690;min-height:49px}
+#storePair[aria-disabled=true]{opacity:.7;pointer-events:none}
+#pairing{font-size:13px;color:#f0e5d9;line-height:1.5}
+@media(max-width:715px){.action #copy,.action #sheet{padding:0}.action #copy span,.action #sheet span{display:none}}
+@media(max-width:404px){.identity .eye{display:none}.action{gap:3px}.identity strong{font-size:15px}.identity span{font-size:9px}}
+@media(max-width:344px){.action .pill{min-width:42px;min-height:42px}.action #full{width:42px}.identity span{font-size:8.5px}}
+@media(max-height:650px){.action #sheet{padding:0}.action #sheet span{display:none}.boardUI{gap:7px;padding:10px 12px 12px}.boardTools{gap:7px}}
+@media(max-height:530px)and (orientation:landscape){
+ #board{width:min(742px,calc(100vw - 24px))}
+ .boardUI{grid-template-columns:minmax(0,.95fr) minmax(224px,1fr);gap:7px 15px}
+ .boardTop{grid-column:2;align-self:end}
+ .boardTools{grid-column:2;align-self:start}
+ #exportImg{grid-row:1/3;grid-column:1;max-width:min(100%,calc((100dvh - 46px)*.909));min-width:146px}
+}
+@media(max-width:510px)and (max-height:400px){.boardUI{grid-template-columns:minmax(0,.9fr) minmax(190px,1fr)}#pairing{font-size:12px}}
+@media(max-width:400px)and (max-height:340px){.identity .eye,.identity span{display:none}}
+/* Keep the action that creates a scouting sheet legible on a phone. */
+@media (min-width:360px) and (max-width:715px),(min-width:716px) and (max-height:650px){
+  .action #sheet span{display:inline}
+  .action #sheet{width:auto;min-width:88px;padding-inline:10px;font-size:13px;gap:5px}
+}
+@media (max-width:468px){
+ .identity .eye{display:none}
+ .identity span{font-size:9.5px}
+ .identity strong{font-size:16px}
+}
+@media (max-width:374px){
+ .identity span{letter-spacing:0;font-size:8.8px}
+ .identity strong{font-size:15px}
+ .action #sheet{min-width:77px;font-size:12px;padding-inline:8px}
+}
+@media (max-width:359px){
+ .action #sheet{min-width:42px;padding:0}
+}
+</style>
+</head>
+<body>
+<main id="room">
+<div id="stage" tabindex="0" aria-label="3 号楼实机全景，拖动画面或用键盘方向键转头。按数字 1 至 4 直接选景，H 隐藏或恢复界面。">
+<canvas aria-label="由一台固定的游戏相机拍下的客厅、白沙发、放映墙、吧台和长窗"></canvas></div>
+<div id="scrim"></div>
+<header>
+<div class="identity">
+<svg class="eye" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="7.5" stroke-width="1.5"/><path d="M18.25 15.5h20" stroke-width="2" transform="rotate(0 22 22)"/><path d="M18.25 15.5h20" stroke-width="2" transform="rotate(60 22 22)"/><path d="M18.25 15.5h20" stroke-width="2" transform="rotate(120 22 22)"/><path d="M18.25 15.5h20" stroke-width="2" transform="rotate(180 22 22)"/><path d="M18.25 15.5h20" stroke-width="2" transform="rotate(240 22 22)"/><path d="M18.25 15.5h20" stroke-width="2" transform="rotate(300 22 22)"/></svg>
+<div><strong>开机日 / 3 号楼</strong><span>影视飓风同人园区 · 实机全景</span></div></div>
+<div class="action">
+<button type="button" class="pill" id="sheet" title="选两面存成一张图" aria-label="选两面存成一张图" aria-haspopup="dialog" disabled>
+<svg viewBox="0 0 24 24"><rect x="8" y="4" width="13" height="15" rx="2"/><path d="M4 7v12a3 3 0 0 0 3 3h10M8 11.5h13"/></svg><span>选景单</span></button>
+<button type="button" class="pill" id="copy" title="复制当前朝向的链接" aria-label="复制当前朝向的链接">
+<svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg><span>复制机位</span></button>
+<button type="button" class="pill" id="full" aria-pressed="false" title="隐藏界面 (H)" aria-label="隐藏界面">
+<span><svg viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4"/></svg></span>
+<span><svg viewBox="0 0 24 24"><path d="M4 8h4V4M16 4v4h4M4 16h4v4M16 20v-4h4"/></svg></span>
+</button>
+</div>
+</header>
+<div class="info"><div class="eyebrow">下沉客厅</div><b id="heading">白沙发</b></div>
+<button id="east" aria-label="向右转九十度" title="向右转九十度"><svg viewBox="0 0 24 24"><path d="M5 14a8 4 0 1 1 10 2M15.5 13.5l-1 3.4 3.5 1.6"/></svg></button>
+<div class="dock">
+<nav id="angles" aria-label="四个方向"></nav>
+<div class="foot">
+<div class="hint"><svg viewBox="0 0 28 28"><path d="M4 14h20m-6-6 6 6-6 6M10 8l-6 6 6 6"/></svg>
+<div>拖动画面转头<br><i>走进去后可以移动</i></div></div>
+<a id="go" href="__DEFAULT__" target="_self" rel="noreferrer">从这里走进去 <svg viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7"/></svg></a>
+</div></div>
+<div id="legend">实机渲染 · 根据公开视频估测 · 非官方体验</div>
+<div id="toast" role="status" aria-live="polite">正在准备全景…</div>
+<noscript><div class="noscript">请开启 JavaScript 查看全景。也可以直接打开下方的游戏链接。</div></noscript>
+</main>
+<dialog id="board" aria-labelledby="boardTitle" aria-describedby="pairing">
+  <div class="boardUI">
+    <div class="boardTop">
+      <h1 id="boardTitle">同个位置，看两面</h1>
+      <button type="button" id="dismiss" aria-label="关掉选景单"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+    </div>
+    <img id="exportImg" alt="两幅横屏取景图" draggable="false">
+    <div class="boardTools">
+      <div id="pairing" aria-live="polite">第一张沿用刚才的方向。第二张想看哪边？</div>
+      <div class="boardChoice" role="group" aria-label="第二张镜头朝哪儿">
+        <button type="button" data-dir="1" aria-pressed="true">右边</button>
+        <button type="button" data-dir="2" aria-pressed="false">身后</button>
+        <button type="button" data-dir="-1" aria-pressed="false">左边</button>
+      </div>
+      <a id="storePair" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>保存选景单</a>
+    </div>
+  </div>
+</dialog>
+<dialog aria-labelledby="manualTitle" id="manual">
+<b id="manualTitle">把这个机位发出去</b>
+<p>浏览器没有允许直接复制。选中下面的链接，复制后发给对方。</p>
+<input id="link" readonly aria-label="机位链接" type="text">
+<button id="back">返回客厅</button>
+</dialog>
+<script>
+__SCRIPT__
+</script></body>
+</html>

@@ -42,6 +42,8 @@ for (const [src, name] of [
     .replace('href="index.html"', 'href="./' + zh + '"')
     .replace('href="en.html"', 'href="./' + en + '"')
     .replaceAll('href="../iris/"', 'href="./开机日-对照室.html"')
+    .replaceAll('href="../turn/', 'href="./开机日-选景单.html')
+    .replaceAll('href="../interview/', 'href="./开机日-访谈试镜.html')
     .replaceAll('href="../', 'href="' + game)
     .replaceAll(download + 'open-film-campus.html', game)
     .replaceAll(download + 'open-film-campus-demo.mp4', movie)
@@ -58,6 +60,10 @@ for (const [src, name] of [
       'Extract all files before playing in a WebGL 2 browser. Only external links require internet.',
     )
   assert.ok(html.includes('href="./开机日-对照室.html"'))
+  assert.ok(html.includes('href="./开机日-选景单.html"'))
+  assert.ok(html.includes('href="./开机日-选景单.html#look-0_1580"'))
+  assert.ok(html.includes('href="./开机日-访谈试镜.html#sofa-wide-1"'))
+  assert.ok(html.includes('href="./开机日-访谈试镜.html#bar-wide-1"'))
   assert.ok(html.includes(game + '#spot-39') && html.includes(game + '#scout-7'))
   for (const key of [
     'match',
