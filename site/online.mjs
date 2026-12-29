@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 import { transform } from 'esbuild'
 import { houses, address, locate } from '../game/visit-frame.js'
+import { stops } from '../game/stops.js'
 import { phoneAddress } from '../game/phone-link.js'
 import { truckViews } from '../game/vehicle-view.js'
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -137,13 +138,32 @@ export async function packageOnline() {
   const marks = truckViews.map(({ name, url }, i) => [url, name, hints[i]])
   const shellStyles = fs.readFileSync(path.join(here, 'launch.css'), 'utf8')
   const critical = (await transform(shellStyles, { loader: 'css', minify: true })).code
+  // Parts are appended in stream order within each lane. Omit the redundant byte
+  // offsets in the entry HTML only, and prove that every range is contiguous.
+  assert(stops.length === 40 && manifest.plan[0][0] === 0 && manifest.plan[0][1] === 0)
+  assert(manifest.plan[0][2] === manifest.map[0][2])
+  const heads = manifest.map.map(() => 0)
+  const ranges = manifest.plan.map(([id, offset, n]) => {
+    assert(id < 32 && heads[id] === offset)
+    heads[id] += n
+    return 32 * n + id
+  })
+  assert.deepEqual(
+    heads,
+    manifest.map.map(([, , size]) => size),
+  )
+  // Instruction-specific stops already have a line of copy in the loader.
+  // Keep only the fallback names here and preserve their original indices.
+  const names = stops.map((s, i) => (code.includes("'#spot-" + (i + 1) + "':") ? '' : s.name))
+  assert(!names.some((s) => s.includes('|')))
   const start = await transform(code, {
     minify: true,
     target: 'es2021',
     charset: 'utf8',
     format: 'iife',
     define: {
-      __PARTS__: JSON.stringify(manifest),
+      __PARTS__: JSON.stringify({ ...manifest, plan: ranges.map((r) => r.toString(36)).join('.') }),
+      __STOP_NAMES__: JSON.stringify(names.join('|')),
       __OVERVIEW__: JSON.stringify(overview),
       __PICKUP_VIEWS__: JSON.stringify(photos),
       __PICKUP_MARKS__: JSON.stringify(marks),

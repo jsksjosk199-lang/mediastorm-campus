@@ -21,21 +21,56 @@ let running = false,
 const walk = document.createElement('button')
 walk.id = 'arrivalChoice'
 walk.type = 'button'
+// Keep the loader light. All 40 game views are already in verified part zero.
+// No additional image request, visit log or page state. The still is only an
+// orientation aid. The real shot can have a different aspect or light.
+const preview = document.createElement('span')
+preview.id = 'spotStill'
+const caption = preview.appendChild(document.createElement('b'))
+const stopNumber = () => {
+  const m = /^#spot-([1-9]|[1-3]\d|40)$/.exec(location.hash)
+  return m ? +m[1] : 0
+}
+function showStop() {
+  const n = stopNumber()
+  if (!n || n === 7 || !preview.style.backgroundImage || !boot.isConnected) {
+    preview.remove()
+    return
+  }
+  preview.style.backgroundPosition = ((n - 1) % 5) * 25 + '% ' + (Math.floor((n - 1) / 5) * 100) / 7 + '%'
+  caption.textContent = '实机预览　/　' + n
+  if (!preview.isConnected) boot.append(preview)
+}
+function prepareSheet(raw) {
+  const start = raw.indexOf(10) + 1
+  const end = raw.indexOf(10, start)
+  if (!start || end <= start) return
+  const src = new TextDecoder().decode(raw.subarray(start, end))
+  if (!src.startsWith('data:image/webp;base64,')) return
+  preview.style.backgroundImage = 'url("' + src + '")'
+  showStop()
+  performance.mark?.('campus-still')
+}
+
 function choose(enter) {
   const hash = location.hash
-  const match = /^#spot-([1-9]|[1-3]\d|40)$/.exec(hash)
-  walk.hidden = !match || hash === '#spot-7'
+  showStop()
+  walk.hidden = !stopNumber() || hash === '#spot-7'
   walk.setAttribute('aria-pressed', String(enter))
+  const air = hash === '#spot-11' || hash === '#spot-16'
   walk.textContent = enter
-    ? '已选直接进入 · 可取消'
-    : hash === '#spot-11'
+    ? air
+      ? '已选航拍 · 可取消'
+      : '已选直接进入 · 可取消'
+    : air
       ? '载好直接航拍'
       : '载好直接走进去'
   boot.dataset.walk = enter ? hash : ''
 }
 choose(false)
 walk.onclick = () => choose(!boot.dataset.walk)
-window.addEventListener('hashchange', () => choose(false))
+const clearWalk = () => choose(false)
+window.addEventListener('hashchange', clearWalk)
 const subtitle = boot.querySelector('.sceneIntro small')
 const hint = boot.querySelector('.bootGuide')
 subtitle.after(walk)
@@ -89,6 +124,7 @@ async function accept(id, body) {
   const raw = new Uint8Array(await new Response(stream).arrayBuffer())
   if (raw.byteLength !== length) throw Error('Wrong part size')
   saved[id] = raw
+  if (id === 0) prepareSheet(raw)
   broken.delete(id)
   progress[id] = size
   refresh()
@@ -184,7 +220,13 @@ async function play() {
   performance.mark?.('campus-parts')
   const bytes = new Uint8Array(manifest.decoded)
   let cursor = 0
-  for (const [id, at, length] of manifest.plan) {
+  const heads = manifest.map.map(() => 0)
+  for (const slot of manifest.plan.split('.')) {
+    const range = parseInt(slot, 36)
+    const id = range % 32,
+      length = Math.floor(range / 32),
+      at = heads[id]
+    heads[id] += length
     bytes.set(saved[id].subarray(at, at + length), cursor)
     cursor += length
   }
@@ -208,7 +250,12 @@ async function play() {
   document.getElementById('foyer').textContent = theme
   tools.remove()
   hint.hidden = false
-  clearPreview?.()
+  const done = new MutationObserver(() => {
+    done.disconnect()
+    clearPreview?.()
+    window.removeEventListener('hashchange', clearWalk)
+  })
+  done.observe(document.body, { attributes: true, attributeFilter: ['data-ok'] })
   boot.removeAttribute('data-phase')
   const bar = boot.querySelector('.loader')
   for (const name of ['role', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow', 'aria-label'])
@@ -452,7 +499,7 @@ function showPreview(initial, updateHint) {
   sync()
   // The game attaches its own hash handler after the network phase.
   const changes = () => {
-    if (boot.isConnected && boot.hasAttribute('data-phase')) sync()
+    if (boot.isConnected && !boot.classList.contains('ready')) sync()
     else window.removeEventListener('hashchange', changes)
   }
   window.addEventListener('hashchange', changes)
@@ -479,7 +526,12 @@ if (
   const updateHint = () => {
     const [a, b] = hint.querySelectorAll('i')
     const targets = [subtitle, a, b]
-    const text = invite() || standard.slice(2)
+    const requested = stopNumber()
+    const text =
+      invite() ||
+      (requested
+        ? [__STOP_NAMES__.split('|')[requested - 1], '载入后按 E 进入', '载入后点「走进去」']
+        : standard.slice(2))
     targets.forEach((el, i) => {
       if (el.textContent !== text[i]) el.textContent = text[i]
     })
@@ -504,6 +556,16 @@ if (
     return (
       {
         '#spot-3': ['主楼中庭 · 滑梯在连桥下面', '上二楼找滑梯入口', '走进去，点滑梯旁的提示'],
+        '#spot-11': [
+          '园区航拍 · 从空中看三栋楼',
+          '航拍时 G 去江面　J 回来　X 落地',
+          '航拍时点「江面」　回程点左上角',
+        ],
+        '#spot-16': [
+          '园区全景 · 沿马路看向水院',
+          '航拍时 WASD 飞行　X 落地',
+          '左手飞行　右手转向　点返航落地',
+        ],
         '#spot-10': ['3 号楼 · 下沉客厅', '沿着绿台阶走到放映墙', '走进去，拖动画面看四周'],
         '#spot-9': ['3 号楼 · 红色连廊', '穿过门洞就是白沙发', '走进去，拖动画面看四周'],
         '#spot-4': ['器材区 · 选镜头', '走进去，按 G', '走进去，点相机再换镜头'],

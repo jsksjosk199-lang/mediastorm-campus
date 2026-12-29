@@ -1,14 +1,14 @@
-#boot[data-phase='network'] .netRepair {
+#boot[data-phase] .netRepair {
   display: flex;
   gap: 15px;
   flex-wrap: wrap;
   align-items: center;
 }
-#boot[data-phase='network'] .netRepair[hidden],
-#boot[data-phase='network'] .bootGuide[hidden] {
+#boot[data-phase] .netRepair[hidden],
+#boot[data-phase] .bootGuide[hidden] {
   display: none;
 }
-#boot[data-phase='network'] .netRepair a {
+#boot[data-phase] .netRepair a {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -17,7 +17,7 @@
   font-size: 13px;
   color: #f6f5ee;
 }
-#boot[data-phase='network'] .netRepair button {
+#boot[data-phase] .netRepair button {
   padding: 0 18px;
   border-radius: 7px;
   font-size: 14px;
@@ -26,26 +26,26 @@
   background: #ffc38e;
   color: #291808;
 }
-#boot[data-phase='network'] .netRepair :focus-visible {
+#boot[data-phase] .netRepair :focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
-#boot[data-phase='network'] .loader:after {
+#boot[data-phase] .loader:after {
   transition-duration: 0.1s;
 }
-#boot[data-phase='network'] #load {
+#boot[data-phase] #load {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.02em;
 }
 @media (max-height: 420px) and (orientation: landscape) {
-  #boot[data-phase='network'] {
+  #boot[data-phase] {
     padding-block: 14px;
   }
-  #boot[data-phase='network'] .readyline {
+  #boot[data-phase] .readyline {
     flex-direction: row;
     align-items: center;
   }
-  #boot[data-phase='network'] .bootGuide {
+  #boot[data-phase] .bootGuide {
     display: none;
   }
 }
@@ -407,7 +407,46 @@
   }
 }
 @media (pointer: coarse), (hover: none) {
-  #boot[data-phase='network']:not(.pickupView) {
+  #boot[data-phase]:not(.pickupView) {
     padding-bottom: max(66px, env(safe-area-inset-bottom));
+  }
+}
+#spotStill {
+  display: none;
+  position: absolute;
+  aspect-ratio: 16/9;
+  background-size: 500% 800%;
+  pointer-events: none;
+  border-radius: 12px;
+  box-shadow: 0 6px 35px #0005;
+  overflow: hidden;
+  color: #fffbf0;
+  font-size: clamp(11px, 1.3vw, 15px);
+  font-weight: 600;
+  padding: 10px;
+}
+#spotStill b {
+  display: inline-block;
+  background: #131c22dd;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 834px) and (min-height: 480px) {
+  #spotStill {
+    display: block;
+    right: var(--gutter);
+    top: 46%;
+    width: min(40vw, 71vh, 508px);
+    transform: translateY(-50%);
+  }
+}
+@media (orientation: portrait) and (min-height: 632px) {
+  #spotStill {
+    display: block;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 13%;
+    width: min(87vw, 52vh, 584px);
   }
 }

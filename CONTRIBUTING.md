@@ -24,6 +24,8 @@
 
 构建后执行 `node qa/arrival-choice.mjs load-check spot-10 walk`。用 `cancel` 测取消，`change` 测载入中更换机位，`layout` 测首屏。脚本仅启动临时本地服务，不访问真实用户存档和账号。
 
+执行 `npm run test:previews`，用局部下载模拟检查 40 个机位、其他入口和多种视口。`site/online.mjs` 按写入顺序记录每段的编号和长度，构建时逐段断言位置。浏览器在校验完成的第一个分块里读取预览图，再逐块重建。`npm run test:online` 覆盖中断恢复、重试和完整重建。
+
 ## 修改代码
 
 - 先执行 `npm ci` 和 `npm run build:dev`，打开 `qa/play.html`。

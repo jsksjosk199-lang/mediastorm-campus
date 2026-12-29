@@ -1,6 +1,6 @@
 {
   "name": "mediastorm-campus",
-  "version": "1.12.1",
+  "version": "1.12.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -24,6 +24,7 @@
     "test:stool": "node qa/stool-fit.mjs && npm run build:dev && node qa/suite.mjs stool stool:touch table window-break window-break:touch",
     "test:lightbox": "npm run build:dev && node qa/suite.mjs sundial sundial:touch",
     "test:visit": "npm run build:dev && node qa/suite.mjs visit visit:touch && npm run build && node qa/visit-embed.mjs",
+    "test:previews": "npm run build && node qa/arrival-previews.mjs",
     "test:online": "npm run build && node qa/online.mjs",
     "test:production": "npm run build && node qa/live.mjs && node qa/fieldtrip.mjs && node qa/theatre.mjs",
     "test:extended": "npm run build && npm run build:dev && node site/iris.mjs && node qa/suite.mjs",
