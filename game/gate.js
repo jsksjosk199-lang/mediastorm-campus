@@ -1,3 +1,6 @@
+import { southPavement } from './walk-light.js'
+import { lawnRims } from './south-walk.js'
+import { timberSeat } from './timber-seat.js'
 import { T, PI, canvas, texture, mark } from './kit.js'
 import { walks, signPosition, boardingZ } from './approaches.js'
 import { floor, surface, concrete, aluminium, graphite } from './materials.js'
@@ -39,21 +42,7 @@ function borders(b) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3.88, uv.getY(i) / 3.88)
     patches.push(g.rotateX(-PI / 2).translate(0, 0.034, 0))
   }
-  trace([
-    [-44.353, 46.389],
-    [-11.416, 46.389],
-    [-10.712, 48.274, -12.067, 49.226, -14.62, 49.54],
-    [-21.344, 51.224, -25.609, 50.113, -31.871, 49.896],
-    [-38.052, 49.68, -42.551, 50.039, -44.353, 46.389],
-  ])
-  trace([
-    [-45.71, 62.209],
-    [-45.71, 55.885],
-    [-38.245, 52.286, -30.711, 52.081, -24.047, 52.45],
-    [-15.022, 52.903, -10.402, 51.918, -5.984, 52.4],
-    [-4.276, 53.402, -4.68, 58.033, -3.633, 62.344],
-    [-45.71, 62.209],
-  ])
+  for (const edge of lawnRims) trace(edge)
   trace([
     [3.737, 62.323],
     [4.05, 55.356, 6.903, 52.341, 11.32, 51.327],
@@ -195,6 +184,9 @@ export function southGarden(W, b) {
   for (const { centre } of walks)
     for (let j = 0; j < 4; j++)
       b.box(centre + (j - 1.5) * 0.088, 0.002, 63.099, 0.051, 0.008, 5.279, 0xc9ac6e)
+  // One level paving datum under both shoes and every leg of the bench.
+  // The long joints run across the path, from the south pavement to No. 3.
+  southPavement(W, b)
   borders(b)
   exteriorStops(b, S)
   // Metal pole positions match the ring road. Only the inner three are walkable.
@@ -229,12 +221,7 @@ export function southGarden(W, b) {
     b.text(0, 1.932, -0.252, 1.876, 0.503, PI, '开 机 日', '#9e401f', null, { res: 256, size: 0.608 })
   })
   S.add(-7.651, 60.134, 2.36, 0.936, 3.328)
-  for (let i = 0; i < 6; i++) {
-    const x = -24.63 + i * 1.354
-    b.box(x, 0.293, 51.43, 1.334, 0.26, 0.47, 0xd55615)
-    if (i % 2 === 0) b.box(x - 0.532, 0.093, 51.426, 0.217, 0.212, 0.394, graphite)
-  }
-  S.add(-21.241, 51.433, 8.091, 0.471, 0.435)
+  timberSeat(b, S)
   W.moveStreet = flags(W, b)
   for (const [x, i] of parkedCars) b.shade(x, -51.941 + i * 3.274, 6.048, 3.016, 0.013)
 }

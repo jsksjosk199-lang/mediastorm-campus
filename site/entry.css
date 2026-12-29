@@ -450,3 +450,49 @@
     width: min(87vw, 52vh, 584px);
   }
 }
+#openingRole {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+#openingRole button {
+  border: 1px solid #fff6;
+  border-radius: 10px;
+  padding: 10px 15px;
+  background: #18252ada;
+  color: #faf7f2;
+  min-height: 44px;
+  font-weight: bold;
+  font-size: 14px;
+}
+#openingRole button[aria-pressed='true'] {
+  background: #ffe5a8;
+  color: #192734;
+  border-color: transparent;
+}
+#openingRole button + button[aria-pressed='true'] {
+  background: #b3eee0;
+}
+@media (max-width: 390px), (max-height: 450px) {
+  #openingRole {
+    margin-top: 7px;
+    gap: 6px;
+  }
+  #openingRole button {
+    font-size: 12px;
+    padding: 8px;
+    min-height: 37px;
+  }
+}
+@media (max-height: 397px) and (orientation: landscape) {
+  #openingRole {
+    position: fixed;
+    flex-direction: column;
+    right: 5%;
+    margin: 0;
+    top: 23%;
+  }
+  #boot:has(#openingRole) .sceneIntro small {
+    max-width: 56vw;
+  }
+}

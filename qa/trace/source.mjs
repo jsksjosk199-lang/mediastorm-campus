@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 import { mkdir } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import path from 'node:path'
-export async function castSource(folder, includeScene = false) {
+export async function castSource(folder, includeScene = false, garden = false) {
   const dir = path.resolve(folder)
   await mkdir(dir, { recursive: true })
   const void2d = () => {}
@@ -37,6 +37,8 @@ export async function castSource(folder, includeScene = false) {
         "export {gaoTake} from './game/guide-lines.js'",
         "export {MediaBench} from './game/media-props.js'",
         "export {gripHand} from './game/pinch.js'",
+        garden ? "export {benchPose,onBench,seatedEye} from './game/garden-visit.js'" : '',
+        garden ? "export {timberSeat} from './game/timber-seat.js'" : '',
         "export {onStool,stoolBend,placePalm} from './game/stool-pose.js'",
         "export {pullAt,pullLens,stoolX,seatTop,fullZ,slotZ,gripZ,gripLevel,gripX,bodyCut,seatedAt} from './game/stool-path.js'",
         "export {deskWardrobes} from './game/office.js'",

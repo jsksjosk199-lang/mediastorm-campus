@@ -1,3 +1,4 @@
+import { lightWalk } from './walk-light.js'
 import { Footing } from './footing.js'
 import { Space } from './space.js'
 import { buildBase } from './base.js'
@@ -25,6 +26,7 @@ export function campus(scene, space = new Space()) {
   buildClub(W)
   buildGrounds(W)
   buildGroves(W)
+  lightWalk(W)
   W.footing = new Footing(scene, space)
   W.reflectOmit.push(
     ...scene.children.filter((g) =>

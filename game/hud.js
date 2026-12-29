@@ -1,4 +1,5 @@
 import { icon } from './icons.js'
+import { timeLabel } from './company-plan.js'
 import { mapDraw } from './map.js'
 import { times, zone, zones, pinOfGoal, progress } from './story.js'
 import { arrivalLabel } from './visit-frame.js'
@@ -77,9 +78,19 @@ export class HUD {
     $('ability').innerHTML = icon(r.icon, 25) + '<kbd>Q</kbd>'
     $('ability').title = r.skill + '  [Q]'
     $('ability').setAttribute('aria-label', r.skill)
+    if (this.game.operator) this.game.companyCard()
     $('task').innerHTML =
       `<div class="taskTop"><i>${icon(g.icon, 16)}</i> ${g.episode ? '拍一期' : g.step === 7 ? (g.icon === 'spark' ? '今天收工' : '自由探索') : '今日通告'} <em>${(g.episode ? g.step === 9 : g.step === 7) ? icon('check', 14) : pad(n) + ' / ' + pad(m)}</em>${icon('right', 12)}</div><strong>${g.title}</strong><div class="taskSub"><span>${g.sub}</span><i id="range"></i></div>`
-    $('time').innerHTML = icon(times[a.day][0], 18) + '<span>' + times[a.day][1] + '</span>'
+    if (g.office) {
+      const c = this.game.firm
+      $('task').innerHTML =
+        `<div class="taskTop"><i>${icon(g.icon, 16)}</i> 经营 · 第 ${c.day + 1} 期 <em>${c.funds} 点</em>${icon('right', 12)}</div><strong>${g.title}</strong><div class="taskSub"><span>${g.sub}</span><i id="range"></i></div>`
+    }
+    $('time').innerHTML =
+      icon(times[a.day][0], 18) +
+      '<span>' +
+      (g.office ? timeLabel(this.game.firm.hours) : times[a.day][1]) +
+      '</span>'
     $('centerDot').hidden = a.mode !== 1 || !!this.game.flight
     this.mapAt = -1
     this.syncPlace()
@@ -161,10 +172,12 @@ export class HUD {
     const t = G.trip
     const el = $('rideUI')
     if (el.hidden) {
-      el.innerHTML = `<div>${icon(t.icon, 20)}<b>${t.name}</b><span><i id="rideMeter"></i></span>${t.slide ? btn('view', '切视角', 'plain', 'view', 'V') : ''}${btn('skip', '跳过', 'plain', '', 'Esc')}</div>`
+      el.innerHTML = `<div>${icon(t.icon, 20)}<b>${t.name}</b><span><i id="rideMeter"></i></span>${t.slide && G.operator ? '<small id="rideClock">0.00 s</small>' : t.slide ? btn('view', '切视角', 'plain', 'view', 'V') : ''}${btn('skip', '跳过', 'plain', '', 'Esc')}</div>`
       el.hidden = false
       document.body.classList.add('riding')
     }
+    if (t.slide && G.operator && $('rideClock'))
+      $('rideClock').textContent = Math.max(0, Math.min(t.timedRun, t.time - t.releaseAt)).toFixed(2) + ' s'
     $('rideMeter').style.transform = 'scaleX(' + t.time / t.duration + ')'
   }
   frame(t, near, path, boost) {
@@ -216,12 +229,12 @@ export class HUD {
       const el = $('interact')
       el.hidden = !near
       if (near) {
-        el.innerHTML = `<kbd>E</kbd> <span>${goal.episode && goal.point === near.id ? goal.verb : near.actor ? '和' + near.name + '交谈' : near.name}</span>${icon('right', 16)}`
+        el.innerHTML = `<kbd>E</kbd> <span>${(goal.episode || goal.office) && goal.point === near.id ? goal.verb : near.actor ? '和' + near.name + '交谈' : near.name}</span>${icon('right', 16)}`
         el.dataset.act = 'near:' + near.id
       }
       this.lastInter = nearId
     }
-    const newVisitor = !p.episode?.active && p.brief < 0 && !p.met.length && t < 15
+    const newVisitor = !G.operator && !p.episode?.active && p.brief < 0 && !p.met.length && t < 15
     const showKeys = newVisitor && !path && !G.flight && a.mode === 1
     $('keys').hidden = !showKeys
     $('keys').classList.toggle('introKeys', !!near)
@@ -271,7 +284,7 @@ export class HUD {
       tag(
         o,
         hs,
-        `<i class="targetIcon">${icon(dest.icon || goal.icon, 17)}</i><span>${goal.episode && goal.point === id ? goal.verb : dest.name || goal.verb}</span>`,
+        `<i class="targetIcon">${icon(dest.icon || goal.icon, 17)}</i><span>${(goal.episode || goal.office) && goal.point === id ? goal.verb : dest.name || goal.verb}</span>`,
         'npc waypoint',
         26,
         true,

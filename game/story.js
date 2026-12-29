@@ -21,7 +21,7 @@ export function zone(a) {
     if (a.y > 2.353) return 5
     if (a.z < -14.69) return 4
     if ((a.z < 3.494 && a.x > -16.264) || (a.z < -0.812 && a.x > -16.701)) return 3
-    if (a.z < 6.724) return 2
+    if (a.z < 6.724 && !(a.z >= 3.61 && a.x > -14.091)) return 2
     return 1
   }
   if (b?.id === 'crew') return a.y > 2.353 ? 8 : a.z < 2.5 ? 7 : 6

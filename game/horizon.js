@@ -143,7 +143,9 @@ export function landscape(W, b) {
   row(75.915, -62, -0.002, 6.08, 19, 8)
   row(-87, 89, 5.273, 0.024, 33, 6.8)
   row(-65, 53, 6, 0, 4)
-  row(-90, 56, 4.98, 0.12, 14, 7.8)
+  // Close the planted strip at the west car park, outside the canal.
+  // Preserve the site count and random sequence of the other distant rows.
+  row(-90, 56, 2.64, 0.12, 14, 6.25)
   row(-54, -55, 0.196, 5.23, 19, 6.242)
   row(-57, -70.77, 6.03, -0.033, 21, 7.86)
   row(-39, 117, 6.856, 0.081, 12)

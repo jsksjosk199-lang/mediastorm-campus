@@ -189,6 +189,7 @@ export const Studio = {
     this.photoFrame()
   },
   photoFrame() {
+    if (this.bossCam) return this.meterOffice()
     const G = this,
       p = this.p,
       cam = this.camera

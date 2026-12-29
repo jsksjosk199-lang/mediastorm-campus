@@ -1,0 +1,794 @@
+/* Photographic plates share the full-resolution asset with the display case. */
+.guestPrint,
+#idcard i.guestPrint {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background:
+    var(--guest0) no-repeat 45% 0.9% / 317% auto,
+    linear-gradient(143deg, #f3e1c5, #897b65);
+  box-shadow: inset 0 0 0 1px #fffaeb44;
+  flex: none;
+}
+.guestPrint.p1,
+#idcard i.guestPrint.p1 {
+  background:
+    var(--guest1) no-repeat 46.5% 1.5% / 229% auto,
+    linear-gradient(143deg, #deebe4, #74949b);
+}
+#idcard i.guestPrint {
+  width: 50px;
+  height: 50px;
+}
+.creditBio .guestPrint {
+  width: 76px;
+  height: 76px;
+}
+.creditBio > div {
+  flex: 1;
+}
+.creditBio > nav .outline {
+  font-size: 12px;
+  min-height: 33px;
+  padding: 4px 10px;
+}
+.dispatch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  margin: 0 0 14px;
+  background: linear-gradient(100deg, #313e41, #263238);
+  border-radius: 12px;
+}
+.dispatch > div {
+  flex: 1;
+}
+.dispatch small {
+  display: block;
+  color: #d3d5ce;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.dispatch button {
+  min-height: 54px;
+  font-size: 14px;
+  padding: 6px 12px;
+  text-align: left;
+  border-radius: 9px;
+  background: #ffffff0c;
+  box-shadow: inset 0 0 0 1px #ffffff22;
+}
+.dispatch button.on {
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.dispatch .guestHere {
+  color: var(--gold);
+}
+.dispatch button:hover {
+  background: #ffffff1c;
+}
+#overlay.proofBooth {
+  isolation: isolate;
+  display: block;
+  overflow: visible;
+  touch-action: manipulation;
+  color: #fffaf3;
+  --casePad: clamp(10px, 2vw, 24px);
+}
+.proofBooth .gate {
+  position: absolute;
+  box-shadow: 0 0 0 164vmax rgba(13, 21, 25, 0.9);
+  outline: 1px solid #ffffff42;
+  pointer-events: none;
+}
+.proofBooth .gate > i {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  border: solid #fffbeb;
+  border-width: 2px 0 0 2px;
+  left: -2px;
+  top: -2px;
+}
+.proofBooth .gate > i:nth-child(2) {
+  left: auto;
+  right: -2px;
+  transform: rotate(90deg);
+}
+.proofBooth .gate > i:nth-child(3) {
+  left: auto;
+  right: -2px;
+  top: auto;
+  bottom: -2px;
+  transform: rotate(180deg);
+}
+.proofBooth .gate > i:nth-child(4) {
+  top: auto;
+  bottom: -2px;
+  transform: rotate(270deg);
+}
+.boothHead,
+.boothExit,
+.callRail,
+.boothFoot,
+.caseLabel {
+  position: absolute;
+  display: flex;
+  align-items: center;
+}
+.boothHead {
+  top: 15px;
+  left: var(--casePad);
+  gap: 18px;
+  height: 38px;
+  line-height: 1.35;
+}
+.boothHead > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.boothHead b {
+  font-size: 19px;
+  letter-spacing: 0.05em;
+}
+.boothHead small {
+  color: #ffda88;
+  font: 600 13px var(--num);
+  background: #f0bc4d19;
+  padding: 6px 9px;
+  border-radius: 7px;
+}
+.boothHead > span {
+  color: #eceae1;
+  font-size: 14px;
+  border-left: 1px solid #fff3;
+  padding-left: 18px;
+}
+.boothExit {
+  right: var(--casePad);
+  top: 12px;
+  gap: 12px;
+}
+.boothExit .wanderCase {
+  border: 1px solid #ffffff38;
+  border-radius: 24px;
+  padding: 8px 16px;
+  min-height: 42px;
+  font-weight: 620;
+  font-size: 13px;
+}
+.boothExit .tool kbd {
+  display: none;
+}
+.boothExit .tool,
+.proofReview > .tool {
+  width: 41px;
+  height: 41px;
+  background: #ffffff12;
+  border-radius: 50%;
+}
+.proofBooth button:focus-visible,
+.proofReview button:focus-visible {
+  outline-offset: 2px;
+}
+.callRail,
+.boothFoot {
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 8px;
+}
+.callRail {
+  bottom: 84px;
+}
+.callRail button {
+  border: 1px solid #fff2;
+  border-radius: 21px;
+  gap: 7px;
+  padding: 4px 12px 4px 5px;
+  min-height: 42px;
+  min-width: 124px;
+  justify-content: flex-start;
+  font-size: 13px;
+  background: #ffffff08;
+}
+.callRail button svg:first-child {
+  margin-left: 6px;
+  margin-right: 6px;
+}
+.callRail button[aria-pressed='true'] {
+  color: #ffdb82;
+  border-color: #ffda80;
+  background: #efae2414;
+}
+.callRail button > svg:last-child {
+  color: #82e8c1;
+  margin-left: auto;
+}
+.callRail button kbd {
+  margin-left: auto;
+}
+.callRail .guestPrint,
+.callRail img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+.boothFoot {
+  bottom: 11px;
+  gap: 25px;
+}
+.proofBooth kbd {
+  height: 17px;
+  min-width: 17px;
+  padding: 1px 3px;
+  font-size: 11px;
+}
+.boothFoot button {
+  border-radius: 12px;
+  min-width: 110px;
+  min-height: 54px;
+  padding: 7px;
+  font-size: 14px;
+}
+.callLens {
+  flex-direction: column;
+  gap: 3px;
+}
+.callLens b {
+  font-size: 14px;
+}
+.callLens small {
+  font: 14px var(--num);
+  color: #cccac1;
+}
+.callLens span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #fbd888;
+}
+.boothFoot .callSnap {
+  position: relative;
+  flex-direction: column;
+  min-width: 62px;
+  width: 62px;
+  height: 62px;
+  border: 2px solid #fff9ee;
+  gap: 0;
+  border-radius: 50%;
+  padding: 3px;
+}
+.callSnap i {
+  display: grid;
+  place-items: center;
+  background: #fffbee;
+  color: #182428;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.callSnap small {
+  position: absolute;
+  pointer-events: none;
+  right: calc(100% - 3px);
+  bottom: 0;
+  border-radius: 4px;
+  color: #fff;
+}
+.callSnap small kbd {
+  font-size: 12px;
+}
+@media (pointer: coarse), (max-width: 800px) {
+  .callSnap small {
+    display: none;
+  }
+}
+.liftedTouch .proofBooth::before {
+  content: '';
+  display: block;
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--chrome-gap, 0);
+  background: #182126;
+  pointer-events: none;
+}
+.callNext.accentCase {
+  color: #ffdb82;
+  background: #ffc34d1a;
+}
+.callNext b {
+  font-weight: 620;
+}
+.caseLabel {
+  bottom: 22px;
+  left: var(--casePad);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #d9dee1;
+}
+#overlay.proofReview {
+  gap: clamp(16px, 6vw, 95px);
+  background: #0e191cdd;
+  backdrop-filter: blur(12px);
+}
+.liftedTouch #ui > #overlay.proofReview {
+  bottom: 0;
+  padding-bottom: calc(10px + var(--chrome-gap, 0px));
+}
+.proofReview > .tool {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+}
+.caseResult {
+  height: 92%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 55%;
+}
+.proofPaper {
+  display: block;
+  max-height: 100%;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  box-shadow: 0 20px 44px #0004;
+}
+.proofReview section {
+  width: min(265px, 34%);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.proofReview h2 {
+  font-size: 27px;
+  line-height: 1.28;
+  margin: 7px 0 16px;
+}
+.proofReview p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #c9d0d0;
+  margin: 0;
+}
+.proofReview small {
+  color: #ffda88;
+  font-size: 14px;
+}
+.proofReview nav,
+.proofActions {
+  display: flex;
+  gap: 8px;
+}
+.proofReview nav button {
+  position: relative;
+  flex: 1;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.proofReview nav img {
+  display: block;
+  width: 100%;
+  height: 86px;
+  object-fit: cover;
+}
+.proofReview nav svg {
+  position: absolute;
+  bottom: 5px;
+  right: 5px;
+  filter: drop-shadow(0 1px 3px #101616);
+}
+.proofActions {
+  flex-wrap: wrap;
+}
+.proofActions button {
+  font-size: 14px;
+  min-height: 44px;
+  padding: 9px;
+  flex: 1;
+}
+.proofActions .primary {
+  flex-basis: 100%;
+}
+@media (hover: hover) {
+  .proofBooth button:hover {
+    background-color: #ffffff1c;
+  }
+  .proofBooth button.callSnap:hover i {
+    background: #ffd476;
+  }
+  .proofReview nav button:hover {
+    outline: 2px solid #ffeea7;
+  }
+}
+@media (max-width: 800px), (pointer: coarse) {
+  .proofBooth kbd,
+  .dispatch kbd {
+    display: none;
+  }
+  .dispatch .guestPrint {
+    width: 39px;
+    height: 39px;
+  }
+  .caseLabel {
+    display: none;
+  }
+}
+@media (max-width: 725px) {
+  .dispatch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 9px;
+    gap: 8px;
+  }
+  .dispatch > div {
+    grid-area: 1/1;
+  }
+  .dispatch > button.guestHere {
+    grid-area: 1/2;
+    min-height: 38px;
+  }
+  .dispatch > button {
+    font-size: 13px;
+    gap: 6px;
+    padding: 6px;
+  }
+  .dispatch small {
+    font-size: 10px;
+  }
+  .crewByline {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .crewByline > div {
+    min-width: 100%;
+  }
+  .creditBio {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .creditBio .guestPrint {
+    width: 50px;
+    height: 50px;
+    align-self: flex-start;
+  }
+  .creditBio > nav {
+    flex-basis: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+  }
+  .creditBio h2 {
+    font-size: 17px;
+  }
+  .boothHead {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    top: 11px;
+    height: auto;
+  }
+  .boothHead > span {
+    border: 0;
+    padding: 0;
+    font-size: 12px;
+  }
+  .boothHead b {
+    font-size: 16px;
+  }
+  .boothHead small {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  .boothExit {
+    gap: 6px;
+  }
+  .boothExit .wanderCase {
+    padding: 7px 10px;
+  }
+  .callRail {
+    width: 100%;
+    justify-content: center;
+    gap: 6px;
+  }
+  .callRail button {
+    min-width: 0;
+    font-size: 12px;
+    gap: 4px;
+    padding: 4px 8px 4px 5px;
+  }
+  .callRail .guestPrint,
+  .callRail img {
+    height: 25px;
+    width: 25px;
+  }
+  .callRail button svg:first-child {
+    margin: 0 3px;
+  }
+  .boothFoot {
+    gap: 10px;
+  }
+  .boothFoot button {
+    min-width: 104px;
+  }
+  .boothFoot .callSnap {
+    width: 59px;
+    height: 59px;
+    min-width: 59px;
+  }
+}
+@media (max-width: 380px) {
+  .callRail {
+    gap: 4px;
+  }
+  .callRail button {
+    gap: 3px;
+    padding: 4px 6px;
+  }
+  .callRail .guestPrint,
+  .callRail img {
+    height: 22px;
+    width: 22px;
+  }
+  .dispatch .guestPrint {
+    width: 28px;
+    height: 28px;
+  }
+  .dispatch button {
+    gap: 4px;
+    padding: 6px 3px;
+    font-size: 12px;
+  }
+  .dispatch .guestHere svg {
+    display: none;
+  }
+}
+@media (max-height: 658px) {
+  .boothFoot {
+    bottom: 3px;
+  }
+  .boothFoot .callSnap {
+    width: 55px;
+    height: 55px;
+    min-width: 55px;
+  }
+  .callRail {
+    bottom: 66px;
+  }
+}
+#overlay.lowCase .boothHead {
+  top: 8px;
+  left: 5px;
+  width: 97px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: auto;
+}
+#overlay.lowCase .boothHead > div {
+  gap: 4px;
+}
+#overlay.lowCase .boothHead b {
+  font-size: 12px;
+  letter-spacing: 0;
+}
+#overlay.lowCase .boothHead small {
+  font-size: 11px;
+  padding: 4px;
+}
+#overlay.lowCase .boothHead > span {
+  font-size: 11px;
+  border: 0;
+  padding: 0;
+}
+.lowCase .boothExit {
+  top: 5px;
+  right: 6px;
+  width: 96px;
+  height: auto;
+  gap: 4px;
+  justify-content: center;
+}
+.lowCase .boothExit .wanderCase {
+  padding: 4px 5px;
+  min-height: 36px;
+  font-size: 11px;
+  gap: 2px;
+}
+.lowCase .boothExit .wanderCase svg,
+.lowCase kbd,
+.lowCase .caseLabel {
+  display: none;
+}
+.lowCase .boothExit .tool {
+  width: 34px;
+  height: 36px;
+}
+.lowCase .boothExit .tool svg {
+  width: 17px;
+}
+.lowCase .callRail,
+.lowCase .boothFoot {
+  width: 98px;
+  max-width: 98px;
+  top: 51px;
+  bottom: 0;
+  height: auto;
+  justify-content: center;
+  gap: 7px;
+  flex-direction: column;
+  transform: none;
+}
+.lowCase .callRail {
+  left: 4px;
+}
+.lowCase .callRail button {
+  font-size: 11px;
+  padding: 3px 5px;
+  min-width: 85px;
+  gap: 3px;
+  justify-content: center;
+}
+.lowCase .callRail .guestPrint,
+.lowCase .callRail img {
+  width: 21px;
+  height: 21px;
+}
+.lowCase .callRail button svg {
+  display: none;
+}
+.lowCase .boothFoot {
+  left: auto;
+  right: 4px;
+}
+.lowCase .boothFoot button {
+  font-size: 12px;
+  padding: 4px;
+  min-width: 84px;
+  min-height: 42px;
+}
+.lowCase .callLens b,
+.lowCase .callLens small {
+  font-size: 12px;
+}
+.lowCase .boothFoot .callSnap {
+  min-width: 54px;
+}
+@media (orientation: portrait), (max-width: 550px) and (min-height: 456px) {
+  #overlay.proofReview {
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 10px;
+  }
+  .caseResult {
+    max-height: calc(100% - 184px);
+    max-width: 93%;
+  }
+  .proofReview section {
+    width: min(96%, 390px);
+    gap: 10px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .proofReview section > div:first-child {
+    width: 44%;
+  }
+  .proofReview h2 {
+    font-size: 16px;
+    margin: 4px 0;
+  }
+  .proofReview p,
+  .proofReview small {
+    font-size: 11px;
+  }
+  .proofReview nav {
+    width: 52%;
+    gap: 5px;
+  }
+  .proofReview nav img {
+    height: 54px;
+  }
+  .proofActions {
+    flex-basis: 100%;
+    gap: 6px;
+  }
+  .proofActions button {
+    font-size: 12px;
+    padding: 7px;
+  }
+}
+@media (max-height: 455px) and (orientation: landscape) {
+  .proofReview section {
+    gap: 8px;
+  }
+  .proofReview h2 {
+    font-size: 16px;
+    margin: 3px 0;
+  }
+  .proofReview small {
+    display: none;
+  }
+  .proofReview nav img {
+    height: 46px;
+  }
+  .proofActions button {
+    font-size: 11px;
+    min-height: 35px;
+    padding: 6px 8px;
+  }
+}
+.proofActions .goldenCase {
+  background: #ffdb7530;
+  color: #ffe190;
+  border-color: #e7cc73;
+}
+.fourthPlate .caseResult {
+  max-width: 63%;
+}
+.fourthPlate strong {
+  display: block;
+  font-size: 13px;
+  color: #ffe4a9;
+  font-weight: 500;
+  margin-top: 10px;
+}
+.fourthPlate .proofPaper {
+  border: 6px solid #ede9df;
+}
+@media (max-width: 620px), (orientation: portrait) {
+  .fourthPlate .caseResult {
+    height: auto;
+    max-width: 96%;
+    max-height: calc(100% - 222px);
+  }
+  .fourthPlate section > div:first-child {
+    width: 100%;
+  }
+  .fourthPlate strong {
+    font-size: 12px;
+    margin-top: 4px;
+  }
+  .proofActions .goldenCase kbd {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 450px) {
+  #overlay.proofReview.fourthPlate {
+    gap: 10px;
+  }
+  .fourthPlate .caseResult {
+    max-width: 53%;
+  }
+  .fourthPlate section {
+    width: 41%;
+    padding-top: 13px;
+  }
+  .fourthPlate h2 {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  .fourthPlate p {
+    font-size: 11px;
+  }
+  .fourthPlate strong {
+    font-size: 10px;
+    margin-top: 4px;
+  }
+  .fourthPlate .proofActions {
+    gap: 4px;
+  }
+  .fourthPlate .proofActions button {
+    padding: 6px;
+    font-size: 11px;
+  }
+}

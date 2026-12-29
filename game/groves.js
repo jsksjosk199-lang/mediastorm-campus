@@ -1,3 +1,4 @@
+import { avenueTrees, avenueBeds } from './south-walk.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { T, Batch, PI, random, clamp } from './kit.js'
 import { white, graphite, steel, glowWarm, floor } from './materials.js'
@@ -95,6 +96,7 @@ export function buildGroves(W) {
   W.pathLights = []
   function belt(title, points, shrubs = [], far = false) {
     const b = new Batch(W.scene, '树林 · ' + title)
+    const southEdge = (x, z) => (title === '南门' && x < -5 && z > 50) || (title === '南庭' && z > 47)
     for (let [x, z, height, kind = 1] of points) {
       const distance = Math.min(
         ...buildings.map((rect) =>
@@ -108,13 +110,17 @@ export function buildGroves(W) {
       b.shade(x, z, height * 0.213 * width, height * 0.218 * width, 0.126)
       if (!far) {
         const d = height * 0.052
-        S.add(x, z, d, d, height * 0.641)
+        const body = S.add(x, z, d, d, height * 0.641)
+        if (southEdge(x, z)) body.promenade = true
       }
     }
     for (let [x, z, w, d, h = 0.71, k = 1] of shrubs) {
       grass(middle, x, z, w + 0.366, d + 0.269)
       shrub(b, x, 0.026, z, w, d, h, k, id++ * 183)
-      if (!far) S.add(x, z, w, d, Math.max(0.32, h), 0, false, { noTrace: h < 0.68 })
+      if (!far) {
+        const body = S.add(x, z, w, d, Math.max(0.32, h), 0, false, { noTrace: h < 0.68 })
+        if (southEdge(x, z)) body.promenade = true
+      }
     }
     const g = compact(b.finish())
     g.userData.noBake = true
@@ -179,14 +185,21 @@ export function buildGroves(W) {
   const south = []
   for (let i = 0; i < 9; i++) {
     const z = 48.756 + r() * 0.381
-    south.push([-41.015 + i * 3.794, z, 4.59 + r() * 1.767, (i + 2) % 3])
+    // Keep the two crowns next to the gate below a seated visitor's line
+    // of sight to the number 3. Draw one height per site so all the other
+    // rows keep their established planting pattern.
+    const natural = 4.59 + r() * 1.767
+    const height = i === 8 ? 3.811 : i === 7 ? 4.116 : natural
+    // Bring the final root back onto the rounded end of the grass island.
+    const x = i === 8 ? -12.122 : -41.015 + i * 3.794
+    south.push([x, i === 8 ? 47.99 : z, height, (i + 2) % 3])
   }
   south.push(
     [-31.514, 24.313, 6.328, 1],
     [-29.122, 26.014, 5.816, 0],
     [-23.423, 24.625, 5.572, 2],
     [-19.74, 26.16, 5.169, 1],
-    [-43.412, 52.319, 7.34, 1],
+    [-44.51, 55.297, 7.34, 1],
   )
   belt('南庭', south, [
     [-22.799, 48.203, 13.332, 1.048, 0.48],
@@ -196,24 +209,13 @@ export function buildGroves(W) {
   belt(
     '南门',
     [
-      [-39.715, 58.736, 9.113, 0],
-      [-34.042, 56.717, 8.624, 2],
-      [-30.311, 58.819, 9.219, 1],
-      [-26.273, 56.211, 6.871, 0],
-      [-22.224, 58.808, 8.673, 1],
-      [-17.836, 56.813, 7.887, 1],
-      [-12.613, 56.19, 7.614, 0],
+      ...avenueTrees,
       [27.245, 58.51, 7.132, 1],
       [31.139, 53.883, 6.918, 0],
       [40.572, 57.601, 8.721, 1],
       [43.346, 53.43, 6.8, 2],
     ],
-    [
-      [-32.849, 60.908, 9.931, 1.107, 0.645, 2],
-      [-11.689, 55.03, 3.178, 1.314, 0.63, 0],
-      [8.377, 60.971, 4.633, 1.188, 0.507, 0],
-      [27.557, 60.994, 2.221, 1.512, 0.681, 1],
-    ],
+    [...avenueBeds, [8.377, 60.971, 4.633, 1.188, 0.507, 0], [27.557, 60.994, 2.221, 1.512, 0.681, 1]],
   )
   const east = []
   for (let j = 0; j < 9; j++) {

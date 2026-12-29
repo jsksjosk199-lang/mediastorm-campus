@@ -68,7 +68,11 @@ export function split(html) {
   const stream = body.toString('latin1')
   const firstClip = stream.indexOf('\n')
   const program = stream.indexOf('\n', firstClip + 1) + 1
-  append(0, 0, program)
+  // Part zero carries only the tour sheet, with its original newline
+  // delimiters. Keep the offline byte stream intact, including the reel
+  // that precedes the sheet when the full program is reassembled.
+  assert(firstClip > 0 && firstClip <= cap && program > firstClip + 1)
+  append(0, firstClip, program)
   let pos = program
   const encoded = /[a-zA-Z0-9+/]+=*/g
   encoded.lastIndex = program
@@ -80,6 +84,20 @@ export function split(html) {
     append(field.includes('raw:') ? 3 : 2, hit.index, pos)
   }
   append(1, pos, body.length)
+
+  // Reuse spare capacity at the tail. Prepending the reel to one part
+  // avoids splitting every other cached asset at a different byte offset.
+  let pocket = groups.findLast((p) => p.id !== 0 && p.size + firstClip <= cap)
+  if (!pocket) {
+    pocket = { id: groups.length, size: 0, blocks: [] }
+    groups.push(pocket)
+  }
+  for (const range of plan) {
+    if (range[0] === pocket.id) range[1] += firstClip
+  }
+  pocket.blocks.unshift(body.subarray(0, firstClip))
+  pocket.size += firstClip
+  plan.unshift([pocket.id, 0, firstClip])
   const files = new Map()
   let length = 0
   const map = groups.map(({ blocks, size }) => {
@@ -140,8 +158,8 @@ export async function packageOnline() {
   const critical = (await transform(shellStyles, { loader: 'css', minify: true })).code
   // Parts are appended in stream order within each lane. Omit the redundant byte
   // offsets in the entry HTML only, and prove that every range is contiguous.
-  assert(stops.length === 40 && manifest.plan[0][0] === 0 && manifest.plan[0][1] === 0)
-  assert(manifest.plan[0][2] === manifest.map[0][2])
+  assert(stops.length === 40 && manifest.plan[0][0] > 0)
+  assert.deepEqual(manifest.plan[1], [0, 0, manifest.map[0][2]])
   const heads = manifest.map.map(() => 0)
   const ranges = manifest.plan.map(([id, offset, n]) => {
     assert(id < 32 && heads[id] === offset)

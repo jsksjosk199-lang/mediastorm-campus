@@ -129,7 +129,7 @@ export class Gallery {
     await this.tx('clear')
   }
   // Render directly into the selected image gate. No DOM capture or overlay is included.
-  frame(focal, filter = 0, portrait = false, cinema = false) {
+  frame(focal, filter = 0, portrait = false, cinema = false, proof = null) {
     const G = this.G,
       R = G.renderer,
       c = G.camera
@@ -140,8 +140,22 @@ export class Gallery {
       size: R.getSize(new T.Vector2()),
     }
     const edge = [1280, 1600, 1920][G.quality],
-      width = portrait ? (edge * 9) / 16 : edge,
-      height = portrait ? edge : cinema ? edge / 2 : (edge * 9) / 16
+      width = proof
+        ? proof.ratio < 1
+          ? Math.round(edge * proof.ratio)
+          : proof.ratio === 3 / 2
+            ? 3 * Math.floor(edge / 3)
+            : edge
+        : portrait
+          ? (edge * 9) / 16
+          : edge,
+      height = proof
+        ? Math.round(width / proof.ratio)
+        : portrait
+          ? edge
+          : cinema
+            ? edge / 2
+            : (edge * 9) / 16
     const frame = canvas(width, height)
     const shift = G.mode === 'groupPhoto' ? G.focus?.pairShift : 0
     // Changing pixel ratio alone resizes the whole buffer. Restoring a phone
@@ -151,9 +165,12 @@ export class Gallery {
     try {
       if (resize) R.setDrawingBufferSize(width, height, 1)
       c.aspect = width / height
-      c.fov = focal
-        ? T.MathUtils.radToDeg(2 * Math.atan((portrait ? 36 : cinema ? 18 : 20.25) / (2 * focal)))
-        : (G.drive?.air?.field ?? old.fov)
+      if (proof && c.view?.enabled) c.clearViewOffset()
+      c.fov = proof
+        ? proof.printFov
+        : focal
+          ? T.MathUtils.radToDeg(2 * Math.atan((portrait ? 36 : cinema ? 18 : 20.25) / (2 * focal)))
+          : (G.drive?.air?.field ?? old.fov)
       pairProjection(c, shift)
       if (G.drive) G.drive.draw()
       else G.composite()
@@ -162,7 +179,10 @@ export class Gallery {
       if (resize) R.setDrawingBufferSize(old.size.x, old.size.y, old.pixelRatio)
       c.aspect = old.aspect
       c.fov = old.fov
-      pairProjection(c, shift)
+      if (proof) {
+        c.updateProjectionMatrix()
+        G.cameraPose(0, true)
+      } else pairProjection(c, shift)
       if (G.drive) G.drive.draw()
       else G.composite()
     }
@@ -197,7 +217,7 @@ export class Gallery {
       id,
       thumb,
       day: a.day,
-      lens: focal,
+      lens: G.rest?.outdoor ? Math.round(focal) : focal,
       area: G.flight ? -1 : zone(a),
       role: a.role,
       brief: cap ? p.brief : -1,

@@ -1,3 +1,4 @@
+import { guestCards } from './exchange.js'
 import { gaoTake } from './guide-lines.js'
 import { ExhibitGuide } from './exhibit-guide.js'
 import { mountTruck, readTruckView, switchTruck, truckViews } from './vehicle-view.js'
@@ -33,14 +34,14 @@ export const Menus = {
     this.open('roles')
     const html = roles
       .map((o, i) => {
-        const on = i === this.state.role
+        const on = !this.operator && i === this.state.role
         return `<button class="roleCard${on ? ' selected' : ''}" style="--hue:${o.color}" data-act="role:${i}"><div class="roleHead">${badge(this.portraits[i], 87)}<div><small>${o.en}</small><h2>${o.name}</h2></div><kbd>${i + 1}</kbd></div><p>${o.tip}</p><div class="roleSkill">${icon(o.icon, 17)} ${o.skill}<i>${on ? '当前身份' : icon('right', 13)}</i></div></button>`
       })
       .join('')
     this.hud.modal(
       '今天想做什么？',
       '剧组工牌  /  即时换岗',
-      `<div class="roleGrid">${html}</div>`,
+      `${guestCards(this.operator)}<div class="roleGrid">${html}</div>`,
       'rolesPage',
       'role',
       `<span>数字键 1 到 6 换岗，按 Q 使用随身工具。</span>${btn('board', '试穿工作服', 'outline', 'role')}`,
@@ -162,7 +163,7 @@ export const Menus = {
     this.open('people')
     const html =
       headerNav('people') +
-      `<div class="crewByline"><div><b>创作者手记</b><span>公开署名与三镜练习</span></div>${btn('credits:0', 'Tim', 'outline', 'notebook')}${btn('credits:1', '李四维', 'outline', 'notebook')}</div><p class="introText">下方是游戏里的虚构剧组。点工牌找人，选「一起走走」同行，按 Y 合影。</p>${this.buddy ? `<div class="crewNow">${btn('company', this.buddy.name + ' · 同行安排', 'outline', 'walk')}${btn('together', '合影', 'primary', 'camera', 'Y')}${btn('dismiss', '结束同行', 'plain')}</div>` : ''}<div class="castGrid">${this.staff
+      `<div class="crewByline"><div><b>创作者手记</b><span>公开署名与三镜练习</span></div>${btn('duo:0', '交换相机', 'primary', 'camera', '9')}${btn('credits:0', 'Tim', 'outline', 'notebook')}${btn('credits:1', '李四维', 'outline', 'notebook')}</div><p class="introText">下方是游戏里的虚构剧组。点工牌找人，选「一起走走」同行，按 Y 合影。</p>${this.buddy ? `<div class="crewNow">${btn('company', this.buddy.name + ' · 同行安排', 'outline', 'walk')}${btn('together', '合影', 'primary', 'camera', 'Y')}${btn('dismiss', '结束同行', 'plain')}</div>` : ''}<div class="castGrid">${this.staff
         .map(
           (o, i) => `<button class="person" data-act="find:${i}">
    ${badge(this.faces[i], 55)}<span><b>${o.byline}<small>${o.name !== o.byline ? o.name + ' · ' : ''}${o.job}</small></b><em>${this.p.partners.includes(o.id) ? icon('camera', 13) : ''}${o === this.buddy ? '正在同行' : o.returning ? '回程中' : places[o.place].name}</em></span>${this.p.met.includes(o.id) ? icon('check', 16) : icon('right', 16)}</button>`,
@@ -321,9 +322,10 @@ export const Menus = {
       '影视飓风 · 开机日',
       'OPEN FILM CAMPUS  /  1.2',
       `<div class="about">
-   <p>一个非官方的 3D 园区漫游游戏。三栋楼参考影视飓风不同时期公开视频搭建。家具、尺寸和部分房间位置按画面推断，人物和玩法为虚构。</p>
+   <p>一个非官方的 3D 园区漫游游戏。三栋楼参考影视飓风不同时期公开视频搭建。家具、尺寸和部分房间位置按画面推断，Tim 和李四维为第一人称经营身份，静态形象为 AI 同人插画。互动员工、项目和账目均为虚构。</p>
    <h3>重建参考</h3><div class="linkList">${links}</div>
-   <h3>创作者手记</h3><div class="linkList">${btn('credits:0', '潘天鸿 · Tim')}${btn('credits:1', '李四维')}</div>
+   <h3>合伙人经营</h3><p>7 选 Tim 做内容，8 选李四维谈商务。Q 查本期工作，E 找同事，9 交换相机。</p><div class="linkList">${btn('office', '去工作台', 'primary', 'notebook')}</div>
+   <h3>创作者手记</h3><div class="linkList">${btn('duo:0', '交换相机', 'outline', 'camera', '9')}${btn('credits:0', '潘天鸿 · Tim')}${btn('credits:1', '李四维')}</div>
    <h3>本地存档</h3><p>进度和照片自动保存在当前浏览器，隐私模式或清理网站数据可能使存档丢失。在「设置 → 我的存档」导出文件，就能带到另一台设备或网页版本。</p>
    <h3>开源与署名</h3><p>原创代码采用 MIT 许可。3D 渲染使用 Three.js，人物、服装和头发使用 MakeHuman 的 CC0 素材，皮肤包含 AI 生成的虚构脸部纹理。品牌归各自权利人所有。</p>
    <div class="linkList"><a href="https://github.com/jsksjosk199-lang/mediastorm-campus" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a></div></div>`,
@@ -438,7 +440,7 @@ export const Menus = {
     const el = $('overlay')
     el.className = 'stopsback'
     el.hidden = false
-    el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : card.rack ? ' withRack' : card.phones ? ' caseHead' : ''}">${kicker('focus', marker)}${toggles}${card.rack && !this.p.settings.reduce ? btn('rerack', '换一杆', 'rackNext', 'refresh', 'V') : ''}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
+    el.innerHTML = `<section class="station"><button class="seeFrame" aria-label="隐藏或显示机位界面 (H)" data-act="quiet"></button><div class="stopHead${switcher ? ' hasCompare' : card.rack || card.garden ? ' withRack' : card.phones ? ' caseHead' : ''}">${kicker('focus', marker)}${toggles}${card.garden ? btn('benchRoute', '去长凳', 'rackNext', 'coffee', 'G') : ''}${card.rack && !this.p.settings.reduce ? btn('rerack', '换一杆', 'rackNext', 'refresh', 'V') : ''}${btn('tourIndex', '目录', 'tourOpen', 'album', 'I')}${tool('stopLink', 'link', '复制机位链接')}${tool('close', 'x', '返回')}</div>
   ${card.phones ? shelfStrip() : ''}<footer><div><h2>${card.name}</h2><p>${hint}</p><small>${desc}</small></div><div class="stopActions">${tool('stopPrev', 'back', '上一处')}${tool('stopNext', 'forward', '下一处')}${tool('stopPhoto', 'download', '下载画面')}${btn('atMark', '同机位拍', 'outline', 'camera', 'F')}${btn('stopEnter', card.sky ? '自由航拍' : '走进去', 'primary', 'walk')}</div></footer></section>`
     if (this.stopNo === 6) mountTruck(this, el, s)
     else if (card.phones) setPhoneView(this, card, phone?.handset ?? 0, phone?.guide ?? false, el)
@@ -641,6 +643,12 @@ export const Menus = {
         break
       case 'truckView':
         switchTruck(this, n, stops[6].view)
+        break
+      case 'benchRoute':
+        if (this.mode === 'stops' && stops[this.stopNo]?.garden) {
+          this.stepIn()
+          this.approachGarden()
+        }
         break
       case 'treeSit':
         if (this.mode === 'stops' && stops[this.stopNo]?.island) {

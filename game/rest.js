@@ -1,3 +1,5 @@
+import { GardenVisit } from './garden-visit.js'
+import { benchMark } from './south-walk.js'
 import { IslandVisit } from './tree-visit.js'
 import { PI, V, clamp } from './kit.js'
 import { FLOOR, spots } from './data.js'
@@ -30,6 +32,17 @@ function frame(g) {
   g.focus.allowPlayer = true
 }
 export const Rest = {
+  approachGarden() {
+    this.go(benchMark, this.p.settings.reduce ? 'warp' : 'walk', () => this.sitInGarden())
+  },
+  sitInGarden() {
+    if (this.mode !== 'play' || this.flight) return
+    if (!this.warp(benchMark)) return this.hud.hint('先走到长凳前面', 'walk')
+    this.open('rest')
+    this.rest = new GardenVisit(this)
+    this.cameraPose(0, true)
+    this.keep()
+  },
   approachIsland() {
     const seat = spots.find((p) => p.action === 'stool' && p.x > 19.445)
     const target = { x: seat.x, z: 2.657, y: FLOOR, yaw: 0.193, pitch: 0.271, pace: 1.954 }
@@ -84,7 +97,7 @@ export const Rest = {
   },
   restTick() {
     const l = this.rest
-    if (l.island) return l.step()
+    if (l.island || l.outdoor) return l.step()
     const leaving = l.from !== undefined
     l.u = leaving
       ? Math.max(0, l.from - (this.t - l.rise) / 1.238)
@@ -98,11 +111,11 @@ export const Rest = {
     h[0] = l.pose.load
   },
   restView() {
-    if (this.rest.island) return this.rest.frame()
+    if (this.rest.island || this.rest.outdoor) return this.rest.frame()
     frame(this)
   },
   restPose() {
-    if (this.rest.island) return this.rest.draw()
+    if (this.rest.island || this.rest.outdoor) return this.rest.draw()
     const l = this.rest,
       dt = this.t - l.photoAt
     const look = l.shot === 1 ? 1 : clamp(1 - (dt - 0.58) * 2.518, 0, 1)
@@ -110,7 +123,7 @@ export const Rest = {
   },
   restAction(key) {
     if (this.mode !== 'rest') return false
-    if (this.rest.island) return this.rest.action(key)
+    if (this.rest.island || this.rest.outdoor) return this.rest.action(key)
     const l = this.rest
     if (key === 'fullscreen') return false
     if (l.from !== undefined) return true
@@ -162,7 +175,7 @@ export const Rest = {
   leaveWindow() {
     const l = this.rest
     if (!l) return
-    if (l.island) {
+    if (l.island || l.outdoor) {
       l.release()
       this.rest = null
       return

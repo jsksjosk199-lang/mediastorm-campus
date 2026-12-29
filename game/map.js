@@ -1,3 +1,4 @@
+import { lawnRims, avenueTrees, timber } from './south-walk.js'
 import { places, reels, buildings, FLOOR } from './data.js'
 import { approachColumns, canopyGrid, canopyPlan } from './arcade-plan.js'
 import { canvas, cn, en, txt, random, PI, TAU, dist } from './kit.js'
@@ -85,6 +86,7 @@ function imageFor(G, k) {
       const xp = x + rng() * 4 - 2,
         zp = z + rng() * 2 - 0.94,
         r = 1.14 + rng() * 2.09
+      if (n === 3 && xp < -5) continue
       disk(g, xp, zp + 0.4, r + 0.21, '#192a304d')
       disk(g, xp, zp, r, ['#295147', '#385e50', '#376556'][i % 3], '#60907188', 0.12)
       disk(g, xp - 0.505, zp - 0.54, r * 0.59, '#96c28a16')
@@ -93,6 +95,21 @@ function imageFor(G, k) {
       rect(-37.4, -20 + i * 5, 0.86, 2.1, '#7e968564')
       rect(-8.96, -25.77 + i * 5.01, 17.92, 0.063, '#aab8b954')
     }
+    // Continue the pale walk to the pavement between the two lawns.
+    rect(-45.55, 46.43, 40.586, 16.329, '#547073')
+    for (const edge of lawnRims) {
+      g.beginPath()
+      g.moveTo(...edge[0])
+      for (const segment of edge.slice(1)) {
+        if (segment.length === 6) g.bezierCurveTo(...segment)
+        else g.lineTo(...segment)
+      }
+      g.closePath()
+      g.fillStyle = '#30504b'
+      g.fill()
+    }
+    for (const [x, z, height] of avenueTrees) disk(g, x, z, height * 0.209, '#365f51', '#60907188', 0.12)
+    for (let i = 1; i < timber.length; i++) line(g, timber[i - 1], timber[i], 0.568, '#fd954b')
     // The drawing, roof mesh and camera constraints share the same six spans.
     for (const [cx, cz, w, d] of Object.values(canopyPlan)) {
       const x = cx - w / 2,

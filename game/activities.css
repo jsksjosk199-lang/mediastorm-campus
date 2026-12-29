@@ -1825,3 +1825,98 @@
   background: #38624d;
   color: #e8ffea;
 }
+
+/* A full sensor crop, always centered on the render canvas. The optional
+   browser clearance shifts the controls, never the photograph. */
+.southSeat .stillArea {
+  position: absolute;
+  pointer-events: none;
+  top: 50dvh;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vw, 177.77778dvh);
+  height: min(100dvh, 56.25vw);
+  box-sizing: border-box;
+  box-shadow:
+    0 0 0 100vmax #0a151b55,
+    inset 0 0 0 1px #fffff792;
+}
+.southSeat.upright .stillArea {
+  width: min(100vw, 56.25dvh);
+  height: min(100dvh, 177.77778vw);
+}
+.southSeat .watchTop {
+  gap: 8px;
+  z-index: 1;
+}
+.southSeat .cropSwitch {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  gap: 3px;
+  border-radius: 16px;
+  background: #14232ee8;
+  border: var(--line);
+  margin-left: auto;
+}
+.cropSwitch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  min-height: 36px;
+  white-space: nowrap;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 640;
+  border: none;
+  cursor: pointer;
+}
+.cropSwitch button[aria-pressed='true'] {
+  background: #ffdbb6;
+  color: #142129;
+}
+.cropSwitch kbd {
+  margin-inline: 3px 6px;
+}
+.cropSwitch button::before {
+  content: '';
+  width: 16px;
+  height: 10px;
+  margin-right: 7px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+.cropSwitch [data-act='cropVertical']::before {
+  width: 10px;
+  height: 16px;
+}
+@media (max-width: 621px), (max-height: 460px) {
+  .southSeat .watchTop {
+    gap: 5px;
+  }
+  .southSeat .watchTop .kicker {
+    display: none;
+  }
+  .southSeat .cropSwitch {
+    margin: 0 auto 0 0;
+  }
+  .cropSwitch button {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 356px) {
+  .southSeat .restActions {
+    gap: 4px;
+    padding: 5px;
+  }
+  .southSeat .restActions button {
+    font-size: 12px;
+    min-height: 43px;
+    padding-inline: 7px;
+    min-width: 44px;
+  }
+}

@@ -132,7 +132,7 @@ export function pausePose(actor, pose, t, lookAt = 0, shot = 0) {
   support(actor, pose, 1)
   if (brace > 0) {
     if (brace < 1) for (let i = 0; i < armKeys.length; i++) neutral[i].copy(b[armKeys[i]].quaternion)
-    lapHands(b, look, look.style, phase, 0, false, supportedHands[look.style], pose.sweep)
+    lapHands(b, look, look.style, phase, 0, false, pose.palmMm ?? supportedHands[look.style], pose.sweep)
     if (brace < 1)
       for (let i = 0; i < armKeys.length; i++) b[armKeys[i]].quaternion.slerp(neutral[i], 1 - brace)
   }

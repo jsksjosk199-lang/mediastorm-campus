@@ -2,7 +2,7 @@ import { T, V, TAU } from './kit.js'
 
 // A continuous seat and wraparound shell, pressed in at the upholstery
 // seams. The underside is compact, with the dark plinth set back from it.
-const cloth = new T.MeshStandardMaterial({
+export const cloth = new T.MeshStandardMaterial({
   color: 0xe2ddd9,
   roughness: 0.843,
   metalness: 0,

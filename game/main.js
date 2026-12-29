@@ -28,6 +28,7 @@ import { Companions } from './companion.js'
 import { Match } from './focus-game.js'
 import { Saves } from './archives.js'
 import { Stage } from './render.js'
+import { checkWall } from './wall-check.js'
 import { roles, places, people, reels, spots, briefs, elevators } from './data.js'
 import { PI, V, dist } from './kit.js'
 import { HUD, $, btn } from './hud.js'
@@ -35,6 +36,11 @@ import { HUD, $, btn } from './hud.js'
 import { Gallery } from './gallery.js'
 import { Controls } from './controls.js'
 import { Credits } from './credits.js'
+import { Exchange } from './exchange.js'
+import { Company, officeMark } from './company.js'
+import { OnLocation } from './company-camera.js'
+import { Council } from './company-council.js'
+import { readExchange } from './call-camera.js'
 import { Scout } from './scout.js'
 import { enterOverview } from './rooftops.js'
 import { readWalk } from './walk-link.js'
@@ -92,6 +98,7 @@ export class Game extends Stage {
     restoreHeadshots(this)
     this.restoreBuddy()
     syncLibrary(this)
+    this.restoreOffice()
     this.hud = new HUD(this, this.p)
     this.input = new Controls(this, (a, e) => this.action(a, e))
     this.onStuck = () => this.hud.hint('前面有点窄，请挪动两步或从地图直接前往', 'walk')
@@ -99,6 +106,7 @@ export class Game extends Stage {
       $('rideUI').hidden = true
       document.body.classList.remove('riding')
       this.hud.sync()
+      if (this.onTestLanding(tr)) return
       this.hud.hint(tr.slide ? '滑到一楼了' : '已到达' + (tr.dest.y > 1 ? '二楼' : '一楼'), tr.icon)
       this.keep()
     }
@@ -148,11 +156,16 @@ export class Game extends Stage {
       await progress('检查取景器', 0.96)
     }
     this.hud.frame(this.t, this.nearPin(), this.path, this.boost)
+    if (!fromBay) {
+      const sample = checkWall(this)
+      if (__DEV__) this.wallTest = sample
+    }
     this.draw(0)
     if (!this.store.warn) this.keep()
     else this.hud.hint('浏览器存储受限，进度可能只在本次游玩中有效', 'album', 4600)
   }
   keep() {
+    this.saveOffice()
     // Touring a prospective route must not replace an existing checkpoint.
     if (this.wander) {
       this.lastSave = this.t
@@ -172,6 +185,43 @@ export class Game extends Stage {
     this.lastSave = this.t
   }
   open(name) {
+    if (this.exchange) this.exitExchange()
+    if (
+      this.operator &&
+      ![
+        'play',
+        'photo',
+        'lens',
+        'credits',
+        'people',
+        'roles',
+        'help',
+        'duo',
+        'map',
+        'album',
+        'chat',
+        'deskChat',
+        'project',
+        'scout',
+        'office',
+        'officeShot',
+        'officeTicket',
+        'council',
+        'saves',
+        'saveExport',
+        'savePreview',
+        'drop',
+        'reset',
+        'fourth',
+      ].includes(name)
+    )
+      this.leaveOffice()
+    this.decisionKey = null
+    this.officeFocus = null
+    this.confirmSeason = false
+    this.reopened = null
+    this.lastRush = null
+    this.bossCam = null
     this.rooftops?.sheet?.leave()
     if (this.rooftops && this.rooftops.homeDay !== this.state.day) this.changeDay(this.rooftops.homeDay)
     this.rooftops = null
@@ -208,7 +258,7 @@ export class Game extends Stage {
     )
       this.closeOptics()
     if (this.mode === 'groupPhoto') this.leavePair()
-    if (this.mode === 'meeting') this.leaveMeeting()
+    if (this.mode === 'meeting' || this.mode === 'council') this.leaveMeeting()
     if (this.mode === 'rest') this.leaveWindow()
     if (this.mode === 'stretch') this.leaveStretch()
     if (this.mode === 'lunch') this.leaveLunch()
@@ -299,6 +349,7 @@ export class Game extends Stage {
       this.mode === 'pool' ||
       this.breakShot?.running ||
       this.tableMatch?.entrance?.running ||
+      this.mode === 'council' ||
       this.mode === 'meeting' ||
       this.mode === 'rest' ||
       this.mode === 'stretch' ||
@@ -411,18 +462,24 @@ export class Game extends Stage {
     const o = id ? this.pins.find((t) => t.id === id) : this.nearPin()
     if (!o) return this.hud.hint('靠近同事或设备后按 E，地图里可以带路', 'walk')
     const d = dist(this.state, o)
-    if (d > (o.actor ? 4.16 : 2.47) || Math.abs(this.state.y - (o.y || 0)) > 0.981) {
+    if (
+      d > (o.actor ? 4.16 : o.action === 'portraitCall' ? 3.22 : 2.47) ||
+      Math.abs(this.state.y - (o.y || 0)) > 0.981
+    ) {
       return this.go(o, 'walk', () => this.use(o))
     }
     this.use(o)
   }
   use(o) {
     this.path = null
+    if (this.officeSpot(o)) return
     if (this.episodeSpot(o)) return
     if (o.desk) return this.deskChat(o)
     if (o.actor) return this.talk(o)
     const p = this.p
     switch (o.action) {
+      case 'portraitCall':
+        return this.enterExchange(o.camera)
       case 'media':
         return this.episodeMedia()
       case 'carGate':
@@ -478,6 +535,8 @@ export class Game extends Stage {
         p.lightOn = !p.lightOn
         this.hud.hint(p.lightOn ? '展车大灯已打开' : '展车大灯已关闭', 'sun')
         break
+      case 'garden':
+        return this.sitInGarden()
       case 'stool':
         return this.sitAtTree(o.x < 19.445 ? -1 : 1)
       case 'table':
@@ -589,6 +648,7 @@ export class Game extends Stage {
   }
   select(i) {
     if (!roles[i]) return
+    this.leaveOffice()
     this.close()
     if (this.flight && i !== 4) this.toggleDrone()
     this.switchRole(i)
@@ -598,6 +658,7 @@ export class Game extends Stage {
     this.hud.hint(roles[i].name + actionHint + roles[i].skill, roles[i].icon, 2600)
   }
   ability() {
+    if (this.operator) return this.companyBook()
     const i = this.state.role,
       p = this.p
     if (i === 0) {
@@ -640,7 +701,7 @@ export class Game extends Stage {
     }
     if (this.trip) {
       if (key === 'skip' || key === 'close') this.travel(0, true)
-      else if (key === 'view' && this.trip.slide) this.trip.outside = !this.trip.outside
+      else if (key === 'view' && this.trip.slide && !this.operator) this.trip.outside = !this.trip.outside
       return
     }
     try {
@@ -680,7 +741,15 @@ export class Game extends Stage {
       if (key === 'drive' && (m === 'play' || m === 'help') && !this.flight) return new Drive(this).start()
       if (key === 'riverFlight' && m === 'play' && this.flight)
         return new Drive(this, 2, this.state.day).start(true)
+      if (this.exchange && key !== 'fullscreen') return this.exchangeAction(key, n)
       if (this.glass) return this.glass.command(key)
+      if (this.councilAction(key, n)) return
+      if (this.officeAction(key, arg, extra)) return
+      if (!this.flight && ['play', 'people', 'credits', 'roles', 'help'].includes(m)) {
+        if (key === 'duo') return this.enterExchange(n)
+        if (key === 'photo' && m === 'play' && this.operator)
+          return this.photo(this.operator === 1 ? 35 : 70)
+      }
       if (this.episodeCommand(key, arg, extra)) return
       if (
         m === 'stops' &&
@@ -750,6 +819,7 @@ export class Game extends Stage {
       if (key === 'view' && m === 'play' && !this.flight) {
         if (this.stroll) this.stroll.manual = true
         const a = this.state
+        this.leaveOffice()
         a.mode = (a.mode + 2) % 3
         this.hud.sync()
         this.keep()
@@ -793,6 +863,7 @@ export class Game extends Stage {
       if (key === 'drone' || key === 'leaveDrone') {
         this.close()
         if (key === 'leaveDrone' && !this.flight) return
+        this.leaveOffice()
         const on = this.toggleDrone()
         this.hud.sync()
         this.hud.hint(
@@ -834,6 +905,10 @@ Object.assign(
   Game.prototype,
   Episode,
   Credits,
+  Exchange,
+  Company,
+  OnLocation,
+  Council,
   Scout,
   Menus,
   Studio,
@@ -889,6 +964,14 @@ export async function boot() {
       }
     } else {
       if (game.openingShot) game.close()
+      const office = officeMark(location.hash)
+      if (office === 0) game.companyBook()
+      if (office > 0) game.takeOffice(office)
+      const call = readExchange(location.hash)
+      if (call) {
+        game.enterExchange(...call)
+        game.draw(0)
+      }
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       if (location.hash === '#episode') game.episodeBook()
       const walkChoice = readWalk(location.hash)
@@ -923,6 +1006,12 @@ export async function boot() {
     // Dropping a take link into an existing play tab may only change
     // the fragment. Never replace a running trip or an open editor.
     window.addEventListener('hashchange', () => {
+      const office = officeMark(location.hash)
+      if (office >= 0 && ['play', 'office', 'officeTicket', 'duo'].includes(game.mode))
+        return office ? game.takeOffice(office) : game.companyBook()
+      const call = readExchange(location.hash)
+      if (call && (game.mode === 'play' || game.mode === 'duo')) return game.enterExchange(...call)
+      if (game.exchange && !call) game.close()
       const phone = readPhoneAddress(location.hash)
       if (
         phone &&

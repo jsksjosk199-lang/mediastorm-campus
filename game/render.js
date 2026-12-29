@@ -1,3 +1,4 @@
+import { recoverWalk } from './south-walk.js'
 import { observe } from './work-sight.js'
 import { blockedHint } from './approaches.js'
 import { moveSurvey } from './survey.js'
@@ -28,6 +29,8 @@ import { roomLight, captureRooms } from './room-light.js'
 import { readProbes } from './radiance.js'
 import { entrancePose } from './entrance-pose.js'
 import { populate, prepareBadges } from './population.js'
+import { portraitSet, readPortraits } from './lobby-portraits.js'
+import { partnerPins } from './call.js'
 import { places, roles, reels, spots, buildings } from './data.js'
 import { unique, visit } from './story.js'
 import { rideSlide, rideLift, smooth, aim } from './travel.js'
@@ -190,15 +193,17 @@ export class Stage {
     const light = prepareLighting(),
       skin = prepareSkin(),
       badges = prepareBadges(),
+      prints = readPortraits(),
       env = readProbes()
     await report('搭建三座厂房', 0.18)
     const W = (this.world = campus(this.scene, this.space))
-    this.state = initialState(this.p.last, this.space)
+    this.state = initialState(recoverWalk(this.p.last, this.space), this.space)
     if (!this.p.last) this.state.yaw = this.entryYaw()
     const a = this.state
     this.viewY = a.y
     this.angle = a.yaw + PI
     await report('打开天窗和室内灯', 0.42)
+    portraitSet(W, await prints)
     W.air = await weather
     W.green = await green
     W.lighting = await light
@@ -295,6 +300,7 @@ export class Stage {
     this.portraits = portraits
     this.faces = faces
     this.pins = spots.concat(
+      partnerPins,
       reels.map((r, i) => ({
         ...r,
         id: 'r' + i,
@@ -765,6 +771,12 @@ export class Stage {
     if (this.mode === 'prints' && this.printSize !== innerWidth + '-' + innerHeight) this.printCamera()
     if (this.mode === 'board') this.fitFrame(dt)
     if (this.mode === 'epMedia') this.issuing?.update(dt)
+    if (this.mode === 'duo') this.fitBooth()
+    if (this.officeFocus && this.ticketSize !== innerWidth + '-' + innerHeight) {
+      this.ticketSize = innerWidth + '-' + innerHeight
+      this.positionTicket()
+    }
+    if (this.mode === 'council') this.aimCouncil()
     if (this.mode === 'meeting') this.meetingFrame()
     if (this.mode === 'rest') this.restView()
     if (this.mode === 'stretch') this.stretchView()
@@ -805,7 +817,7 @@ export class Stage {
         fov += 12 * (1.3 - this.camera.aspect)
       if (special.rise)
         rise = (special.rise * Math.tan((special.fov * PI) / 360)) / Math.tan((fov * PI) / 360)
-      if (special.allowPlayer) show = true
+      if (special.allowPlayer && !this.operator) show = true
     } else if (this.flight) {
       pos.copy(view)
       fov = small ? clamp(67 + (1 - this.camera.aspect) * 60, 67, 105) : 54
@@ -858,6 +870,11 @@ export class Stage {
       fov = photoFov(lens, cam.aspect)
       rise *= Math.min(1, (cam.aspect * 9) / 16)
     }
+    if (this.bossCam) {
+      const view = this.productionView()
+      fov = view.fov
+      rise = view.rise
+    }
     cam.position.copy(pos)
     cam.rotation.set(-pitch, rot, roll, 'YXZ')
     const nearClip = pos.y > 13 ? clamp((pos.y - 13) * 0.054, 0.045, 2.17) : 0.036
@@ -906,6 +923,7 @@ export class Stage {
       // head, backpack and held camera can still interrupt the sun.
       o.silhouette =
         !show &&
+        !this.operator &&
         i === a.role &&
         !special &&
         this.quality > 0 &&
@@ -967,28 +985,42 @@ export class Stage {
     let best = Infinity,
       pin
     const a = this.state
+    const job = this.operator && this.hud?.goal?.office ? this.hud.goal : null
+    if (
+      job?.k === 'shoot' &&
+      job.owner === this.operator &&
+      dist(a, job.target) < 1.37 &&
+      Math.abs(a.y - job.target.y) < 0.95
+    )
+      return job.target
     for (const o of this.pins) {
       if (o.action === 'roll' && this.p.reels.includes(o.index)) continue
       if (Math.abs(a.y - (o.y || 0)) > 1.053) continue
       const l = dist(a, o),
-        limit = o.desk
-          ? 2.63
-          : o.actor
-            ? 3.946
-            : o.action === 'roll'
-              ? 2.077
-              : o.action === 'rack'
-                ? 1.291
-                : o.action === 'slide'
-                  ? 1.826
-                  : o.action === 'carGate' || o.action === 'boatGate'
-                    ? 2.97
-                    : 2.096
+        limit =
+          o.action === 'portraitCall'
+            ? 3.22
+            : o.desk
+              ? 2.63
+              : o.actor
+                ? 3.946
+                : o.action === 'roll'
+                  ? 2.077
+                  : o.action === 'rack'
+                    ? 1.291
+                    : o.action === 'slide'
+                      ? 1.826
+                      : o.action === 'carGate' || o.action === 'boatGate'
+                        ? 2.97
+                        : 2.096
       if (l > limit) continue
       const facing = Math.cos(a.yaw - Math.atan2(a.x - o.x, a.z - o.z))
       // A colleague walking back to their desk must not take the
       // interaction key away from the chair or a nearby machine.
       if ((o.follow || o.returning) && facing < 0.689) continue
+      // The red roadster has a switch behind the portrait camera. Score
+      // the prints by where the player aims rather than by case distance.
+      if (o.action === 'portraitCall' && (facing < 0.809 || a.z < o.z - 0.025)) continue
       if (facing < -0.24 && l > 1.473 && a.mode === 1) continue
       const frac = this.space.trace(
         u.set(a.x, a.y + 1.215, a.z),
@@ -998,6 +1030,8 @@ export class Stage {
       )
       if (frac < 0.907) continue
       const score =
+        (job?.point === o.id && facing > 0.3 && job?.k !== 'report' ? -1.39 : 0) +
+        (o.action === 'portraitCall' ? -0.429 + 5.45 * (1 - facing) : 0) +
         l * (1.21 - facing * 0.453) +
         (o.action === 'roll'
           ? -0.7
@@ -1107,7 +1141,11 @@ export class Stage {
         this.p,
         this.chatId,
         this.catLove,
-        this.mode === 'meeting' || this.mode === 'stretch' || !!this.breakShot || !!this.tableMatch,
+        this.mode === 'meeting' ||
+          this.mode === 'council' ||
+          this.mode === 'stretch' ||
+          !!this.breakShot ||
+          !!this.tableMatch,
         this.mode === 'lunch' ? this.lunch.o : null,
         this.editShot?.person,
         this.stroll?.guest,
@@ -1138,7 +1176,7 @@ export class Stage {
     const cleared = !!(this.focus?.compare || this.presetEye?.compare || this.scriptView?.cleanSet)
     // Keep the world, distant bridges, seating and gallery props in view.
     // Only the people pass (also used by the mirror and body shadows) changes.
-    this.population.root.visible = !cleared && !emptyWalk
+    this.population.root.visible = !cleared && !emptyWalk && !this.bossCam?.emptySet
     if (cleared || this.clearSet) {
       for (const piece of W.screeningFurniture)
         piece.visible = !(cleared && !this.scriptView?.cleanSet && this.stopNo === 2)
@@ -1148,7 +1186,7 @@ export class Stage {
     if (this.mode === 'stretch') this.stretchCast()
     this.breakShot?.draw()
     this.tableMatch?.draw()
-    if (this.mode === 'meeting') this.meetingActors()
+    if (this.mode === 'meeting' || this.mode === 'council') this.meetingActors()
     if (this.unit?.house?.active) this.unit.house.seat()
     if (!__DEV__ || !this.disablePrune) castVisibility(this)
     light.update(this.t, cam)

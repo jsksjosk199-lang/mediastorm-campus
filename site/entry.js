@@ -309,6 +309,22 @@ function showPreview(initial, updateHint) {
   const hints = hint.querySelectorAll('i')
   const origin = [category, headline, subtitle, ...hints]
   const background = boot.style.backgroundImage
+  const leads = ['#company', '#tim-office', '#siwei-office']
+  const switcher = document.createElement('nav')
+  switcher.id = 'openingRole'
+  switcher.setAttribute('aria-label', '经营身份')
+  for (const i of [1, 2]) {
+    const seat = document.createElement('button')
+    seat.type = 'button'
+    seat.textContent = i === 1 ? 'Tim · 定选题' : '李四维 · 谈合作'
+    seat.onclick = () => {
+      const url = new URL(location.href)
+      url.hash = location.hash === leads[i] ? leads[0] : leads[i]
+      history.replaceState(history.state, '', url)
+      sync()
+    }
+    switcher.append(seat)
+  }
   const restore = () => {
     origin.forEach((e, i) => (e.textContent = initial[i]))
     boot.classList.remove('pickupView', 'previewLenses')
@@ -489,6 +505,18 @@ function showPreview(initial, updateHint) {
       active = selectedRoom ? showMap() : poses ? show(poses === wide) : null
     }
     if (!poses) updateHint()
+    const lead = leads.indexOf(location.hash)
+    if (lead >= 0) {
+      if (!switcher.isConnected) subtitle.after(switcher)
+      Array.from(switcher.children).forEach((el, j) =>
+        el.setAttribute('aria-pressed', String(lead === j + 1)),
+      )
+      subtitle.textContent = lead
+        ? '已选，载好后直接到现场。再点可取消。'
+        : '先选一个人，也可以等载好后再选。'
+      hints[0].textContent = '7 / 8 切人　E 互动　Q 工作台'
+      hints[1].textContent = '点左下角工牌切人，点工作台开会'
+    } else switcher.remove()
     if (selectedRoom) active.select(...selectedRoom, false)
     else if (poses)
       active.select(
@@ -555,6 +583,7 @@ if (
     const take = location.hash.match(/^#four-[1-6][0-7]([AB])([0-9]{3})$/)
     return (
       {
+        '#duo': ['交换相机 · 你拍 Tim，谁拍你？', 'F 快门　E 下一镜　G 换景别', '拍齐三张，点第四张'],
         '#spot-3': ['主楼中庭 · 滑梯在连桥下面', '上二楼找滑梯入口', '走进去，点滑梯旁的提示'],
         '#spot-11': [
           '园区航拍 · 从空中看三栋楼',
@@ -567,7 +596,11 @@ if (
           '左手飞行　右手转向　点返航落地',
         ],
         '#spot-10': ['3 号楼 · 下沉客厅', '沿着绿台阶走到放映墙', '走进去，拖动画面看四周'],
-        '#spot-9': ['3 号楼 · 红色连廊', '穿过门洞就是白沙发', '走进去，拖动画面看四周'],
+        '#spot-9': [
+          '3 号楼 · 红色连廊',
+          '机位页 G 去长凳　坐好按 G 升空',
+          '机位页点「去长凳」　坐好点「升空」',
+        ],
         '#spot-4': ['器材区 · 选镜头', '走进去，按 G', '走进去，点相机再换镜头'],
         '#scout': [
           '六个机位，从滑梯拍到电竞房。',

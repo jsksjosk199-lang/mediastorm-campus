@@ -84,6 +84,7 @@ export const stops = [
   },
   {
     name: '三号楼入口',
+    garden: true,
     tip: '穿过深色门洞，从左侧进客厅',
     source: 2,
     time: 43,

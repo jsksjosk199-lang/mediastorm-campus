@@ -256,6 +256,8 @@ function surfaceTexture(kind) {
         0.96,
         1,
       )
+    else if (kind === 'limestone')
+      grid(4, 13, '#45433488', ['#bcb8b2', '#b4b2ad', '#c7c0b7', '#c0bbb2', '#aaa9a4', '#b7b2ab'], 2, 1.51)
     else if (kind === 'pavers')
       grid(4, 8, '#242d354a', ['#b7b3a8', '#bab5aa', '#b6b1a8', '#bfbbae', '#b0afa7', '#bfb8ac'], 1, 1.46)
     else if (kind === 'deck')
@@ -322,6 +324,7 @@ function surfaceTexture(kind) {
         carpet: 56,
         grass: 35,
         pavers: 14,
+        limestone: 22,
         deck: 21,
         sidewalk: 16,
         cement: 14,
@@ -340,7 +343,7 @@ function surfaceTexture(kind) {
       pix[j + 2] += t
     }
     g.putImageData(img, 0, 0)
-    if (kind === 'cement' || kind === 'sidewalk' || kind === 'pavers')
+    if (kind === 'cement' || kind === 'sidewalk' || kind === 'pavers' || kind === 'limestone')
       for (let i = 0; i < w * 3; i++) {
         g.fillStyle = r() < 0.68 ? '#2b34431a' : '#f8f7ec42'
         g.fillRect(r() * w, r() * h, 0.5 + r() * 1.3, 0.45 + r() * 1.04)

@@ -24,6 +24,11 @@ a.equal(sha(packet), proof.map[0])
 const expected = fs.readFileSync('game/art/tour.webp')
 const encoded = gunzipSync(packet).toString().split('\n')
 a.equal(encoded.length, 3)
+// Shipping the editor footage before the first still delays every stop.
+a.equal(encoded[0], '')
+a.equal(encoded[2], '')
+a.deepEqual(manifest.plan[1], [0, 0, manifest.map[0][2]])
+a.ok(packet.length < expected.length * 1.08)
 a.deepEqual(Buffer.from(encoded[1].split(',')[1], 'base64'), expected)
 let release
 const gate = new Promise((r) => (release = r))

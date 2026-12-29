@@ -39,6 +39,7 @@ const schemes = [
     exposure: 1.04,
   },
 ]
+export const sunDirections = schemes.map(({ pos }) => pos)
 export function compactGPU(renderer) {
   return (
     renderer.capabilities.maxTextureSize <= 4096 ||
@@ -106,6 +107,7 @@ export function lightsFor(scene, renderer, world, quality = 1) {
     glow.intensity = [3.8, 6.9, 12.3][k]
     sun.shadow.needsUpdate = true
     world.lighting?.setTime?.(k)
+    world.walkLight?.set(k)
     world.changeLandscape?.(k)
     world.glass?.forEach((f) => f(k))
   }

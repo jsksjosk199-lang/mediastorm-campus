@@ -105,7 +105,10 @@ export function rideSlide(G, spot) {
     duration: end,
     dest,
     slide: true,
-    outside: !!reduced,
+    slideIndex: idx,
+    releaseAt: start,
+    timedRun: motion.length,
+    outside: !!reduced && !G.operator,
     sample(t) {
       const enter = smooth(t, 0, start),
         out = smooth(t, stop, end)

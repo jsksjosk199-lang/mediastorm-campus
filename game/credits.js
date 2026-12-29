@@ -3,6 +3,7 @@ import { icon } from './icons.js'
 import { assignments, assignedShots, fitsAssignment } from './assignments.js'
 import { times } from './story.js'
 import { stops } from './stops.js'
+import { printBadge } from './lobby-portraits.js'
 
 const work = 'https://www.youtube.com/watch?v=sXDwR0r_4-I'
 const festival = 'https://www.bjiff.com/ztlt/dsb_19490/202604/t20260409_192359_ext.html'
@@ -18,8 +19,11 @@ const profiles = [
   {
     short: '李四维',
     title: '李四维',
-    bio: '《一个百大UP主的创业故事》列出的团队成员。2026 年 3 月，他和 Tim 在一次探班访谈中聊了 AI 与创作。',
-    sources: link(work, '原片名单') + link(interview, '探班访谈'),
+    bio: '早期团队专访提到，合伙人四维组建了商务部门，负责对接商业合作。游戏里的报价、合同和项目均为虚构。',
+    sources:
+      link(work, '原片名单') +
+      link(interview, '探班访谈') +
+      link('https://www.digitaling.com/articles/766352.html', '分工专访'),
   },
 ]
 function card(shot, saved, index) {
@@ -45,12 +49,12 @@ export const Credits = {
     const taken = assignedShots(row, this.p.album)
     const next = taken.findIndex((p) => !p)
     const body = `<div class="creditTabs">${profiles.map((profile, i) => btn('credits:' + i, profile.short, index === i ? 'active' : '')).join('')}</div>
-      <section class="creditBio"><div><h2>${profile.title}</h2><p>${profile.bio}</p></div><nav>${profile.sources}</nav></section>
+      <section class="creditBio">${printBadge(index)}<div><h2>${profile.title}</h2><p>${profile.bio}</p></div><nav>${btn('officeRole:' + (index + 1), '接手公司', 'primary', 'role')}${btn('duo:' + (2 - index), '给' + (index ? '李四维' : ' Tim ') + '拍照', 'outline', 'camera')}${profile.sources}</nav></section>
       <details class="creditList"><summary>同一部短片还有谁参与了制作？</summary><p>《一个百大UP主的创业故事》部分署名</p><dl>
       <dt>拍摄</dt><dd>陈铎、缪哲渊、吴英仕、李旭哲</dd><dt>剪辑</dt><dd>王静文、Tim</dd><dt>动效</dt><dd>王俊霄</dd><dt>音效</dt><dd>毛怡帆</dd></dl></details>
       <div class="scoutHeading"><div><h2>${row.title}</h2><p>游戏原创练习　${row.lead}</p></div><b>${taken.filter(Boolean).length}<small> / 3</small></b></div>
       <section class="studyGrid">${row.shots.map((s, i) => card(s, taken[i], i)).join('')}</section>
-      <p class="studyNote">姓名和作品来自公开资料。练习由游戏作者设计，互动角色均为虚构。</p>`
+      <p class="studyNote">姓名和作品来自公开资料。人物为 AI 静态立绘，机位和练习是同人游戏设定。</p>`
     this.hud.modal(
       '创作者手记',
       '公开作品　/　摄影练习',

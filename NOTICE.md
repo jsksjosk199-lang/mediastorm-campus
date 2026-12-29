@@ -49,6 +49,10 @@
 
 姓名按 [《一个百大UP主的创业故事》公开署名](https://www.youtube.com/watch?v=sXDwR0r_4-I) 记录，另参考 [北京国际电影节对潘天鸿（Tim）的介绍](https://www.bjiff.com/ztlt/dsb_19490/202604/t20260409_192359_ext.html) 和 [Tim、李四维的探班访谈](https://www.bilibili.com/video/BV1HUckzCEwg/)。署名只对应相关作品。手记里的两组摄影练习由游戏作者设计。园区里能同行、合影、聊天的角色都是虚构人物。
 
+合伙人经营模式的创作与商务分工还参考了[团队早期专访](https://www.digitaling.com/articles/766352.html)及[频道原片的编导署名](https://www.bilibili.com/video/BV1Bb4y1R7WQ/)。玩法没有复述一份现实岗位清单。所有拍摄项目、合作方、价格、时间、分数和会议提案均为游戏虚构。滑梯时间来自游戏物理模型。人物没有参与本项目、配音或为游戏背书的含义。
+
+`guest-plates` 和 `fourth` 是为本游戏生成的静态 AI 同人插画。视觉参考包括[电影节工作照](https://www.bjiff.com/ztlt/dsb_19490/202604/t20260409_192359_ext.html)、[影视飓风的李四维篇](https://www.bilibili.com/video/BV1hFX6BFECi/)和本游戏渲染的主楼中庭。游戏包不含上述第三方参考照片或视频文件。两位身份使用第一人称操作，没有绑定到动态员工的身体。代码许可不授予人物、商标或品牌代言权。
+
 江岸公路、潮生里和天鲸夜航是游戏虚构的外景。工业街区选材参考 [杭州小河公园项目](https://kkaa.co.jp/project/hangzhou-xiaohe-park/?language=en)。摩天轮高度和舱数参考 [Dutch Wheels 项目介绍](https://www.dutchwheels.com/en/portfolio/the-baku-wheel-baku)。车展区的两辆车为手工编写的近似几何，分别参考了[银色车尺寸](https://www.tesla.com/ownersmanual/cybertruck/en_us/GUID-12A976DD-EB60-431B-AFF1-5A37E95006DB.html)、[红色车照片](https://weibo.com/2/detail/5345208712564254)和[初代说明书](https://service.tesla.com/docs/Roadster/Owner/Roadster_2008_Owners_Manual.pdf#page=111)。展车的内饰、车轮和遮挡处有艺术加工。可驾驶的摄影车为原创设计。
 
 ## 参观依据

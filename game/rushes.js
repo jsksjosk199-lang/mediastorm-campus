@@ -5,6 +5,7 @@ import { black, graphite, oak, white } from './materials.js'
 import { places, people, roles } from './data.js'
 import { stops } from './stops.js'
 import { zones } from './story.js'
+import { companyScreen } from './company-screen.js'
 const width = 1152,
   height = 648
 const order = [0, 1, 2, 16, 3, 11, 5, 6, 12, 7, 14, 4, 8, 9, 22, 25, 26, 19]
@@ -38,6 +39,7 @@ function artwork(W) {
     g.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, x, y, w, h)
   }
   const photos = new Map()
+  const office = companyScreen()
   let lastKey = '',
     page = -1,
     clear = false
@@ -52,6 +54,11 @@ function artwork(W) {
     if (!sheet?.naturalWidth && !clear) {
       clear = true
       sheet?.addEventListener('load', refresh, { once: true })
+    }
+    if (G.operator && G.firm) {
+      office(G, g, rect, text, refresh, sheet)
+      map.needsUpdate = true
+      return
     }
     const incoming = p.album.slice(0, 18),
       exists = new Set(incoming.map((p) => p.id))
@@ -147,6 +154,8 @@ function artwork(W) {
     if (!G.meet && (e.x > -7 || e.z > 21 || e.x < -33 || e.y > 8.9 || e.z < -16)) return
     const p = G.p
     const next = [
+      G.operator || 0,
+      G.operator ? p.company.moves.length : 0,
       p.album.length,
       p.stamp,
       p.films.length,

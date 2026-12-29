@@ -11,6 +11,7 @@ const here = [0.91, PI, 0.715, -PI / 2, 1.29, 1.29, PI, 1.47, PI / 2, PI / 2]
 const acceptKeys = ['enter', 'interact', 'meetNext', 'jump']
 export const Episode = {
   goal() {
+    if(this.operator && this.firm)return this.companyGoal()
     if (this.p.episode?.active) return slate(this.p.episode, spots)
     return projectGoal(this.p)
   },

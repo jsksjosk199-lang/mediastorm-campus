@@ -1,12 +1,22 @@
 # 开机日 · 影视飓风园区漫游
 
+**[进入合伙人经营](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#company)**　[直接选 Tim](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#tim-office)　·　[直接选李四维](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#siwei-office)　·　[去展厅交换相机](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#duo)
+
+第一期要拍两条滑梯，先去中庭还是先谈合作？按 **7** 操作 Tim，能召集剧组、亲自试滑计时、定选题和调度拍摄。按 **8** 接手李四维的商务工作，谈制作范围、交期、加拍与尾款。两个身份有各自的停留位置，共用镜头清单和账本。手机点左下角工牌切人。**E** 与同事互动，**Q** 看工作台。
+
+先试一次横竖双版。换到 Tim，会多一张必须重新构图的竖图。再回李四维一侧，比较直接收款和下期到账的余额。四期里能走到 5 号楼样衣间、3 号楼餐区和主楼器材区。[经营操作与存档](docs/manual.md#经营公司)
+
+两位主理人采用第一人称和静态 AI 同人插画。分工参考公开创作经历。人物对话、商业安排、成绩和计时是游戏设定，与现实公司无业务关联。见[资料与说明](NOTICE.md)。
+
+**[从长凳看三栋楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-9)**　等 09 号机位载好，点「去长凳」。坐下后点「升空」，顺着橙色长凳看三号楼怎样连到水院。点「回长凳」能沿原路回来。电脑上这三步都按 **G**。想看楼里亮着的窗户，按 **V** 切到坐在凳子上的视角。
+
 **手机试玩**　[三号楼的客厅](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-10) 和 [主楼滑梯入口](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-39) 载入时可以先点「载好直接走进去」。想留在原机位，等它载好再选，或再点一次取消。触屏按键默认向上留出一排空间。外部浏览器底部没有悬浮网址栏时，可以在右上角菜单里关闭「抬高按键」。
 
 **直达机位**　点开[从空中看三栋楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-11)，可以先选「载好直接航拍」。16 号全景也是空中机位。一般机位会借用游戏同一张预览图，展车保留独立选角。看到预览时场景还在载入，角色出现或航拍按钮亮起后就能操作。
 
 **五号楼的两道屋脊**　从[昼夜对照](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#day-night-5-w36)找天窗，顺着它看向街道。高屋面会提前收住，玻璃前厅上方还有一段低屋面。再[走进五号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-5)，从摇臂旁抬头找同一扇天窗。
 
-点一下就能进影视飓风园区。去主楼借镜头，找同事拍照，或者直接坐滑梯下楼。这个 Three.js 单机游戏参考了公开参观视频，人物和对白为虚构，属于非官方同人作品。
+点一下就能进影视飓风园区。去主楼借镜头，找同事拍照，或者直接坐滑梯下楼。这个 Three.js 单机游戏参考了公开参观视频，可互动的员工和对白由游戏作者虚构，属于非官方同人作品。
 
 **[第一人称走进主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space)　·　[器材区](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-kit)　·　[3 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-3)　·　[5 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-5)**
 
@@ -157,7 +167,7 @@
 
 进门找阿禾接一张通告，在器材柜前挑镜头，去演播间试灯。拍齐三个镜头，换到剪辑岗，最后跟同事一起在三号楼看成片。也可以什么都不接，逛到天黑。
 
-这是非官方同人作品。参考画面来自不同年份，空间尺寸、相邻关系和未展示的房间按游戏需要推定。所有角色、对话和拍摄任务均为虚构。游戏界面使用简体中文。[查看原型和许可](NOTICE.md)
+这是非官方同人作品。参考画面来自不同年份，空间尺寸、相邻关系和未展示的房间按游戏需要推定。两位经营身份参考公开人物，具体决策、对话和拍摄任务均为虚构。游戏界面使用简体中文。[查看原型和许可](NOTICE.md)
 
 [**从实机演示走进游戏**](https://jsksjosk199-lang.github.io/mediastorm-campus/guide/)　播放时选一个片段，点「进这个机位」就能继续玩。比如选到「圆镜自拍」就直接到五号楼皮卡旁。指南下方有 40 个可玩视角，时间链接可以打开相应的参观视频。1.2 版演示由游戏按固定时间步录制，介绍环境时使用程序运镜。旁白由创作者本人授权音色经 AI 合成。
 
@@ -261,6 +271,7 @@ npm run build
 | 3 号楼二层 | [两人同行](game/hall-walk.js)、[球台演示](game/opening-shot.js)、[伸展动作](game/stretch-pose.js)、[跟拍时间表](game/follow-take.js) |
 | 光照、反射和景深 | [间接光](game/indirect.js)、[反射探针](game/radiance.js)、[取景器景深](game/aperture.js)、[计算说明](qa/trace/README.md) |
 | 机位和自由行走 | [机位表](game/stops.js)、[碰撞与寻路](game/space.js)、[滑梯轨迹](game/slides.js) |
+| 合伙人经营 | [身份与现场](game/company.js)、[四期选题](game/company-plan.js)、[经营账本](game/company-ledger.js)、[会前提案](game/company-advice.js)、[交换相机](game/exchange.js) |
 | 故事和同事 | [角色与地点](game/data.js)、[同行](game/companion.js)、[看片会](game/meeting.js)、[工位](game/office.js) |
 | 人物造型与动作 | [皮肤与头发着色](game/portrait-light.js)、[眼睛](game/cornea.js)、[手指](game/hands.js)、[脚步](game/stride.js)、[台阶与门槛](game/footing.js)、[台词口形](game/articulation.js) |
 | 一期短片 | [四镜分工](game/episode-spec.js)、[运镜](game/ep-move.js)、[切点](game/ep-splice.js)、[放映](game/ep-house.js)、[分享链接](game/ep-link.js) |
@@ -303,6 +314,9 @@ npm run test:extended
 
 ## Open Film Campus
 
+**[The orange bench](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-9)** · Stay on shot 09. Press **G** to walk over and sit down, then **G** again to float above the rooftops. **V** changes between the view from the seat and a view over your shoulder. Use **B** to switch formats. **F** keeps a landscape photo in the in-game album or downloads a portrait JPEG. Press **E** to stand up.
+
+
 [Step into the editing chair](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#relay-03). Study the sample, then match it to one of three camera positions. Press **R** to look again. Press **C** to share the same arrangement with another player. The link contains an exercise number. Each device renders the views locally.
 
 In the building overview, press **N** or tap the sun to preview daylight, sunset and night. Enter to keep the selected light. Closing the overview restores the previous time.
@@ -334,6 +348,8 @@ An unofficial, single-player Three.js game inspired by public tours of MediaStor
 [Point out the frame](https://jsksjosk199-lang.github.io/mediastorm-campus/#frame) that gave the cut away. During a screening, press **M**, tap a detail and press **C** to copy the review link. The next viewer opens the same frame, can move the ring, go back to your mark with **T** or remix a copy with **R**. Only the selected shots, their edit, the frame number and two coordinates travel in the URL. The pin stays out of exported movies.
 
 [Shoot all four scenes](https://jsksjosk199-lang.github.io/mediastorm-campus/#episode) with **I** on campus. Borrow card 37 from the equipment room, film at the studio and on the fictional waterfront, edit in Building 5 and screen the result in Building 3. [Drive](https://jsksjosk199-lang.github.io/mediastorm-campus/#drive), [fly](https://jsksjosk199-lang.github.io/mediastorm-campus/#river) or [watch the nighttime show](https://jsksjosk199-lang.github.io/mediastorm-campus/#show) whenever you want to explore beyond campus.
+
+[Run the studio](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#company) for four fictional productions. Play in first person as Tim (**7**) or Li Siwei (**8**). Press **Q** to call the crew or inspect the shared ledger. **9** opens an optional still photography exercise. The names and published credits are real. The game uses fixed AI illustrations, and all company decisions and budgets are invented for play.
 
 [Match three shots from the tours](https://jsksjosk199-lang.github.io/mediastorm-campus/#compare). Use the arrow keys to move between the atrium, the design studio and the lounge. Each view links to a public video at the reference time. The two [three-shot](https://jsksjosk199-lang.github.io/mediastorm-campus/#tim) [exercises](https://jsksjosk199-lang.github.io/mediastorm-campus/#siwei) are original to the game. Names in the reading cards refer to public credits only.
 

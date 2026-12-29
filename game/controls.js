@@ -1,6 +1,7 @@
 import { clamp } from './kit.js'
 import { $ } from './hud.js'
 import { surveyHeight } from './survey.js'
+import { guestHit } from './exchange.js'
 
 const keyActions = {
   KeyE: 'interact',
@@ -202,6 +203,50 @@ export class Controls {
         code !== 'Escape'
       )
         return
+      if (['office', 'officeTicket', 'officeShot'].includes(G.mode)) {
+        const key = code.at(-1)
+        let cmd = {
+          Escape: 'close',
+          KeyQ: 'ability',
+          KeyB: 'project',
+          KeyE: 'interact',
+          Enter: 'enter',
+          Space: 'enter',
+          KeyZ: 'goal',
+        }[code]
+        if (/^(Digit|Numpad)[789]$/.test(code)) cmd = key === '9' ? 'coProof' : 'officeRole:' + (+key - 6)
+        if (G.decisionKey && /^(Digit|Numpad)[123]$/.test(code))
+          cmd = document.querySelectorAll('.coChoices button')[+key - 1]?.dataset.act
+        if (cmd) {
+          e.preventDefault()
+          if (!e.repeat) action(cmd)
+        }
+        return
+      }
+      if (G.exchange) {
+        const act = {
+          Digit7: 'duo:1',
+          Digit8: 'duo:2',
+          Digit9: 'duo:0',
+          Numpad7: 'duo:1',
+          Numpad8: 'duo:2',
+          Numpad9: 'duo:0',
+          ArrowLeft: 'duo:' + ((G.exchange.i + 2) % 3),
+          ArrowRight: 'duo:' + ((G.exchange.i + 1) % 3),
+          KeyW: 'walkFromCall',
+          KeyE: 'callNext',
+          KeyF: 'callSnap',
+          Space: 'callSnap',
+          Enter: 'callNext',
+          Escape: 'close',
+          KeyG: 'callLens',
+        }[code]
+        if (act) {
+          e.preventDefault()
+          if (!e.repeat) action(act)
+        }
+        return
+      }
       if (G.rooftops) return G.rooftops.keydown(e)
       if (code === 'F4' && G.mode === 'play' && !G.flight) {
         e.preventDefault()
@@ -218,6 +263,13 @@ export class Controls {
       if (G.booth) return G.booth.keydown(e)
       if (G.mode === 'drive') return G.drive.keydown(e)
       let act = keyActions[code]
+      if (
+        !G.wander &&
+        !G.flight &&
+        (G.bossCam || ['play', 'roles', 'people', 'credits'].includes(G.mode)) &&
+        /^(?:Digit|Numpad)[789]$/.test(code)
+      )
+        act = code.endsWith('9') ? 'duo:0' : 'officeRole:' + (Number(code.at(-1)) - 6)
       if (code === 'KeyI' && G.mode === 'play' && !G.flight) act = 'ep:book'
       if (code === 'F2' && ['play', 'chat', 'deskChat'].includes(G.mode) && !G.flight) act = 'headshot'
       if (code === 'KeyJ' && G.mode === 'play' && !G.flight) act = 'drive'
@@ -279,7 +331,8 @@ export class Controls {
         if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'restRise'
         if (code === 'KeyV') act = 'restView'
         if (code === 'KeyF') act = 'restPhoto'
-        if (code === 'KeyG') act = 'restGym'
+        if (code === 'KeyB' && G.rest?.outdoor) act = 'cropFlip'
+        if (code === 'KeyG') act = G.rest?.outdoor ? 'restCrane' : 'restGym'
       }
       if (G.mode === 'stretch') {
         if (['Space', 'KeyE', 'Enter', 'NumpadEnter'].includes(code)) act = 'joinCast'
@@ -302,6 +355,7 @@ export class Controls {
       if (G.mode === 'tourIndex' && ['KeyI', 'KeyT'].includes(code)) act = 'close'
       if (G.mode === 'stops') {
         if (G.stopNo === 7 && code === 'KeyG') act = 'treeSit'
+        if (G.stopNo === 8 && code === 'KeyG') act = 'benchRoute'
         if (G.exhibitGuide && code === 'KeyL') act = 'sayLine'
         if (G.focus?.pickup !== undefined && code === 'KeyV')
           act = 'truckView:' + ((G.focus.pickup + 1) % 3)
@@ -430,6 +484,8 @@ export class Controls {
           return
         }
         if (G.flight) return
+        const which = guestHit(G, v.x, v.y)
+        if (which >= 0) return action('duo:' + which)
         // An employee can be selected by clicking the 3D figure as well as the label.
         let close = Infinity,
           target

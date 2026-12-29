@@ -1,3 +1,4 @@
+import { benchMark } from './south-walk.js'
 import { walks, boardingZ } from './approaches.js'
 
 export const FLOOR = 4.5
@@ -667,6 +668,7 @@ export const spots = [
   ['stool', '拉出右边的方凳', 20.514, 1.328, FLOOR, 'coffee'],
   // Append only. Existing hotspot ids are used by the narrative and old saves.
   ...walks.map((stop) => [stop.action, stop.name, stop.centre, boardingZ, 0, stop.icon]),
+  ['garden', '坐橙色长凳', benchMark.x, benchMark.z, 0, 'coffee'],
 ].map(([action, name, x, z, y, icon], i) => ({ action, name, x, z, y, icon, id: 's' + i }))
 export const elevators = [
   { index: 1, x: -28.86, z: 17.47, yaw: 2.83, id: 'base' },

@@ -2,6 +2,8 @@
 import { $, btn, pad } from './hud.js'
 import { roles, places, people } from './data.js'
 import { database, saveBlob } from './gallery.js'
+import { partners } from './company-plan.js'
+import { playMoves } from './company-ledger.js'
 import { slots, activate, readSlot, removeSlot, writeEmpty, normalize, jpeg } from './progress.js'
 
 const format = 'open-film-campus/1'
@@ -18,6 +20,10 @@ function records(G) {
   })
 }
 function summary(p) {
+  if (p.company?.active) {
+    const c = playMoves(p.company.moves, p.company.v)
+    return partners[p.company.active].name + '　·　第 ' + (c.day + 1) + ' 期　·　' + c.funds + ' 点'
+  }
   return (
     roles[p.last?.role ?? 0].name + '　·　' + p.album.length + ' 张照片　·　' + p.films.length + ' 支短片'
   )
@@ -136,7 +142,9 @@ async function importSlot(slot, p, images) {
   // Reserve this empty slot synchronously to avoid two tabs replacing each other.
   writeEmpty(slot, p)
   try {
-    if (images.size) await writeImages(slot, images)
+    // A slot may contain only company stills or the optional portrait proof.
+    // Do not let those orphaned files reappear on a new import.
+    if (images.size || typeof indexedDB !== 'undefined') await writeImages(slot, images)
   } catch (e) {
     removeSlot(slot)
     throw e
@@ -162,7 +170,7 @@ export const Saves = {
       '本机浏览器  /  ' + slotName(this.store.slot),
       `<div class="saveDeck">${deck}</div>
     ${note ? '<p class="saveStatus" role="status">' + note + '</p>' : ''}
-    <p class="note">${about} 文件包含游戏进度、照片和剪辑顺序，请自行保管。</p>
+    <p class="note">${about} 文件包含游戏进度、普通相册和剪辑顺序。经营照片保留缩略图，原图与三联照需单独下载。</p>
     <input id="archiveFile" type="file" accept=".json,application/json" hidden>
     <div class="saveReset">${btn('reset', '清空当前存档', 'danger')}</div>`,
       'savePage',
@@ -251,6 +259,15 @@ export const Saves = {
     if (this.store.save(this.state) && activate(slot)) {
       this.store.lock()
       this.busy = true
+      // A direct link picked the previous card's operating role. After an
+      // explicit slot switch the destination's own role takes precedence.
+      if (/^#(tim-office|siwei-office)$/.test(location.hash)) {
+        try {
+          const next = new URL(location.href)
+          next.hash = 'company'
+          history.replaceState(history.state, '', next)
+        } catch {}
+      }
       location.reload()
     } else this.saves('浏览器无法保存当前进度。请先导出存档。')
   },
@@ -262,7 +279,7 @@ export const Saves = {
     this.hud.modal(
       '删除' + slotName(slot) + '？',
       '本机存档',
-      `<p>这会永久删除该存档的进度、${p.album.length} 张照片和 ${p.films.length} 支短片。当前存档将保留。</p>`,
+      `<p>这会永久删除该存档的进度、${p.album.length} 张照片和 ${p.films.length} 支短片，也会清除这张卡上的经营原图与展厅底片。当前存档将保留。</p>`,
       'compact',
       'album',
       btn('saves', '取消') + btn('dropOK:' + slot, '确定删除', 'danger fill'),
@@ -273,7 +290,7 @@ export const Saves = {
     this.busy = true
     try {
       const p = readSlot(slot)
-      if (p?.album.length) await writeImages(slot, [])
+      if (p && (p.album.length || typeof indexedDB !== 'undefined')) await writeImages(slot, [])
       if (!removeSlot(slot)) throw Error('Permission')
       this.saves('已删除' + slotName(slot) + '。')
     } catch {

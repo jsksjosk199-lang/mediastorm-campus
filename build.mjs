@@ -46,6 +46,8 @@ const css = (
       'space-walk',
       'finder',
       'clearance',
+      'exchange',
+      'company',
     ]
       .map((s) => read('game/' + s + '.css'))
       .join('\n'),

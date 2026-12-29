@@ -179,6 +179,16 @@ for (const en of [false, true]) {
    <small>${tr('浏览器本地运行　·　演示旁白使用创作者本人授权音色，由 AI 合成', 'Chinese game UI. English subtitles in the demo. AI narration uses the creator’s own authorized voice.')}</small>
   </div>
  </section>
+ <details id="studio">
+  <summary>${icon('role')}${tr('合伙人经营','Run the studio')}<span>${tr('两位主理人，四期节目','Two partners and four projects')}</span></summary>
+  <p>${tr('按 7 操作 Tim，和导演定选题，亲自试滑计时。按 8 换李四维，谈交期、范围和尾款。手机点左下工牌。两个人共用镜头清单和账本，Q 打开工作台。试着签一次横竖双版，再回现场拍竖图。','Use 7 for Tim and 8 for Li Siwei. On mobile, tap your badge. Set the brief, negotiate delivery, then return to shoot a vertical still. Q opens the desk. The two partners share one ledger. All contracts and scores are fictional.')}</p>
+  <div class="otherPaths">
+    <a href="../#company"><i>01</i>${tr('选人开工','Choose a role')}<b>↗</b></a>
+    <a href="../#tim-office"><i>7</i>Tim · ${tr('内容','Creative')}<b>↗</b></a>
+    <a href="../#siwei-office"><i>8</i>${tr('李四维 · 商务','Li · Business')}<b>↗</b></a>
+    <a href="../#duo"><i>9</i>${tr('交换相机','Swap cameras')}<b>↗</b></a>
+  </div>
+ </details>
  <details id="lounge">
   <summary>${icon('camera')}${tr('白沙发的右边', 'Beyond the white sofa')}<span>${tr('在 3 号楼转身选景', 'Look around Building 3')}</span></summary>
   <p>${tr('站在白沙发前，点右转箭头，看看吧台能不能入镜。点「选景单」把两面存进一张图。想再往前挪两步，点「从这里走进去」。<br>拍访谈时，先选场景，再点「切一遍」。看阿禾抬手，切到林渡，视线能接上吗？横竖版各有三台相机。复制的机位和图里的二维码会打开公开网页。', 'Start by the sofa. Turn right to see the bar. Choose 选景单 to save a pair of views, or 从这里走进去 to walk in.<br>For the interview test, choose a set and tap 切一遍. Cut from the speaker to the listener. Do the eyelines match? Try both horizontal and vertical framing. Shared links and QR codes open public pages.')}</p>
@@ -329,7 +339,7 @@ for (const en of [false, true]) {
  </section>
 </main>
 <footer>
- <p>${tr('非官方同人游戏。场景参考不同时期的公开参观视频搭建，空间尺寸与通道按玩法调整，角色、对白和通告均为虚构。<br>需要 WebGL 2。预览和游戏运行在浏览器里。', 'An unofficial fan project. The layout combines public tours from different years and approximates the interiors. All characters and stories are fictional. A WebGL 2 browser is required.')}</p>
+ <p>${tr('非官方同人游戏。场景参考不同时期的公开参观视频搭建，空间尺寸与通道按玩法调整，经营身份用静态 AI 立绘。员工、对白与通告为虚构。<br>需要 WebGL 2。预览和游戏运行在浏览器里。', 'An unofficial fan project. The layout combines public tours from different years and approximates the interiors. The two playable partners use static AI illustrations. The staff and stories are fictional. A WebGL 2 browser is required.')}</p>
  <div class="links"><a href="${repo}/releases/latest/download/open-film-campus.html">${tr('离线游戏', 'Get offline game')} ↓</a>
  <a href="${repo}/issues/new?template=view.md">${tr('场景反馈', 'Suggest a change')} ↗</a>
  <a href="${repo}">GitHub ↗</a><a href="#top">${tr('回到开头', 'Top')} ↑</a></div>

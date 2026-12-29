@@ -1,6 +1,7 @@
 import { readPlate } from './entrance.js'
 import { portraitRoll } from './sitting-spec.js'
 import { decodeEpisode } from './episode-spec.js'
+import { companySave } from './company-ledger.js'
 // Local save cards. Only whitelisted, bounded progress reaches the UI.
 import { roles, places, people, reels, briefs } from './data.js'
 const base = 'open-film-campus-v2'
@@ -21,6 +22,7 @@ export const jpeg = (s, max = 4000000) =>
 const init = () => ({
   version: 2,
   episode: null,
+  company: null,
   met: [],
   buddy: null,
   partners: [],
@@ -180,6 +182,7 @@ export function normalize(data, strict = false) {
   p.done = safe(data.done, (i) => index(i, briefs.length))
   p.brief = data.brief
   p.episode = decodeEpisode(data.episode, strict)
+  p.company = companySave(data.company, strict)
   const images = new Set(),
     movies = new Set()
   for (const item of data.album) {

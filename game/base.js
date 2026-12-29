@@ -1,4 +1,5 @@
 import { walkingBlock } from './footing.js'
+import { guests } from './call.js'
 import { mainLantern, ties, eastBay, highReturn } from './base-skylight.js'
 import { Batch, PI, txt, en, cn, paint } from './kit.js'
 import { FLOOR } from './data.js'
@@ -426,34 +427,46 @@ function lobby(W) {
   platform(b, S)
   displayVehicle(W, false, -16.943, 5.932, 1.327)
   for (let i = -2; i <= 2; i++) S.add(-16.943 + 0.648 * i, 5.932 + 0.161 * i, 1.403, 1.728, 1.128)
+  // The prints sit flush against the wall. Fill the slit behind the bases
+  // so that the walking camera can never slip inside the relief.
+  for (const p of guests) S.add(p.x, 3.984, 0.858, 0.738, p.tall + 0.094)
   // Double portrait wall behind the display car.
   b.box(-12.808, 2.139, 3.527, 7.528, 4.278, 0.167, 0xd4d4d0)
   S.wall(-12.808, 3.527, 7.533, 0.168, 4.267)
-  illuminated(b, -12.166, 2.243, 3.647, 2.566, 1.171, 0, 'base')
+  illuminated(b, -12.166, 3.016, 3.647, 2.566, 1.171, 0, 'base')
   // A shallow brass wall label beneath the original lobby lettering.
-  b.at(-12.166, 1.227, 3.632, 0, () => {
-    b.round(0, 0, 0, 1.117, 0.281, 0.029, 0xa39985)
-    b.box(0, 0, 0.015, 1.103, 0.268, 0.01, 0x353d3c)
-    b.sign(
+  b.at(-12.166, 1.245, 3.632, 0, () => {
+    b.at(
       0,
       0,
-      0.021,
-      1.08,
-      0.25,
       0,
-      (g, w, h) => {
-        paint('#303839')(g, w, h)
-        txt(g, '创作者手记', w * 0.046, h * 0.365, h * 0.283, '#fff9eb', 'left')
-        txt(g, 'FRAMES  /  01–02', w * 0.047, h * 0.756, h * 0.142, '#c2b8a3', 'left', en)
-        g.fillStyle = '#d8c18c'
-        g.fillRect(0.469 * w, 0.194 * h, w * 0.002, h * 0.612)
-        txt(g, 'Tim   ·   李四维', w * 0.531, h * 0.37, h * 0.218, '#e8e4d7', 'left', cn, 600)
-        txt(g, '公开作品与摄影练习', w * 0.531, h * 0.746, h * 0.152, '#d8c18c', 'left', cn, 500)
+      0,
+      () => {
+        b.round(0, 0, 0, 1.117, 0.281, 0.029, 0xa39985)
+        b.box(0, 0, 0.015, 1.103, 0.268, 0.01, 0x353d3c)
+        b.sign(
+          0,
+          0,
+          0.021,
+          1.08,
+          0.25,
+          0,
+          (g, w, h) => {
+            paint('#303839')(g, w, h)
+            txt(g, '创作者手记', w * 0.046, h * 0.365, h * 0.283, '#fff9eb', 'left')
+            txt(g, 'FRAMES  /  01–02', w * 0.047, h * 0.756, h * 0.142, '#c2b8a3', 'left', en)
+            g.fillStyle = '#d8c18c'
+            g.fillRect(0.469 * w, 0.194 * h, w * 0.002, h * 0.612)
+            txt(g, 'Tim   ·   李四维', w * 0.531, h * 0.37, h * 0.218, '#e8e4d7', 'left', cn, 600)
+            txt(g, '公开作品与摄影练习', w * 0.531, h * 0.746, h * 0.152, '#d8c18c', 'left', cn, 500)
+          },
+          { res: 640 },
+        )
+        for (const side of [-1, 1])
+          for (const j of [-1, 1]) b.ball(side * 0.524, j * 0.096, 0.021, 0.006, 0.006, 0.003, aluminium)
       },
-      { res: 640 },
+      0.757,
     )
-    for (const side of [-1, 1])
-      for (const j of [-1, 1]) b.ball(side * 0.524, j * 0.096, 0.021, 0.006, 0.006, 0.003, aluminium)
   })
   b.lit(-13.103, 4.02, 3.757, 6.833, 0.035, 0.378, glowWhite)
   b.box(-12.881, 3.968, 6.087, 7.641, 0.227, 4.842, white)
