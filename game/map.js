@@ -1,5 +1,7 @@
 import { places, reels, buildings, FLOOR } from './data.js'
+import { approachColumns, canopyGrid, canopyPlan } from './arcade-plan.js'
 import { canvas, cn, en, txt, random, PI, TAU, dist } from './kit.js'
+import { walks, boardingZ, perimeter } from './approaches.js'
 import { levelOf } from './space.js'
 import { pinOfGoal } from './story.js'
 
@@ -58,7 +60,7 @@ function imageFor(G, k) {
     const block = (o, color) => rect(o.x0, o.z0, o.x1 - o.x0, o.z1 - o.z0, color)
     const rng = random(32653)
     rect(-55, -40, 108, 108, '#182b31')
-    rect(-46.27, -35.5, 90.6, 101.35, '#304b4b')
+    rect(perimeter.x0, perimeter.z0, perimeter.x1 - perimeter.x0, perimeter.z1 - perimeter.z0, '#304b4b')
     rect(-50.47, -40, 3.235, 100, '#276177')
     rect(-37.2, -28, 74, 76.7, '#47585d')
     rect(-33.9, -26, 65.77, 48.1, '#586568')
@@ -72,7 +74,9 @@ function imageFor(G, k) {
     line(g, [7.5, 61.348], [23.832, 56.26], 1.091, '#b8bdad')
     rect(35, -34, 5.67, 89, '#42575b')
     for (let x = -43; x < 44; x += 5.8) rect(x, 66.06, 2.174, 0.214, '#6e7f82')
-    for (let i = 0; i < 9; i++) rect(32.18, 66.4 + i * 0.78, 4.71, 0.4, '#788688')
+    for (const { centre, half } of walks) {
+      for (let i = 0; i < 9; i++) rect(centre - half, 66.4 + i * 0.78, half * 2, 0.4, '#788688')
+    }
     // Planted perimeter and the courtyard walkways.
     for (let i = 0; i < 92; i++) {
       const n = i % 4,
@@ -89,16 +93,22 @@ function imageFor(G, k) {
       rect(-37.4, -20 + i * 5, 0.86, 2.1, '#7e968564')
       rect(-8.96, -25.77 + i * 5.01, 17.92, 0.063, '#aab8b954')
     }
-    rect(-8.99, 6.502, 17.96, 13.57, '#85685a')
-    rect(-5.517, 13.241, 8.826, 16.997, '#85685a')
-    rect(-19.786, 24.367, 34.522, 4.665, '#886955')
-    for (let j = 0; j < 2; j++) {
-      const x = j ? -5.36 : -8.4,
-        z = j ? 19.03 : 6.7,
-        len = j ? 12.07 : 11
-      for (let i = 0; i < len; i++)
-        line(g, [x, z + i * 1.063], [x + (j ? 8.44 : 16.85), z + i * 1.063], 0.104, '#f2957275')
+    // The drawing, roof mesh and camera constraints share the same six spans.
+    for (const [cx, cz, w, d] of Object.values(canopyPlan)) {
+      const x = cx - w / 2,
+        z = cz - d / 2,
+        [nx, nz] = canopyGrid(w, d)
+      rect(x, z, w, d, '#865d4c')
+      for (let j = 0; j <= nz; j++) {
+        const at = z + (j * d) / nz
+        line(g, [x, at], [x + w, at], 0.119, '#ffaf787c')
+      }
+      for (let j = 0; j <= nx; j++) {
+        const at = x + (j * w) / nx
+        line(g, [at, z], [at, z + d], 0.099, '#ffaf7866')
+      }
     }
+    approachColumns((x, z) => disk(g, x, z, 0.351, '#dc7954'))
     rect(-4.815, -22.271, 9.63, 28.685, '#10394b')
     rect(-4.531, -21.994, 9.062, 28.102, '#226b80')
     for (let j = 0; j < 20; j++)
@@ -139,6 +149,19 @@ function imageFor(G, k) {
         if (!m.glass && m.x1 - m.x0 > 0.61 && m.z1 - m.z0 > 0.61)
           rect(m.x0 + 0.173, m.z0 + 0.173, m.x1 - m.x0 - 0.346, m.z1 - m.z0 - 0.346, '#4b5b65')
       } else block(m, '#354a52a0')
+    }
+    for (const stop of walks) {
+      disk(
+        g,
+        stop.centre,
+        boardingZ,
+        1.28,
+        stop.action === 'carGate' ? '#e9763e' : '#56baba',
+        '#203b40',
+        0.22,
+      )
+      line(g, [stop.centre - 0.61, boardingZ - 0.165], [stop.centre, boardingZ + 0.476], 0.215, '#fff8e3')
+      line(g, [stop.centre + 0.61, boardingZ - 0.165], [stop.centre, boardingZ + 0.476], 0.215, '#fff8e3')
     }
     for (let r of G.space.stairs) {
       block(r, '#596165')

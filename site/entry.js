@@ -16,8 +16,30 @@ const saved = new Array(manifest.map.length)
 const broken = new Set()
 let running = false,
   clearPreview
+// Let a visitor explicitly opt into walking while the verified game loads.
+// This is per link, never a new preference or automatic checkpoint.
+const walk = document.createElement('button')
+walk.id = 'arrivalChoice'
+walk.type = 'button'
+function choose(enter) {
+  const hash = location.hash
+  const match = /^#spot-([1-9]|[1-3]\d|40)$/.exec(hash)
+  walk.hidden = !match || hash === '#spot-7'
+  walk.setAttribute('aria-pressed', String(enter))
+  walk.textContent = enter
+    ? '已选直接进入 · 可取消'
+    : hash === '#spot-11'
+      ? '载好直接航拍'
+      : '载好直接走进去'
+  boot.dataset.walk = enter ? hash : ''
+}
+choose(false)
+walk.onclick = () => choose(!boot.dataset.walk)
+window.addEventListener('hashchange', () => choose(false))
 const subtitle = boot.querySelector('.sceneIntro small')
 const hint = boot.querySelector('.bootGuide')
+subtitle.after(walk)
+performance.mark?.('campus-preview')
 const tools = document.createElement('div')
 tools.className = 'netRepair'
 const retry = document.createElement('button')
@@ -159,6 +181,7 @@ async function part(id) {
 
 async function play() {
   label.textContent = '正在检查素材…'
+  performance.mark?.('campus-parts')
   const bytes = new Uint8Array(manifest.decoded)
   let cursor = 0
   for (const [id, at, length] of manifest.plan) {
@@ -480,6 +503,10 @@ if (
     const take = location.hash.match(/^#four-[1-6][0-7]([AB])([0-9]{3})$/)
     return (
       {
+        '#spot-3': ['主楼中庭 · 滑梯在连桥下面', '上二楼找滑梯入口', '走进去，点滑梯旁的提示'],
+        '#spot-10': ['3 号楼 · 下沉客厅', '沿着绿台阶走到放映墙', '走进去，拖动画面看四周'],
+        '#spot-9': ['3 号楼 · 红色连廊', '穿过门洞就是白沙发', '走进去，拖动画面看四周'],
+        '#spot-4': ['器材区 · 选镜头', '走进去，按 G', '走进去，点相机再换镜头'],
         '#scout': [
           '六个机位，从滑梯拍到电竞房。',
           '选一张照片　空格拍摄　点下一处',

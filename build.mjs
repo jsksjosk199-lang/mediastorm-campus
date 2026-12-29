@@ -45,6 +45,7 @@ const css = (
       'sundial',
       'space-walk',
       'finder',
+      'clearance',
     ]
       .map((s) => read('game/' + s + '.css'))
       .join('\n'),

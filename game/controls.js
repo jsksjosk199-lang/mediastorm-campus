@@ -1,5 +1,6 @@
 import { clamp } from './kit.js'
 import { $ } from './hud.js'
+import { surveyHeight } from './survey.js'
 
 const keyActions = {
   KeyE: 'interact',
@@ -220,6 +221,7 @@ export class Controls {
       if (code === 'KeyI' && G.mode === 'play' && !G.flight) act = 'ep:book'
       if (code === 'F2' && ['play', 'chat', 'deskChat'].includes(G.mode) && !G.flight) act = 'headshot'
       if (code === 'KeyJ' && G.mode === 'play' && !G.flight) act = 'drive'
+      if (code === 'KeyG' && G.mode === 'play' && G.flight) act = 'riverFlight'
       if (G.mode === 'photo' && code === 'KeyV') act = 'aperture'
       if (G.mode === 'photo' && code === 'KeyQ' && G.iris?.f) act = 'af'
       if (G.mode === 'photo' && ['Space', 'Enter', 'KeyE', 'NumpadEnter'].includes(code)) act = 'shutter'
@@ -465,7 +467,7 @@ export class Controls {
         } else if (G.flight) {
           e.preventDefault()
           G.manualFlight()
-          G.flight.y = clamp(G.flight.y + e.deltaY * 0.023, 15.56, 83)
+          G.flight.y = surveyHeight(G.flight.z, G.flight.y + e.deltaY * 0.023)
         }
       },
       { passive: false },

@@ -16,6 +16,8 @@ const tests = {
   unit: {},
   rain: {},
   aerial: {},
+  'shore-hop': {},
+  'shore-hop:touch': mobile,
   show: {},
   sound: {},
   salon: {},
@@ -126,8 +128,10 @@ for (const name of list) {
     windowsHide: true,
   })
   const seconds = ((performance.now() - t) / 1000).toFixed(1)
-  if (r.status !== 0 || r.error) failures.push(name)
-  console.log(name, r.status === 0 ? 'passed' : 'failed', seconds + 's')
+  const ok = r.status === 0 && !r.error
+  if (!ok) failures.push(name)
+  console.log(name, ok ? 'passed' : 'failed', seconds + 's')
+  if (r.error) console.error('Browser job ended with', r.error.code || r.error.name)
 }
 if (failures.length) {
   console.error('Failed tests', failures)

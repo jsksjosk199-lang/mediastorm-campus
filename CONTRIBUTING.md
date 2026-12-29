@@ -14,6 +14,16 @@
 2. 写下从启动或读档开始的最短重现步骤，说明实际结果与预期。
 3. 有条件时切到空白槽复试。重置前先导出自己的存档。无需删除原来的存档。
 
+## 手机浏览器与连廊测试
+
+用 `node qa/touch-clearance.mjs` 检查 34 种窗口、两种模拟浏览器浮层和六种界面（含园区航拍）。用 `node qa/early-walk.mjs walk-check new spot-10 full` 在实际 WebGL 游戏里验证进入机位、横竖屏操控、镜头、相册、对话和三号楼连廊。模拟检查不能代表所有真机浏览器。
+
+园区连廊在 `game/arcade-plan.js` 维护六块顶棚和南北入口组的柱位。顶棚的渲染、相机避让和地图共用跨度。南门过街线、路牌和互动点由 `game/approaches.js` 提供。增加热点要追加到 `spots` 尾部，保留已有编号。
+
+`node --test qa/overhead.test.mjs qa/riverway.test.mjs` 检查柱网尺寸、净空、相机缓动、玻璃与池边、两条过街线和航船路线。先执行 `npm run build:dev`，再用 `node qa/suite.mjs shore-hop shore-hop:touch` 实测从 11 号机位换到江面并返回、两个步行入口和被阻挡时的提示。
+
+构建后执行 `node qa/arrival-choice.mjs load-check spot-10 walk`。用 `cancel` 测取消，`change` 测载入中更换机位，`layout` 测首屏。脚本仅启动临时本地服务，不访问真实用户存档和账号。
+
 ## 修改代码
 
 - 先执行 `npm ci` 和 `npm run build:dev`，打开 `qa/play.html`。

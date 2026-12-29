@@ -13,14 +13,12 @@ import {
   floor,
 } from './materials.js'
 import { linkRoof, arcadeColumn } from './court.js'
+import { canopyPlan, approachColumns } from './arcade-plan.js'
 
 import { southGarden } from './gate.js'
 
 const HALF = PI / 2
 const ccc = 0xd44b15
-function support(b, S, x, z, rx = 0) {
-  arcadeColumn(b, S, x, z, rx ? 0.552 : 0.914, rx ? 0.931 : 0.535, 4.438, ccc)
-}
 function publicDeck(b, S) {
   // Leave open excavations below the sunken room, reflecting pool and canal.
   for (let [x0, x1, z0, z1] of [
@@ -41,15 +39,13 @@ function publicDeck(b, S) {
     floor(b, x, z, w, d, 'sidewalk', -0.007, 3.891)
   }
   // The heated glass canopy in the approach becomes perforated metal at the portal.
-  linkRoof(b, 0.218, 30.442, 7.807, 25.854, 1)
-  linkRoof(b, -11.118, 25.499, 14.79, 5.553, 1)
-  linkRoof(b, 16.641, 46.086, 40.745, 5.676, 0)
-  for (let x of [-3.118, 3.399]) {
-    for (let z of [18.273, 22.97, 28.513, 35.453, 41.242, 47.898]) support(b, S, x, z, 1)
+  linkRoof(b, S, ...canopyPlan.walk)
+  linkRoof(b, S, ...canopyPlan.turn)
+  linkRoof(b, S, ...canopyPlan.street)
+  approachColumns((x, z, w, d, h) => arcadeColumn(b, S, x, z, w, d, h, ccc))
+  for (const x of [-3.118, 3.399]) {
     b.box(x, 4.214, 33.158, 0.232, 0.357, 30.797, ccc)
   }
-  for (let z of [23.113, 27.917]) for (let x of [-17.679, -10.768]) support(b, S, x, z)
-  for (let z of [43.997, 48.244]) for (let x of [9.604, 15.599, 21.597, 27.599, 33.629]) support(b, S, x, z)
   b.box(-4.069, 4.374, 39.131, 0.998, 0.169, 6.376, graphite)
   b.box(-3.478, 4.209, 39.193, 0.139, 0.34, 6.128, ccc)
   for (let j = 0; j < 5; j++) {
@@ -63,8 +59,7 @@ function publicDeck(b, S) {
   }
   for (let x of [-3.459, 3.627]) b.box(x, 0.006, 32.787, 0.057, 0.013, 28.152, 0x666765)
   // Mesh gate into the next courtyard.
-  for (let x of [-4.536, 4.536]) for (let z of [-28.211, -34.923]) support(b, S, x, z)
-  linkRoof(b, 0, -30.444, 10.267, 8.401, 1)
+  linkRoof(b, S, ...canopyPlan.gate)
 }
 function blocks(b, x, y, z, w, h, rot, tone = '#e1ded7') {
   b.sign(

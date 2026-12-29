@@ -110,7 +110,30 @@ function chairBack() {
   g.computeVertexNormals()
   return g
 }
+// The repaint has a narrow return at each corner. A 12-edge prism catches
+// the moving highlight while leaving the cap and long flat faces planar.
+function postProfile() {
+  const outline = new T.Shape()
+  const radius = 0.014,
+    half = 0.5 - radius
+  for (let i = 0; i < 4; i++) {
+    const cx = i === 0 || i === 3 ? half : -half
+    const cy = i < 2 ? half : -half
+    for (let j = 0; j <= 2; j++) {
+      const a = ((i + j / 2) * PI) / 2
+      const x = cx + radius * Math.cos(a),
+        y = cy + radius * Math.sin(a)
+      if (i === 0 && j === 0) outline.moveTo(x, y)
+      else outline.lineTo(x, y)
+    }
+  }
+  outline.closePath()
+  return new T.ExtrudeGeometry(outline, { depth: 1, bevelEnabled: false })
+    .translate(0, 0, -0.5)
+    .rotateX(-PI / 2)
+}
 const shapes = {
+  panelPost: postProfile(),
   chairBack: chairBack(),
   box: new T.BoxGeometry(),
   round: new RoundedBoxGeometry(1, 1, 1, 1, 0.115),

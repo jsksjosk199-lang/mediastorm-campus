@@ -249,6 +249,10 @@ export const Menus = {
    ${range('look', '转向灵敏度', s.look, 0.35, 2.2, 0.05)}
    <div class="switchRow">${btn('scout', '取景册', 'outline', 'notebook', 'U')}${toggle('sound', '音效 0')}</div>
    <div class="switchRow">${toggle('invert', '反转纵轴')}${toggle('reduce', '减弱晃动')}</div>
+   <div class="switchRow touchClearance">
+    <button type="button" data-act="setting:liftControls" aria-pressed="${s.liftControls !== false}" class="outline${s.liftControls !== false ? ' selected' : ''}">抬高按键 · ${s.liftControls !== false ? '开' : '关'}</button>
+    <small>避开底部网址栏</small>
+   </div>
    <div class="switchRow">${btn('lock', '锁定鼠标', 'outline', 'mouse', 'L')}${btn('fullscreen', '全屏', 'outline', 'full')}</div>
    <div class="settingsFoot">${btn('home', '回主楼入口', 'plain', 'home')}${btn('saves', '我的存档', 'outline', 'album')}</div></div></div>`
     this.hud.modal(
@@ -292,7 +296,8 @@ export const Menus = {
       ['N / H', '切换光照或隐藏界面'],
       ['T / L', '视频机位或锁定鼠标'],
       ['机位里按 I / F', '浏览全部机位或用当前构图取景'],
-      ['5 然后 Q', '放飞无人机，空格升高，J 下降，X 返航'],
+      ['5 然后 Q', '无人机 · 空格升高，J 下降，X 返航'],
+      ['园区航拍 G', '切到江面，按 J 回到园区原机位'],
       ['Esc', '关闭面板或跳过乘坐过程'],
     ]
     this.hud.modal(
@@ -671,11 +676,16 @@ export const Menus = {
       case 'home':
         this.go(places[0], 'warp')
         break
-      case 'setting':
+      case 'setting': {
+        const top = $('overlay').querySelector('.settingsPage .content')?.scrollTop ?? 0
         this.p.settings[arg] = !this.p.settings[arg]
         this.hud.sync()
+        this.keep()
         this.help()
+        const pane = $('overlay').querySelector('.settingsPage .content')
+        if (pane) pane.scrollTop = top
         break
+      }
       case 'saves':
         this.saves()
         break

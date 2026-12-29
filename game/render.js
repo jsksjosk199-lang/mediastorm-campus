@@ -1,4 +1,6 @@
 import { observe } from './work-sight.js'
+import { blockedHint } from './approaches.js'
+import { moveSurvey } from './survey.js'
 import { photoFov } from './finder-spec.js'
 import { showCase } from './shelf-guide.js'
 import { pairProjection } from './group-frame.js'
@@ -182,7 +184,7 @@ export class Stage {
     while (this.exteriorTask) this.advanceExterior()
     return this.world.district
   }
-  async prepare(report, fromBay = false) {
+  async prepare(report, fromBay = false, firstShot = null, driveIn = false) {
     const weather = atmosphere(),
       green = prepareFoliage()
     const light = prepareLighting(),
@@ -228,13 +230,20 @@ export class Stage {
     const pending = []
     this.fxPass = diffusion(renderer) || false
     this.linearDisplay = !!this.fxPass && !compactGPU(renderer)
-    if (!fromBay && renderer.extensions.has('KHR_parallel_shader_compile')) {
+    // Only a direct drive has to load the car, cabin mirrors and rain
+    // shaders before the visitor can move. Drive.start builds them on demand.
+    if (driveIn && renderer.extensions.has('KHR_parallel_shader_compile')) {
       const d = this.district
       this.vehicle = trackingCar(this, d.reflectSet, d.route, d.street, d.waves)
       this.vehicle.group.visible = false
     }
+    const localView = !driveIn && !fromBay && (firstShot || !this.linearDisplay)
     const submit = (group) => {
       if (fromBay || !renderer.extensions.has('KHR_parallel_shader_compile')) return
+      // Start with the format actually used by the walking camera. The
+      // linear reflection pass is out of sight on most indoor phone links.
+      if (!this.linearDisplay) pending.push(renderer.compileAsync(group, this.camera, this.scene))
+      if (localView && !this.linearDisplay && this.quality !== 2) return
       const saved = renderer.getRenderTarget()
       try {
         renderer.setRenderTarget(W.pond.getRenderTarget())
@@ -242,9 +251,15 @@ export class Stage {
       } finally {
         renderer.setRenderTarget(saved)
       }
-      if (!this.linearDisplay) pending.push(renderer.compileAsync(group, this.camera, this.scene))
     }
-    submit(this.scene)
+    if (localView) {
+      // The river is in a separate render group. Preparing its traffic,
+      // spray and car paint is wasted work for an interior shot.
+      const campus = new T.Group()
+      for (const piece of this.scene.children)
+        if (piece !== W.district?.parent && !piece.isLight) campus.children.push(piece)
+      submit(campus)
+    } else submit(this.scene)
     if (this.vehicle) {
       const saved = renderer.getRenderTarget()
       const shadow = renderer.shadowMap.enabled
@@ -295,11 +310,11 @@ export class Stage {
     W.lighting?.connect(this.population.root)
     submit(this.population.root)
     await report('准备玻璃和金属材质', 0.74)
-    // On a direct desk link the walking camera is never shown. Set up
-    // shadows from the actual room after the HUD has created its rig.
+    // A shared shot uses its own pose and lighting, not the saved walking camera.
     if (fromBay) return
-    this.cameraPose(0, true)
     await Promise.all(pending)
+    if (firstShot) return
+    this.cameraPose(0, true)
     await report('绘制日光和阴影', 0.87)
     this.draw(0, true)
     await report('校准镜面反射', 0.96)
@@ -461,6 +476,7 @@ export class Stage {
   flyPreset(kind) {
     const a = this.flight
     if (!a) return
+    a.edgeUntil = 0
     if (kind === 'orbit' && a.orbit) {
       a.orbit = null
       return
@@ -533,10 +549,8 @@ export class Stage {
         return
       }
       const rate = dt * (run ? 23 : 11.5)
-      a.x = clamp(a.x + dx * rate, -67, 68)
-      a.z = clamp(a.z + dz * rate, -67, 112)
-      // Preserve the wider establishing shot, with clearance above the south warehouses.
-      a.y = clamp(a.y + up * rate, 15.56 + Math.max(0, a.z - 82) * 0.395, 83)
+      if (moveSurvey(a, dx * rate, up * rate, dz * rate)) a.edgeUntil = this.t + 2.7
+      else if (walking) a.edgeUntil = 0
       return
     }
     const p = this.path
@@ -602,6 +616,19 @@ export class Stage {
     }
     const distance = Math.hypot(a.x - prevX, a.z - prevZ)
     const speed = distance / Math.max(dt, 0.00001)
+    // Wait for a sustained push. Strolling along the wall, taking a photo
+    // and using automatic navigation should not produce directions.
+    if (walking && speed < 0.18 && this.mode === 'play' && !p && !this.wander && this.p.settings.show) {
+      const prior = this.stuckFor || 0
+      this.stuckFor = prior + dt
+      if (prior < 0.42 && this.stuckFor >= 0.42 && !(this.lastSign > this.t)) {
+        const hint = blockedHint(a, space.obstacle(a.x + dx * 0.094, a.z + dz * 0.094, a.y))
+        if (hint) {
+          this.hud?.hint(hint, 'walk', 2300)
+          this.lastSign = this.t + 6
+        }
+      }
+    } else this.stuckFor = 0
     this.speed = math(this.speed, speed, dt, 13)
     this.walking = distance > 0.0005
     if (this.walking) {
@@ -747,6 +774,10 @@ export class Stage {
       rackView ||
       this.focus ||
       this.stroll?.camera()
+    if (cut || special || this.flight || this.mode === 'photo' || this.followMode !== a.mode) {
+      this.followDistance = null
+    }
+    this.followMode = a.mode
     if (special) {
       pos.set(special.x, special.y, special.z)
       rot = special.yaw
@@ -796,13 +827,15 @@ export class Stage {
       const eye = target.clone().addScaledVector(direction, elevated ? -6.75 : -3.172)
       if (!elevated) eye.addScaledVector(V(Math.cos(rot), 0, -Math.sin(rot)), 0.246)
       const frac = this.space.trace(target, eye, false, 0.141, a.y + 0.159)
-      const f = clamp(frac - 0.025, 0, 1)
+      const limit = clamp(frac - 0.025, 0, 1)
+      // Pull in immediately on contact. Ease back out as the player clears
+      // the lip so the view doesn't jump up by a whole storey on the exit.
+      const f = this.space.follow(limit, this.followDistance, elevated ? dt : null)
+      this.followDistance = f
       show = f * target.distanceTo(eye) > 0.831
       if (show) {
         pos.lerpVectors(target, eye, f)
         pos.y = Math.max(this.viewY + 0.406, pos.y)
-        if (pos.y > 4.06 && a.y < 1.03 && Math.abs(pos.x) < 8.786 && pos.z > 5.73 && pos.z < 26.9)
-          pos.y = 4.03
         const d = this.lookBetween(pos, target)
         pitch = d.pitch
         rot = d.yaw
@@ -942,7 +975,9 @@ export class Stage {
                 ? 1.291
                 : o.action === 'slide'
                   ? 1.826
-                  : 2.096
+                  : o.action === 'carGate' || o.action === 'boatGate'
+                    ? 2.97
+                    : 2.096
       if (l > limit) continue
       const facing = Math.cos(a.yaw - Math.atan2(a.x - o.x, a.z - o.z))
       // A colleague walking back to their desk must not take the

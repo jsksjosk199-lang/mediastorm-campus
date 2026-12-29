@@ -617,6 +617,15 @@ kbd {
   background: #ffbd83;
   color: #19222c;
 }
+#riverFlight {
+  color: #ace6e8;
+  white-space: nowrap;
+}
+#riverFlight.atEdge,
+#riverFlight:hover {
+  background: #afe8e8;
+  color: #13252e;
+}
 #droneUI > div {
   position: absolute;
   right: var(--pad);

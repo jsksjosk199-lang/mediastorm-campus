@@ -1,5 +1,7 @@
 # 开机日 · 影视飓风园区漫游
 
+**手机试玩**　[三号楼的客厅](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-10) 和 [主楼滑梯入口](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-39) 载入时可以先点「载好直接走进去」。想留在原机位，等它载好再选，或再点一次取消。触屏按键默认向上留出一排空间。外部浏览器底部没有悬浮网址栏时，可以在右上角菜单里关闭「抬高按键」。
+
 点一下就能进影视飓风园区。去主楼借镜头，找同事拍照，或者直接坐滑梯下楼。这个 Three.js 单机游戏参考了公开参观视频，人物和对白为虚构，属于非官方同人作品。
 
 **[第一人称走进主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space)　·　[器材区](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-kit)　·　[3 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-3)　·　[5 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-5)**
@@ -221,6 +223,7 @@
 | 想做什么 | 从这里开始 |
 | --- | --- |
 | 自己拍四个镜头 | 在园区按 **I** 开策划会。到器材区借 37 号卡，拍下主楼、光圈、轮轴和舱内江景。在 5 号楼剪片，到 3 号楼看首映。 |
+| 从楼顶飞到江面 | 打开[园区航拍](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-11)，点「自由航拍」再点「江面」或按 **G**。左上角返回键或 **J** 能回到同一构图。 |
 | 坐进外景车 | 按 **J** 上车，按 **P** 切换巡航，按 **V** 换机位，按 **G** 起飞。夜里按 **L** 可以看江面光阵。 |
 | 边听边改 | 导出时可以选 720p 或 1080p，支持 H.264 和 AAC 的浏览器可以在本机生成带声 MP4。若浏览器只能编码画面，还可以单独保存混音 WAV。 |
 

@@ -1,4 +1,5 @@
 import { nightShots, nightAlbum, sequenceAt, framed } from './gala-book.js'
+import { parkedCamera } from './survey.js'
 import { waterfront, renderExterior } from './waterfront.js'
 import { Chassis } from './chassis.js'
 import { trackingCar } from './coupe.js'
@@ -82,6 +83,11 @@ export class Drive {
       d = g.district
     if (!g.vehicle) g.vehicle = trackingCar(g, d.reflectSet, d.route, d.street, d.waves)
     g.vehicle.group.visible = true
+    if (g.flight && fly === true) {
+      this.campusCamera = parkedCamera(g.flight)
+      g.flight = null
+      g.hud.sync()
+    }
     g.open('drive')
     g.drive = this
     g.state = { ...this.walkState }
@@ -175,7 +181,7 @@ export class Drive {
     this.lastShot = -1
     g.input.clear()
   }
-  close() {
+  close(restoreFlight = true) {
     const g = this.g
     this.panel.dispose()
     g.vehicle.group.visible = false
@@ -188,7 +194,9 @@ export class Drive {
     document.body.classList.remove('motoring')
     g.camera.up.set(0, 1, 0)
     g.camera.near = this.oldNear
+    if (restoreFlight && this.campusCamera) g.flight = this.campusCamera
     g.close()
+    if (g.flight && g.p.settings.show) g.hud.hint('已回原机位 · 返航落地', 'drone')
     g.cameraPose(0, true)
     g.draw(0)
     g.prev = 0
@@ -281,7 +289,7 @@ export class Drive {
     if (act === 'map') return this.menu(!this.panel.shown)
     if (act === 'pause') return this.panel.shown ? this.menu(false) : this.pause(!this.paused)
     if (act === 'album') {
-      this.close()
+      this.close(false)
       return g.album()
     }
     if (act === 'gala') {
@@ -294,7 +302,7 @@ export class Drive {
     if (act.startsWith('cue')) return this.setCue(n)
     if (act === 'edit' && this.takes.every(Boolean)) {
       const ids = this.takes.slice()
-      this.close()
+      this.close(false)
       return g.editPage(ids)
     }
     if (act.startsWith('mark') && sets[n]) {

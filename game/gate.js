@@ -1,5 +1,5 @@
 import { T, PI, canvas, texture, mark } from './kit.js'
-import { walks } from './traceway.js'
+import { walks, signPosition, boardingZ } from './approaches.js'
 import { floor, surface, concrete, aluminium, graphite } from './materials.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
@@ -144,6 +144,46 @@ export const parkedCars = [
   [-78.31, 25, 0],
 ]
 
+// A two-sided stop beyond each clear walking corridor. Use the same
+// coordinates as route selection and the painted stripes in the road shader.
+function exteriorStops(b, S) {
+  for (const stop of walks) {
+    const x = signPosition(stop),
+      z = boardingZ - 0.301
+    const warm = stop.action === 'carGate'
+    b.pole(x, 0.832, z, 0.096, 1.665, 0.096, graphite)
+    b.box(x, 0.073, z, 0.342, 0.142, 0.294, 0x626463)
+    b.box(x, 1.659, z, 1.248, 0.611, 0.091, 0x1d3337)
+    b.box(x, 2.002, z, 1.263, 0.059, 0.107, warm ? 0xef632d : 0x58bfb8)
+    S.add(x, z, 0.15, 0.15, 1.426)
+    S.add(x, z, 1.248, 0.107, 0.677, 1.353)
+    for (const facing of [-1, 1]) {
+      b.sign(
+        x,
+        1.659,
+        z + facing * 0.051,
+        1.225,
+        0.588,
+        facing < 0 ? PI : 0,
+        (g, w, h) => {
+          g.fillStyle = '#1d3337'
+          g.fillRect(0, 0, w, h)
+          g.textAlign = 'center'
+          g.textBaseline = 'middle'
+          g.fillStyle = warm ? '#ff9e6d' : '#88ebe0'
+          g.font = '700 ' + h * 0.177 + 'px sans-serif'
+          g.fillText(warm ? '01    /    CAMERA CAR' : '02    /    AERIAL', w * 0.5, h * 0.25, w * 0.84)
+          g.fillStyle = '#f9f5e5'
+          g.font = '800 ' + h * 0.362 + 'px sans-serif'
+          g.fillText(warm ? '摄影车' : '江面航拍', w * 0.5, h * 0.661, w * 0.766)
+        },
+        { res: 384 },
+      )
+    }
+    b.shade(x, z, 1.187, 0.962, 0.041)
+  }
+}
+
 export function southGarden(W, b) {
   const S = W.space
   floor(b, -0.455, 60.984, 91.984, 10.152, 'pavers', -0.023, 4.032)
@@ -156,6 +196,7 @@ export function southGarden(W, b) {
     for (let j = 0; j < 4; j++)
       b.box(centre + (j - 1.5) * 0.088, 0.002, 63.099, 0.051, 0.008, 5.279, 0xc9ac6e)
   borders(b)
+  exteriorStops(b, S)
   // Metal pole positions match the ring road. Only the inner three are walkable.
   for (const x of [-23.548, 0, 23.548]) S.add(x, 65.313, 0.297, 0.297, 8.18)
   // Low guide rail at the edge of the forecourt.

@@ -49,6 +49,21 @@ import { readPhoneAddress } from './phone-link.js'
 import { stops, comparison } from './stops.js'
 
 const waitDraw = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+// Resolve a saved shot before drawing anything. The walking checkpoint
+// belongs to the player and is not the initial view on a shared shot link.
+function linkedShot(hash) {
+  const phone = readPhoneAddress(hash)
+  if (phone) {
+    const i = stops.findIndex((card) => card.phones)
+    if (i >= 0) return [i, false, { phone }]
+  }
+  const spot = /^#spot-([1-9][0-9]?)$/.exec(hash)
+  if (spot && +spot[1] <= stops.length) return [+spot[1] - 1]
+  if (readTruckView(hash) > 0) return [6]
+  const match = /^#compare(?:-([1-3]))?$/.exec(hash)
+  if (match) return [comparison[Number(match[1] || 1) - 1], true]
+  return null
+}
 export class Game extends Stage {
   constructor(el, store) {
     super(el, store)
@@ -60,12 +75,16 @@ export class Game extends Stage {
   }
   async setup() {
     const fromBay = ['#desk', '#glint'].includes(location.hash)
+    const first = linkedShot(location.hash)
+    const driveIn = /^#(?:drive(?:-day|-sunset|-rain|-cabin)?|river(?:-rain|-day)?|show)$/.test(
+      location.hash,
+    )
     const progress = async (s, n) => {
       $('load').textContent = s + '…'
       $('boot').style.setProperty('--progress', n)
       await waitDraw()
     }
-    await this.prepare(progress, fromBay)
+    await this.prepare(progress, fromBay, first, driveIn)
     for (const [i, col] of Object.entries(this.p.outfits || {})) {
       if (roles[i] && Number.isSafeInteger(col) && col > 0 && col <= 0xffffff) this.colorPlayer(+i, col)
     }
@@ -109,7 +128,18 @@ export class Game extends Stage {
         this.redraw = true
       }
     })
-    if (fromBay) {
+    if (first) {
+      // Capture the selected angle after the GPU-independent work. A new
+      // hash can arrive while another link is still preparing its camera.
+      const mark = linkedShot(location.hash)
+      if (mark) {
+        this.stop(...mark)
+        this.openingShot = location.hash
+      } else this.cameraPose(0, true)
+      await progress('绘制分享机位的光影', 0.9)
+      this.draw(0, true)
+      await progress('校准分享画面', 0.97)
+    } else if (fromBay) {
       new EditShot(this, location.hash === '#glint')
       await progress('接通双屏', 0.87)
       await this.draw(0, true, true)
@@ -395,6 +425,12 @@ export class Game extends Stage {
     switch (o.action) {
       case 'media':
         return this.episodeMedia()
+      case 'carGate':
+      case 'boatGate': {
+        if (this.flight || this.mode !== 'play') return
+        const air = o.action === 'boatGate'
+        return new Drive(this, air ? 2 : 0, this.state.day).start(air)
+      }
       case 'photo':
         return this.photo()
       case 'mirror':
@@ -642,6 +678,8 @@ export class Game extends Stage {
       if (m === 'drive' && key !== 'fullscreen')
         return this.drive.action(key === 'unit' ? arg : key === 'close' ? 'leave' : null)
       if (key === 'drive' && (m === 'play' || m === 'help') && !this.flight) return new Drive(this).start()
+      if (key === 'riverFlight' && m === 'play' && this.flight)
+        return new Drive(this, 2, this.state.day).start(true)
       if (this.glass) return this.glass.command(key)
       if (this.episodeCommand(key, arg, extra)) return
       if (
@@ -842,28 +880,15 @@ export async function boot() {
       }
       game.manual = new URL(location.href).searchParams.has('manual')
     }
-    // An optional share link opens a view card. Keep the saved position
-    // untouched until the visitor explicitly chooses to walk into that view.
-    const spot = location.hash.match(/^#spot-([1-9][0-9]?)$/)
     const shelfSlot = stops.findIndex((card) => card.phones)
-    const initialPhone = readPhoneAddress(location.hash)
-    if (initialPhone && shelfSlot >= 0) {
-      game.stop(shelfSlot, false, { phone: initialPhone })
-      game.draw(0)
-    } else if (spot && +spot[1] <= stops.length) {
-      game.stop(+spot[1] - 1)
-      game.draw(0)
+    const shot = linkedShot(location.hash)
+    if (shot) {
+      if (game.openingShot !== location.hash) {
+        game.stop(...shot)
+        game.draw(0)
+      }
     } else {
-      const truck = readTruckView(location.hash)
-      if (truck > 0) {
-        game.stop(6)
-        game.draw(0)
-      }
-      const empty = location.hash.match(/^#compare(?:-([1-3]))?$/)
-      if (empty) {
-        game.stop(comparison[Number(empty[1] || 1) - 1], true)
-        game.draw(0)
-      }
+      if (game.openingShot) game.close()
       if (/^#(tim|siwei|credits)$/.test(location.hash)) game.creditBook(location.hash === '#siwei' ? 1 : 0)
       if (location.hash === '#episode') game.episodeBook()
       const walkChoice = readWalk(location.hash)
@@ -926,7 +951,14 @@ export async function boot() {
     acceptFilms(game)
     const portrait = readPose(location.hash)
     if (portrait) new BadgeRoom(game, portrait)
+    if (shot && game.mode === 'stops' && $('boot').dataset.walk === location.hash) {
+      game.stepIn()
+      game.cameraPose(0, true)
+      game.hud.frame(game.t, game.nearPin(), game.path, game.boost)
+      game.draw(0)
+    }
     document.body.dataset.ok = '1'
+    performance.mark?.('campus-ready')
     $('boot').classList.add('ready')
     if (game.manual) $('boot').remove()
     else {

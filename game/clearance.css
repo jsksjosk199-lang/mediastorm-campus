@@ -1,0 +1,163 @@
+/* Some embedded mobile browsers float a toolbar on top of the web content,
+   without reducing innerHeight or reporting a safe-area inset. Leave room
+   for its controls. Never scale the game canvas, camera gate or hit map. */
+#ui .touchClearance {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  #ui .touchClearance {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  #ui .touchClearance small {
+    flex: 1;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #d1d9dd;
+  }
+  #place #time,
+  #place #zone {
+    min-height: 32px;
+  }
+  body.liftedTouch {
+    --chrome-gap: 56px;
+  }
+  /* Margins participate in absolute positioning. Joystick input reads
+     getBoundingClientRect, so its physical and visible centres stay together. */
+  .liftedTouch :is(#idcard, #tools, #interact, #joy, .touchJump, #ribbon) {
+    margin-bottom: var(--chrome-gap);
+  }
+  /* Keep full-bleed labels and the centre reticle on the underlying camera. */
+  .liftedTouch #ui > :is(#overlay, #unitUI, #rideUI, .walkShow) {
+    bottom: var(--chrome-gap);
+  }
+  .liftedTouch #overlay > .panel {
+    max-height: min(94dvh, calc(100% - 12px));
+  }
+  .liftedTouch #overlay .chat {
+    max-height: min(74dvh, calc(100% - 8px));
+    overflow-y: auto;
+  }
+  .liftedTouch .wsShare {
+    max-height: calc(100dvh - var(--chrome-gap) - 24px);
+  }
+  .liftedTouch #cameraUI .finderFoot {
+    margin-bottom: var(--chrome-gap);
+  }
+}
+@media (pointer: coarse) and (orientation: landscape), (hover: none) and (orientation: landscape) {
+  .liftedTouch #cameraUI .focusBar {
+    margin-bottom: var(--chrome-gap);
+  }
+}
+@media (pointer: coarse) and (orientation: portrait), (hover: none) and (orientation: portrait) {
+  .liftedTouch #cameraUI .shutterBox {
+    bottom: max(74px, calc(25dvh - 14.0625vw - 54px));
+  }
+  .liftedTouch.photo:not(.walkingSet) #joy,
+  .liftedTouch #cameraUI .finderFoot {
+    bottom: max(73px, calc(25dvh - 14.0625vw - 62px));
+    margin-bottom: 0;
+  }
+}
+@media (pointer: coarse) and (max-width: 687px) and (max-height: 538px) and (orientation: landscape),
+  (hover: none) and (max-width: 687px) and (max-height: 538px) and (orientation: landscape) {
+  /* This collision exists even without a browser bar. */
+  #hud #idcard {
+    left: max(128px, calc(4vw + 102px));
+  }
+}
+@media (pointer: coarse) and (max-width: 360px), (hover: none) and (max-width: 360px) {
+  #hud #tools {
+    gap: 5px;
+  }
+  #hud #idcard {
+    max-width: calc(100vw - 210px);
+    gap: 4px;
+    padding-right: 8px;
+  }
+  #hud #idcard b {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+/* The vertical camera / exterior / settings stack otherwise reaches
+   the interaction prompt in low landscape. Keep the map in the corner. */
+@media (orientation: landscape) and (max-height: 400px) and (max-width: 687px) {
+  #hud #utils {
+    flex-direction: row;
+    gap: 5px;
+  }
+  #hud #utils .tool {
+    width: 34px;
+    height: 34px;
+  }
+  #hud #buddy {
+    top: 53px;
+    left: 159px;
+  }
+}
+/* The 16:9 focusing guide stays on the 3D image. Only the tools
+   outside that guide need to clear the browser buttons in portrait. */
+@media (orientation: portrait) and (max-height: 650px) {
+  .liftedTouch #cameraUI #irisPanel ~ .focusBar {
+    bottom: max(143px, calc(50% - 28.125vw - 59px));
+  }
+}
+@media (orientation: landscape) and (max-height: 375px) {
+  .liftedTouch .opticsPanel {
+    padding: 6px 9px;
+    gap: 5px;
+  }
+  .liftedTouch .opticsPanel .opticsPreview {
+    max-height: clamp(40px, calc(100dvh - 256px), 90px);
+  }
+  .liftedTouch .opticsPreview span {
+    top: 3px;
+    left: 3px;
+    padding: 2px 4px;
+    font-size: 9px;
+  }
+  .liftedTouch .rigWrap #useLens {
+    font-size: 12px;
+    min-height: 31px;
+  }
+  .liftedTouch .rigWrap .opticScale strong {
+    font-size: 23px;
+  }
+}
+@media (orientation: landscape) and (max-height: 310px) {
+  .liftedTouch .rigWrap .opticsPanel {
+    gap: 3px;
+    padding-block: 3px;
+  }
+  .liftedTouch .rigWrap .primeGrid button {
+    height: 26px;
+  }
+}
+/* On a short landscape display the descent control used to share a tap
+   target with the player's ability. Put the two arrows on the same row. */
+@media (orientation: landscape) and (max-height: 440px) and (pointer: coarse),
+  (orientation: landscape) and (max-height: 440px) and (hover: none) {
+  .liftedTouch #droneUI > div {
+    grid-auto-flow: column;
+    bottom: calc(var(--chrome-gap) + 73px);
+  }
+}
+@media (orientation: landscape) and (max-width: 687px) and (max-height: 400px) {
+  #droneUI .flightModes {
+    top: calc(var(--pad) + 48px);
+    left: calc(var(--pad) + 146px);
+    translate: none;
+  }
+  .drone #toast {
+    top: calc(var(--pad) + 98px);
+    max-width: min(46vw, 237px);
+  }
+}
+@media (orientation: landscape) and (min-width: 688px) and (max-height: 440px) {
+  .drone #toast {
+    top: calc(var(--pad) + 100px);
+  }
+}

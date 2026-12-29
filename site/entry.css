@@ -380,3 +380,34 @@
     padding: 0 7px;
   }
 }
+#boot #arrivalChoice {
+  background: #ffd1ac;
+  color: #251a12;
+  margin-top: 14px;
+  padding: 12px 17px;
+  border-radius: 11px;
+  font-weight: bold;
+  min-height: 43px;
+}
+#boot #arrivalChoice[aria-pressed='true'] {
+  background: #e2f4e8;
+}
+#boot #arrivalChoice[hidden] {
+  display: none;
+}
+@media (max-height: 450px) and (orientation: landscape) {
+  #boot #arrivalChoice {
+    position: fixed;
+    right: var(--gutter);
+    top: 39%;
+    margin: 0;
+    z-index: 1;
+    font-size: 13px;
+    padding-inline: 13px;
+  }
+}
+@media (pointer: coarse), (hover: none) {
+  #boot[data-phase='network']:not(.pickupView) {
+    padding-bottom: max(66px, env(safe-area-inset-bottom));
+  }
+}

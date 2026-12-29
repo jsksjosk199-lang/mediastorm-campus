@@ -87,7 +87,7 @@ export class UnitPanel {
     el.innerHTML = `
    <div class="unitBar">
      <div class="unitZone">
-       <button data-act="unit:quit" title="返回园区 [J]" aria-label="返回园区">${icon('back', 19)}<span>园区</span></button>
+       <button data-act="unit:quit" title="${d.campusCamera ? '回到园区原机位' : '返回园区'} [J]" aria-label="${d.campusCamera ? '回到园区原机位' : '返回园区'}">${icon('back', 19)}<span>${d.campusCamera ? '原机位' : '园区'}</span></button>
        <div class="unitName"><em>CAM 01 <i></i> 江岸追光</em><b id="unitLocation"></b></div>
      </div>
      <nav class="unitOptions"></nav>

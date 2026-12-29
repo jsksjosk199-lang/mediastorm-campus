@@ -46,6 +46,7 @@ const init = () => ({
     look: 1,
     invert: false,
     reduce: false,
+    liftControls: true,
     show: true,
     sound: true,
   },
@@ -196,7 +197,8 @@ export function normalize(data, strict = false) {
     throw Error('Broken project')
   for (let k of ['released', 'light', 'cat', 'coffee', 'lightOn', 'barOpen', 'tableFolded'])
     p[k] = data[k] === true
-  for (let k of ['invert', 'reduce', 'show', 'sound']) if (typeof cfg[k] === 'boolean') s[k] = cfg[k]
+  for (let k of ['invert', 'reduce', 'liftControls', 'show', 'sound'])
+    if (typeof cfg[k] === 'boolean') s[k] = cfg[k]
   s.quality = index(cfg.quality, 3) ? cfg.quality : 1
   s.look = numeric(cfg.look, 0.35, 2.4, 1)
   p.power = numeric(data.power, 0, 100, 54)

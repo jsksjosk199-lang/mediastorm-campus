@@ -1,12 +1,16 @@
 import { T, Batch, PI, random } from './kit.js'
 import { Reflector } from 'three/addons/objects/Reflector.js'
+import { canopyPlan, canopyGrid } from './arcade-plan.js'
 import { graphite, black, dark, steel, smoke, solid, surface, floor } from './materials.js'
 
 const HALF = PI / 2
 const red = 0xa93919,
   vermilion = 0xbf4219,
   gray = 0x343a3d
-export function linkRoof(b, x, z, w, d, kind = 0, h = 4.308) {
+export function linkRoof(b, space, x, z, w, d, kind = 0, h = 4.308) {
+  // The raised follow camera can look straight down at the player. The
+  // beams and top glazing must stop the camera without creating a floor.
+  space.canopy(x, z, w, d, h)
   const width = w - (kind ? 0.32 : 0.071),
     depth = d - (kind ? 0.35 : 0.072)
   b.plane(
@@ -19,8 +23,7 @@ export function linkRoof(b, x, z, w, d, kind = 0, h = 4.308) {
     HALF,
     surface('perforated', width / 0.438, depth / 0.348, kind ? 0xfcd4c4 : 0xebdfd7),
   )
-  const nx = Math.max(1, Math.round(w / 1.187)),
-    nz = Math.max(1, Math.round(d / 1.248))
+  const [nx, nz] = canopyGrid(w, d)
   for (let i = 0; i <= nz; i++) {
     const Z = z + (i / nz - 0.5) * (d - 0.074)
     b.box(x, h + 0.137, Z, w, 0.273, 0.06, red)
@@ -52,10 +55,13 @@ export function linkRoof(b, x, z, w, d, kind = 0, h = 4.308) {
       b.box(x, h + 0.414, z + (i / nz - 0.5) * (d - 0.103), w, 0.034, 0.052, 0x787e7b)
   }
 }
+const columnPaint = solid(0xffffff, { metalness: 0.025, roughness: 0.48, envMapIntensity: 0.29 })
 export function arcadeColumn(b, S, x, z, w = 0.71, d = 0.482, height = 4.377, c = vermilion) {
-  b.box(x, height * 0.5, z, w, height, d, c)
-  b.box(x, 0.086, z, w + 0.018, 0.171, d + 0.018, 0x6f5551)
-  b.box(x, height * 0.491, z, w + 0.008, 0.016, d + 0.008, 0x90442c)
+  // Use a single shaft plus two slim bands in play. Only the painted
+  // faces need their own edge normals and a lower roughness than concrete.
+  b.finishAs(columnPaint, () => b.put('panelPost', x, (height + 0.171) * 0.5, z, w, height - 0.171, d, c))
+  b.box(x, 0.0855, z, w + 0.018, 0.171, d + 0.018, 0x5b4e49)
+  b.box(x, height * 0.491, z, w + 0.003, 0.009, d + 0.003, 0x8f3514)
   b.shade(x, z, w * 2.642, d * 3.139, 0.037)
   S.wall(x, z, w, d, height)
 }
@@ -188,8 +194,8 @@ function crossing(W, b) {
     b.box(k * 6.072, 0.374, 6.002, 0.294, 0.754, 0.29, 0x223033)
     b.box(k * 6.072, 0.61, 6.012, 0.303, 0.108, 0.303, black)
   }
-  linkRoof(b, 0, 12.604, 18.883, 9.92)
-  linkRoof(b, 0, -24.332, 18.873, 3.912, 0, 4.37)
+  linkRoof(b, S, ...canopyPlan.court)
+  linkRoof(b, S, ...canopyPlan.end)
   for (let k of [-1, 1]) {
     arcadeColumn(b, S, k * 2.663, -26.03, 0.496, 0.784, 8.372, 0xc65b27)
   }
@@ -206,7 +212,7 @@ function crossing(W, b) {
   floor(b, 0, 7.078, 9.54, 1.146, 'pavers', 0.025, 4.792)
   floor(b, 0, -24.913, 18.174, 5.442, 'pavers', 0.019, 4.88)
   b.box(0, -0.024, -7.77, 9.488, 0.057, 28.388, 0x173134)
-  S.add(0, -7.76, 9.466, 28.622, 0.324, -0.125, false, { noTrace: true })
+  S.add(0, -7.76, 9.466, 28.622, 0.324, -0.125, false, { noTrace: true, pond: true })
   whiteRelief(b)
   reflection(W, 0, -7.772, 9.421, 28.508)
 }

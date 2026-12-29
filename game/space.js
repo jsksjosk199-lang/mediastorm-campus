@@ -1,5 +1,6 @@
 import { clamp, dist, buildingAt } from './kit.js'
 import { buildings, FLOOR } from './data.js'
+import { beyond, perimeter } from './approaches.js'
 
 export const inside = (x, z, p = 0) => buildingAt(buildings, x, z, p)
 export const levelOf = (y) => (y > FLOOR * 0.52 ? 1 : 0)
@@ -70,6 +71,15 @@ export class Space {
   wall(x, z, w, d, h, base = 0, options = {}) {
     return this.add(x, z, w, d, h, base, true, options)
   }
+  follow(limit, previous, dt) {
+    if (previous == null || previous >= limit || dt == null) return limit
+    return limit - (limit - previous) * Math.exp(-12 * Math.max(dt, 0))
+  }
+  canopy(x, z, w, d, h) {
+    // Include the underside lights, roof lip and tinted skin. Never let
+    // this envelope affect navigation or supply a second-floor surface.
+    return this.add(x, z, w + 0.11, d + 0.12, 0.655, h - 0.18, false, { onlyCamera: true, canopy: true })
+  }
   slab(x, z, w, d, y = FLOOR, h = 0.22) {
     this.slabs.push({ ...this.rect(x, z, w, d), y })
     return this.wall(x, z, w, d, h, y - h, { slab: true })
@@ -114,15 +124,16 @@ export class Space {
     return 0
   }
   inBounds(x, z, y, r = 0.295) {
-    if (x <= -46.2 + r || x >= 44.2 - r || z <= -35.6 + r || z >= 65.79 - r) return false
+    if (x <= perimeter.x0 + r || x >= perimeter.x1 - r || z <= perimeter.z0 + r || z >= perimeter.z1 - r)
+      return false
     if (y > FLOOR - 0.9 && !this.slabs.some((s) => footprint(s, x, z, 0.012)) && !this.rampAt(x, z))
       return false
     return true
   }
-  clear(x, z, y = 0, r = 0.295, height = 1.8) {
-    if (!this.inBounds(x, z, y, r)) return false
+  obstacle(x, z, y = 0, r = 0.295, height = 1.8) {
+    if (!this.inBounds(x, z, y, r)) return beyond
     const boxes = this.index.get(this.id(x, z))
-    if (!boxes) return true
+    if (!boxes) return null
     const ramp = this.rampAt(x, z, 0.01)
     for (let i = 0; i < boxes.length; i++) {
       const b = boxes[i]
@@ -130,9 +141,12 @@ export class Space {
         continue
       const dx = x - clamp(x, b.x0, b.x1),
         dz = z - clamp(z, b.z0, b.z1)
-      if (dx * dx + dz * dz < r * r) return false
+      if (dx * dx + dz * dz < r * r) return b
     }
-    return true
+    return null
+  }
+  clear(x, z, y = 0, r = 0.295, height = 1.8) {
+    return !this.obstacle(x, z, y, r, height)
   }
   canStand(x, z, y, r = 0.295, dy = 0.241) {
     const ground = this.height(x, z, y)
@@ -254,7 +268,7 @@ export class Space {
           raw.push({ x: b.x, z: b.z, y: this.height(b.x, b.z, y) })
         const result = []
         let curr = a
-        for (let i = 0; i < raw.length; ) {
+        for (let i = 0; i < raw.length;) {
           let j = raw.length - 1
           while (j > i && !this.line(curr, raw[j], curr.y ?? y, 0.337)) j--
           result.push(raw[j])

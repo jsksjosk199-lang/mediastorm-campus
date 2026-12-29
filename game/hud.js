@@ -44,7 +44,7 @@ export class HUD {
     <div id="labels"></div><div id="centerDot"></div>
     <button id="interact" hidden></button>
     <div id="ribbon" hidden></div>
-    <div id="droneUI" hidden><button data-act="leaveDrone">${icon('drone', 18)} <b id="height"></b><em>返航</em><kbd>X</kbd></button><nav class="flightModes"><button data-act="fly:wide">全景</button><button data-act="fly:top">俯视</button><button id="orbit" data-act="fly:orbit">环绕</button></nav><div><button data-held="ascend" aria-label="上升">${icon('up')}</button><button data-held="descend" aria-label="下降">${icon('down')}</button></div></div>
+    <div id="droneUI" hidden><button data-act="leaveDrone">${icon('drone', 18)} <b id="height"></b><em>返航</em><kbd>X</kbd></button><nav class="flightModes"><button data-act="fly:wide">全景</button><button data-act="fly:top">俯视</button><button id="orbit" data-act="fly:orbit">环绕</button><button data-act="riverFlight" id="riverFlight" title="切到江面航拍 [G]" aria-label="切到江面航拍">江面</button></nav><div><button data-held="ascend" aria-label="上升">${icon('up')}</button><button data-held="descend" aria-label="下降">${icon('down')}</button></div></div>
     <button class="touchJump" data-held="jump" aria-label="跳跃">${icon('up')}</button>
    </div>
    <div id="joy"><div id="knob"></div></div>
@@ -87,8 +87,10 @@ export class HUD {
     $('keys').classList.toggle('faded', p.brief !== -1 || p.met.length > 0)
     document.body.classList.toggle('drone', !!this.game.flight)
     document.body.classList.toggle('reduced', !!p.settings.reduce)
+    document.body.classList.toggle('liftedTouch', p.settings.liftControls !== false)
     document.body.classList.toggle('quiet', !p.settings.show && this.game.mode === 'play')
     $('droneUI').hidden = !this.game.flight
+    if (!this.game.flight) $('riverFlight').classList.remove('atEdge')
   }
   syncPlace() {
     const { flight, state } = this.game
@@ -183,6 +185,24 @@ export class HUD {
           : icon('coffee', 15) + ' 轻快脚步 ' + Math.ceil(boost) + ' s'
       if (G.flight) {
         $('height').textContent = Math.round(G.flight.y) + ' m'
+        const river = $('riverFlight')
+        const edge = t < G.flight.edgeUntil
+        if (
+          edge &&
+          !river.classList.contains('atEdge') &&
+          p.settings.show &&
+          (!this.warnRiver || t > this.warnRiver)
+        ) {
+          this.warnRiver = t + 8
+          this.hint(
+            matchMedia('(pointer:coarse)').matches
+              ? '园区边界 · 点「江面」'
+              : '到园区边了 · 按 G 切到江面航拍',
+            'drone',
+            2500,
+          )
+        }
+        river.classList.toggle('atEdge', edge)
         const ring = $('orbit'),
           auto = !!G.flight.orbit
         if (ring.classList.contains('selected') !== auto) {
