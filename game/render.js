@@ -322,6 +322,7 @@ export class Stage {
   }
   setQuality(value) {
     if (this.quality === value) return
+    const directAgain = this.quality === 2 && value < 2 && this.fxPass && !this.linearDisplay
     if (value !== 2 && this.fxPass) this.fxPass.release()
     this.quality = this.p.settings.quality = value
     this.resolution = 1
@@ -333,6 +334,11 @@ export class Stage {
     shadow.map = null
     shadow.needsUpdate = true
     this.resize()
+    // On compact renderers the high preset writes to a float target but
+    // lower settings draw straight to the resized canvas. Prime the new
+    // target once, including the new shadow map, before the next camera
+    // cut. This pass never advances the clock or simulates another tick.
+    if (directAgain && this.population && !this.drive) this.draw(0, true)
   }
   resize() {
     const q = this.quality

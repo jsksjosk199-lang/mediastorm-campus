@@ -308,6 +308,7 @@ export function pitchedRoof(
   slot = 3.46,
   skyClear = 6.78,
   roofGlass = glass,
+  frames = null,
 ) {
   const half = w / 2,
     a = Math.atan2(rise, half),
@@ -389,8 +390,8 @@ export function pitchedRoof(
         -a * i,
       )
     }
-    for (let j = 0; j <= 8; j++) {
-      const Z = z - d / 2 + (j * d) / 8
+    const rails = frames ?? Array.from({ length: 9 }, (_, j) => z - d / 2 + (j * d) / 8)
+    for (const Z of rails) {
       b.box(x + i * half * 0.5, eaves + rise * 0.5 - 0.416, Z, length, 0.558, 0.245, white, 0, 0, -a * i)
       b.box(x + i * (half - 0.125), eaves * 0.5, Z, 0.299, eaves, 0.293, white)
     }

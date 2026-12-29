@@ -14,7 +14,10 @@
   width: 18px;
 }
 .sdSheet {
-  --sd-width: min(calc(100vw - 36px), calc((100svh - 160px) * 16 / 9), 1840px);
+  /* Reserve the same space as the lifted parent so the comparison and
+     its controls fit without changing either captured sensor frame. */
+  --sd-height: calc(100svh - var(--chrome-gap, 0px));
+  --sd-width: min(calc(100vw - 36px), calc((var(--sd-height) - 160px) * 16 / 9), 1840px);
   --sd-rail: min(calc(100vw - 36px), max(650px, var(--sd-width)));
   position: absolute;
   inset: 0;
@@ -221,7 +224,7 @@
 }
 @media (max-width: 590px), (max-height: 534px) {
   .sdSheet {
-    --sd-width: min(calc(100vw - 16px), calc((100svh - 132px) * 16 / 9));
+    --sd-width: min(calc(100vw - 16px), calc((var(--sd-height) - 132px) * 16 / 9));
     --sd-rail: min(calc(100vw - 28px), 700px);
     gap: 10px;
   }
@@ -255,7 +258,7 @@
     display: none;
   }
   .sdSheet {
-    --sd-width: min(calc(100vw - 16px), calc((100svh - 116px) * 16 / 9));
+    --sd-width: min(calc(100vw - 16px), calc((var(--sd-height) - 116px) * 16 / 9));
     gap: 7px;
   }
 }
@@ -266,7 +269,7 @@
 }
 
 .sdPortrait {
-  --sd-width: min(calc(100vw - 36px), calc((100svh - 160px) * 4 / 5), 1200px);
+  --sd-width: min(calc(100vw - 36px), calc((var(--sd-height) - 160px) * 4 / 5), 1200px);
 }
 .sdPortrait .sdPair {
   aspect-ratio: 4/5;
@@ -280,7 +283,7 @@
 }
 @media (max-width: 590px), (max-height: 534px) {
   .sdPortrait {
-    --sd-width: min(calc(100vw - 16px), calc((100svh - 132px) * 4 / 5));
+    --sd-width: min(calc(100vw - 16px), calc((var(--sd-height) - 132px) * 4 / 5));
   }
   .sdSheet footer .sdRatio {
     min-width: 71px;
@@ -302,7 +305,7 @@
 }
 @media (max-height: 380px) {
   .sdPortrait {
-    --sd-width: min(calc(100vw - 16px), calc((100svh - 116px) * 4 / 5));
+    --sd-width: min(calc(100vw - 16px), calc((var(--sd-height) - 116px) * 4 / 5));
   }
 }
 
@@ -447,6 +450,10 @@
   }
 }
 @media (max-width: 710px) and (max-aspect-ratio: 10/19) and (min-height: 640px) {
+  .sdSheet.sdPortrait {
+    /* The title sits above the toolbar on tall, narrow phones. */
+    --sd-width: min(calc(100vw - 16px), calc((var(--sd-height) - 236px) * 4 / 5));
+  }
   .sdSheet header {
     position: relative;
   }

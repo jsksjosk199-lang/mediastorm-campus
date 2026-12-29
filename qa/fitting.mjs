@@ -19,6 +19,8 @@ await new Session().execute(async (s) => {
   const portrait = () => g(() => game.portraits[2])
   const a = await now(),
     before = await portrait()
+  const signatures = () => g(() => game.portraits.slice())
+  const originals = await signatures()
   assert.equal(await s.hit('r'), 'roles')
   assert.equal(await s.tap('board'), 'board')
   await s.hit('3')
@@ -30,6 +32,7 @@ await new Session().execute(async (s) => {
   assert.equal(await s.hit('Escape'), 'play')
   assert.deepEqual(await now(), a)
   assert.equal(await portrait(), before)
+  assert.ok((await signatures()).every((image, i) => image === originals[i]), 'Cancel changed a badge')
   assert.ok(await g(() => game.warp({ x: 14.416, z: -16.626, y: 4.5, yaw: -0.364 })))
   await s.tick()
   assert.equal(await g(() => game.nearPin()?.name), '翻看产品样衣')
@@ -129,6 +132,7 @@ await new Session().execute(async (s) => {
   assert.equal((await now()).at(-1), false)
   assert.notEqual(await portrait(), before)
   const after = await portrait()
+  const saved = await signatures()
   assert.ok(await g(() => document.querySelector('#idcard img').src === game.portraits[2]))
   await p.reload()
   await s.ready()
@@ -136,6 +140,11 @@ await new Session().execute(async (s) => {
   assert.deepEqual(await current(), { 2: 0x35527a })
   assert.equal(await g(() => game.p.album.filter((x) => x.fitting).length), 6)
   assert.equal(await g(() => game.portraits[2].length), after.length)
+  const restored = await signatures()
+  assert.equal(restored.length, saved.length)
+  for (let i = 0; i < saved.length; i++) {
+    assert.ok(restored[i] === saved[i], 'Portrait changed after reload for role ' + i)
+  }
   console.log('6 roles, 8 colors, 6 saved looks, rotation, cancel, commit, updated portrait, reload')
   assert.deepEqual(conflicts, [])
 })

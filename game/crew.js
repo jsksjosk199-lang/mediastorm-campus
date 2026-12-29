@@ -22,9 +22,11 @@ import {
   floor,
   strip,
   guardrail,
+  roofDeck,
   windowWall,
   illuminated,
 } from './materials.js'
+import { hallProfile } from './roof-bays.js'
 import { FLOOR } from './data.js'
 import { upperDeck, ribbed, cladGable } from './structure.js'
 import { staircase, liftCabin, portal, gable, pitchedRoof, meetingScreen } from './building-kit.js'
@@ -115,6 +117,82 @@ function clerestory() {
   veil.customProgramCacheKey = () => key + '|sky-pane-5-lit'
   return veil
 }
+// The glazed end bay has its own low gable. On the opposite side of
+// the joint, a vertical return closes the section beneath the high roof.
+function glassBay(r, section, c) {
+  const { x, width, rise, step, joint, apron, main } = section
+  const half = width / 2,
+    a = Math.atan2(rise, half),
+    length = Math.hypot(half, rise)
+  const z = apron.z + 0.072,
+    depth = apron.length + 0.346
+  const high = main.eave,
+    low = apron.eave
+  const cap = 0x495153
+  for (const side of [-1, 1]) {
+    const X = x + side * half * 0.5,
+      Y = low + rise * 0.5,
+      rot = -side * a
+    r.box(X, Y, z, length + 0.032, 0.205, depth, c, 0, 0, rot)
+    r.box(X, Y - 0.142, z, length + 0.012, 0.084, depth - 0.034, porcelain, 0, 0, rot)
+    roofDeck(r, X, Y, z, length + 0.041, depth + 0.007, rot, c, 0.111, 0.556)
+    for (const p of apron.frames) {
+      r.box(X, Y - 0.416, p, length, 0.558, 0.245, white, 0, 0, rot)
+      r.box(x + side * (half - 0.125), low * 0.5, p, 0.299, low, 0.293, white)
+    }
+    // The join has no new column on the west entrance line.
+    r.box(X, Y - 0.314, joint + 0.11, length, 0.312, 0.138, porcelain, 0, 0, rot)
+    r.box(x + side * (half + 0.071), low - 0.048, z, 0.212, 0.314, depth + 0.036, cap)
+    r.box(X, Y - 0.05, apron.end + 0.256, length + 0.193, 0.279, 0.129, cap, 0, 0, rot)
+    r.box(X, Y + step - 0.063, joint + 0.194, length + 0.114, 0.271, 0.112, 0x8c9699, 0, 0, rot)
+    // One closed strip of flashing per slope, with no sawtooth wall
+    // where the two layers meet. Distinct exterior and interior finishes.
+    const envelope = new T.BufferGeometry()
+    const ci = x,
+      co = x + side * half
+    const face = [
+      ci,
+      low + rise - 0.125,
+      joint,
+      co,
+      low - 0.125,
+      joint,
+      co,
+      high + 0.032,
+      joint,
+      ci,
+      high + rise + 0.032,
+      joint,
+    ]
+    envelope.setAttribute('position', new T.Float32BufferAttribute(face, 3))
+    envelope.setIndex(side === 1 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2])
+    envelope.computeVertexNormals()
+    r.mesh(envelope, solid(0x6f7c7f, { side: T.DoubleSide, roughness: 0.58, metalness: 0.14 }))
+    // Close the higher eaves above the original glazing, clear of the doors.
+    const edge = x + side * (half - 0.078)
+    r.box(
+      edge,
+      (high + low) * 0.5 - 0.019,
+      main.z,
+      0.204,
+      step + 0.094,
+      main.length,
+      side < 0 ? 0x8f4542 : 0x844136,
+    )
+    r.box(
+      edge - side * 0.114,
+      (high + low) * 0.5 - 0.019,
+      main.z,
+      0.042,
+      step + 0.071,
+      main.length,
+      porcelain,
+    )
+    r.box(edge + side * 0.124, low + 0.016, main.z, 0.1, 0.095, main.length, 0x613733)
+    r.box(edge + side * 0.12, (low + high) * 0.5, joint - 0.054, 0.136, step + 0.022, 0.122, cap)
+  }
+  r.box(x, low + rise + 0.067, z, 0.211, 0.14, depth + 0.068, cap)
+}
 function exterior(W) {
   const b = new Batch(W.scene, '5号楼 · 玻璃厂房'),
     r = new Batch(W.scene, '5号楼 · 廊顶天窗'),
@@ -122,28 +200,30 @@ function exterior(W) {
   walkingBlock(b, 19.531, -0.147, -2, 21.093, 0.271, 48, concrete)
   floor(b, 19.566, -2, 20.916, 47.94, 'tile', 0.007, 4.881)
   floor(b, 8.118, 12.593, 2.174, 4.737, 'tile', 0.009, 5.038)
-  const eaves = 8.536,
-    rise = 4.491
+  const section = hallProfile()
   const veil = clerestory()
   W.glass.push((hour) => {
     veil.opacity = [0.562, 0.46, 0.202][hour]
     veil.userData.roofLight.value = [0, 0.21, 0.82][hour]
     veil.emissive.setHex([0xe9f4fa, 0xffc989, 0x89aad5][hour]).multiplyScalar([0.97, 0.71, 0.037][hour])
   })
-  const span = 4.913
-  pitchedRoof(r, 19.498, -2, 21.333, 48.098, eaves, rise, 0x767e83, span, 6.822, veil)
+  const { x, width, rise, main, apron, light: sky } = section
+  const span = sky.width
+  const eaves = main.eave
+  const finish = 0x9a9fa0
+  pitchedRoof(r, x, main.z, width, main.length, eaves, rise, finish, span, sky.margin, veil, main.frames)
+  glassBay(r, section, finish)
   // The inner frames and aluminium pressure caps sit below the roof panels.
-  const slope = rise / (21.333 / 2),
-    length = 48.098 - 6.822 * 2
+  const slope = rise / (width * 0.5),
+    length = sky.length
   for (const side of [-1, 1]) {
     const half = span / 2
     for (const u of [0.076, half * 0.53, half - 0.091]) {
       const y = eaves + rise - slope * u
-      r.box(19.498 + u * side, y - 0.086, -2, 0.061, 0.127, length, 0xe8e9e7)
-      r.box(19.498 + u * side, y - 0.131, -2, 0.081, 0.047, length, white)
+      r.box(19.498 + u * side, y - 0.086, sky.z, 0.061, 0.127, length, 0xe8e9e7)
+      r.box(19.498 + u * side, y - 0.131, sky.z, 0.081, 0.047, length, white)
     }
-    for (let j = 0; j < 21; j++) {
-      const z = -2 - length / 2 + 1.71 * j
+    for (const z of sky.bars) {
       const angle = -Math.atan(slope) * side
       const x = 19.498 + side * span * 0.25
       r.box(
@@ -174,20 +254,20 @@ function exterior(W) {
     r.box(
       19.498 + side * (half + 0.024),
       eaves + rise - slope * half - 0.13,
-      -2,
+      sky.z,
       0.22,
       0.243,
       length,
       0xeaeae5,
     )
   }
-  r.box(19.498, eaves + rise - 0.149, -2, 0.155, 0.155, length, 0xebebe9)
+  r.box(19.498, eaves + rise - 0.149, sky.z, 0.155, 0.155, length, 0xebebe9)
   gridded(b, 19.511, 21.935, 20.938, 16, 0, true)
   S.wall(19.511, 21.919, 21.008, 0.309, 8.542, 0, { glass: true })
-  gable(r, 19.498, 21.932, eaves, 21.098, rise, 0, dark, windowGlass)
+  gable(r, x, 21.932, apron.eave, 21.098, rise, 0, dark, windowGlass)
   illuminated(b, 24.397, 8.277, 22.115, 4.057, 1.948, 0, 'base')
-  ribbed(b, 19.49, -25.952, 21, 8.603, PI, 0xb4b6b2)
-  cladGable(r, 19.49, -25.935, 21.131, 8.544, 4.46, PI, 0xabacaa)
+  ribbed(b, 19.49, -25.952, 21, eaves + 0.067, PI, 0xb4b6b2)
+  cladGable(r, 19.49, -25.935, 21.131, eaves + 0.008, rise - 0.031, PI, 0xabacaa)
   S.wall(19.481, -25.908, 21.082, 0.337, 11.887)
   gridded(b, 29.937, -2, 47.939, 33, HALF)
   S.wall(29.927, -2, 0.363, 48, 9, 0, { glass: true })

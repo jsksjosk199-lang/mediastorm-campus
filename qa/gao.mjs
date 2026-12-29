@@ -150,6 +150,12 @@ await device.execute(async (t) => {
         x >= 0 && x < w && y > 0 && y < h && (x > right || y < top || x < left || y > bottom),
         JSON.stringify(r),
       )
+    if (touch && w <= 430 && h <= 750 && h >= w) {
+      for (const [x, y] of [r.eyes, r.jaw]) {
+        assert.ok(Math.max(left - x, x - right, top - y, y - bottom) >= 8, JSON.stringify(r))
+      }
+      assert.ok(h - bottom >= 56, 'Keep the floating toolbar clear')
+    }
     console.log(
       'Clear of guide',
       r.viewport,
@@ -163,6 +169,8 @@ await device.execute(async (t) => {
   const sizes = touch
     ? [
         [320, 602],
+        [320, 568],
+        [350, 610],
         [844, 390],
         [640, 360],
         [736, 412],

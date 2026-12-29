@@ -81,7 +81,29 @@ await s.execute(async (t) => {
   assert.deepEqual(await controls(), [])
   await tap('unit:take1')
   await t.tick(0.47)
+  // Inspect the receipt while it is present. The auto-dismiss delay can
+  // otherwise make the existing rotation exercise miss this overlap.
+  await resize(568, 320)
   await tap('unit:shot')
+  const blocked = await page.locator('#unitPrint').evaluate((card) => {
+    const button = card.querySelector('button')
+    const box = card.getBoundingClientRect()
+    const hit = button.getBoundingClientRect()
+    const failures = []
+    if (hit.height < 32 || hit.width < 32 || box.top < 0 || box.right > innerWidth) failures.push('offscreen')
+    for (const x of [0.06, 0.5, 0.94])
+      for (const y of [0.12, 0.5, 0.88])
+        if (!button.contains(document.elementFromPoint(hit.left + x * hit.width, hit.top + y * hit.height)))
+          failures.push([x, y])
+    for (const pad of document.querySelectorAll('#unitPads button')) {
+      const p = pad.getBoundingClientRect()
+      if (box.right > p.left && box.left < p.right && box.top < p.bottom && box.bottom > p.top)
+        failures.push(pad.dataset.held)
+    }
+    return failures
+  })
+  assert.deepEqual(blocked, [], 'The saved shot must be clear of the driving controls')
+  await resize(844, 390)
   assert.ok(await t.eval(() => game.drive.have[1]))
   await tap('unit:pause')
   assert.equal(await t.eval(() => game.drive.paused), true)

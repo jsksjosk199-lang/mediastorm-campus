@@ -1096,3 +1096,46 @@
     padding: 6px;
   }
 }
+/* The saved frame stays clickable above the brake and flight pads when the
+   embedded browser bar uses the lower 56px. Keep the label on the photo. */
+@media (max-height: 470px) {
+  #unitUI #unitPrint {
+    top: calc(var(--low) + 49px);
+    width: 132px;
+    padding: 4px;
+    gap: 3px;
+  }
+  #unitPrint > div {
+    position: relative;
+  }
+  #unitPrint img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  #unitPrint > div > span {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 12px 3px 3px;
+    border-radius: 0 0 7px 7px;
+    background: linear-gradient(transparent, #060d1dcb 48%, #060d1def);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  #unitUI #unitPrint button {
+    padding: 4px;
+    gap: 5px;
+    min-height: 38px;
+  }
+  #unitPrint button span {
+    font-size: 12px;
+    padding: 0;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 300px) {
+  .liftedTouch #unitPrint > div {
+    display: none;
+  }
+}

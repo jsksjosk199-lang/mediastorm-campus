@@ -101,6 +101,8 @@ await s.execute(async (t) => {
   if (device.hasTouch) {
     for (const [width, height] of [
       [320, 568],
+      [350, 610],
+      [360, 640],
       [667, 375],
       [844, 390],
       [390, 844],
@@ -110,7 +112,7 @@ await s.execute(async (t) => {
       await t.tick(0.045)
       assert.deepEqual(await fit(), [], width + ' controls')
       await t.shot('width' + width)
-      if (width === 320 || width === 390) {
+      if (width <= 390) {
         // Use a fresh preview so the footers at different widths can
         // never mask the first bounce or the face of the onlooker.
         await t.eval(() => game.stop(26))

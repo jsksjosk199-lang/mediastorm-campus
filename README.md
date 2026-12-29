@@ -4,6 +4,8 @@
 
 **直达机位**　点开[从空中看三栋楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#spot-11)，可以先选「载好直接航拍」。16 号全景也是空中机位。一般机位会借用游戏同一张预览图，展车保留独立选角。看到预览时场景还在载入，角色出现或航拍按钮亮起后就能操作。
 
+**五号楼的两道屋脊**　从[昼夜对照](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#day-night-5-w36)找天窗，顺着它看向街道。高屋面会提前收住，玻璃前厅上方还有一段低屋面。再[走进五号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-5)，从摇臂旁抬头找同一扇天窗。
+
 点一下就能进影视飓风园区。去主楼借镜头，找同事拍照，或者直接坐滑梯下楼。这个 Three.js 单机游戏参考了公开参观视频，人物和对白为虚构，属于非官方同人作品。
 
 **[第一人称走进主楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space)　·　[器材区](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-kit)　·　[3 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-3)　·　[5 号楼](https://jsksjosk199-lang.github.io/mediastorm-campus/play/#space-5)**

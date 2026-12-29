@@ -2,6 +2,7 @@ import cachedBadges from './art/badges.json'
 import { radiansPerMetre } from './stride.js'
 import { T, PI, lerp, clamp, dist, wrap, blob, canvas } from './kit.js'
 import { mouthCue } from './expression.js'
+import { gateHair } from './hair-visibility.js'
 import { detailLevels } from './detail-level.js'
 import { printPass } from './press-pass.js'
 import { Rig } from './rig.js'
@@ -10,61 +11,65 @@ import { occupants } from './office.js'
 import { people, roles, reels, spots } from './data.js'
 
 // Isolate each six-person row so shoulders never occlude adjacent portraits.
-function portraitSheet(renderer, cast) {
+function portraitSheet(renderer, cast, warm = false) {
   const sc = new T.Scene()
   const main = new T.DirectionalLight(0xffefe3, 2.056)
   main.position.set(-2, 4, 3.3)
   const rim = new T.DirectionalLight(0xffeed9, 2.13)
   rim.position.set(2, 3, -3)
   sc.add(main, rim, new T.HemisphereLight(0xf6fcff, 0xffe9d9, 1.997))
-  const cols = 6,
+  const cols = warm ? 1 : 6,
     rows = Math.ceil(cast.length / cols),
     size = 192
   const cam = new T.OrthographicCamera((-size * cols) / 2, (size * cols) / 2, size / 2, -size / 2, 1, 1100)
   cam.position.set(0, 0, 700)
   const rt = new T.WebGLRenderTarget(size * cols, size, { samples: 2 })
   rt.texture.colorSpace = T.SRGBColorSpace
-  const cv = canvas(size, size),
-    g = cv.getContext('2d'),
-    buf = new Uint8Array(rt.width * rt.height * 4)
+  const cv = warm ? null : canvas(size, size),
+    g = cv?.getContext('2d'),
+    buf = warm ? null : new Uint8Array(rt.width * rt.height * 4)
   const old = renderer.getRenderTarget(),
     back = new T.Color(),
     alpha = renderer.getClearAlpha()
   renderer.getClearColor(back)
-  renderer.setClearColor(0, 0)
-  renderer.setRenderTarget(rt)
-  const result = []
-  for (let row = 0; row < rows; row++) {
-    const part = cast.slice(row * cols, (row + 1) * cols)
-    for (let [i, a] of part.entries()) {
-      a.group.scale.setScalar(size / (0.573 * a.look.tall))
-      a.group.position.set((i - cols / 2 + 0.5) * size, -1.559 * a.group.scale.y * a.look.tall, 0)
-      a.group.rotation.y = i % 3 === 0 ? 0.234 : -0.208
-      const t0 = (a.look.s * 0.3852 + 0.586 * a.look.style) % 5.48
-      a.pose(6.01 - t0)
-      sc.add(a.group)
-    }
-    renderer.render(sc, cam)
-    renderer.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, buf)
-    for (let [i, a] of part.entries()) {
-      a.group.removeFromParent()
-      a.group.position.set(0, 0, 0)
-      a.group.scale.setScalar(1)
-      a.group.rotation.y = 0
-      const pixels = g.createImageData(size, size)
-      for (let y = 0; y < size; y++) {
-        const j = ((size - y - 1) * size * cols + i * size) * 4
-        pixels.data.set(buf.subarray(j, j + size * 4), y * size * 4)
+  try {
+    renderer.setClearColor(0, 0)
+    renderer.setRenderTarget(rt)
+    const result = []
+    for (let row = 0; row < rows; row++) {
+      const part = cast.slice(row * cols, (row + 1) * cols)
+      for (let [i, a] of part.entries()) {
+        a.group.scale.setScalar(size / (0.573 * a.look.tall))
+        a.group.position.set((i - cols / 2 + 0.5) * size, -1.559 * a.group.scale.y * a.look.tall, 0)
+        a.group.rotation.y = i % 3 === 0 ? 0.234 : -0.208
+        const t0 = (a.look.s * 0.3852 + 0.586 * a.look.style) % 5.48
+        a.pose(6.01 - t0)
+        sc.add(a.group)
       }
-      g.putImageData(pixels, 0, 0)
-      result.push(cv.toDataURL())
-      printPass(a.desc, cv)
+      renderer.render(sc, cam)
+      if (!warm) renderer.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, buf)
+      for (let [i, a] of part.entries()) {
+        a.group.removeFromParent()
+        a.group.position.set(0, 0, 0)
+        a.group.scale.setScalar(1)
+        a.group.rotation.y = 0
+        if (warm) continue
+        const pixels = g.createImageData(size, size)
+        for (let y = 0; y < size; y++) {
+          const j = ((size - y - 1) * size * cols + i * size) * 4
+          pixels.data.set(buf.subarray(j, j + size * 4), y * size * 4)
+        }
+        g.putImageData(pixels, 0, 0)
+        result.push(cv.toDataURL())
+        printPass(a.desc, cv)
+      }
     }
+    return result
+  } finally {
+    renderer.setRenderTarget(old)
+    renderer.setClearColor(back, alpha)
+    rt.dispose()
   }
-  renderer.setRenderTarget(old)
-  renderer.setClearColor(back, alpha)
-  rt.dispose()
-  return result
 }
 function kitten() {
   const b = new Rig(),
@@ -274,10 +279,17 @@ export function populate(scene, renderer, badges = null, ground = null, pending 
   }
   const player = cast.slice(0, roles.length)
   const faces = portraits.splice(roles.length)
-  // Repaint the six badges together so a changed jacket keeps the same
-  // angle and in-game lighting as the rest of the crew portraits.
-  function refreshBadges() {
-    const before = player.map(({ group: g }) => ({
+  // A first sRGB render after fitting can wash out skin on some OpenGL paths.
+  // Prime one portrait lazily as the wardrobe opens. Skip readback so cancel
+  // leaves both the cached portraits and the printed passes untouched.
+  let portraitReady = !badges
+  function preparePortrait() {
+    if (!portraitReady) refreshBadges(true)
+  }
+  // Committed outfits repaint all six badges together in the original pose.
+  function refreshBadges(warm = false) {
+    const batch = warm ? player.slice(0, 1) : player
+    const before = batch.map(({ group: g }) => ({
       g,
       parent: g.parent,
       visible: g.visible,
@@ -287,8 +299,9 @@ export function populate(scene, renderer, badges = null, ground = null, pending 
     }))
     try {
       for (const { g } of before) g.visible = true
-      const updated = portraitSheet(renderer, player)
-      portraits.splice(0, player.length, ...updated)
+      const updated = portraitSheet(renderer, batch, warm)
+      if (!warm) portraits.splice(0, player.length, ...updated)
+      portraitReady = true
     } finally {
       for (const { g, parent, visible, p, q, s } of before) {
         if (parent) parent.add(g)
@@ -303,6 +316,7 @@ export function populate(scene, renderer, badges = null, ground = null, pending 
   const cat = kitten()
   root.add(cat.r)
   const co = occupants(scene, staff, root, player, pending)
+  const prepareHair = gateHair(scene, [...cast, ...co.seated.map((r) => r.actor)])
   // Render a separate contact sheet for the desk workers in their own
   // clothes, using the same neutral pose as the field team badges.
   if (badges && co.seated.every((o) => badges[o.id])) {
@@ -444,10 +458,12 @@ export function populate(scene, renderer, badges = null, ground = null, pending 
     faces,
     root,
     player,
+    prepareHair,
     cat,
     tokens,
     simulate,
     display,
+    preparePortrait,
     refreshBadges,
   }
 }

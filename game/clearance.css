@@ -161,3 +161,73 @@
     top: calc(var(--pad) + 100px);
   }
 }
+/* Keep the last handset, the speaker and all actions visible when the
+   browser raises the caption panel. No change to the shared camera. */
+@media (orientation: portrait) and (max-width: 485px) and (max-height: 750px) {
+  .liftedTouch .station.guidePoint footer {
+    left: var(--pad);
+    translate: none;
+    bottom: 7px;
+    width: min(92vw, max(253px, 78vw));
+    gap: 6px;
+    padding: 7px 9px;
+    justify-content: flex-start;
+  }
+  .liftedTouch .station.guidePoint footer h2 {
+    font-size: 15px;
+    line-height: 1.21;
+  }
+  .liftedTouch .station.guidePoint footer p {
+    font-size: 12px;
+    line-height: 1.36;
+    margin: 3px 0 0;
+  }
+  .liftedTouch .station.guidePoint .exhibitLine {
+    gap: 4px;
+    margin-top: 5px;
+  }
+  .liftedTouch .station.guidePoint .exhibitLine button {
+    padding: 5px;
+    font-size: 12px;
+    min-height: 32px;
+  }
+  .liftedTouch .station.guidePoint .stopActions {
+    gap: 4px;
+  }
+  .liftedTouch .station.guidePoint .stopActions .tool {
+    width: 31px;
+    height: 33px;
+  }
+  .liftedTouch .station.guidePoint .stopActions button:not(.tool) {
+    font-size: 12px;
+    min-height: 33px;
+    padding: 7px;
+  }
+}
+/* At the pool table the first bounce is low in the frame. Put the
+   reference link next to the title, above the full caption and actions. */
+@media (orientation: portrait) and (max-width: 485px) and (max-height: 750px) {
+  .liftedTouch .station .withRack ~ footer {
+    padding: 8px 11px;
+    gap: 7px;
+    bottom: 7px;
+  }
+  .liftedTouch .station .withRack ~ footer h2 {
+    font-size: 16px;
+    line-height: 1.3;
+    padding-right: 108px;
+  }
+  .liftedTouch .station .withRack ~ footer small {
+    position: absolute;
+    top: 8px;
+    right: 11px;
+    margin: 0;
+    line-height: 20px;
+    font-size: 11px;
+  }
+  .liftedTouch .station .withRack ~ footer p {
+    margin: 5px 0 0;
+    font-size: 12px;
+    line-height: 1.36;
+  }
+}

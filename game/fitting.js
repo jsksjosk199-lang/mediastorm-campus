@@ -13,6 +13,7 @@ const x = 15.404,
 const stops = [0, PI * 0.5, PI, PI * 1.5]
 export const Fitting = {
   board() {
+    this.population.preparePortrait()
     this.open('board')
     const f = (this.fit = {
       role: this.state.role,

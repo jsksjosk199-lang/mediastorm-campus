@@ -353,6 +353,7 @@ export function floorLight(g) {
           mat.visible = false
         }
       r.setRenderTarget(rt)
+      g.population.prepareHair(scene)
       r.render(scene, mirror)
       previous.copy(eye)
       look.copy(axis)

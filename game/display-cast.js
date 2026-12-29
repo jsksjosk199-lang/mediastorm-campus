@@ -138,6 +138,7 @@ export function displayCast(W, group, center, bounds) {
       uniforms.castHeight.value = h
     }
     const src = g.scene
+    pop.prepareHair(scene)
     scene.fog = src.fog
     scene.environment = src.environment
     scene.environmentIntensity = src.environmentIntensity

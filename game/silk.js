@@ -1,4 +1,5 @@
-import { T, V } from './kit.js'
+import { T } from './kit.js'
+import { screenHeight, minimumHairPixels } from './hair-visibility.js'
 
 // Short, translucent guard hairs are drawn over the opaque groom. Expand
 // their centreline in view space, keeping subpixel coverage independent of
@@ -114,20 +115,16 @@ const mat = new T.ShaderMaterial({
   fragmentShader: fragment,
 })
 
-const view = new T.Vector4(),
-  point = V()
+const view = new T.Vector4()
 const bands = 32
 class Overlay extends T.Mesh {
   onBeforeRender(renderer, scene, camera, g) {
     renderer.getCurrentViewport(view)
     pixel.value = 2 / Math.max(1, view.w)
-    point.setFromMatrixPosition(this.matrixWorld).applyMatrix4(camera.matrixWorldInverse)
-    const height =
-      (camera.projectionMatrix.elements[5] * view.w * 0.115) /
-      (camera.isOrthographicCamera ? 1 : Math.max(0.04, -point.z))
+    const height = screenHeight(this, camera, view.w)
     // The deterministic curve order interleaves the whole groom. Draw a
     // progressively longer prefix and ease each group in before the next.
-    const weight = Math.max(0, (height - 48) / 322)
+    const weight = Math.max(0, (height - minimumHairPixels) / 322)
     resolution.value = Math.min(1.09, weight)
     const band = Math.min(bands, Math.ceil(weight * bands))
     g.setDrawRange(0, g.userData.counts[band])
