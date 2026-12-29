@@ -66,6 +66,19 @@ const init = () => ({
   slideRides: 0,
   stamp: 0,
 })
+// Early releases wrote the preview lens for seated snapshots on a tall
+// screen. Only an untagged, off-assignment photo at the upper showroom
+// can carry that integer. Never change the saved pixels, id or film links.
+const plainPhoto = new Set(['id', 'day', 'lens', 'area', 'role', 'brief', 'target', 'thumb'])
+function previousIslandPhoto(item) {
+  return (
+    item.area === 8 &&
+    item.brief === -1 &&
+    item.target === -1 &&
+    index(item.lens, 14, 1) &&
+    Object.keys(item).every((k) => plainPhoto.has(k))
+  )
+}
 function photo(item) {
   const { id, day, lens, area, role, brief, target, thumb } = item ?? {}
   if (
@@ -74,7 +87,7 @@ function photo(item) {
     !index(day, 3) ||
     !bounded(
       lens,
-      14,
+      previousIslandPhoto(item) ? 1 : 14,
       item.glass === true && index(item.editFrame, 144) && area === 7 && brief < 0 ? 780 : 135,
     ) ||
     !index(area, 17, -1) ||

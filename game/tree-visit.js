@@ -99,7 +99,9 @@ export class IslandVisit {
         V(this.x + this.side * tx, FLOOR + ty, tz),
         angle,
       )
-      g.photoLens = Math.round(10.125 / Math.tan((angle * PI) / 360))
+      // A taller screen needs extra preview space. Preserve the planned
+      // horizontal shot and its lens when saving the 16:9 photograph.
+      g.photoLens = clamp(Math.round(10.125 / Math.tan((fov * PI) / 360)), 14, 135)
     }
     if (!p.cut) {
       // The handle, fingers and wheels all use the same displacement curve.

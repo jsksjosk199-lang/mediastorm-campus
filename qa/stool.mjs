@@ -177,6 +177,38 @@ await s.execute(async (t) => {
   assert.ok(end.mode === 'play' && end.album === 1 && end.day === initial.day && end.role === initial.role)
   tucked(end)
   assert.equal(await t.eval(() => game.renderer.getContext().getError()), 0)
+  // On a tall phone, the expanded preview used to claim an 11–13 mm
+  // lens. Check all three real files across a complete site reload.
+  await t.eval(() => { game.p.settings.reduce = true; game.stop(7) })
+  await press('treeSit')
+  assert.deepEqual((await read()).stage, [true, false, true, true, 0])
+  for (let i = 0; i < 3; i++) {
+    if (i) await press('restView')
+    await press('restPhoto')
+  }
+  await press('restRise')
+  const saved = async () => {
+    await p.waitForFunction(() => game.gallery.pending.size === 0)
+    return t.eval(async () => {
+      const photos = []
+      for (const shot of game.p.album) {
+        const img = new Image()
+        img.src = await game.gallery.imageUrl(shot.id)
+        await img.decode()
+        photos.push([shot.id, shot.lens, img.naturalWidth, img.naturalHeight, img.src.length])
+      }
+      return photos
+    })
+  }
+  const records = await saved()
+  assert.equal(records.length, 4)
+  assert.deepEqual(records.slice(0, 3).map((r) => r[1]), [20, 29, 25])
+  assert.ok(records.every((p) => p[2] >= 1280 && p[2] * 9 === p[3] * 16))
+  await p.reload({ waitUntil: 'domcontentloaded' })
+  await t.ready()
+  await t.tick()
+  assert.deepEqual(await saved(), records)
+  console.log('Saved photographs after reload', records.map((p) => p[1]), touch)
   assert.deepEqual(t.errors, [])
   console.log('Tree seat: both sides, photo, roll and return, cancel, designer, reduced motion', touch)
 })
